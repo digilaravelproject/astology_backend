@@ -352,7 +352,17 @@ class LiveSessionService
 
         $liveSession = LiveSession::create($liveSessionData);
 
-        if (!$isInstant) {
+        if ($isInstant) {
+            $astrologerUserId = \App\Models\Astrologer::where('id', $astrologerId)->value('user_id');
+            if ($astrologerUserId) {
+                try {
+                    app(\App\Services\PresenceService::class)->setBusy($astrologerUserId, $liveSession->id, 'live');
+                } catch (\Throwable $e) {
+                    Log::error('Failed to set astrologer busy in createSession (instant)', ['error' => $e->getMessage()]);
+                }
+            }
+            \App\Services\AstrologerService::flushCatalogCache();
+        } else {
             try {
                 \App\Jobs\SendLiveSessionNotificationJob::dispatch($liveSession->id, 'scheduled');
             } catch (\Exception $e) {
@@ -650,13 +660,14 @@ class LiveSessionService
 
         // Sync astrologer presence now that live session ended (checks for other active sessions)
         try {
-            $astrologerUserId = $liveSession->astrologer?->user_id;
+            $astrologerUserId = $liveSession->astrologer?->user_id ?? \App\Models\Astrologer::where('id', $astrologerId)->value('user_id');
             if ($astrologerUserId) {
                 app(\App\Services\PresenceService::class)->syncPresence($astrologerUserId);
             }
         } catch (\Throwable $e) {
             Log::error('Failed to sync astrologer presence on stopSession', ['error' => $e->getMessage()]);
         }
+        \App\Services\AstrologerService::flushCatalogCache();
 
         return $this->formatSession($freshSession);
     }
@@ -695,7 +706,16 @@ class LiveSessionService
         }
 
         if ($liveSession->room_uuid && $liveSession->is_broadcasting) {
-            $astrologerUserId = $liveSession->astrologer?->user_id;
+            $astrologerUserId = $liveSession->astrologer?->user_id ?? \App\Models\Astrologer::where('id', $astrologerId)->value('user_id');
+            if ($astrologerUserId) {
+                try {
+                    app(\App\Services\PresenceService::class)->setBusy($astrologerUserId, $liveSession->id, 'live');
+                } catch (\Throwable $e) {
+                    Log::error('Failed to set astrologer busy in startBroadcast (already active)', ['error' => $e->getMessage()]);
+                }
+            }
+            \App\Services\AstrologerService::flushCatalogCache();
+
             $token = $this->liveKit->generateToken(
                 $liveSession->room_uuid,
                 'astro_' . $astrologerUserId,
@@ -727,8 +747,8 @@ class LiveSessionService
             'is_audio_on' => true,
         ]);
 
-        // Use the astrologer's user_id from the session relation
-        $astrologerUserId = $liveSession->astrologer?->user_id;
+        // Use the astrologer's user_id from the session relation or fallback to query
+        $astrologerUserId = $liveSession->astrologer?->user_id ?? \App\Models\Astrologer::where('id', $astrologerId)->value('user_id');
 
         LiveSessionParticipant::updateOrCreate(
             [
@@ -764,6 +784,7 @@ class LiveSessionService
         } catch (\Throwable $e) {
             Log::error('Failed to set astrologer busy on startBroadcast', ['error' => $e->getMessage()]);
         }
+        \App\Services\AstrologerService::flushCatalogCache();
 
         if (!$liveSession->is_live_notified) {
             $cooldownKey = "astro_live_notif_cooldown_{$astrologerId}";
@@ -839,13 +860,14 @@ class LiveSessionService
 
         // Sync astrologer presence on broadcast stop
         try {
-            $astrologerUserId = $liveSession->astrologer?->user_id;
+            $astrologerUserId = $liveSession->astrologer?->user_id ?? \App\Models\Astrologer::where('id', $astrologerId)->value('user_id');
             if ($astrologerUserId) {
                 app(\App\Services\PresenceService::class)->syncPresence($astrologerUserId);
             }
         } catch (\Throwable $e) {
             Log::error('Failed to sync astrologer presence on stopBroadcast', ['error' => $e->getMessage()]);
         }
+        \App\Services\AstrologerService::flushCatalogCache();
     }
 
     /**

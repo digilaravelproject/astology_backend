@@ -275,13 +275,14 @@ class AstrologerService
                 ->pluck('provider_id')
                 ->toArray();
             // Include astrologers who are currently in an ongoing live session
-            $activeLiveProviders = LiveSession::where('status', 'ongoing')
-                ->with('astrologer:id,user_id')
-                ->get()
-                ->pluck('astrologer.user_id')
+            $activeLiveProviders = DB::table('live_sessions')
+                ->join('astrologers', 'live_sessions.astrologer_id', '=', 'astrologers.id')
+                ->where('live_sessions.status', 'ongoing')
+                ->pluck('astrologers.user_id')
                 ->filter()
                 ->toArray();
-            return array_values(array_unique(array_merge($activeChatProviders, $activeCallProviders, $activeLiveProviders)));
+            $busyUserIds = User::where('is_busy', true)->pluck('id')->toArray();
+            return array_values(array_unique(array_merge($activeChatProviders, $activeCallProviders, $activeLiveProviders, $busyUserIds)));
         }, -3, 3);
 
         $customPackages = AstrologerPackage::whereIn('astrologer_id', $astrologerUserIds)->get()->keyBy('astrologer_id');
@@ -489,7 +490,8 @@ class AstrologerService
         $isLiveBusy = LiveSession::where('astrologer_id', $astrologer->id)
             ->where('status', 'ongoing')
             ->exists();
-        $isBusy = $isChatBusy || $isCallBusy || $isLiveBusy;
+        $isUserBusy = $astrologer->user ? (bool) $astrologer->user->is_busy : false;
+        $isBusy = $isChatBusy || $isCallBusy || $isLiveBusy || $isUserBusy;
         $astrologer->is_busy = $isBusy;
         if ($astrologer->user) {
             $astrologer->user->is_busy = $isBusy;
