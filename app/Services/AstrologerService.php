@@ -275,14 +275,25 @@ class AstrologerService
                 ->pluck('provider_id')
                 ->toArray();
             // Include astrologers who are currently in an ongoing live session
-            $activeLiveProviders = DB::table('live_sessions')
+            $activeLiveAstrologerIds = DB::table('live_sessions')
+                ->where('status', 'ongoing')
+                ->pluck('astrologer_id')
+                ->filter()
+                ->toArray();
+            $activeLiveUserIds = DB::table('live_sessions')
                 ->join('astrologers', 'live_sessions.astrologer_id', '=', 'astrologers.id')
                 ->where('live_sessions.status', 'ongoing')
                 ->pluck('astrologers.user_id')
                 ->filter()
                 ->toArray();
             $busyUserIds = User::where('is_busy', true)->pluck('id')->toArray();
-            return array_values(array_unique(array_merge($activeChatProviders, $activeCallProviders, $activeLiveProviders, $busyUserIds)));
+            return array_values(array_unique(array_merge(
+                $activeChatProviders,
+                $activeCallProviders,
+                $activeLiveUserIds,
+                $activeLiveAstrologerIds,
+                $busyUserIds
+            )));
         }, -3, 3);
 
         $customPackages = AstrologerPackage::whereIn('astrologer_id', $astrologerUserIds)->get()->keyBy('astrologer_id');
@@ -351,7 +362,20 @@ class AstrologerService
             $astrologer->video_call_enabled = $isVideoCallEnabled;
 
             $isOnline = (bool) ($isChatEnabled || $isCallEnabled || $isVideoCallEnabled || $astrologer->is_online);
-            $isBusy = in_array($astrologer->user_id, $busyProviderIds);
+            $isBusy = in_array($astrologer->user_id, $busyProviderIds) || in_array($astrologer->id, $busyProviderIds);
+
+            // Safety fallback: direct check for active live session
+            if (!$isBusy && $astrologer->id) {
+                $isBusy = DB::table('live_sessions')
+                    ->where(function ($q) use ($astrologer) {
+                        $q->where('astrologer_id', $astrologer->id);
+                        if (!empty($astrologer->user_id)) {
+                            $q->orWhere('astrologer_id', $astrologer->user_id);
+                        }
+                    })
+                    ->where('status', 'ongoing')
+                    ->exists();
+            }
 
             $astrologer->is_online = $isOnline;
             $astrologer->is_busy = $isBusy;
@@ -487,7 +511,12 @@ class AstrologerService
             ->whereIn('status', ['initiated', 'ringing', 'accepted', 'ongoing'])
             ->exists();
         // Check if astrologer is currently live streaming
-        $isLiveBusy = LiveSession::where('astrologer_id', $astrologer->id)
+        $isLiveBusy = LiveSession::where(function ($q) use ($astrologer) {
+                $q->where('astrologer_id', $astrologer->id);
+                if (!empty($astrologer->user_id)) {
+                    $q->orWhere('astrologer_id', $astrologer->user_id);
+                }
+            })
             ->where('status', 'ongoing')
             ->exists();
         $isUserBusy = $astrologer->user ? (bool) $astrologer->user->is_busy : false;
