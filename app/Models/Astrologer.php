@@ -444,8 +444,19 @@ class Astrologer extends Model
      */
     public function getAvailabilityStatusAttribute(): string
     {
+        // Check users.is_busy flag first (set by presence tracking)
         if (!empty($this->attributes['is_busy']) || !empty($this->is_busy)) {
             return 'Engaged';
+        }
+
+        // Also check DB for an ongoing LiveSession in case is_busy wasn't synced
+        if ($this->exists && !empty($this->id)) {
+            $hasOngoingLive = \App\Models\LiveSession::where('astrologer_id', $this->id)
+                ->where('status', 'ongoing')
+                ->exists();
+            if ($hasOngoingLive) {
+                return 'Engaged';
+            }
         }
 
         $isOnline = (bool) (

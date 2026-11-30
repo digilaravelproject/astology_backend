@@ -79,12 +79,25 @@ class ChatService
 
                 $hasActivePackage = ($isPackageChat || !is_null($activePackageSubSession));
 
+                // Check if astrologer is currently live streaming
+                $isAstrologerLive = false;
+                $astro = \App\Models\Astrologer::where('user_id', $providerId)->first();
+                if ($astro) {
+                    $isAstrologerLive = \App\Models\LiveSession::where('astrologer_id', $astro->id)
+                        ->where('status', 'ongoing')
+                        ->exists();
+                }
+
+                if ($isAstrologerLive) {
+                    throw new Exception("Astrologer is currently live streaming and unavailable for 1-on-1 chat.");
+                }
+
                 // Dynamic busy status check
                 $isChatBusy = \App\Models\ChatSession::where('provider_id', $providerId)
-                    ->whereIn('status', ['accepted', 'ongoing'])
+                    ->whereIn('status', ['initiated', 'waiting', 'accepted', 'ongoing'])
                     ->exists();
                 $isCallBusy = \App\Models\CallSession::where('provider_id', $providerId)
-                    ->whereIn('status', ['ringing', 'accepted', 'ongoing'])
+                    ->whereIn('status', ['initiated', 'ringing', 'accepted', 'ongoing'])
                     ->exists();
                 // Cross-channel waiting queue check: considers BOTH chat and call waiting rows
                 $hasWaitingQueue = \App\Models\ChatSession::where('provider_id', $providerId)
@@ -422,9 +435,11 @@ class ChatService
                     'ended_at' => now(),
                 ]);
 
-                // Reset presence status for both users
-                $this->presenceService->setFree($session->consumer_id);
-                $this->presenceService->setFree($session->provider_id);
+                // Reset presence status for both users (checks if other sessions like Live stream are active)
+                $this->presenceService->syncPresence((int) $session->consumer_id);
+                $this->presenceService->syncPresence((int) $session->provider_id);
+
+                \App\Services\AstrologerService::flushCatalogCache();
 
                 // Close any orphaned PackageSubSession linked to this rejected chat.
                 \App\Models\PackageSubSession::where('chat_session_id', $sessionId)
@@ -612,11 +627,9 @@ class ChatService
                         'ended_at' => $endTime,
                     ]);
 
-                $this->presenceService->setFree($session->consumer_id);
-                $this->presenceService->setFree($session->provider_id);
-                
-                \App\Models\User::whereIn('id', [$session->consumer_id, $session->provider_id])
-                    ->update(['is_busy' => false, 'busy_session_id' => null]);
+                // Reset presence safely for both users (checks if other sessions like Live stream are active)
+                $this->presenceService->syncPresence((int) $session->consumer_id);
+                $this->presenceService->syncPresence((int) $session->provider_id);
                 
                 \App\Services\AstrologerService::flushCatalogCache();
 
@@ -720,9 +733,11 @@ class ChatService
                     'ended_at' => now(),
                 ]);
 
-                // Reset busy status for both consumer and provider
-                $this->presenceService->setFree($session->consumer_id);
-                $this->presenceService->setFree($session->provider_id);
+                // Reset busy status for both consumer and provider safely (checks if other sessions like Live stream are active)
+                $this->presenceService->syncPresence((int) $session->consumer_id);
+                $this->presenceService->syncPresence((int) $session->provider_id);
+
+                \App\Services\AstrologerService::flushCatalogCache();
 
                 // Close any orphaned PackageSubSession linked to this cancelled chat
                 \App\Models\PackageSubSession::where('chat_session_id', $sessionId)
@@ -760,9 +775,11 @@ class ChatService
                     'ended_at' => now(),
                 ]);
 
-                // Reset busy status for both consumer and provider
-                $this->presenceService->setFree($session->consumer_id);
-                $this->presenceService->setFree($session->provider_id);
+                // Reset busy status for both consumer and provider safely (checks if other sessions like Live stream are active)
+                $this->presenceService->syncPresence((int) $session->consumer_id);
+                $this->presenceService->syncPresence((int) $session->provider_id);
+
+                \App\Services\AstrologerService::flushCatalogCache();
 
                 // Close any orphaned PackageSubSession linked to this timed-out chat.
                 // This prevents the user from being locked out of starting new package sessions.

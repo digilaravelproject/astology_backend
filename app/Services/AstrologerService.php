@@ -10,6 +10,7 @@ use App\Models\AstrologerCommunity;
 use App\Models\AstrologerReview;
 use App\Models\CallSession;
 use App\Models\ChatSession;
+use App\Models\LiveSession;
 use App\Models\Message;
 use App\Models\Setting;
 use App\Models\User;
@@ -267,13 +268,20 @@ class AstrologerService
         $astrologerUserIds = $rawAstrologers->pluck('user_id')->toArray();
 
         $busyProviderIds = CacheHelper::remember('active_busy_provider_ids', 15, function () {
-            $activeChatProviders = ChatSession::whereIn('status', ['accepted', 'ongoing'])
+            $activeChatProviders = ChatSession::whereIn('status', ['initiated', 'waiting', 'accepted', 'ongoing'])
                 ->pluck('provider_id')
                 ->toArray();
-            $activeCallProviders = CallSession::whereIn('status', ['ringing', 'accepted', 'ongoing'])
+            $activeCallProviders = CallSession::whereIn('status', ['initiated', 'ringing', 'accepted', 'ongoing'])
                 ->pluck('provider_id')
                 ->toArray();
-            return array_values(array_unique(array_merge($activeChatProviders, $activeCallProviders)));
+            // Include astrologers who are currently in an ongoing live session
+            $activeLiveProviders = LiveSession::where('status', 'ongoing')
+                ->with('astrologer:id,user_id')
+                ->get()
+                ->pluck('astrologer.user_id')
+                ->filter()
+                ->toArray();
+            return array_values(array_unique(array_merge($activeChatProviders, $activeCallProviders, $activeLiveProviders)));
         }, -3, 3);
 
         $customPackages = AstrologerPackage::whereIn('astrologer_id', $astrologerUserIds)->get()->keyBy('astrologer_id');
@@ -472,12 +480,16 @@ class AstrologerService
         $astrologer->orders_formatted = "{$totalOrders}+ orders";
 
         $isChatBusy = ChatSession::where('provider_id', $astrologer->user_id)
-            ->whereIn('status', ['accepted', 'ongoing'])
+            ->whereIn('status', ['initiated', 'waiting', 'accepted', 'ongoing'])
             ->exists();
         $isCallBusy = CallSession::where('provider_id', $astrologer->user_id)
-            ->whereIn('status', ['ringing', 'accepted', 'ongoing'])
+            ->whereIn('status', ['initiated', 'ringing', 'accepted', 'ongoing'])
             ->exists();
-        $isBusy = $isChatBusy || $isCallBusy;
+        // Check if astrologer is currently live streaming
+        $isLiveBusy = LiveSession::where('astrologer_id', $astrologer->id)
+            ->where('status', 'ongoing')
+            ->exists();
+        $isBusy = $isChatBusy || $isCallBusy || $isLiveBusy;
         $astrologer->is_busy = $isBusy;
         if ($astrologer->user) {
             $astrologer->user->is_busy = $isBusy;

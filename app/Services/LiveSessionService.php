@@ -535,6 +535,17 @@ class LiveSessionService
         ]);
 
         $freshSession = $liveSession->fresh(['astrologer.user']);
+
+        // Mark astrologer as busy (live session started)
+        try {
+            $astrologerUserId = $freshSession->astrologer?->user_id;
+            if ($astrologerUserId) {
+                app(\App\Services\PresenceService::class)->setBusy($astrologerUserId, $liveSession->id, 'live');
+            }
+        } catch (\Throwable $e) {
+            Log::error('Failed to set astrologer busy on startSession', ['error' => $e->getMessage()]);
+        }
+
         try {
             $this->broadcastActiveSessionsUpdate('started', $freshSession);
         } catch (\Exception $e) {
@@ -637,6 +648,16 @@ class LiveSessionService
             Log::error('Failed to broadcast LiveSessionEnded', ['error' => $e->getMessage()]);
         }
 
+        // Sync astrologer presence now that live session ended (checks for other active sessions)
+        try {
+            $astrologerUserId = $liveSession->astrologer?->user_id;
+            if ($astrologerUserId) {
+                app(\App\Services\PresenceService::class)->syncPresence($astrologerUserId);
+            }
+        } catch (\Throwable $e) {
+            Log::error('Failed to sync astrologer presence on stopSession', ['error' => $e->getMessage()]);
+        }
+
         return $this->formatSession($freshSession);
     }
 
@@ -735,6 +756,15 @@ class LiveSessionService
             Log::error('Failed to broadcast ActiveLiveSessionsUpdated on startBroadcast', ['error' => $e->getMessage()]);
         }
 
+        // Mark astrologer busy when broadcast starts
+        try {
+            if ($astrologerUserId) {
+                app(\App\Services\PresenceService::class)->setBusy($astrologerUserId, $liveSession->id, 'live');
+            }
+        } catch (\Throwable $e) {
+            Log::error('Failed to set astrologer busy on startBroadcast', ['error' => $e->getMessage()]);
+        }
+
         if (!$liveSession->is_live_notified) {
             $cooldownKey = "astro_live_notif_cooldown_{$astrologerId}";
             if (Cache::has($cooldownKey)) {
@@ -805,6 +835,16 @@ class LiveSessionService
             ));
         } catch (\Exception $e) {
             Log::error('Failed to broadcast media status on broadcast stop', ['error' => $e->getMessage()]);
+        }
+
+        // Sync astrologer presence on broadcast stop
+        try {
+            $astrologerUserId = $liveSession->astrologer?->user_id;
+            if ($astrologerUserId) {
+                app(\App\Services\PresenceService::class)->syncPresence($astrologerUserId);
+            }
+        } catch (\Throwable $e) {
+            Log::error('Failed to sync astrologer presence on stopBroadcast', ['error' => $e->getMessage()]);
         }
     }
 

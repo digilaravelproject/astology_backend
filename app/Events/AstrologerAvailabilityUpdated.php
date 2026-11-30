@@ -5,6 +5,7 @@ namespace App\Events;
 use App\Models\Astrologer;
 use App\Models\CallSession;
 use App\Models\ChatSession;
+use App\Models\LiveSession;
 use App\Models\User;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
@@ -69,24 +70,31 @@ class AstrologerAvailabilityUpdated implements ShouldBroadcastNow
             $this->isVideoCallEnabled = (bool) $isVideoCallEnabled;
         }
 
-        // Determine if there is an ongoing chat/call session if not explicitly busy
+        // Determine if there is an ongoing live/chat/call session if not explicitly busy
         if (!$isBusy) {
+            $hasOngoingLive = false;
+            if ($this->astrologerId) {
+                $hasOngoingLive = LiveSession::where('astrologer_id', $this->astrologerId)
+                    ->where('status', 'ongoing')
+                    ->exists();
+            }
+
             $hasOngoingChat = ChatSession::where(function ($q) use ($userId) {
                     $q->where('consumer_id', $userId)->orWhere('provider_id', $userId);
                 })
-                ->whereIn('status', ['accepted', 'ongoing'])
+                ->whereIn('status', ['initiated', 'waiting', 'accepted', 'ongoing'])
                 ->exists();
 
             $hasOngoingCall = CallSession::where(function ($q) use ($userId) {
                     $q->where('consumer_id', $userId)->orWhere('provider_id', $userId);
                 })
-                ->whereIn('status', ['ringing', 'accepted', 'ongoing'])
+                ->whereIn('status', ['initiated', 'ringing', 'accepted', 'ongoing'])
                 ->exists();
 
-            if ($hasOngoingChat || $hasOngoingCall) {
+            if ($hasOngoingLive || $hasOngoingChat || $hasOngoingCall) {
                 $isBusy = true;
                 if (!$this->busySessionType) {
-                    $this->busySessionType = $hasOngoingChat ? 'chat' : 'call';
+                    $this->busySessionType = $hasOngoingLive ? 'live' : ($hasOngoingCall ? 'call' : 'chat');
                 }
             }
         }

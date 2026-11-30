@@ -101,15 +101,29 @@ class CallService
 
                 // Dynamic busy status check
                 $isChatBusy = \App\Models\ChatSession::where('provider_id', $providerId)
-                    ->whereIn('status', ['accepted', 'ongoing'])
+                    ->whereIn('status', ['initiated', 'waiting', 'accepted', 'ongoing'])
                     ->exists();
                 $isCallBusy = \App\Models\CallSession::where('provider_id', $providerId)
-                    ->whereIn('status', ['ringing', 'accepted', 'ongoing'])
+                    ->whereIn('status', ['initiated', 'ringing', 'accepted', 'ongoing'])
                     ->exists();
+
+                // Check if astrologer is currently live streaming
+                $isAstrologerLive = false;
+                $astro = \App\Models\Astrologer::where('user_id', $providerId)->first();
+                if ($astro) {
+                    $isAstrologerLive = \App\Models\LiveSession::where('astrologer_id', $astro->id)
+                        ->where('status', 'ongoing')
+                        ->exists();
+                }
 
                 // If this is a live session call and astrologer is already on a call, reject with clear message
                 if ($liveSessionId && $isCallBusy) {
                     throw new Exception("Astrologer is currently on a call with another viewer. Please wait until the call finishes.");
+                }
+
+                // If this is an outside normal call but astrologer is live streaming, reject with clear message
+                if (!$liveSessionId && $isAstrologerLive) {
+                    throw new Exception("Astrologer is currently live streaming. Please join the live stream to connect.");
                 }
                 // Cross-channel waiting queue check: considers BOTH chat and call waiting rows
                 $hasWaitingQueue = \App\Models\CallSession::where('provider_id', $providerId)
@@ -322,9 +336,25 @@ class CallService
                     'ended_at' => now(),
                 ]);
 
-                // Reset presence status for both users
-                $this->presenceService->setFree($session->consumer_id);
-                $this->presenceService->setFree($session->provider_id);
+                // Reset presence status for both users (checks if other sessions like Live stream are active)
+                $this->presenceService->syncPresence((int) $session->consumer_id);
+                $this->presenceService->syncPresence((int) $session->provider_id);
+
+                // If this is a live session call, notify viewers in the room that on-air call is free
+                if ($session->live_session_id || $session->isLive()) {
+                    try {
+                        broadcast(new \App\Events\LiveSessionCallStatusUpdated((int) $session->live_session_id, [
+                            'live_session_id' => (int) $session->live_session_id,
+                            'is_on_call'      => false,
+                            'call_session_id' => null,
+                            'user'            => null,
+                        ]));
+                    } catch (\Throwable $e) {
+                        Log::warning("Failed to broadcast LiveSessionCallStatusUpdated on rejectCall: " . $e->getMessage());
+                    }
+                }
+
+                \App\Services\AstrologerService::flushCatalogCache();
 
                 // Close any orphaned PackageSubSession linked to this rejected call.
                 \App\Models\PackageSubSession::where('call_session_id', $sessionId)
@@ -526,18 +556,11 @@ class CallService
                         'ended_at' => $endTime,
                     ]);
 
-                // Reset presence status for both users
-                $this->presenceService->setFree($session->consumer_id);
-                $this->presenceService->setFree($session->provider_id);
-                
-                \App\Models\User::whereIn('id', [$session->consumer_id, $session->provider_id])
-                    ->update(['is_busy' => false, 'busy_session_id' => null]);
-                
-                \App\Services\AstrologerService::flushCatalogCache();
+                // Reset presence status for both users (checks if other sessions like Live stream are active)
+                $this->presenceService->syncPresence((int) $session->consumer_id);
+                $this->presenceService->syncPresence((int) $session->provider_id);
 
-                $session->refresh();
-
-                // If this is a live session call, notify all viewers in the room that the astrologer is free
+                // If this is a live session call, notify viewers in the room that on-air call is free
                 if ($session->live_session_id || $session->isLive()) {
                     try {
                         broadcast(new \App\Events\LiveSessionCallStatusUpdated((int) $session->live_session_id, [
@@ -548,12 +571,13 @@ class CallService
                             'started_at'      => null,
                         ]));
                     } catch (\Throwable $e) {
-                        Log::error('Failed to broadcast LiveSessionCallStatusUpdated on endCall', [
-                            'live_session_id' => $session->live_session_id,
-                            'error'           => $e->getMessage(),
-                        ]);
+                        Log::warning("Failed to broadcast LiveSessionCallStatusUpdated on endCall: " . $e->getMessage());
                     }
                 }
+
+                \App\Services\AstrologerService::flushCatalogCache();
+
+                $session->refresh();
 
                 return $session;
 
@@ -593,9 +617,25 @@ class CallService
                     'ended_at' => now(),
                 ]);
 
-                // Free both parties' presence so they can start new sessions
-                $this->presenceService->setFree($session->consumer_id);
-                $this->presenceService->setFree($session->provider_id);
+                // Free presence safely (checks if other sessions like Live stream are active)
+                $this->presenceService->syncPresence((int) $session->consumer_id);
+                $this->presenceService->syncPresence((int) $session->provider_id);
+
+                // If this is a live session call, notify viewers in the room that on-air call is free
+                if ($session->live_session_id || $session->isLive()) {
+                    try {
+                        broadcast(new \App\Events\LiveSessionCallStatusUpdated((int) $session->live_session_id, [
+                            'live_session_id' => (int) $session->live_session_id,
+                            'is_on_call'      => false,
+                            'call_session_id' => null,
+                            'user'            => null,
+                        ]));
+                    } catch (\Throwable $e) {
+                        Log::warning("Failed to broadcast LiveSessionCallStatusUpdated on missedCall: " . $e->getMessage());
+                    }
+                }
+
+                \App\Services\AstrologerService::flushCatalogCache();
 
                 $session->refresh();
                 return $session;
@@ -640,9 +680,25 @@ class CallService
                     'ended_at' => now(),
                 ]);
 
-                // Reset presence for both parties
-                $this->presenceService->setFree($session->consumer_id);
-                $this->presenceService->setFree($session->provider_id);
+                // Reset presence for both parties safely (checks if other sessions like Live stream are active)
+                $this->presenceService->syncPresence((int) $session->consumer_id);
+                $this->presenceService->syncPresence((int) $session->provider_id);
+
+                // If this is a live session call, notify viewers in the room that on-air call is free
+                if ($session->live_session_id || $session->isLive()) {
+                    try {
+                        broadcast(new \App\Events\LiveSessionCallStatusUpdated((int) $session->live_session_id, [
+                            'live_session_id' => (int) $session->live_session_id,
+                            'is_on_call'      => false,
+                            'call_session_id' => null,
+                            'user'            => null,
+                        ]));
+                    } catch (\Throwable $e) {
+                        Log::warning("Failed to broadcast LiveSessionCallStatusUpdated on cancelCall: " . $e->getMessage());
+                    }
+                }
+
+                \App\Services\AstrologerService::flushCatalogCache();
 
                 // Close any orphaned PackageSubSession linked to this cancelled call
                 \App\Models\PackageSubSession::where('call_session_id', $sessionId)
@@ -667,9 +723,15 @@ class CallService
         $now = now();
         $cleaned = 0;
 
-        // 1. Ringing / waiting calls older than 90 seconds
-        $staleRinging = \App\Models\CallSession::whereIn('status', ['initiated', 'ringing', 'waiting'])
-            ->where('created_at', '<', $now->copy()->subSeconds(90))
+        // 1. Ringing / waiting / initiated calls older than 45 seconds (initiated) or 90 seconds (waiting/ringing)
+        $staleRinging = \App\Models\CallSession::where(function ($q) use ($now) {
+                $q->where('status', 'initiated')
+                  ->where('created_at', '<', $now->copy()->subSeconds(45));
+            })
+            ->orWhere(function ($q) use ($now) {
+                $q->whereIn('status', ['ringing', 'waiting'])
+                  ->where('created_at', '<', $now->copy()->subSeconds(90));
+            })
             ->get();
 
         foreach ($staleRinging as $session) {
@@ -679,8 +741,21 @@ class CallService
                     'ended_at' => $now,
                 ]);
 
-                $this->presenceService->setFree($session->consumer_id);
-                $this->presenceService->setFree($session->provider_id);
+                $this->presenceService->syncPresence((int) $session->consumer_id);
+                $this->presenceService->syncPresence((int) $session->provider_id);
+
+                if ($session->live_session_id || $session->isLive()) {
+                    try {
+                        broadcast(new \App\Events\LiveSessionCallStatusUpdated((int) $session->live_session_id, [
+                            'live_session_id' => (int) $session->live_session_id,
+                            'is_on_call'      => false,
+                            'call_session_id' => null,
+                            'user'            => null,
+                        ]));
+                    } catch (\Throwable $e) {}
+                }
+
+                \App\Services\AstrologerService::flushCatalogCache();
 
                 \App\Models\PackageSubSession::where('call_session_id', $session->id)
                     ->whereNull('ended_at')

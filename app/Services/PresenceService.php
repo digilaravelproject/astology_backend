@@ -27,24 +27,35 @@ class PresenceService
                 return false;
             }
 
+            // Check active Live session (ongoing)
+            $astro = \App\Models\Astrologer::where('user_id', $userId)->first();
+            $activeLive = null;
+            if ($astro) {
+                $activeLive = \App\Models\LiveSession::where('astrologer_id', $astro->id)
+                    ->where('status', 'ongoing')
+                    ->first();
+            }
+
             // Check if user is currently engaged in an active chat or call session
             $activeChat = \App\Models\ChatSession::where(function ($query) use ($userId) {
                     $query->where('consumer_id', $userId)
                           ->orWhere('provider_id', $userId);
                 })
-                ->whereIn('status', ['accepted', 'ongoing'])
+                ->whereIn('status', ['initiated', 'waiting', 'accepted', 'ongoing'])
+                ->latest('id')
                 ->first();
 
             $activeCall = \App\Models\CallSession::where(function ($query) use ($userId) {
                     $query->where('consumer_id', $userId)
                           ->orWhere('provider_id', $userId);
                 })
-                ->whereIn('status', ['ringing', 'accepted', 'ongoing'])
+                ->whereIn('status', ['initiated', 'ringing', 'accepted', 'ongoing'])
+                ->latest('id')
                 ->first();
 
-            $isBusy = ($activeChat || $activeCall) ? true : false;
-            $sessionId = $activeChat ? $activeChat->id : ($activeCall ? $activeCall->id : null);
-            $sessionType = $activeChat ? 'chat' : ($activeCall ? 'call' : null);
+            $isBusy = ($activeLive || $activeChat || $activeCall) ? true : false;
+            $sessionId = $activeLive ? $activeLive->id : ($activeCall ? $activeCall->id : ($activeChat ? $activeChat->id : null));
+            $sessionType = $activeLive ? 'live' : ($activeCall ? 'call' : ($activeChat ? 'chat' : null));
 
             $wasOnline = (bool) $user->is_online;
             $wasBusy = (bool) $user->is_busy;
@@ -102,23 +113,68 @@ class PresenceService
     }
 
     /**
-     * Mark an astrologer free after session completion.
+     * Synchronize and verify actual presence and busy state across all session types.
+     * Prevents blind/premature free state if user/astrologer is still engaged in Live, Call, or Chat.
      */
-    public function setFree($userId)
+    public function syncPresence(int $userId): bool
     {
         try {
             $astro = \App\Models\Astrologer::where('user_id', $userId)->first();
             $isOnline = $astro ? (bool) ($astro->is_online || $astro->is_chat_enabled || $astro->is_call_enabled || $astro->is_video_call_enabled) : true;
 
-            $result = $this->userRepo->updatePresence($userId, $isOnline, false, null);
-            $this->broadcastAstrologerAvailability($userId, $isOnline, false, null);
-            return $result;
+            // 1. Check active Live session (ongoing)
+            $activeLive = null;
+            if ($astro) {
+                $activeLive = \App\Models\LiveSession::where('astrologer_id', $astro->id)
+                    ->where('status', 'ongoing')
+                    ->first();
+            }
+
+            // 2. Check active Call session (initiated, ringing, accepted, ongoing)
+            $activeCall = \App\Models\CallSession::where(function ($query) use ($userId) {
+                    $query->where('consumer_id', $userId)
+                          ->orWhere('provider_id', $userId);
+                })
+                ->whereIn('status', ['initiated', 'ringing', 'accepted', 'ongoing'])
+                ->latest('id')
+                ->first();
+
+            // 3. Check active Chat session (initiated, waiting, accepted, ongoing)
+            $activeChat = \App\Models\ChatSession::where(function ($query) use ($userId) {
+                    $query->where('consumer_id', $userId)
+                          ->orWhere('provider_id', $userId);
+                })
+                ->whereIn('status', ['initiated', 'waiting', 'accepted', 'ongoing'])
+                ->latest('id')
+                ->first();
+
+            // Priority: Live > Call > Chat
+            $isBusy = ($activeLive || $activeCall || $activeChat) ? true : false;
+            $sessionId = $activeLive ? $activeLive->id : ($activeCall ? $activeCall->id : ($activeChat ? $activeChat->id : null));
+            $sessionType = $activeLive ? 'live' : ($activeCall ? 'call' : ($activeChat ? 'chat' : null));
+
+            $result = $this->userRepo->updatePresence($userId, $isOnline, $isBusy, $sessionId);
+            $this->broadcastAstrologerAvailability($userId, $isOnline, $isBusy, $sessionId, $sessionType);
+
+            // Invalidate astrologers catalog cache
+            \App\Services\AstrologerService::flushCatalogCache();
+
+            return (bool) $result;
         } catch (Throwable $e) {
-            Log::error("PresenceService::setFree failed for user #{$userId}: " . $e->getMessage(), [
+            Log::error("PresenceService::syncPresence failed for user #{$userId}: " . $e->getMessage(), [
                 'exception' => $e->getTraceAsString(),
             ]);
             return false;
         }
+    }
+
+    /**
+     * Mark an astrologer free after session completion, with smart validation.
+     * Validates that no other session (Live, Call, Chat) is active before releasing busy flag.
+     */
+    public function setFree($userId)
+    {
+        return $this->syncPresence((int) $userId);
     }
 
     /**
