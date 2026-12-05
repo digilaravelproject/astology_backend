@@ -43,6 +43,9 @@
             <button @click="tab = 'chat_assistance'" :class="tab === 'chat_assistance' ? 'bg-primary/10 text-primary border-primary' : 'text-text-secondary hover:bg-light border-transparent'" class="w-full flex items-center gap-3 px-5 py-3.5 rounded-xl text-sm font-semibold transition-all border-l-4">
                 <i class="fas fa-comments w-5 text-center"></i> Chat Assistance
             </button>
+            <button @click="tab = 'smtp'" :class="tab === 'smtp' ? 'bg-primary/10 text-primary border-primary' : 'text-text-secondary hover:bg-light border-transparent'" class="w-full flex items-center gap-3 px-5 py-3.5 rounded-xl text-sm font-semibold transition-all border-l-4">
+                <i class="fas fa-envelope w-5 text-center"></i> SMTP / Email
+            </button>
             <button @click="tab = 'admin'" :class="tab === 'admin' ? 'bg-primary/10 text-primary border-primary' : 'text-text-secondary hover:bg-light border-transparent'" class="w-full flex items-center gap-3 px-5 py-3.5 rounded-xl text-sm font-semibold transition-all border-l-4">
                 <i class="fas fa-users-cog w-5 text-center"></i> Team & Admins (RBAC)
             </button>
@@ -439,6 +442,47 @@
                                     <input type="text" name="company_state_code" placeholder="Code (07)" value="{{ $settings['company_state_code'] }}" class="w-full border border-gray-300 px-3 py-2.5 rounded-xl text-sm text-center">
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SMTP / Email Settings -->
+                <div x-show="tab === 'smtp'" class="space-y-6">
+                    <h3 class="text-lg font-bold text-text-primary border-b pb-3">SMTP / Email Settings</h3>
+                    <p class="text-xs text-text-secondary">Configure default SMTP credentials used for sending Contact Us and system emails. Leave password unchanged to keep the existing one.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">SMTP Host</label>
+                            <input type="text" name="smtp_host" value="{{ $settings['smtp_host'] ?? '' }}" placeholder="smtp.gmail.com" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">SMTP Port</label>
+                            <input type="number" name="smtp_port" value="{{ $settings['smtp_port'] ?? '587' }}" placeholder="587" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">SMTP Username</label>
+                            <input type="text" name="smtp_username" value="{{ $settings['smtp_username'] ?? '' }}" placeholder="your-email@domain.com" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">SMTP Password</label>
+                            <input type="password" name="smtp_password" value="{{ $settings['smtp_password'] ?? '' }}" placeholder="Enter SMTP password" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Encryption</label>
+                            <select name="smtp_encryption" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm bg-white">
+                                <option value="tls" {{ ($settings['smtp_encryption'] ?? 'tls') === 'tls' ? 'selected' : '' }}>TLS</option>
+                                <option value="ssl" {{ ($settings['smtp_encryption'] ?? '') === 'ssl' ? 'selected' : '' }}>SSL</option>
+                                <option value="none" {{ ($settings['smtp_encryption'] ?? '') === 'none' ? 'selected' : '' }}>None</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">From Email Address (Admin)</label>
+                            <input type="email" name="smtp_from_address" value="{{ $settings['smtp_from_address'] ?? '' }}" placeholder="no-reply@suryapathkundli.com" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">From Name</label>
+                            <input type="text" name="smtp_from_name" value="{{ $settings['smtp_from_name'] ?? '' }}" placeholder="Suryapath Kundli" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm">
                         </div>
                     </div>
                 </div>

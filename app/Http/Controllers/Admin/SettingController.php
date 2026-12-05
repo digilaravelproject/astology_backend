@@ -79,6 +79,15 @@ class SettingController extends Controller
             // Chat Assistance
             'chat_assistance_enabled' => Setting::get('chat_assistance_enabled', true, 'boolean'),
             'chat_assistance_daily_limit' => Setting::get('chat_assistance_daily_limit', 5),
+
+            // SMTP / Email Settings
+            'smtp_host' => Setting::get('smtp_host', env('MAIL_HOST', '')),
+            'smtp_port' => Setting::get('smtp_port', env('MAIL_PORT', '587')),
+            'smtp_username' => Setting::get('smtp_username', env('MAIL_USERNAME', '')),
+            'smtp_password' => Setting::get('smtp_password') ? '••••••••••••••••' : '',
+            'smtp_encryption' => Setting::get('smtp_encryption', env('MAIL_SCHEME', 'tls')),
+            'smtp_from_address' => Setting::get('smtp_from_address', env('MAIL_FROM_ADDRESS', '')),
+            'smtp_from_name' => Setting::get('smtp_from_name', env('MAIL_FROM_NAME', config('app.name'))),
         ];
 
         // Fetch real admins for Team / RBAC management
@@ -153,6 +162,15 @@ class SettingController extends Controller
             // Chat Assistance
             'chat_assistance_enabled' => 'nullable|boolean',
             'chat_assistance_daily_limit' => 'nullable|integer|min:0',
+
+            // SMTP / Email
+            'smtp_host' => 'nullable|string|max:255',
+            'smtp_port' => 'nullable|integer|min:1|max:65535',
+            'smtp_username' => 'nullable|string|max:255',
+            'smtp_password' => 'nullable|string|max:255',
+            'smtp_encryption' => 'nullable|in:tls,ssl,none',
+            'smtp_from_address' => 'nullable|email|max:255',
+            'smtp_from_name' => 'nullable|string|max:255',
         ]);
 
         // Save text settings
@@ -201,6 +219,13 @@ class SettingController extends Controller
             'rate_limit_api' => 'rate_limit',
             'chat_assistance_enabled' => 'chat_assistance',
             'chat_assistance_daily_limit' => 'chat_assistance',
+            'smtp_host' => 'smtp',
+            'smtp_port' => 'smtp',
+            'smtp_username' => 'smtp',
+            'smtp_password' => 'smtp',
+            'smtp_encryption' => 'smtp',
+            'smtp_from_address' => 'smtp',
+            'smtp_from_name' => 'smtp',
         ];
 
         foreach ($keys as $key => $group) {
@@ -208,7 +233,7 @@ class SettingController extends Controller
                 $value = $request->input($key);
                 
                 // Secure secrets by masking and encrypting
-                if (str_ends_with($key, '_secret')) {
+                if (str_ends_with($key, '_secret') || $key === 'smtp_password') {
                     if (empty($value) || $value === '••••••••••••••••') {
                         continue;
                     }
