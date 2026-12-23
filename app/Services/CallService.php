@@ -34,11 +34,46 @@ class CallService
     }
 
     /**
+     * Phase 5B: Server-side gate deciding whether a 1-to-1 call may use LiveKit SFU.
+     */
+    public function shouldUseLiveKitForCall(int $consumerId, int $providerId, bool $clientSupportsLiveKit): bool
+    {
+        if (!$clientSupportsLiveKit || !config('livekit.one_to_one_enabled', false)) {
+            return false;
+        }
+        $pilotIds = config('livekit.one_to_one_pilot_user_ids', []);
+        if (!empty($pilotIds)) {
+            return in_array($consumerId, $pilotIds, true) || in_array($providerId, $pilotIds, true);
+        }
+        return true;
+    }
+
+    /**
+     * Best-effort cleanup of a LiveKit 1-to-1 call room after DB transaction commits.
+     */
+    public function scheduleLiveKitRoomCleanup(?string $roomName): void
+    {
+        if (!$roomName) {
+            return;
+        }
+        DB::afterCommit(function () use ($roomName) {
+            try {
+                app(LiveKitService::class)->deleteRoom($roomName);
+            } catch (\Throwable $e) {
+                Log::warning('LiveKit 1-to-1 room cleanup failed', [
+                    'room' => $roomName,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        });
+    }
+
+    /**
      * Initiate a call session with rate validation and balance check.
      */
-    public function initiateCall($consumerId, $providerId, bool $isPackageCall = false, ?int $liveSessionId = null, ?int $subSessionId = null, ?int $packagePurchaseId = null)
+    public function initiateCall($consumerId, $providerId, bool $isPackageCall = false, ?int $liveSessionId = null, ?int $subSessionId = null, ?int $packagePurchaseId = null, ?string $consumerSdp = null)
     {
-        return DB::transaction(function () use ($consumerId, $providerId, $isPackageCall, $liveSessionId, $subSessionId, $packagePurchaseId) {
+        return DB::transaction(function () use ($consumerId, $providerId, $isPackageCall, $liveSessionId, $subSessionId, $packagePurchaseId, $consumerSdp) {
             try {
                 if ($this->blockService->isBlockedBidirectional((int) $consumerId, (int) $providerId)) {
                     throw new Exception("You cannot initiate a call with this user because of block status.");
@@ -180,7 +215,7 @@ class CallService
                 $effectiveRate = $hasActivePackage ? 0.00 : $rate;
                 $sessionType = $liveSessionId ? 'live' : ($hasActivePackage ? 'prepaid' : 'normal');
 
-                $session = $this->callRepo->create([
+                $createData = [
                     'consumer_id'     => $consumerId,
                     'provider_id'     => $providerId,
                     'session_type'    => $sessionType,
@@ -188,7 +223,11 @@ class CallService
                     'call_type'       => 'audio',
                     'status'          => $status,
                     'rate_per_minute' => $effectiveRate,
-                ]);
+                ];
+                if ($consumerSdp !== null && $consumerSdp !== '') {
+                    $createData['consumer_sdp'] = $consumerSdp;
+                }
+                $session = $this->callRepo->create($createData);
 
                 // Auto-link or create PackageSubSession for prepaid package call
                 if ($hasActivePackage) {
@@ -212,8 +251,11 @@ class CallService
                 }
 
                 if ($status === 'initiated') {
-                    // Dispatch timeout cleanup (60 seconds ringing timeout)
-                    \App\Jobs\CleanupMissedSessionJob::dispatch($session->id, 'call')->delay(now()->addSeconds(60));
+                    // Unified 45s ringing timeout on dedicated 'calls' queue after DB commit
+                    \App\Jobs\CleanupMissedSessionJob::dispatch($session->id, 'call')
+                        ->delay(now()->addSeconds(45))
+                        ->onQueue('calls')
+                        ->afterCommit();
                 }
 
                 return $session;
@@ -228,15 +270,16 @@ class CallService
     /**
      * Accept an initiated call and mark participants as busy.
      */
-    public function acceptCall($sessionId, $providerId)
+    public function acceptCall($sessionId, $providerId, ?string $providerSdp = null)
     {
-        return DB::transaction(function () use ($sessionId, $providerId) {
+        return DB::transaction(function () use ($sessionId, $providerId, $providerSdp) {
             try {
                 // Lock the session row FIRST (prevents deadlock with missedCall/endCall/rejectCall)
                 $session = \App\Models\CallSession::where('id', $sessionId)->lockForUpdate()->first();
 
                 // Idempotent: If already accepted by this provider and currently ongoing, return gracefully
                 if ($session && $session->provider_id == $providerId && in_array($session->status, ['accepted', 'ongoing'])) {
+                    $session->setAttribute('_just_accepted', false);
                     return $session;
                 }
 
@@ -271,12 +314,15 @@ class CallService
                     throw new Exception("You are already in an active session.");
                 }
                 
-                // Atomically update participants
+                // Atomically update participants (and persist answer SDP inside the lock)
                 $updateData = [
                     'status' => 'ongoing',
                     'started_at' => now(),
                     'last_billed_at' => now()
                 ];
+                if ($providerSdp !== null && $providerSdp !== '') {
+                    $updateData['provider_sdp'] = $providerSdp;
+                }
                 if ($isPrepaid) {
                     $updateData['rate_per_minute'] = 0.00;
                     $updateData['session_type'] = 'prepaid';
@@ -297,6 +343,7 @@ class CallService
                 }
                 
                 $session->refresh();
+                $session->setAttribute('_just_accepted', true);
                 return $session;
 
             } catch (Exception $e) {
@@ -362,6 +409,7 @@ class CallService
                     ->update(['ended_at' => now()]);
 
                 $session->refresh();
+                $this->scheduleLiveKitRoomCleanup($session->livekit_room ?? null);
                 return $session;
 
             } catch (Exception $e) {
@@ -578,6 +626,7 @@ class CallService
                 \App\Services\AstrologerService::flushCatalogCache();
 
                 $session->refresh();
+                $this->scheduleLiveKitRoomCleanup($session->livekit_room ?? null);
 
                 return $session;
 
@@ -638,6 +687,7 @@ class CallService
                 \App\Services\AstrologerService::flushCatalogCache();
 
                 $session->refresh();
+                $this->scheduleLiveKitRoomCleanup($session->livekit_room ?? null);
                 return $session;
 
             } catch (Exception $e) {
@@ -667,16 +717,17 @@ class CallService
                     throw new Exception('You are not authorized to cancel this call.');
                 }
 
-                if (!in_array($session->status, ['initiated', 'ringing'])) {
+                if (!in_array($session->status, ['initiated', 'ringing', 'waiting'])) {
                     // Gracefully return if session was already cancelled/missed/ended (handles timeout & manual cancel concurrency)
                     if (in_array($session->status, ['missed', 'rejected', 'completed', 'cancelled'])) {
+                        $session->setAttribute('_just_cancelled', false);
                         return $session;
                     }
-                    throw new Exception('Only ringing calls can be cancelled.');
+                    throw new Exception('Only ringing or waiting calls can be cancelled.');
                 }
 
                 $this->callRepo->update($sessionId, [
-                    'status'   => 'missed',
+                    'status'   => 'cancelled',
                     'ended_at' => now(),
                 ]);
 
@@ -706,6 +757,8 @@ class CallService
                     ->update(['ended_at' => now(), 'session_state' => 'terminated']);
 
                 $session->refresh();
+                $session->setAttribute('_just_cancelled', true);
+                $this->scheduleLiveKitRoomCleanup($session->livekit_room ?? null);
                 return $session;
 
             } catch (Exception $e) {
@@ -723,31 +776,58 @@ class CallService
         $now = now();
         $cleaned = 0;
 
-        // 1. Ringing / waiting / initiated calls older than 45 seconds (initiated) or 90 seconds (waiting/ringing)
-        $staleRinging = \App\Models\CallSession::where(function ($q) use ($now) {
-                $q->where('status', 'initiated')
+        // 1. Unified timeout: 45 seconds for initiated/ringing, 90 seconds for waiting queue
+        $staleRingingIds = \App\Models\CallSession::where(function ($q) use ($now) {
+                $q->whereIn('status', ['initiated', 'ringing'])
                   ->where('created_at', '<', $now->copy()->subSeconds(45));
             })
             ->orWhere(function ($q) use ($now) {
-                $q->whereIn('status', ['ringing', 'waiting'])
+                $q->where('status', 'waiting')
                   ->where('created_at', '<', $now->copy()->subSeconds(90));
             })
-            ->get();
+            ->pluck('id');
 
-        foreach ($staleRinging as $session) {
+        foreach ($staleRingingIds as $sessionId) {
             try {
-                $session->update([
-                    'status'   => 'missed',
-                    'ended_at' => $now,
-                ]);
+                $timedOutSession = DB::transaction(function () use ($sessionId, $now) {
+                    $session = \App\Models\CallSession::where('id', $sessionId)
+                        ->lockForUpdate()
+                        ->first();
 
-                $this->presenceService->syncPresence((int) $session->consumer_id);
-                $this->presenceService->syncPresence((int) $session->provider_id);
+                    if (!$session || !in_array($session->status, ['initiated', 'ringing', 'waiting'], true)) {
+                        return null;
+                    }
 
-                if ($session->live_session_id || $session->isLive()) {
+                    $cutoff = ($session->status === 'waiting')
+                        ? $now->copy()->subSeconds(90)
+                        : $now->copy()->subSeconds(45);
+                    if ($session->created_at && $session->created_at->greaterThanOrEqualTo($cutoff)) {
+                        return null;
+                    }
+
+                    $session->update([
+                        'status'   => 'missed',
+                        'ended_at' => $now,
+                    ]);
+
+                    \App\Models\PackageSubSession::where('call_session_id', $session->id)
+                        ->whereNull('ended_at')
+                        ->update(['ended_at' => $now, 'session_state' => 'terminated']);
+
+                    $this->presenceService->syncPresence((int) $session->consumer_id);
+                    $this->presenceService->syncPresence((int) $session->provider_id);
+
+                    return $session->fresh();
+                }, 3);
+
+                if (!$timedOutSession) {
+                    continue;
+                }
+
+                if ($timedOutSession->live_session_id || $timedOutSession->isLive()) {
                     try {
-                        broadcast(new \App\Events\LiveSessionCallStatusUpdated((int) $session->live_session_id, [
-                            'live_session_id' => (int) $session->live_session_id,
+                        broadcast(new \App\Events\LiveSessionCallStatusUpdated((int) $timedOutSession->live_session_id, [
+                            'live_session_id' => (int) $timedOutSession->live_session_id,
                             'is_on_call'      => false,
                             'call_session_id' => null,
                             'user'            => null,
@@ -757,19 +837,32 @@ class CallService
 
                 \App\Services\AstrologerService::flushCatalogCache();
 
-                \App\Models\PackageSubSession::where('call_session_id', $session->id)
-                    ->whereNull('ended_at')
-                    ->update(['ended_at' => $now, 'session_state' => 'terminated']);
+                broadcast(new \App\Events\CallDismissed($timedOutSession, null, 'timeout'));
 
-                broadcast(new \App\Events\CallDismissed($session, null, 'timeout'));
+                // Send synchronous DISMISS_CALL FCM push so background/killed CallKit clears immediately
+                try {
+                    $dismissPayload = \App\Services\Notification\PushNotificationPayload::forCallDismissed(
+                        sessionId: (int) $timedOutSession->id,
+                        userId: 0,
+                        reason: 'timeout'
+                    );
+                    \App\Services\NotificationService::sendToUser((int) $timedOutSession->provider_id, $dismissPayload, saveInApp: false, sync: true);
+                } catch (\Throwable $e) {
+                    Log::warning("Failed to send DISMISS_CALL push on timeout for session {$timedOutSession->id}: {$e->getMessage()}");
+                }
+
                 $cleaned++;
             } catch (\Exception $e) {
-                Log::error("Error cleaning up stale ringing session {$session->id}: {$e->getMessage()}");
+                Log::error("Error cleaning up stale ringing session {$sessionId}: {$e->getMessage()}");
             }
         }
 
-        // 2. Ongoing calls where updated_at is older than 3 hours (zombie protection)
+        // 2. Ongoing normal calls where updated_at is older than 3 hours (zombie protection; skip prepaid)
         $staleOngoing = \App\Models\CallSession::where('status', 'ongoing')
+            ->where(function ($q) {
+                $q->whereNull('session_type')
+                  ->orWhere('session_type', '!=', 'prepaid');
+            })
             ->where('updated_at', '<', $now->copy()->subHours(3))
             ->get();
 

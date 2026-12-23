@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -25,7 +27,7 @@ class LiveKitService
         return $this->wsUrl;
     }
 
-    public function createRoom(string $roomName): array
+    public function createRoom(string $roomName, int $emptyTimeout = 300, int $maxParticipants = 0): array
     {
         try {
             $token = $this->generateApiToken();
@@ -34,8 +36,8 @@ class LiveKitService
                 ->withHeaders(['Content-Type' => 'application/json'])
                 ->post("{$this->serverUrl}/twirp/livekit.RoomService/CreateRoom", [
                     'name' => $roomName,
-                    'empty_timeout' => 300,
-                    'max_participants' => 0,
+                    'empty_timeout' => $emptyTimeout,
+                    'max_participants' => $maxParticipants,
                 ]);
 
             if ($response->successful()) {
@@ -58,6 +60,38 @@ class LiveKitService
         } catch (\Exception $e) {
             Log::error('LiveKit createRoom exception', ['error' => $e->getMessage()]);
             throw new \RuntimeException('LiveKit service unavailable: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Returns the current participant count in a LiveKit room, or null if LiveKit cannot be reached.
+     */
+    public function getParticipantCount(string $roomName): ?int
+    {
+        try {
+            $token = $this->generateApiToken();
+            $response = Http::withToken($token, 'Bearer')
+                ->timeout(4)
+                ->withHeaders(['Content-Type' => 'application/json'])
+                ->post("{$this->serverUrl}/twirp/livekit.RoomService/ListParticipants", [
+                    'room' => $roomName,
+                ]);
+
+            if ($response->status() === 404) {
+                return 0;
+            }
+            if (!$response->successful()) {
+                return null;
+            }
+
+            $participants = $response->json('participants');
+            return is_array($participants) ? count($participants) : 0;
+        } catch (\Throwable $e) {
+            Log::warning('LiveKit getParticipantCount failed', [
+                'room' => $roomName,
+                'error' => $e->getMessage(),
+            ]);
+            return null;
         }
     }
 
@@ -88,6 +122,42 @@ class LiveKitService
             ]);
         } catch (\Exception $e) {
             Log::error('LiveKit deleteRoom exception', ['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Verifies a LiveKit webhook Authorization JWT (HS256) and SHA-256 body hash.
+     * Returns decoded event array on success, null if invalid.
+     */
+    public function verifyWebhook(string $rawBody, string $authHeader): ?array
+    {
+        if (empty($this->apiSecret) || empty($authHeader)) {
+            return null;
+        }
+
+        $jwt = preg_replace('/^Bearer\s+/i', '', trim($authHeader));
+        if (empty($jwt)) {
+            return null;
+        }
+
+        try {
+            $claims = JWT::decode($jwt, new Key($this->apiSecret, 'HS256'));
+            $expectedHash = $claims->sha256 ?? null;
+            if (!is_string($expectedHash) || empty($expectedHash)) {
+                return null;
+            }
+
+            $actualHash = base64_encode(hash('sha256', $rawBody, true));
+            if (!hash_equals($expectedHash, $actualHash)) {
+                Log::warning('LiveKit webhook SHA-256 mismatch');
+                return null;
+            }
+
+            $decoded = json_decode($rawBody, true);
+            return is_array($decoded) ? $decoded : null;
+        } catch (\Throwable $e) {
+            Log::warning('LiveKit webhook verification failed', ['error' => $e->getMessage()]);
+            return null;
         }
     }
 

@@ -27,7 +27,9 @@ class SendCallPushNotificationListener
             $callerUserId = (int) $session->consumer_id;
 
             $callerName = $event->callerData['name'] ?? null;
-            $callerAvatar = $event->callerData['profile_photo'] ?? null;
+            $callerAvatar = $event->callerData['profile_photo_url']
+                ?? $event->callerData['profile_photo']
+                ?? null;
 
             if (!$callerName) {
                 $caller = User::find($callerUserId);
@@ -47,6 +49,8 @@ class SendCallPushNotificationListener
                 extra: [
                     'session_type'    => (string) ($session->session_type ?? 'normal'),
                     'rate_per_minute' => (string) ($session->rate_per_minute ?? 0),
+                    'transport'       => (string) ($session->transport ?? 'p2p'),
+                    'room_name'       => (string) ($session->livekit_room ?? ''),
                 ]
             );
 

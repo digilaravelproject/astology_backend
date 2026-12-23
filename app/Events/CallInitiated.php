@@ -106,6 +106,12 @@ class CallInitiated implements ShouldBroadcastNow
             ? (int) $this->callerData['sub_session_id'] 
             : \App\Models\PackageSubSession::where('call_session_id', $this->session->id)->value('id');
 
+        // Keep SDP offer only in callerData.offer (avoid triplicating large SDP across session.consumer/user)
+        $consumerWithoutOffer = is_array($consumer) ? $consumer : null;
+        if (is_array($consumerWithoutOffer)) {
+            unset($consumerWithoutOffer['offer']);
+        }
+
         return [
             'session' => [
                 'id'              => (int) $this->session->id,
@@ -115,13 +121,15 @@ class CallInitiated implements ShouldBroadcastNow
                 'status'          => $this->session->status, // 'initiated' or 'waiting'
                 'rate_per_minute' => (float) $this->session->rate_per_minute,
                 'call_type'       => $this->session->call_type ?? 'audio',
+                'transport'       => $this->session->transport ?? 'p2p',
+                'livekit_room'    => $this->session->livekit_room,
                 'is_package'      => (bool) $isPackage,
                 'sub_session_id'  => $subSessionId ? (int) $subSessionId : null,
                 'created_at'      => optional($this->session->created_at)?->toISOString(),
-                'consumer'        => $consumer,
+                'consumer'        => $consumerWithoutOffer,
             ],
             'callerData' => $consumer,
-            'user'       => $consumer,
+            'user'       => $consumerWithoutOffer,
         ];
     }
 }

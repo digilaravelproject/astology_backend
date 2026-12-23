@@ -17,13 +17,15 @@ class WebRtcSdpUpdated implements ShouldBroadcastNow
     public $sdp;
     public $senderId;
     public $type;
+    public $version;
 
-    public function __construct($session, $sdp, $senderId, string $type)
+    public function __construct($session, $sdp, $senderId, string $type, ?int $version = null)
     {
         $this->session  = $session;
         $this->sdp      = $sdp;
         $this->senderId = $senderId;
         $this->type     = $type;
+        $this->version  = $version;
     }
 
     public function broadcastOn(): array
@@ -46,10 +48,11 @@ class WebRtcSdpUpdated implements ShouldBroadcastNow
     public function broadcastWith(): array
     {
         return [
-            'session' => ['id' => $this->session->id],
-            'sdp'     => $this->sdp,
-            'type'    => $this->type,
-            'senderId'=> $this->senderId,
+            'session'  => ['id' => (int) $this->session->id],
+            'sdp'      => $this->sdp,
+            'type'     => $this->type,
+            'senderId' => $this->senderId,
+            'version'  => $this->version,
         ];
     }
 }

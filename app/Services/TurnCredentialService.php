@@ -8,22 +8,23 @@ class TurnCredentialService
 {
     protected const DEFAULT_TTL = 86400;
 
-    protected const CACHE_TTL = 60;
-
-    public function getIceServers(): array
+    /**
+     * Build ICE servers with unique per-user/session HMAC ephemeral TURN credentials
+     * (never globally cached across users).
+     */
+    public function getIceServers(?int $userId = null): array
     {
-        $cacheKey = 'turn_credentials';
-
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () {
-            return $this->buildIceServers();
-        });
+        return $this->buildIceServers($userId);
     }
 
-    protected function buildIceServers(): array
+    protected function buildIceServers(?int $userId = null): array
     {
         $iceServers = [
             [
-                'urls' => 'stun:stun.l.google.com:19302',
+                'urls' => [
+                    'stun:stun.l.google.com:19302',
+                    'stun:stun1.l.google.com:19302',
+                ],
             ],
         ];
 
@@ -40,23 +41,12 @@ class TurnCredentialService
 
         $cleanUrl = preg_replace('/\?transport=.*$/', '', $turnUrl);
 
-        // 1. Static User Auth Priority (matches server /etc/turnserver.conf user=livekit:livekit_secret_2024)
-        if ($username && $credential && empty($secret)) {
-            $iceServers[] = [
-                'urls'       => $cleanUrl,
-                'username'   => $username,
-                'credential' => $credential,
-            ];
-            $iceServers[] = [
-                'urls'       => $cleanUrl . '?transport=tcp',
-                'username'   => $username,
-                'credential' => $credential,
-            ];
-        } elseif ($secret) {
-            // 2. Dynamic HMAC ephemeral auth (when use-auth-secret is configured in coturn)
-            $iceServers[] = $this->buildTimeLimitedTurnServer($cleanUrl, $secret, $ttl);
-            $iceServers[] = $this->buildTimeLimitedTurnServer($cleanUrl . '?transport=tcp', $secret, $ttl);
+        // 1. Prefer dynamic HMAC ephemeral auth whenever a shared secret is configured
+        if ($secret) {
+            $iceServers[] = $this->buildTimeLimitedTurnServer($cleanUrl, $secret, $ttl, $userId);
+            $iceServers[] = $this->buildTimeLimitedTurnServer($cleanUrl . '?transport=tcp', $secret, $ttl, $userId);
         } elseif ($username && $credential) {
+            // 2. Fallback to static user auth only if no HMAC secret is configured
             $iceServers[] = [
                 'urls'       => $cleanUrl,
                 'username'   => $username,
@@ -73,27 +63,28 @@ class TurnCredentialService
         $turnsUrl = config('services.turn.turns_server_url');
         if ($turnsUrl) {
             $cleanTurns = preg_replace('/\?transport=.*$/', '', $turnsUrl);
-            if ($username && $credential && empty($secret)) {
+            if ($secret) {
+                $iceServers[] = $this->buildTimeLimitedTurnServer($cleanTurns . '?transport=tcp', $secret, $ttl, $userId);
+            } elseif ($username && $credential) {
                 $iceServers[] = [
                     'urls'       => $cleanTurns . '?transport=tcp',
                     'username'   => $username,
                     'credential' => $credential,
                 ];
-            } elseif ($secret) {
-                $iceServers[] = $this->buildTimeLimitedTurnServer($cleanTurns . '?transport=tcp', $secret, $ttl);
             }
         }
 
         return $iceServers;
     }
 
-    protected function buildTimeLimitedTurnServer(string $url, string $secret, int $ttl): array
+    protected function buildTimeLimitedTurnServer(string $url, string $secret, int $ttl, ?int $userId = null): array
     {
         $expires = now()->addSeconds($ttl)->unix();
 
-        $sessionId = str_replace(['+', '/', '='], '', base64_encode(random_bytes(12)));
+        $nonce = str_replace(['+', '/', '='], '', base64_encode(random_bytes(12)));
+        $identity = $userId ? "u{$userId}_{$nonce}" : $nonce;
 
-        $username = "{$expires}:{$sessionId}";
+        $username = "{$expires}:{$identity}";
 
         $credential = base64_encode(
             hash_hmac('sha1', $username, $secret, binary: true)

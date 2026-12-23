@@ -75,4 +75,13 @@ return [
         'api_key' => env('GOOGLE_MAPS_API_KEY', 'AIzaSyD5yjQ3qESYKjD86CkCL4rPR0wQpJ0yyc8'),
     ],
 
+    // Phase 5C: Apple PushKit VoIP (server-side .p8 key only — never commit secrets)
+    'apns' => [
+        'key_id' => env('APNS_KEY_ID'),
+        'team_id' => env('APNS_TEAM_ID'),
+        'bundle_id' => env('APNS_BUNDLE_ID', 'com.suryapath.astrologer'),
+        'private_key_path' => env('APNS_PRIVATE_KEY_PATH'),
+        'production' => filter_var(env('APNS_PRODUCTION', true), FILTER_VALIDATE_BOOL),
+    ],
+
 ];

@@ -94,7 +94,7 @@ class PushNotificationPayload
             'caller_avatar' => $callerAvatar ?? '',
             'call_type'     => $callType,
             'sent_at'       => (string) now()->timestamp,
-            'expires_at'    => (string) (now()->timestamp + 30),
+            'expires_at'    => (string) (now()->timestamp + 45),
             'created_at'    => now()->toIso8601String(),
         ], $extra);
 

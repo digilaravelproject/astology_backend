@@ -619,7 +619,16 @@ class LiveSessionService
             ->first();
         if ($activeCall) {
             try {
-                app(\App\Services\CallService::class)->endCall($activeCall->id, $liveSession->astrologer?->user_id);
+                $wasRinging = in_array($activeCall->status, ['initiated', 'ringing', 'waiting'], true);
+                $hostUserId = $liveSession->astrologer?->user_id;
+                $endedCall = app(\App\Services\CallService::class)->endCall($activeCall->id, $hostUserId);
+                if ($endedCall) {
+                    if ($wasRinging || !$endedCall->started_at) {
+                        broadcast(new \App\Events\CallDismissed($endedCall, $hostUserId, 'cancelled'));
+                    } else {
+                        broadcast(new \App\Events\CallEnded($endedCall, $hostUserId));
+                    }
+                }
             } catch (\Throwable $e) {
                 Log::error('Failed to end active live call on stopSession', [
                     'call_session_id' => $activeCall->id,

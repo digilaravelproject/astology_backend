@@ -15,6 +15,8 @@ class CallSession extends Model
         'session_type',
         'live_session_id',
         'call_type',
+        'transport',
+        'livekit_room',
         'status',
         'started_at',
         'ended_at',
@@ -26,6 +28,8 @@ class CallSession extends Model
         'last_billed_at',
         'consumer_sdp',
         'provider_sdp',
+        'sdp_type',
+        'sdp_version',
     ];
 
     protected $casts = [
@@ -38,6 +42,7 @@ class CallSession extends Model
         'admin_commission' => 'float',
         'duration_seconds' => 'integer',
         'live_session_id' => 'integer',
+        'sdp_version' => 'integer',
     ];
 
     /**

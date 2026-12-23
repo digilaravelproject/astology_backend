@@ -44,6 +44,8 @@ class CallAccepted implements ShouldBroadcastNow
                 'consumer_id'     => $this->session->consumer_id,
                 'provider_id'     => $this->session->provider_id,
                 'status'          => $this->session->status,
+                'transport'       => $this->session->transport ?? 'p2p',
+                'livekit_room'    => $this->session->livekit_room,
                 'rate_per_minute' => $this->session->rate_per_minute,
                 'started_at'      => optional($this->session->started_at)?->toISOString(),
             ],

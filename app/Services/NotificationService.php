@@ -44,31 +44,56 @@ class NotificationService
             }
         }
 
-        // Fetch active FCM tokens for this user
+        // Fetch active FCM / PushKit VoIP tokens for this user
+        $hasVoipCol = \Illuminate\Support\Facades\Schema::hasColumn('user_devices', 'voip_token');
+        $columns = ['id', 'device_model', 'device_type', 'fcm_token'];
+        if ($hasVoipCol) {
+            $columns[] = 'voip_token';
+            $columns[] = 'apns_env';
+        }
         $devices = UserDevice::forUser($userId)
             ->active()
-            ->get(['id', 'device_model', 'device_type', 'fcm_token']);
+            ->get($columns);
 
-        $tokens = $devices->pluck('fcm_token')->filter()->unique()->values()->toArray();
+        // Phase 5C: Route incoming 'call' pushes on iOS devices with a PushKit voip_token via APNs VoIP
+        // (NEVER route 'call_dismissed' over PushKit — iOS terminates the app if no CallKit call is reported).
+        $voipSentFcmTokens = [];
+        if ($hasVoipCol && $payload->type === 'call') {
+            $apnsDriver = app(\App\Services\Notification\ApnsVoipDriver::class);
+            foreach ($devices as $d) {
+                if ($d->device_type === 'ios' && !empty($d->voip_token)) {
+                    $sent = $apnsDriver->sendIncomingCall($d, $payload);
+                    if ($sent && !empty($d->fcm_token)) {
+                        $voipSentFcmTokens[] = $d->fcm_token;
+                    }
+                }
+            }
+        }
 
-        // If user has legacy fcm_token on users table and no active device registered yet, fallback to it
-        if (empty($tokens)) {
+        $tokens = $devices->pluck('fcm_token')
+            ->filter()
+            ->reject(fn($t) => in_array($t, $voipSentFcmTokens, true))
+            ->unique()
+            ->values()
+            ->toArray();
+
+        // If user has legacy fcm_token on users table and no active device registered yet (and VoIP didn't deliver), fallback to it
+        if (empty($tokens) && empty($voipSentFcmTokens)) {
             $user = User::find($userId);
             if ($user && !empty($user->fcm_token)) {
                 $tokens = [$user->fcm_token];
                 Log::info("NotificationService: Using legacy users.fcm_token for User ID [{$userId}]", [
-                    'token' => $user->fcm_token,
-                    'title' => $payload->title,
-                    'type'  => $payload->type,
+                    'token_preview' => substr($user->fcm_token, 0, 12) . '...',
+                    'title'         => $payload->title,
+                    'type'          => $payload->type,
                 ]);
             }
         } else {
             Log::info("NotificationService: Dispatching push for User ID [{$userId}]", [
                 'active_devices_count' => $devices->count(),
-                'active_devices'       => $devices->map(fn($d) => ['id' => $d->id, 'model' => $d->device_model, 'type' => $d->device_type, 'token' => $d->fcm_token])->toArray(),
+                'active_devices'       => $devices->map(fn($d) => ['id' => $d->id, 'model' => $d->device_model, 'type' => $d->device_type, 'token_preview' => substr((string) $d->fcm_token, 0, 12) . '...'])->toArray(),
                 'title'                => $payload->title,
                 'type'                 => $payload->type,
-                'tokens'               => $tokens,
             ]);
         }
 
@@ -79,7 +104,7 @@ class NotificationService
                     SendPushNotificationJob::dispatchSync($tokens, $payload);
                 } catch (\Throwable $e) {
                     Log::error("NotificationService: Synchronous dispatch failed: {$e->getMessage()}. Falling back to async queue.");
-                    SendPushNotificationJob::dispatch($tokens, $payload);
+                    SendPushNotificationJob::dispatch($tokens, $payload)->onQueue('calls');
                 }
             } else {
                 SendPushNotificationJob::dispatch($tokens, $payload);

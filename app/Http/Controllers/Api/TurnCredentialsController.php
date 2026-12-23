@@ -7,15 +7,18 @@ use App\Services\TurnCredentialService;
 use App\Helpers\ApiResponse;
 use Illuminate\Http\JsonResponse;
 
+use Illuminate\Http\Request;
+
 class TurnCredentialsController extends Controller
 {
     public function __construct(
         protected TurnCredentialService $turnService
     ) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $iceServers = $this->turnService->getIceServers();
+        $userId = $request->user()?->id;
+        $iceServers = $this->turnService->getIceServers($userId ? (int) $userId : null);
 
         $ttl = (int) config('services.turn.ttl', 86400);
 

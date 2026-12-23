@@ -8,7 +8,9 @@ use App\Http\Requests\RemoveDeviceTokenRequest;
 use App\Http\Requests\StoreDeviceTokenRequest;
 use App\Models\UserDevice;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Exception;
 
 class DeviceTokenController extends Controller
@@ -39,6 +41,20 @@ class DeviceTokenController extends Controller
                 ->where('user_id', '!=', $user->id)
                 ->delete();
 
+            // Preserve existing iOS PushKit voip_token/apns_env when FCM token refreshes
+            $existingVoip = null;
+            $existingApnsEnv = null;
+            if (Schema::hasColumn('user_devices', 'voip_token')) {
+                $prevQuery = UserDevice::where('user_id', $user->id)
+                    ->whereNotNull('voip_token');
+                if ($deviceId) {
+                    $prevQuery->where('device_id', $deviceId);
+                }
+                $prevWithVoip = $prevQuery->latest('updated_at')->first();
+                $existingVoip = $prevWithVoip?->voip_token;
+                $existingApnsEnv = $prevWithVoip?->apns_env;
+            }
+
             // Delete all previous devices for THIS user so only the current active device exists
             UserDevice::where('user_id', $user->id)
                 ->where('fcm_token', '!=', $fcmToken)
@@ -59,7 +75,7 @@ class DeviceTokenController extends Controller
             }
 
             if ($device) {
-                $device->update([
+                $updateFields = [
                     'fcm_token'    => $fcmToken,
                     'device_type'  => $deviceType,
                     'device_id'    => $deviceId ?? $device->device_id,
@@ -67,9 +83,14 @@ class DeviceTokenController extends Controller
                     'app_version'  => $appVersion ?? $device->app_version,
                     'is_active'    => true,
                     'last_used_at' => now(),
-                ]);
+                ];
+                if ($existingVoip && empty($device->voip_token) && Schema::hasColumn('user_devices', 'voip_token')) {
+                    $updateFields['voip_token'] = $existingVoip;
+                    $updateFields['apns_env'] = $existingApnsEnv ?? 'production';
+                }
+                $device->update($updateFields);
             } else {
-                $device = UserDevice::create([
+                $createFields = [
                     'user_id'      => $user->id,
                     'fcm_token'    => $fcmToken,
                     'device_type'  => $deviceType,
@@ -78,7 +99,12 @@ class DeviceTokenController extends Controller
                     'app_version'  => $appVersion,
                     'is_active'    => true,
                     'last_used_at' => now(),
-                ]);
+                ];
+                if ($existingVoip && Schema::hasColumn('user_devices', 'voip_token')) {
+                    $createFields['voip_token'] = $existingVoip;
+                    $createFields['apns_env'] = $existingApnsEnv ?? 'production';
+                }
+                $device = UserDevice::create($createFields);
             }
 
             // Sync with users table fcm_token column for backward compatibility
@@ -131,6 +157,77 @@ class DeviceTokenController extends Controller
         } catch (Exception $e) {
             Log::error('DeviceToken remove error: ' . $e->getMessage());
             return ApiResponse::error('Failed to remove device token: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /**
+     * Phase 5C: Store or refresh an iOS PushKit VoIP token for the authenticated user.
+     */
+    public function upsertVoipToken(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'voip_token'   => ['required', 'string', 'max:512'],
+            'apns_env'     => ['nullable', 'in:sandbox,production'],
+            'device_id'    => ['nullable', 'string', 'max:191'],
+            'device_model' => ['nullable', 'string', 'max:100'],
+            'app_version'  => ['nullable', 'string', 'max:50'],
+        ]);
+
+        if (!Schema::hasColumn('user_devices', 'voip_token')) {
+            return ApiResponse::error('VoIP token storage not migrated yet', 503);
+        }
+
+        try {
+            $user = $request->user();
+            $deviceId = $validated['device_id'] ?? null;
+
+            $device = null;
+            if ($deviceId) {
+                $device = UserDevice::where('user_id', $user->id)
+                    ->where('device_id', $deviceId)
+                    ->first();
+            }
+            if (!$device) {
+                $device = UserDevice::where('user_id', $user->id)
+                    ->where('device_type', 'ios')
+                    ->active()
+                    ->latest('last_used_at')
+                    ->first();
+            }
+
+            if ($device) {
+                $device->update([
+                    'voip_token'   => $validated['voip_token'],
+                    'apns_env'     => $validated['apns_env'] ?? 'production',
+                    'device_type'  => 'ios',
+                    'device_id'    => $deviceId ?? $device->device_id,
+                    'device_model' => $validated['device_model'] ?? $device->device_model,
+                    'app_version'  => $validated['app_version'] ?? $device->app_version,
+                    'is_active'    => true,
+                    'last_used_at' => now(),
+                ]);
+            } else {
+                $device = UserDevice::create([
+                    'user_id'      => $user->id,
+                    'fcm_token'    => '',
+                    'voip_token'   => $validated['voip_token'],
+                    'apns_env'     => $validated['apns_env'] ?? 'production',
+                    'device_type'  => 'ios',
+                    'device_id'    => $deviceId,
+                    'device_model' => $validated['device_model'] ?? null,
+                    'app_version'  => $validated['app_version'] ?? null,
+                    'is_active'    => true,
+                    'last_used_at' => now(),
+                ]);
+            }
+
+            return ApiResponse::success([
+                'device_id' => $device->device_id,
+                'apns_env'  => $device->apns_env,
+            ], 'VoIP token registered successfully');
+        } catch (Exception $e) {
+            Log::error('DeviceToken upsertVoipToken error: ' . $e->getMessage());
+            return ApiResponse::error('Failed to register VoIP token', 500);
         }
     }
 }

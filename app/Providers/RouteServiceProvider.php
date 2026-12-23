@@ -64,6 +64,11 @@ class RouteServiceProvider extends ServiceProvider
             return $this->dynamicLimit('live_watch', 300, $request);
         });
 
+        // 5b. Dedicated WebRTC Call Signaling (ICE trickle / SDP renegotiation)
+        RateLimiter::for('call_signaling', function (Request $request) {
+            return $this->dynamicLimit('call_signaling', 600, $request);
+        });
+
         // 6. Global Fallback API Rate Limiter
         RateLimiter::for('api', function (Request $request) {
             return $this->dynamicLimit('api', 300, $request);

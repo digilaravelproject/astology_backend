@@ -15,6 +15,8 @@ class UserDevice extends Model
     protected $fillable = [
         'user_id',
         'fcm_token',
+        'voip_token',
+        'apns_env',
         'device_type',
         'device_id',
         'device_model',

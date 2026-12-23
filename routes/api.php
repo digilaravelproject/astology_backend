@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\{
     FoundersWordController,
     GiftController,
     KundliController,
+    LiveKitWebhookController,
     LiveSessionController,
     LocationController,
     MatrimonyController,
@@ -188,6 +189,7 @@ Route::prefix('v1')->group(function () {
 
             // Push Notification Device Token
             Route::post('/device-token', [DeviceTokenController::class, 'store']);
+            Route::post('/device-token/voip', [DeviceTokenController::class, 'upsertVoipToken']);
             Route::post('/remove-token', [DeviceTokenController::class, 'remove']);
 
             // Kundli Management (Astrologer Side)
@@ -237,6 +239,9 @@ Route::prefix('v1')->group(function () {
     // Public Razorpay Webhook (Direct Gateway Callback)
     Route::post('/razorpay/webhook',            [WalletController::class, 'handleWebhook']);
 
+    // Public LiveKit Webhook (JWT + SHA-256 verified)
+    Route::post('/livekit/webhook',             [LiveKitWebhookController::class, 'handle']);
+
     /*
     |--------------------------------------------------------------------------
     | 3. USER (CONSUMER) DOMAIN
@@ -279,8 +284,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/payment-policy',       [StaticPageController::class, 'getPaymentPolicy'])->middleware('throttle:general');
         Route::get('/about-us',             [StaticPageController::class, 'getAboutUs'])->middleware('throttle:general');
         Route::get('/customer-support',     [StaticPageController::class, 'getCustomerSupport'])->middleware('throttle:general');
-        Route::get('/turn-credentials',     [TurnCredentialsController::class, 'index'])->middleware('throttle:general');
-        Route::get('/ice-servers',          [TurnCredentialsController::class, 'index'])->middleware('throttle:general');
+        // ICE / TURN server credentials are protected behind auth:sanctum (see /call/turn-credentials below).
 
         // ── Authenticated User Features ───────────────────────────────────
         Route::middleware(['auth:sanctum', 'user', 'throttle:tiered'])->group(function () {
@@ -332,6 +336,7 @@ Route::prefix('v1')->group(function () {
 
             // Device Token Management (FCM)
             Route::post('/device-token',        [DeviceTokenController::class, 'store']);
+            Route::post('/device-token/voip',   [DeviceTokenController::class, 'upsertVoipToken']);
             Route::delete('/device-token',      [DeviceTokenController::class, 'remove']);
             Route::post('/device-token/remove', [DeviceTokenController::class, 'remove']);
             Route::post('/remove-token',        [DeviceTokenController::class, 'remove']);
@@ -444,6 +449,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/sessions/astrologer',          [CallController::class, 'getAstrologerSessions']);
             Route::get('/current-session',              [CallController::class, 'getCurrentSession']);
             Route::get('/turn-credentials',             [TurnCredentialsController::class, 'index']);
+            Route::get('/ice-servers',                  [TurnCredentialsController::class, 'index']);
             Route::get('/pending',                      [CallController::class, 'pending']);
 
             Route::post('/initiate',                    [CallController::class, 'initiateCall'])->middleware('throttle:10,1');
@@ -451,8 +457,8 @@ Route::prefix('v1')->group(function () {
             Route::post('/{sessionId}/reject',          [CallController::class, 'rejectCall']);
             Route::post('/{sessionId}/cancel',          [CallController::class, 'cancelCall']);
             Route::post('/{sessionId}/end',             [CallController::class, 'endCall']);
-            Route::post('/{sessionId}/ice-candidate',   [CallController::class, 'sendIceCandidate']);
-            Route::post('/{sessionId}/sdp',             [CallController::class, 'updateSdp']);
+            Route::post('/{sessionId}/ice-candidate',   [CallController::class, 'sendIceCandidate'])->middleware('throttle:call_signaling');
+            Route::post('/{sessionId}/sdp',             [CallController::class, 'updateSdp'])->middleware('throttle:call_signaling');
         });
 
         // 1-on-1 Real-Time Chat Consultations

@@ -24,7 +24,10 @@ Schedule::command('packages:inactivity-watchdog')->everyMinute();
 // Call Session Inactivity Watchdog (Terminates hanging/abandoned calls)
 Schedule::command('calls:inactivity-watchdog')->everyMinute();
 
-// Queue worker safety net (ensures queued push jobs process even if a standalone worker temporarily pauses)
-Schedule::command('queue:work --stop-when-empty --tries=3 --timeout=60')
+// Prune stale WebRTC ICE candidates (keeps table lean & fast)
+Schedule::command('calls:prune-ice-candidates')->daily();
+
+// Queue worker safety net (processes high-priority 'calls' queue before 'default')
+Schedule::command('queue:work --queue=calls,default --stop-when-empty --tries=3 --timeout=60')
     ->everyMinute()
     ->withoutOverlapping();

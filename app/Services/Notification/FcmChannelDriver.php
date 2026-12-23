@@ -189,7 +189,7 @@ class FcmChannelDriver
         }
 
         $url = "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send";
-        $messageBody = $this->buildMessagePayload($token, $payload, false);
+        $messageBody = $this->buildMessagePayload($token, $payload);
 
         try {
             $response = Http::withHeaders([
@@ -217,11 +217,10 @@ class FcmChannelDriver
             $errorCode = $errorJson['error']['details'][0]['errorCode'] ?? $errorJson['error']['status'] ?? 'UNKNOWN_ERROR';
             $errorMessage = $errorJson['error']['message'] ?? $response->body();
 
-            // Detect dead or invalid tokens for automatic cleanup
+            // Detect dead or unregistered tokens for automatic cleanup (do NOT deactivate on INVALID_ARGUMENT payload issues)
             $isUnregistered = in_array($errorCode, [
                 'UNREGISTERED',
                 'NOT_FOUND',
-                'INVALID_ARGUMENT',
             ]) || str_contains($errorMessage, 'registration-token-not-registered')
                || str_contains($errorMessage, 'Requested entity was not found');
 
@@ -306,7 +305,7 @@ class FcmChannelDriver
             try {
                 $responses = Http::pool(function ($pool) use ($chunk, $payload, $url, $accessToken) {
                     foreach ($chunk as $token) {
-                        $body = $this->buildMessagePayload($token, $payload, false);
+                        $body = $this->buildMessagePayload($token, $payload);
                         $pool->as($token)->withHeaders([
                             'Authorization' => "Bearer {$accessToken}",
                             'Content-Type'  => 'application/json; UTF-8',
@@ -336,7 +335,6 @@ class FcmChannelDriver
                         $isUnregistered = in_array($errorCode, [
                             'UNREGISTERED',
                             'NOT_FOUND',
-                            'INVALID_ARGUMENT',
                         ]) || str_contains($errorMessage, 'registration-token-not-registered')
                            || str_contains($errorMessage, 'Requested entity was not found');
 
@@ -421,14 +419,18 @@ class FcmChannelDriver
             }
         }
 
-        // Android configuration
+        // Android configuration (unified 45s TTL for calls + collapse_key dedup)
         $isCallRelated = in_array($payload->type, ['call', 'call_dismissed']) || ($payload->entityType === 'call');
-        $ttl = $isCallRelated ? '30s' : '86400s';
+        $ttl = $isCallRelated ? '45s' : '86400s';
 
-        $message['android'] = [
-            'priority' => ($payload->priority === 'high' || $isCallRelated) ? 'HIGH' : 'HIGH',
+        $androidConfig = [
+            'priority' => 'HIGH',
             'ttl'      => $ttl,
         ];
+        if ($isCallRelated && !empty($payload->entityId)) {
+            $androidConfig['collapse_key'] = "call_{$payload->entityId}";
+        }
+        $message['android'] = $androidConfig;
 
         if (!$payload->isDataOnly) {
             $androidNotif = [
@@ -478,12 +480,16 @@ class FcmChannelDriver
             $apsPayload['sound'] = $sound === 'default' ? 'default' : "{$sound}.caf";
         }
 
+        // Apple APNs: background push-type MUST use priority 5 (priority 10 is rejected by APNs).
         $apnsHeaders = [
-            'apns-priority'  => ($payload->priority === 'high' || $isCallRelated) ? '10' : '10',
+            'apns-priority'  => $payload->isDataOnly ? '5' : '10',
             'apns-push-type' => $payload->isDataOnly ? 'background' : 'alert',
         ];
         if ($isCallRelated) {
-            $apnsHeaders['apns-expiration'] = (string) (time() + 30);
+            $apnsHeaders['apns-expiration'] = (string) (time() + 45);
+            if (!empty($payload->entityId)) {
+                $apnsHeaders['apns-collapse-id'] = "call_{$payload->entityId}";
+            }
         }
 
         $message['apns'] = [

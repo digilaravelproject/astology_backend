@@ -84,8 +84,14 @@ class CallEnded implements ShouldBroadcastNow
             ? 'user'
             : 'astrologer';
 
+        // Strip large SDP blobs from CallEnded broadcast payload
+        $sessionData = method_exists($this->session, 'toArray')
+            ? $this->session->toArray()
+            : (array) $this->session;
+        unset($sessionData['consumer_sdp'], $sessionData['provider_sdp']);
+
         return [
-            'session'       => $this->session,
+            'session'       => $sessionData,
             'ended_by_id'   => $this->endedById,
             'ended_by_role' => $endedByRole,  // 'user' | 'astrologer'
             'billing'       => $this->billing,
