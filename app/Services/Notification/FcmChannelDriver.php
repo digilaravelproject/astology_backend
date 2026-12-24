@@ -419,16 +419,19 @@ class FcmChannelDriver
             }
         }
 
-        // Android configuration (unified 45s TTL for calls + collapse_key dedup)
-        $isCallRelated = in_array($payload->type, ['call', 'call_dismissed']) || ($payload->entityType === 'call');
-        $ttl = $isCallRelated ? '45s' : '86400s';
+        // Android configuration (unified 45s TTL for call control + distinct collapse_key for RING vs DISMISS)
+        $isCallControl = in_array($payload->action, ['RING', 'DISMISS_CALL'], true)
+            || in_array($payload->type, ['call', 'call_dismissed'], true);
+        $isCallRelated = $isCallControl || ($payload->entityType === 'call');
+        $ttl = $isCallControl ? '45s' : '86400s';
 
         $androidConfig = [
             'priority' => 'HIGH',
             'ttl'      => $ttl,
         ];
         if ($isCallRelated && !empty($payload->entityId)) {
-            $androidConfig['collapse_key'] = "call_{$payload->entityId}";
+            $collapsePrefix = $isCallControl ? 'call_ctrl' : 'call_info';
+            $androidConfig['collapse_key'] = "{$collapsePrefix}_{$payload->entityId}";
         }
         $message['android'] = $androidConfig;
 
@@ -485,11 +488,12 @@ class FcmChannelDriver
             'apns-priority'  => $payload->isDataOnly ? '5' : '10',
             'apns-push-type' => $payload->isDataOnly ? 'background' : 'alert',
         ];
-        if ($isCallRelated) {
+        if ($isCallControl) {
             $apnsHeaders['apns-expiration'] = (string) (time() + 45);
-            if (!empty($payload->entityId)) {
-                $apnsHeaders['apns-collapse-id'] = "call_{$payload->entityId}";
-            }
+        }
+        if ($isCallRelated && !empty($payload->entityId)) {
+            $collapsePrefix = $isCallControl ? 'call_ctrl' : 'call_info';
+            $apnsHeaders['apns-collapse-id'] = "{$collapsePrefix}_{$payload->entityId}";
         }
 
         $message['apns'] = [

@@ -68,7 +68,13 @@ class CallController extends Controller
             $session->load(['consumer', 'provider']);
 
             if ($request->filled('sub_session_id') && $wasNewlyCreated) {
-                $sub = \App\Models\PackageSubSession::find($request->sub_session_id);
+                $sub = \App\Models\PackageSubSession::where('id', $request->sub_session_id)
+                    ->whereHas('purchase', function ($q) use ($consumerId, $request) {
+                        $q->where('user_id', $consumerId)
+                          ->where('astrologer_id', $request->provider_id)
+                          ->where('status', 'active');
+                    })
+                    ->first();
                 if ($sub) {
                     $sub->update([
                         'call_session_id' => $session->id,
@@ -113,26 +119,33 @@ class CallController extends Controller
 
             // Avoid duplicate CallInitiated + FCM RING push on 10s idempotent retries
             if ($wasNewlyCreated) {
-                broadcast(new CallInitiated($session, [
-                    'id'                  => (int) $consumer->id,
-                    'name'                => $consumer->name,
-                    'phone'               => $consumer->phone,
-                    'gender'              => $consumer->gender,
-                    'date_of_birth'       => $consumer->date_of_birth ? ($consumer->date_of_birth instanceof \Carbon\Carbon ? $consumer->date_of_birth->toISOString() : $consumer->date_of_birth) : null,
-                    'time_of_birth'       => $consumer->time_of_birth,
-                    'place_of_birth'      => $consumer->place_of_birth,
-                    'latitude'            => $consumer->latitude ? (float) $consumer->latitude : null,
-                    'longitude'           => $consumer->longitude ? (float) $consumer->longitude : null,
-                    'city'                => $consumer->city,
-                    'country'             => $consumer->country,
-                    'languages'           => $consumer->languages ?? [],
-                    'profile_photo'       => $consumer->profile_photo,
-                    'profile_photo_url'   => \App\Helpers\MediaHelper::getUrl($consumer->profile_photo),
-                    'profile_completed'   => (bool) $consumer->profile_completed,
-                    'offer'               => $request->offer,
-                    'is_package'          => $isPackage,
-                    'sub_session_id'      => $subSession?->id,
-                ]));
+                try {
+                    broadcast(new CallInitiated($session, [
+                        'id'                  => (int) $consumer->id,
+                        'name'                => $consumer->name,
+                        'phone'               => $consumer->phone,
+                        'gender'              => $consumer->gender,
+                        'date_of_birth'       => $consumer->date_of_birth ? ($consumer->date_of_birth instanceof \Carbon\Carbon ? $consumer->date_of_birth->toISOString() : $consumer->date_of_birth) : null,
+                        'time_of_birth'       => $consumer->time_of_birth,
+                        'place_of_birth'      => $consumer->place_of_birth,
+                        'latitude'            => $consumer->latitude ? (float) $consumer->latitude : null,
+                        'longitude'           => $consumer->longitude ? (float) $consumer->longitude : null,
+                        'city'                => $consumer->city,
+                        'country'             => $consumer->country,
+                        'languages'           => $consumer->languages ?? [],
+                        'profile_photo'       => $consumer->profile_photo,
+                        'profile_photo_url'   => \App\Helpers\MediaHelper::getUrl($consumer->profile_photo),
+                        'profile_completed'   => (bool) $consumer->profile_completed,
+                        'offer'               => $request->offer,
+                        'is_package'          => $isPackage,
+                        'sub_session_id'      => $subSession?->id,
+                    ]));
+                } catch (\Throwable $bcEx) {
+                    \Illuminate\Support\Facades\Log::warning('CallInitiated broadcast failed post-commit', [
+                        'session_id' => $session->id,
+                        'error'      => $bcEx->getMessage(),
+                    ]);
+                }
             }
 
             return ApiResponse::success([
@@ -181,7 +194,14 @@ class CallController extends Controller
             }
 
             if ($justAccepted) {
-                broadcast(new CallAccepted($session));
+                try {
+                    broadcast(new CallAccepted($session));
+                } catch (\Throwable $bcEx) {
+                    \Illuminate\Support\Facades\Log::warning('CallAccepted broadcast failed post-commit', [
+                        'session_id' => $session->id,
+                        'error'      => $bcEx->getMessage(),
+                    ]);
+                }
 
                 // If this is a live session call, notify all viewers in the room that the astrologer is on call
                 if ($session->live_session_id || $session->isLive()) {
@@ -294,12 +314,19 @@ class CallController extends Controller
         try {
             $userId = $request->user()->id;
             $session = $this->callService->endCall($sessionId, $userId);
+            if (!$session) {
+                return ApiResponse::error('Call session not found', 404);
+            }
             // Derive ringing vs ongoing from the locked persisted session row (avoids stale pre-lock read race)
             $wasRinging = is_null($session->started_at) && (int) ($session->duration_seconds ?? 0) === 0;
 
             if ($wasRinging) {
                 // If caller hung up before astrologer answered, dismiss the incoming call screen
-                broadcast(new CallDismissed($session, $userId, 'cancelled'));
+                try {
+                    broadcast(new CallDismissed($session, $userId, 'cancelled'));
+                } catch (\Throwable $bcEx) {
+                    \Illuminate\Support\Facades\Log::warning("CallDismissed broadcast failed on endCall: {$bcEx->getMessage()}");
+                }
 
                 try {
                     $dismissPayload = \App\Services\Notification\PushNotificationPayload::forCallDismissed(
@@ -314,7 +341,11 @@ class CallController extends Controller
                 }
             } else {
                 // Notify participants their call has ended
-                broadcast(new CallEnded($session, $userId));
+                try {
+                    broadcast(new CallEnded($session, $userId));
+                } catch (\Throwable $bcEx) {
+                    \Illuminate\Support\Facades\Log::warning("CallEnded broadcast failed on endCall: {$bcEx->getMessage()}");
+                }
             }
 
             $durationSeconds = (int) ($session->duration_seconds ?? 0);
@@ -391,7 +422,14 @@ class CallController extends Controller
                 'candidate'       => $request->candidate,
             ]);
 
-            broadcast(new IceCandidateSent($session, $request->candidate, $receiverId, $userId, $iceRow->id));
+            try {
+                broadcast(new IceCandidateSent($session, $request->candidate, $receiverId, $userId, $iceRow->id))->toOthers();
+            } catch (\Throwable $bcEx) {
+                \Illuminate\Support\Facades\Log::warning('IceCandidateSent broadcast failed', [
+                    'session_id' => $sessionId,
+                    'error'      => $bcEx->getMessage(),
+                ]);
+            }
 
             return ApiResponse::success(['seq' => (int) $iceRow->id], 'Candidate sent');
 
@@ -448,13 +486,61 @@ class CallController extends Controller
             $session = $result['session'];
             $version = $result['version'];
 
-            // Relay to the other peer
-            broadcast(new WebRtcSdpUpdated($session, $request->sdp, $userId, $request->type, $version));
+            // Relay to the other peer (toOthers prevents self-echo when X-Socket-ID is sent)
+            try {
+                broadcast(new WebRtcSdpUpdated($session, $request->sdp, $userId, $request->type, $version))->toOthers();
+            } catch (\Throwable $bcEx) {
+                \Illuminate\Support\Facades\Log::warning('WebRtcSdpUpdated broadcast failed', [
+                    'session_id' => $sessionId,
+                    'error'      => $bcEx->getMessage(),
+                ]);
+            }
 
             return ApiResponse::success([
                 'type'    => $request->type,
                 'version' => $version,
             ], 'SDP updated successfully');
+        } catch (Exception $e) {
+            return ApiResponse::error($e->getMessage(), 500);
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // SESSION LIVENESS CHECK (used by mobile ColdStartDetector)
+    // ─────────────────────────────────────────────────────────
+
+    public function getCallStatus(Request $request, $sessionId)
+    {
+        try {
+            $userId = (int) $request->user()->id;
+            $session = CallSession::select([
+                'id', 'consumer_id', 'provider_id', 'status', 'call_type',
+                'transport', 'livekit_room', 'started_at', 'ended_at',
+                'duration_seconds', 'sdp_type', 'sdp_version', 'created_at',
+            ])->find($sessionId);
+
+            if (!$session) {
+                return ApiResponse::error('Call session not found', 404);
+            }
+            if ((int) $session->consumer_id !== $userId && (int) $session->provider_id !== $userId) {
+                return ApiResponse::error('Unauthorized', 403);
+            }
+
+            $activeStatuses = ['initiated', 'ringing', 'waiting', 'accepted', 'ongoing'];
+
+            return ApiResponse::success([
+                'session_id'       => (int) $session->id,
+                'status'           => (string) $session->status,
+                'is_active'        => in_array($session->status, $activeStatuses, true),
+                'transport'        => (string) ($session->transport ?? 'p2p'),
+                'livekit_room'     => $session->livekit_room,
+                'has_offer'        => !empty(CallSession::where('id', $session->id)->value('consumer_sdp')),
+                'sdp_version'      => (int) ($session->sdp_version ?? 0),
+                'started_at'       => $session->started_at?->toIso8601String(),
+                'ended_at'         => $session->ended_at?->toIso8601String(),
+                'duration_seconds' => (int) ($session->duration_seconds ?? 0),
+                'server_time'      => now()->toIso8601String(),
+            ], 'Call status fetched');
         } catch (Exception $e) {
             return ApiResponse::error($e->getMessage(), 500);
         }

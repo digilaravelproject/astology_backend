@@ -16,12 +16,12 @@ class SendCallPushNotificationListener
     public function handle(CallInitiated $event): void
     {
         try {
-            $session = $event->session;
-
-            // Only send incoming call push notification if status is initiated (direct ring)
-            if ($session->status !== 'initiated') {
+            // Re-query DB so a cancelled/accepted call never fires a stale RING push
+            $freshSession = \App\Models\CallSession::find($event->session->id);
+            if (!$freshSession || $freshSession->status !== 'initiated') {
                 return;
             }
+            $session = $freshSession;
 
             $receiverUserId = (int) $session->provider_id;
             $callerUserId = (int) $session->consumer_id;

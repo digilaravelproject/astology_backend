@@ -131,7 +131,7 @@ class PushNotificationPayload
             'entity_type'   => 'call',
             'entity_id'     => (string) $sessionId,
             'action'        => 'DISMISS_CALL',
-            'type'          => 'CALL_DISMISSED',
+            'type'          => 'call_dismissed',
             'session_id'    => (string) $sessionId,
             'reason'        => $reason,
             'sent_at'       => (string) now()->timestamp,

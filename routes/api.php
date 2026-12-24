@@ -452,13 +452,14 @@ Route::prefix('v1')->group(function () {
             Route::get('/ice-servers',                  [TurnCredentialsController::class, 'index']);
             Route::get('/pending',                      [CallController::class, 'pending']);
 
+            Route::get('/{sessionId}/status',           [CallController::class, 'getCallStatus'])->whereNumber('sessionId');
             Route::post('/initiate',                    [CallController::class, 'initiateCall'])->middleware('throttle:10,1');
             Route::post('/{sessionId}/accept',          [CallController::class, 'acceptCall']);
             Route::post('/{sessionId}/reject',          [CallController::class, 'rejectCall']);
             Route::post('/{sessionId}/cancel',          [CallController::class, 'cancelCall']);
             Route::post('/{sessionId}/end',             [CallController::class, 'endCall']);
-            Route::post('/{sessionId}/ice-candidate',   [CallController::class, 'sendIceCandidate'])->middleware('throttle:call_signaling');
-            Route::post('/{sessionId}/sdp',             [CallController::class, 'updateSdp'])->middleware('throttle:call_signaling');
+            Route::post('/{sessionId}/ice-candidate',   [CallController::class, 'sendIceCandidate'])->withoutMiddleware('throttle:tiered')->middleware('throttle:call_signaling');
+            Route::post('/{sessionId}/sdp',             [CallController::class, 'updateSdp'])->withoutMiddleware('throttle:tiered')->middleware('throttle:call_signaling');
         });
 
         // 1-on-1 Real-Time Chat Consultations

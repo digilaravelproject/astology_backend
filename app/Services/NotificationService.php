@@ -55,10 +55,10 @@ class NotificationService
             ->active()
             ->get($columns);
 
-        // Phase 5C: Route incoming 'call' pushes on iOS devices with a PushKit voip_token via APNs VoIP
-        // (NEVER route 'call_dismissed' over PushKit — iOS terminates the app if no CallKit call is reported).
+        // Phase 5C: Route incoming RING data-only pushes on iOS devices with a PushKit voip_token via APNs VoIP
+        // (NEVER route 'call_dismissed' or non-RING pushes over PushKit — iOS terminates the app if no CallKit call is reported).
         $voipSentFcmTokens = [];
-        if ($hasVoipCol && $payload->type === 'call') {
+        if ($hasVoipCol && $payload->type === 'call' && ($payload->action === 'RING') && $payload->isDataOnly) {
             $apnsDriver = app(\App\Services\Notification\ApnsVoipDriver::class);
             foreach ($devices as $d) {
                 if ($d->device_type === 'ios' && !empty($d->voip_token)) {

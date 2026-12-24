@@ -49,7 +49,7 @@ class PresenceService
                     $query->where('consumer_id', $userId)
                           ->orWhere('provider_id', $userId);
                 })
-                ->whereIn('status', ['initiated', 'ringing', 'accepted', 'ongoing'])
+                ->whereIn('status', ['initiated', 'ringing', 'waiting', 'accepted', 'ongoing'])
                 ->latest('id')
                 ->first();
 
@@ -135,7 +135,7 @@ class PresenceService
                     $query->where('consumer_id', $userId)
                           ->orWhere('provider_id', $userId);
                 })
-                ->whereIn('status', ['initiated', 'ringing', 'accepted', 'ongoing'])
+                ->whereIn('status', ['initiated', 'ringing', 'waiting', 'accepted', 'ongoing'])
                 ->latest('id')
                 ->first();
 

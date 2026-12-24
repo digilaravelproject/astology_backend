@@ -21,8 +21,7 @@ logging:
   json: false
   level: info
 
-# Phase 5B: Uncomment and set api_key + HTTPS webhook URL when enabling LIVEKIT_1TO1_ENABLED
-# webhook:
-#   api_key: devkey
-#   urls:
-#     - https://your-api-domain.example/api/v1/livekit/webhook
+webhook:
+  api_key: devkey
+  urls:
+    - https://suryapathkundli.com/api/v1/livekit/webhook

@@ -22,6 +22,14 @@ class LiveKitWebhookController extends Controller
             return response()->json(['error' => 'Invalid webhook signature'], 401);
         }
 
+        $eventId = (string) ($event['id'] ?? '');
+        if ($eventId !== '') {
+            $dedupKey = "lk_webhook_evt:{$eventId}";
+            if (!\Illuminate\Support\Facades\Cache::add($dedupKey, 1, 300)) {
+                return response()->json(['ok' => true, 'duplicate' => true]);
+            }
+        }
+
         $eventName = (string) ($event['event'] ?? '');
         $room = $event['room'] ?? [];
         $roomName = (string) ($room['name'] ?? '');

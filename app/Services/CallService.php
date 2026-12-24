@@ -104,6 +104,11 @@ class CallService
                 if ($subSessionId) {
                     $activePackageSubSession = \App\Models\PackageSubSession::where('id', $subSessionId)
                         ->whereNull('ended_at')
+                        ->whereHas('purchase', function ($q) use ($consumerId, $providerId) {
+                            $q->where('user_id', $consumerId)
+                              ->where('astrologer_id', $providerId)
+                              ->where('status', 'active');
+                        })
                         ->first();
                 }
                 if (!$activePackageSubSession) {
@@ -428,13 +433,17 @@ class CallService
             try {
                 $session = \App\Models\CallSession::where('id', $sessionId)->lockForUpdate()->first();
                 
-                if (!$session || !in_array($session->status, ['initiated', 'ringing', 'accepted', 'ongoing'])) {
-                    return $session;
+                if (!$session) {
+                    return null;
                 }
 
-                // Security check: Only participants can end the call (unless userId is null, e.g., from a Job)
+                // Security check: Only participants can inspect or end the call (unless userId is null, e.g., from a Job)
                 if ($userId && $session->consumer_id != $userId && $session->provider_id != $userId) {
                     throw new Exception("You are not authorized to end this call.");
+                }
+
+                if (!in_array($session->status, ['initiated', 'ringing', 'accepted', 'ongoing'])) {
+                    return $session;
                 }
 
                 // Lock wallets in consistent order (MIN user_id first) to prevent AB-BA deadlock
@@ -656,8 +665,8 @@ class CallService
                     ->lockForUpdate()
                     ->first();
 
-                // Only act if still in the 'initiated' state (not yet answered or already cleaned up)
-                if (!$session || $session->status !== 'initiated') {
+                // Only act if still unanswered ('initiated' or 'ringing')
+                if (!$session || !in_array($session->status, ['initiated', 'ringing'], true)) {
                     return $session;
                 }
 

@@ -45,9 +45,10 @@ RUN apk del $PHPIZE_DEPS \
 # Get latest Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Copy custom PHP & OPcache config
+# Copy custom PHP, OPcache & PHP-FPM pool config
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/custom.ini
 COPY docker/php/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
+COPY docker/php/www.conf /usr/local/etc/php-fpm.d/zz-www.conf
 
 # Ensure www-data permissions
 RUN chown -R www-data:www-data /var/www/html

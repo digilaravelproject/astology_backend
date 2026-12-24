@@ -35,7 +35,7 @@ services:
     image: redis:7-alpine
     container_name: astrology-redis
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "2gb", "--maxmemory-policy", "allkeys-lru"]
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "2gb", "--maxmemory-policy", "noeviction"]
     volumes:
       - redis_data:/data
     ports:
@@ -139,6 +139,8 @@ services:
       dockerfile: docker/php/Dockerfile
     container_name: astrology-worker
     restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     command: ["/usr/bin/supervisord", "-c", "/var/www/html/docker/supervisor/supervisord.conf"]
     volumes:
       - ./:/var/www/html
@@ -166,6 +168,9 @@ services:
     container_name: astrology-livekit
     restart: unless-stopped
     network_mode: host
+    depends_on:
+      astrology-redis:
+        condition: service_healthy
     command: ["--config", "/etc/livekit.yaml"]
     volumes:
       - ./docker/livekit/livekit.yaml:/etc/livekit.yaml:ro

@@ -113,7 +113,9 @@ class NormalCallService
             ]);
 
             if ($status === 'initiated') {
-                CleanupMissedSessionJob::dispatch($session->id, 'call')->delay(now()->addSeconds(60));
+                CleanupMissedSessionJob::dispatch($session->id, 'call')
+                    ->delay(now()->addSeconds(45))
+                    ->onQueue('calls');
             }
 
             return $session;

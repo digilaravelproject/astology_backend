@@ -120,12 +120,11 @@ echo -e "${GREEN}✓ Detected VPS Public IPv4: $SERVER_IP${NC}"
 
 if [ ! -f .env ]; then
     cp .env.docker.example .env
-    # Auto-wire the detected IP for TURN fallback
-    sed -i "s|TURN_SERVER_URL=.*|TURN_SERVER_URL=turn:${SERVER_IP}:3478|g" .env
-    echo -e "${GREEN}✓ Created .env with public IP $SERVER_IP configured!${NC}"
+    # Use domain hostname (supports TLS & IPv6/NAT64 instead of raw IPv4)
+    sed -i "s|TURN_SERVER_URL=.*|TURN_SERVER_URL=turn:turn.suryapathkundli.com:3478|g" .env
+    echo -e "${GREEN}✓ Created .env with domain TURN hostname configured!${NC}"
 else
-    echo -e "${YELLOW}✓ Existing .env detected. Ensuring IPv4 configured.${NC}"
-    sed -i "s|TURN_SERVER_URL=.*|TURN_SERVER_URL=turn:${SERVER_IP}:3478|g" .env
+    echo -e "${YELLOW}✓ Existing .env detected. Preserving TURN_SERVER_URL.${NC}"
 fi
 
 # ------------------------------------------------------------------------------
@@ -141,7 +140,7 @@ else
 fi
 
 # Ensure storage permissions for uploaded media
-chmod -R 777 storage bootstrap/cache 2>/dev/null || true
+chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 
 # ------------------------------------------------------------------------------
 # STEP 5: SSL Placeholder Generation (Prevents Nginx boot failure)
@@ -206,11 +205,12 @@ docker compose up -d --build
 # Run Laravel post-boot optimization
 echo -e "\n${BLUE}Optimizing Laravel inside Container...${NC}"
 docker exec astrology-app composer install --no-dev --optimize-autoloader --no-interaction
-docker exec astrology-app php artisan key:generate --force
+if ! grep -qE '^APP_KEY=base64:' .env; then
+    docker exec astrology-app php artisan key:generate --force
+fi
 docker exec astrology-app php artisan storage:link || true
 docker exec astrology-app php artisan optimize:clear
 docker exec astrology-app php artisan config:cache
-docker exec astrology-app php artisan route:cache
 docker exec astrology-app php artisan view:cache
 docker exec astrology-app php artisan event:cache || true
 
@@ -222,7 +222,7 @@ docker rm -f astrology-certbot 2>/dev/null || true
 
 echo -e "${YELLOW}Attempting automatic Let's Encrypt SSL issuance for domains...${NC}"
 docker compose run --rm certbot certonly --webroot -w /var/www/certbot \
-    -d suryapathkundli.com -d www.suryapathkundli.com -d live.suryapathkundli.com \
+    -d suryapathkundli.com -d www.suryapathkundli.com -d live.suryapathkundli.com -d turn.suryapathkundli.com \
     --email admin@suryapathkundli.com --agree-tos --no-eff-email --non-interactive 2>/dev/null && {
         echo -e "${GREEN}✓ Let's Encrypt SSL issued successfully! Reloading Nginx...${NC}"
         docker compose exec astrology-nginx nginx -s reload 2>/dev/null || true
