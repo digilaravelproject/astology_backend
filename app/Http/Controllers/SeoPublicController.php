@@ -1,0 +1,369 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Astrologer;
+use App\Models\Blog;
+use App\Models\SeoPanchangCity;
+use App\Services\AstrologyEngine\AstrologyEngineManager;
+use App\Services\Calculators\CalculatorRegistry;
+use App\Services\Seo\HoroscopeService;
+use App\Services\Seo\PanchangCacheService;
+use App\Services\Seo\SeoMetaBuilderService;
+use App\Services\Seo\SeoNavigationService;
+use App\Services\Seo\SeoPageResolverService;
+use App\Services\Seo\SeoSchemaBuilderService;
+use App\Services\Seo\SitemapGeneratorService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+class SeoPublicController extends Controller
+{
+    public function __construct(
+        protected SeoPageResolverService $resolver,
+        protected SeoMetaBuilderService $metaBuilder,
+        protected SeoSchemaBuilderService $schemaBuilder,
+        protected SeoNavigationService $navService,
+        protected SitemapGeneratorService $sitemapService,
+        protected PanchangCacheService $panchangService,
+        protected HoroscopeService $horoscopeService,
+        protected CalculatorRegistry $calculatorRegistry,
+        protected AstrologyEngineManager $engine
+    ) {}
+
+    public function sitemapIndex()
+    {
+        return response($this->sitemapService->getCachedIndexXml(), 200)
+            ->header('Content-Type', 'application/xml; charset=utf-8');
+    }
+
+    public function sitemapGroup(string $group)
+    {
+        $xml = $this->sitemapService->buildGroupXml($group);
+        abort_if($xml === '', 404);
+        return response($xml, 200)
+            ->header('Content-Type', 'application/xml; charset=utf-8');
+    }
+
+    public function show(Request $request, string $path)
+    {
+        $resolved = $this->resolver->resolve($path);
+        abort_if(!$resolved, 404);
+
+        if ($resolved['type'] === 'redirect') {
+            if ($resolved['status'] === 410) {
+                abort(410);
+            }
+            return redirect($resolved['to'], $resolved['status']);
+        }
+
+        $page = $resolved['page'];
+        $translation = $resolved['translation'];
+        $locale = $resolved['locale'];
+        $localeCode = strtolower($locale?->code ?? 'en');
+        app()->setLocale($localeCode);
+        $isFallback = $resolved['is_fallback'];
+
+        $breadcrumbs = $this->resolver->buildBreadcrumbs($page, $locale?->id ?? $page->default_language_id);
+        $meta = $this->metaBuilder->build($page, $translation, $resolved['canonical_path'], $isFallback);
+        $schemas = $this->schemaBuilder->build($page, $translation, $meta, $breadcrumbs);
+        $menus = $this->navService->getMenusForLocale($localeCode);
+
+        $viewData = compact('page', 'translation', 'locale', 'localeCode', 'isFallback', 'breadcrumbs', 'meta', 'schemas', 'menus');
+
+        // Dynamic context per page type
+        $config = $page->config_json ?? [];
+        switch ($page->page_type) {
+            case 'panchang':
+                $citySlug = $request->query('city', $config['city'] ?? 'mumbai');
+                $city = SeoPanchangCity::where('slug', $citySlug)->first()
+                    ?? SeoPanchangCity::where('is_active', true)->orderBy('sort_order')->first();
+                $date = $request->query('date', ($config['mode'] ?? '') === 'tomorrow'
+                    ? now('Asia/Kolkata')->addDay()->toDateString()
+                    : now('Asia/Kolkata')->toDateString());
+                $viewData['city'] = $city;
+                $viewData['date'] = $date;
+                $viewData['cities'] = SeoPanchangCity::where('is_active', true)->orderBy('sort_order')->get();
+                $viewData['panchang'] = $city ? $this->panchangService->getForCityAndDate($city, $date, $localeCode) : null;
+                break;
+
+            case 'horoscope':
+            case 'year_hub':
+                $period = $config['period'] ?? 'daily';
+                $category = $config['category'] ?? 'general';
+                $periodKey = $config['period_key'] ?? null;
+                if (!empty($config['sign'])) {
+                    $viewData['singleSign'] = $config['sign'];
+                    $viewData['horoscope'] = $this->horoscopeService->getEntry($config['sign'], $period, $category, $localeCode, $periodKey);
+                } else {
+                    $viewData['horoscopes'] = $this->horoscopeService->getAllSigns($period, $category, $localeCode);
+                }
+                try {
+                    $viewData['sidebarAstrologers'] = Astrologer::with('user')
+                        ->where('status', 'approved')
+                        ->orderByDesc('created_at')
+                        ->take(3)
+                        ->get();
+                } catch (\Throwable $e) {
+                    $viewData['sidebarAstrologers'] = collect();
+                }
+                break;
+
+            case 'calculator':
+            case 'hub':
+                $handlerKey = $page->service_handler ?? ($config['handler'] ?? null);
+                $viewData['calculatorKey'] = $handlerKey;
+                $viewData['calcSupported'] = $handlerKey && $this->calculatorRegistry->has($handlerKey);
+                $viewData['calcResult'] = null;
+                if ($viewData['calcSupported'] && $request->isMethod('post')) {
+                    $target = $this->calculatorRegistry->resolve($handlerKey);
+                    $calcInstance = app($target['class']);
+                    $rules = method_exists($calcInstance, 'getValidationRules') ? $calcInstance->getValidationRules() : [];
+                    $validator = Validator::make($request->all(), $rules);
+                    if ($validator->fails()) {
+                        $viewData['calcErrors'] = $validator->errors();
+                    } else {
+                        $viewData['calcResult'] = $this->calculatorRegistry->dispatch($handlerKey, $request->all());
+                    }
+                }
+                if ($page->template_view === 'seo.templates.astrologers') {
+                    $viewData = array_merge($viewData, $this->loadAstrologersDirectoryData($config));
+                }
+                break;
+
+            case 'astrologer_category':
+                $viewData = array_merge($viewData, $this->loadAstrologersDirectoryData($config));
+                break;
+
+            case 'kundli':
+                $viewData['kundliResult'] = null;
+                if ($request->isMethod('post')) {
+                    $validated = $request->validate([
+                        'name' => 'required|string|max:120',
+                        'birth_date' => 'required|date',
+                        'birth_time' => 'nullable|string|max:10',
+                        'birth_place' => 'required|string|max:160',
+                        'gender' => 'nullable|in:male,female,other',
+                    ]);
+                    $coords = $this->resolveCityCoordinates($validated['birth_place']);
+                    $viewData['kundliResult'] = $this->engine->driver()->getKundli([
+                        'name' => $validated['name'],
+                        'date' => $validated['birth_date'],
+                        'birth_date' => $validated['birth_date'],
+                        'time' => $validated['birth_time'] ?: '12:00',
+                        'birth_time' => $validated['birth_time'] ?: '12:00',
+                        'place' => $validated['birth_place'],
+                        'birth_place' => $validated['birth_place'],
+                        'gender' => $validated['gender'] ?? 'male',
+                        'lat' => $coords['lat'],
+                        'lng' => $coords['lng'],
+                        'timezone' => $coords['timezone'],
+                    ], $localeCode);
+                }
+                break;
+
+            case 'matchmaking':
+                $viewData['matchResult'] = null;
+                if ($request->isMethod('post')) {
+                    $validated = $request->validate([
+                        'male_name' => 'required|string|max:120',
+                        'male_dob' => 'required|date',
+                        'male_time' => 'nullable|string|max:10',
+                        'male_place' => 'required|string|max:160',
+                        'female_name' => 'required|string|max:120',
+                        'female_dob' => 'required|date',
+                        'female_time' => 'nullable|string|max:10',
+                        'female_place' => 'required|string|max:160',
+                    ]);
+                    $maleCoords = $this->resolveCityCoordinates($validated['male_place']);
+                    $femaleCoords = $this->resolveCityCoordinates($validated['female_place']);
+                    $viewData['matchResult'] = $this->engine->driver()->getKundliMatching(
+                        [
+                            'name' => $validated['male_name'],
+                            'date' => $validated['male_dob'],
+                            'birth_date' => $validated['male_dob'],
+                            'time' => $validated['male_time'] ?: '12:00',
+                            'birth_time' => $validated['male_time'] ?: '12:00',
+                            'place' => $validated['male_place'],
+                            'lat' => $maleCoords['lat'],
+                            'lng' => $maleCoords['lng'],
+                            'timezone' => $maleCoords['timezone'],
+                        ],
+                        [
+                            'name' => $validated['female_name'],
+                            'date' => $validated['female_dob'],
+                            'birth_date' => $validated['female_dob'],
+                            'time' => $validated['female_time'] ?: '12:00',
+                            'birth_time' => $validated['female_time'] ?: '12:00',
+                            'place' => $validated['female_place'],
+                            'lat' => $femaleCoords['lat'],
+                            'lng' => $femaleCoords['lng'],
+                            'timezone' => $femaleCoords['timezone'],
+                        ],
+                        $localeCode
+                    );
+                }
+                break;
+
+            case 'blog_hub':
+                $viewData['blogs'] = Blog::where('is_active', true)->latest()->paginate(12);
+                break;
+        }
+
+        $viewName = view()->exists($page->template_view) ? $page->template_view : 'seo.templates.page';
+        return view($viewName, $viewData);
+    }
+
+    /**
+     * Load approved astrologers, trending sidebar, filter facets, and optional specialty/language filtering.
+     */
+    protected function loadAstrologersDirectoryData(array $config): array
+    {
+        try {
+            $allApproved = Astrologer::with('user')
+                ->withCount('reviews')
+                ->withAvg('reviews', 'rating')
+                ->where('status', 'approved')
+                ->orderByDesc('is_online')
+                ->orderByDesc('po_at_5_enabled')
+                ->orderByDesc('reviews_count')
+                ->orderByDesc('created_at')
+                ->take(60)
+                ->get();
+            $totalCount = Astrologer::where('status', 'approved')->count();
+            $onlineCount = Astrologer::where('status', 'approved')->where('is_online', true)->count();
+
+            $skillSet = [];
+            $langSet = [];
+            foreach ($allApproved as $a) {
+                $aSkills = is_array($a->areas_of_expertise) ? $a->areas_of_expertise : (json_decode((string) $a->areas_of_expertise, true) ?: []);
+                foreach ($aSkills as $s) {
+                    $s = trim((string) $s);
+                    if ($s !== '') {
+                        $skillSet[strtolower($s)] = $s;
+                    }
+                }
+                $aLangs = is_array($a->languages) ? $a->languages : (json_decode((string) $a->languages, true) ?: []);
+                foreach ($aLangs as $l) {
+                    $l = trim((string) $l);
+                    if ($l !== '') {
+                        $langSet[strtolower($l)] = $l;
+                    }
+                }
+            }
+            ksort($skillSet);
+            ksort($langSet);
+
+            $specialtySlug = strtolower(trim((string) ($config['specialty'] ?? $config['filter'] ?? '')));
+            $specialtyMatchFallback = false;
+            $activeSpecialtyLabel = null;
+            $displayed = $allApproved;
+
+            if ($specialtySlug !== '') {
+                $activeSpecialtyLabel = ucwords(str_replace('-', ' ', $specialtySlug));
+                $keywordMap = [
+                    'love-astrologer' => ['love', 'relationship'],
+                    'marriage-astrologer' => ['marriage', 'kundli', 'match'],
+                    'career-astrologer' => ['career', 'job'],
+                    'finance-astrologer' => ['finance', 'wealth', 'money'],
+                    'health-astrologer' => ['health', 'medical'],
+                    'business-astrologer' => ['business'],
+                    'vedic-astrologer' => ['vedic'],
+                    'kp-astrology' => ['kp'],
+                    'lal-kitab-astrology' => ['lal kitab'],
+                    'nadi-astrology' => ['nadi'],
+                    'tarot-reading' => ['tarot'],
+                    'prashana-astrology' => ['prashna', 'prashana'],
+                    'psychic-reader' => ['psychic'],
+                    'feng-shui-consultant' => ['feng shui'],
+                    'fortune-astrologer' => ['fortune'],
+                    'reiki-master' => ['reiki'],
+                    'vastu' => ['vastu', 'vaastu'],
+                    'numerology' => ['numerology'],
+                    'palmistry' => ['palmistry', 'palm'],
+                    'female-astrologer' => ['female'],
+                    'hindi' => ['hindi'],
+                    'marathi' => ['marathi'],
+                    'mumbai' => ['mumbai'],
+                ];
+                $keywords = $keywordMap[$specialtySlug] ?? [str_replace(['-astrologer', '-astrology', '-consultant', '-'], ['', '', '', ' '], $specialtySlug)];
+                $keywords = array_values(array_filter(array_map(fn ($k) => trim(strtolower($k)), $keywords)));
+
+                if (!empty($keywords)) {
+                    $matched = $allApproved->filter(function ($a) use ($keywords) {
+                        $aSkills = is_array($a->areas_of_expertise) ? $a->areas_of_expertise : (json_decode((string) $a->areas_of_expertise, true) ?: []);
+                        $aLangs = is_array($a->languages) ? $a->languages : (json_decode((string) $a->languages, true) ?: []);
+                        $haystack = strtolower(implode(' ', array_merge(
+                            $aSkills,
+                            $aLangs,
+                            [(string) ($a->bio ?? ''), (string) ($a->user?->name ?? '')]
+                        )));
+                        foreach ($keywords as $kw) {
+                            if ($kw !== '' && str_contains($haystack, $kw)) {
+                                return true;
+                            }
+                        }
+                        return false;
+                    })->values();
+
+                    if ($matched->isNotEmpty()) {
+                        $displayed = $matched;
+                    } else {
+                        $specialtyMatchFallback = true;
+                    }
+                }
+            }
+
+            return [
+                'astrologers' => $displayed,
+                'trendingAstrologers' => $allApproved->take(5),
+                'totalAstrologersCount' => $totalCount,
+                'onlineAstrologersCount' => $onlineCount,
+                'filterSkills' => array_values($skillSet),
+                'filterLanguages' => array_values($langSet),
+                'specialtyMatchFallback' => $specialtyMatchFallback,
+                'activeSpecialtyLabel' => $activeSpecialtyLabel,
+            ];
+        } catch (\Throwable $e) {
+            return [
+                'astrologers' => collect(),
+                'trendingAstrologers' => collect(),
+                'totalAstrologersCount' => 0,
+                'onlineAstrologersCount' => 0,
+                'filterSkills' => [],
+                'filterLanguages' => [],
+                'specialtyMatchFallback' => false,
+                'activeSpecialtyLabel' => null,
+            ];
+        }
+    }
+
+    /**
+     * Best-effort lookup of city coordinates from seeded seo_panchang_cities (no external API call).
+     */
+    protected function resolveCityCoordinates(string $place): array
+    {
+        $clean = trim(strtolower(explode(',', $place)[0] ?? $place));
+        if ($clean !== '') {
+            try {
+                $city = SeoPanchangCity::where('is_active', true)
+                    ->where(function ($q) use ($clean) {
+                        $q->whereRaw('LOWER(slug) = ?', [$clean])
+                          ->orWhereRaw('LOWER(name) = ?', [$clean])
+                          ->orWhereRaw('LOWER(name) LIKE ?', [$clean . '%']);
+                    })
+                    ->first();
+                if ($city) {
+                    return [
+                        'lat' => (float) $city->latitude,
+                        'lng' => (float) $city->longitude,
+                        'timezone' => $city->timezone ?: 'Asia/Kolkata',
+                    ];
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
+        return ['lat' => 28.6139, 'lng' => 77.2090, 'timezone' => 'Asia/Kolkata'];
+    }
+}

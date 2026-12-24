@@ -78,6 +78,21 @@ return [
             'lock_connection' => env('REDIS_CACHE_LOCK_CONNECTION', 'default'),
         ],
 
+        'seo' => [
+            'driver' => 'redis',
+            'connection' => 'seo_cache',
+            'lock_connection' => 'seo_cache',
+        ],
+
+        'seo_failover' => [
+            'driver' => 'failover',
+            'stores' => [
+                'seo',
+                'database',
+                'array',
+            ],
+        ],
+
         'dynamodb' => [
             'driver' => 'dynamodb',
             'key' => env('AWS_ACCESS_KEY_ID'),

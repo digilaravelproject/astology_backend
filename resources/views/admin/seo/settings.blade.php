@@ -1,0 +1,100 @@
+@extends('admin.layouts.app')
+
+@section('content')
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-800">SEO Settings & Infrastructure Status</h1>
+        <p class="text-sm text-gray-500">Configure canonical domain, app store URLs, verified trust counts, and active astrology API engine.</p>
+    </div>
+    <div class="flex items-center gap-2">
+        <form method="POST" action="{{ route('admin.seo.cache.clear') }}">
+            @csrf
+            <button type="submit" class="px-4 py-2 bg-amber-50 border border-amber-300 text-amber-900 rounded-lg text-sm font-semibold hover:bg-amber-100">Clear SEO Cache</button>
+        </form>
+        <a href="{{ route('admin.seo.pages.index') }}" class="px-4 py-2 bg-white border rounded-lg text-sm font-semibold">← Back</a>
+    </div>
+</div>
+
+<form method="POST" action="{{ route('admin.seo.settings.update') }}" class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-4 mb-6">
+    @csrf
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        @foreach($settings as $s)
+        <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">{{ $s->key }} <span class="font-normal text-gray-400">({{ $s->group }})</span></label>
+            @if($s->key === 'astrology_engine_driver')
+                <select name="settings[{{ $s->key }}]" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    @foreach(['null' => 'Mock / Safe Preview (No API key)', 'prokerala' => 'Prokerala API (Kundli + Matching + Panchang)', 'divineapi' => 'DivineAPI (Daily Panchang)', 'panchangclick' => 'Panchang.click API'] as $drv => $lbl)
+                        <option value="{{ $drv }}" @selected($s->value === $drv)>{{ $lbl }}</option>
+                    @endforeach
+                </select>
+            @else
+                <input type="text" name="settings[{{ $s->key }}]" value="{{ $s->value }}" class="w-full border rounded-lg px-3 py-2 text-sm">
+            @endif
+            @if($s->description)<p class="text-xs text-gray-400 mt-0.5">{{ $s->description }}</p>@endif
+        </div>
+        @endforeach
+    </div>
+    <button type="submit" class="px-6 py-2 bg-primary text-white rounded-lg text-sm font-semibold">Save Settings</button>
+</form>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+        <h2 class="font-bold mb-3">Seeded Panchang Cities ({{ $cities->count() }})</h2>
+        <div class="flex flex-wrap gap-2 mb-4">
+            @foreach($cities as $c)
+                <span class="px-2.5 py-1 text-xs rounded-full {{ $c->is_pilot ? 'bg-amber-100 text-amber-800 font-bold' : 'bg-gray-100 text-gray-700' }}">{{ $c->name }}</span>
+            @endforeach
+        </div>
+        <form method="POST" action="{{ route('admin.seo.cities.store') }}" class="grid grid-cols-2 gap-2 pt-3 border-t">
+            @csrf
+            <input type="text" name="name" required placeholder="City Name" class="border rounded px-2.5 py-1.5 text-xs">
+            <input type="text" name="slug" required placeholder="slug (e.g. surat)" class="border rounded px-2.5 py-1.5 text-xs">
+            <input type="text" name="state" placeholder="State" class="border rounded px-2.5 py-1.5 text-xs">
+            <input type="text" name="timezone" value="Asia/Kolkata" required class="border rounded px-2.5 py-1.5 text-xs">
+            <input type="text" name="latitude" required placeholder="Latitude" class="border rounded px-2.5 py-1.5 text-xs">
+            <input type="text" name="longitude" required placeholder="Longitude" class="border rounded px-2.5 py-1.5 text-xs">
+            <button type="submit" class="col-span-2 py-1.5 bg-primary text-white rounded text-xs font-semibold">Add / Update City</button>
+        </form>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+        <h2 class="font-bold mb-3">E-E-A-T Authors &amp; Reviewers ({{ $authors->count() }})</h2>
+        <ul class="text-sm space-y-2 mb-4">
+            @foreach($authors as $a)
+                <li class="flex justify-between"><span><strong>{{ $a->name }}</strong> ({{ $a->role }})</span><span class="text-xs text-gray-400">{{ $a->slug }}</span></li>
+            @endforeach
+        </ul>
+        <form method="POST" action="{{ route('admin.seo.authors.store') }}" class="space-y-2 pt-3 border-t">
+            @csrf
+            <div class="grid grid-cols-2 gap-2">
+                <input type="text" name="name" required placeholder="Full Name" class="border rounded px-2.5 py-1.5 text-xs">
+                <select name="role" class="border rounded px-2.5 py-1.5 text-xs"><option value="writer">Writer</option><option value="reviewer">Reviewer</option><option value="sme">SME</option></select>
+            </div>
+            <input type="text" name="credentials" placeholder="Credentials (e.g. Jyotish Acharya)" class="w-full border rounded px-2.5 py-1.5 text-xs">
+            <button type="submit" class="w-full py-1.5 bg-primary text-white rounded text-xs font-semibold">Add / Update Author</button>
+        </form>
+    </div>
+</div>
+
+<div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+    <h2 class="font-bold mb-3">Publish Horoscope Reading (Multi-Language Editorial)</h2>
+    <form method="POST" action="{{ route('admin.seo.horoscopes.store') }}" class="grid grid-cols-1 md:grid-cols-5 gap-2 mb-4">
+        @csrf
+        <select name="sign" class="border rounded px-2.5 py-1.5 text-xs">
+            @foreach(['aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn','aquarius','pisces'] as $sg)<option value="{{ $sg }}">{{ ucfirst($sg) }}</option>@endforeach
+        </select>
+        <select name="period" class="border rounded px-2.5 py-1.5 text-xs">
+            @foreach(['daily','tomorrow','yesterday','weekly','monthly','yearly'] as $pd)<option value="{{ $pd }}">{{ ucfirst($pd) }}</option>@endforeach
+        </select>
+        <select name="category" class="border rounded px-2.5 py-1.5 text-xs">
+            @foreach(['general','love','career','finance','health'] as $ct)<option value="{{ $ct }}">{{ ucfirst($ct) }}</option>@endforeach
+        </select>
+        <input type="text" name="period_key" value="{{ now('Asia/Kolkata')->toDateString() }}" required class="border rounded px-2.5 py-1.5 text-xs">
+        <select name="language_id" class="border rounded px-2.5 py-1.5 text-xs">
+            @foreach($languages as $lg)<option value="{{ $lg->id }}">{{ $lg->name }} ({{ $lg->code }})</option>@endforeach
+        </select>
+        <input type="text" name="headline" placeholder="Headline" class="md:col-span-2 border rounded px-2.5 py-1.5 text-xs">
+        <textarea name="overview" required rows="2" placeholder="Write prediction overview..." class="md:col-span-3 border rounded px-2.5 py-1.5 text-xs"></textarea>
+        <button type="submit" class="md:col-span-5 py-2 bg-primary text-white rounded text-xs font-semibold">Publish Horoscope Entry</button>
+    </form>
+</div>
+@endsection

@@ -57,16 +57,53 @@ use App\Http\Controllers\Admin\{
 */
 
 Route::get('/', function () {
-    $faq = StaticPage::where('type', 'faq')->where('is_active', true)->first();
-    $blogs = Blog::where('is_active', true)->orderByDesc('created_at')->get();
-    $feedbacks = Feedback::with('user')->orderByDesc('created_at')->get();
-    $astrologers = Astrologer::with('user')
-        ->orderByRaw("CASE WHEN status = 'approved' THEN 1 ELSE 2 END")
-        ->orderByDesc('created_at')
-        ->take(4)
-        ->get();
+    $faq = null;
+    $blogs = collect();
+    $feedbacks = collect();
+    $astrologers = collect();
+    $seoCities = collect();
+    $androidAppUrl = '';
+    $iosAppUrl = '';
 
-    return view('welcome', compact('faq', 'blogs', 'feedbacks', 'astrologers'));
+    try {
+        $faq = StaticPage::where('type', 'faq')->where('is_active', true)->first();
+        $blogs = Blog::where('is_active', true)->orderByDesc('created_at')->get();
+        $feedbacks = Feedback::with('user')->orderByDesc('created_at')->get();
+        $astrologers = Astrologer::with('user')
+            ->orderByRaw("CASE WHEN status = 'approved' THEN 1 ELSE 2 END")
+            ->orderByDesc('created_at')
+            ->take(4)
+            ->get();
+    } catch (\Throwable $e) {
+        // Keep homepage alive even if a non-critical table query fails
+    }
+
+    $todayDate = now('Asia/Kolkata');
+    $todayPanchang = null;
+    $todayHoroscopes = [];
+
+    try {
+        $seoCities = \App\Models\SeoPanchangCity::where('is_active', true)->orderBy('sort_order')->take(12)->get();
+        $androidAppUrl = (string) \App\Models\SeoSetting::getValue('android_app_url', '');
+        $iosAppUrl = (string) \App\Models\SeoSetting::getValue('ios_app_url', '');
+        $defaultCity = $seoCities->firstWhere('slug', 'mumbai') ?? $seoCities->first();
+        if ($defaultCity) {
+            $todayPanchang = app(\App\Services\Seo\PanchangCacheService::class)->getForCityAndDate($defaultCity, $todayDate->toDateString(), 'en');
+        }
+        $todayHoroscopes = app(\App\Services\Seo\HoroscopeService::class)->getAllSigns('daily', 'general', 'en');
+    } catch (\Throwable $e) {
+        // SEO tables may not be migrated yet in fresh environments
+    }
+
+    if (!$todayPanchang || empty($todayPanchang['success'])) {
+        try {
+            $todayPanchang = app(\App\Services\AstrologyEngine\AstrologyEngineManager::class)->driver('null')->getPanchang(19.0760, 72.8777, 'Asia/Kolkata', $todayDate->toDateString(), 'en');
+        } catch (\Throwable $e) {
+            $todayPanchang = null;
+        }
+    }
+
+    return view('welcome', compact('faq', 'blogs', 'feedbacks', 'astrologers', 'seoCities', 'androidAppUrl', 'iosAppUrl', 'todayDate', 'todayPanchang', 'todayHoroscopes'));
 });
 
 // Admin shortcut redirect
@@ -356,3 +393,6 @@ Route::prefix('admin')->group(function () {
         });
     });
 });
+
+// Dynamic SEO, Multi-Language CMS, Sitemap & Public Tool Routes (Isolated)
+require __DIR__.'/seo.php';

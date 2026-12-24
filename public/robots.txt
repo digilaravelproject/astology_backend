@@ -1,2 +1,17 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /kundli/result/
+Disallow: /checkout
+Disallow: /login
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /kundli/result/
+Disallow: /checkout
+Disallow: /login
+
+Sitemap: https://suryapathkundli.com/sitemap.xml

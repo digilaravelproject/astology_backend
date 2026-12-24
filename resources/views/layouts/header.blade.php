@@ -14,15 +14,17 @@
     <title>@yield('title', config('app.name', 'Surya Path') . ' - Trusted Guide for Astrology & Life Guidance')</title>
     <meta name="description"
         content="@yield('meta_description', 'Surya Path Kundli - Your Trusted Guide for Astrology & Life Guidance. Accurate Predictions, Panchang & Muhurat, Expert Astrologers, and Numerology Analysis.')">
+    @stack('seo_head')
 
     <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpeg') }}">
 
-    <!-- Clean geometric typography based on the supplied modern reference. -->
+    <!-- Master Typography Fonts: Raleway, Poppins & Tiro Devanagari Hindi -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Raleway:wght@400;500;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="/css/surya-typography.css?v=3">
 
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -74,8 +76,10 @@
                         }
                     },
                     fontFamily: {
-                        sans: ['"Poppins"', 'Arial', 'sans-serif'],
-                        serif: ['"Poppins"', 'Arial', 'sans-serif'],
+                        sans: ['"Raleway"', '"Poppins"', 'sans-serif'],
+                        serif: ['"Raleway"', '"Poppins"', 'sans-serif'],
+                        poppins: ['"Poppins"', 'sans-serif'],
+                        hindi: ['"Tiro Devanagari Hindi"', 'sans-serif'],
                     },
                     animation: {
                         'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
@@ -152,17 +156,25 @@
             display: none !important;
         }
 
-        /* Clean, modern typography shared by the landing page and public pages. */
-        html, body, p, span, div, button {
-            font-family: 'Poppins', Arial, sans-serif !important;
+        .no-scrollbar {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .sp-nav-panel {
+            background-color: #FFFFFF !important;
+        }
+        html.dark .sp-nav-panel {
+            background-color: #1C1217 !important;
+        }
+
+        /* Master Typography base smoothing — fonts & scales are controlled by /css/surya-typography.css */
+        html, body {
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             text-rendering: optimizeLegibility;
-        }
-
-        h1, h2, h3, .font-serif {
-            font-family: 'Poppins', Arial, sans-serif !important;
-            letter-spacing: -0.025em;
         }
 
         /* Keep descenders (especially the "g" in Astrology) inside their line box. */
@@ -173,9 +185,6 @@
         }
 
         .hero-brand-heading {
-            font-weight: 600 !important;
-            letter-spacing: -0.045em !important;
-            line-height: 1.12 !important;
             padding-bottom: 0.16em;
         }
 
@@ -233,30 +242,6 @@
             background-repeat: repeat;
             background-size: 100% 100%, 100% 100%, 100% 100%, 300px 300px, 300px 300px;
             background-attachment: fixed;
-        }
-
-        /* Mobile Responsive Font Size Adjustments */
-        @media (max-width: 639px) {
-            html, body {
-                font-size: 15px !important;
-            }
-            [class*="text-[9px]"], [class*="text-[10px]"] {
-                font-size: 12px !important;
-            }
-            .text-xs {
-                font-size: 13.5px !important;
-                line-height: 1.4 !important;
-            }
-            .text-sm {
-                font-size: 15px !important;
-                line-height: 1.5 !important;
-            }
-            .text-base {
-                font-size: 16.5px !important;
-            }
-            p {
-                line-height: 1.6 !important;
-            }
         }
 
         .crimson-gradient-bg {
@@ -317,104 +302,312 @@
         }
     }" @scroll.window="isScrolled = (window.pageYOffset > 20)">
 
-    <!-- SECTION 1: NAVIGATION HEADER (SMOOTH SCROLL BACKGROUND OVERLAY) -->
-    <header class="sticky top-0 z-50 transition-all duration-300"
-        :class="isScrolled ? 'bg-[#FFFDF7]/95 dark:bg-[#120A0E]/95 backdrop-blur-md border-b border-amber-200/40 dark:border-surya-gold/20 shadow-lg' : 'bg-transparent border-b border-transparent'">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+    @php
+        $spHeaderMenus = [];
+        try {
+            $spNav = !empty($menus) ? $menus : app(\App\Services\Seo\SeoNavigationService::class)->getMenusForLocale($localeCode ?? (app()->getLocale() ?: 'en'));
+            if (!empty($spNav['header'])) {
+                $spHeaderMenus = $spNav['header'];
+            }
+        } catch (\Throwable $e) {
+            $spHeaderMenus = [];
+        }
+        if (empty($spHeaderMenus)) {
+            $spHeaderMenus = [
+                ['label' => 'Consult', 'url' => '/chat-with-astrologer', 'children' => [
+                    ['label' => 'Chat with Astrologer', 'url' => '/chat-with-astrologer'],
+                    ['label' => 'Talk to Astrologer', 'url' => '/talk-to-astrologer'],
+                    ['label' => 'Free Astrology Chat', 'url' => '/free-astrology-chat'],
+                    ['label' => 'All Astrologers', 'url' => '/astrologers'],
+                    ['label' => 'Love Astrologer', 'url' => '/astrologer/love-astrologer'],
+                    ['label' => 'Marriage Astrologer', 'url' => '/astrologer/marriage-astrologer'],
+                    ['label' => 'Career Astrologer', 'url' => '/astrologer/career-astrologer'],
+                ]],
+                ['label' => 'Horoscope', 'url' => '/horoscope/daily-horoscope', 'children' => [
+                    ['label' => 'Daily Horoscope', 'url' => '/horoscope/daily-horoscope'],
+                    ['label' => 'Tomorrow Horoscope', 'url' => '/horoscope/tomorrow-horoscope'],
+                    ['label' => 'Yesterday Horoscope', 'url' => '/horoscope/yesterday-horoscope'],
+                    ['label' => 'Weekly Horoscope', 'url' => '/horoscope/weekly-horoscope'],
+                    ['label' => 'Monthly Horoscope', 'url' => '/horoscope/monthly-horoscope'],
+                    ['label' => 'Yearly Horoscope', 'url' => '/horoscope/yearly-horoscope'],
+                    ['label' => 'Love Horoscope', 'url' => '/horoscope/daily-love-horoscope'],
+                    ['label' => 'Career Horoscope', 'url' => '/horoscope/daily-career-horoscope'],
+                    ['label' => 'Finance Horoscope', 'url' => '/horoscope/daily-finance-horoscope'],
+                    ['label' => 'Health Horoscope', 'url' => '/horoscope/daily-health-horoscope'],
+                ]],
+                ['label' => '2027', 'url' => '/horoscope/yearly-horoscope-2027', 'children' => [
+                    ['label' => 'Horoscope 2027', 'url' => '/horoscope/yearly-horoscope-2027'],
+                    ['label' => 'Numerology 2027', 'url' => '/numerology/numerology-2027'],
+                    ['label' => 'Love Horoscope 2027', 'url' => '/horoscope/yearly-horoscope-2027/love-horoscope-2027'],
+                    ['label' => 'Planetary Transit 2027', 'url' => '/planetary-transit-2027'],
+                    ['label' => 'Shubh Muhurat 2027', 'url' => '/shubh-muhurat'],
+                    ['label' => 'Festival Calendar 2027', 'url' => '/hindu-festival-calendar-2027'],
+                ]],
+                ['label' => 'Free Services', 'url' => '/kundli', 'children' => [
+                    ['label' => 'Free Janam Kundli', 'url' => '/kundli'],
+                    ['label' => 'Kundli Matching', 'url' => '/kundli-matching'],
+                    ['label' => 'Kundli Analysis', 'url' => '/kundli/analysis'],
+                    ['label' => 'Compatibility Hub', 'url' => '/compatibility'],
+                    ['label' => '27 Nakshatras', 'url' => '/nakshatras'],
+                    ['label' => '12 Zodiac Signs', 'url' => '/zodiac-signs'],
+                ]],
+                ['label' => 'Calculators', 'url' => '/numerology', 'children' => [
+                    ['label' => 'Name Numerology', 'url' => '/numerology/name-numerology-calculator'],
+                    ['label' => 'Chaldean Calculator', 'url' => '/numerology/chaldean-calculator'],
+                    ['label' => 'Mobile Number Numerology', 'url' => '/numerology/mobile-number-calculator'],
+                    ['label' => 'Vehicle Number Numerology', 'url' => '/numerology/vehicle-number-calculator'],
+                    ['label' => 'Life Path Number', 'url' => '/numerology/life-path-number-calculator'],
+                    ['label' => 'Mulank Calculator', 'url' => '/numerology/mulank-calculator'],
+                    ['label' => 'Lo Shu Grid', 'url' => '/numerology/lo-shu-grid-calculator'],
+                    ['label' => 'Rashi Calculator', 'url' => '/rashi-calculator'],
+                    ['label' => 'Ascendant Calculator', 'url' => '/ascendant-calculator'],
+                    ['label' => 'Nakshatra Calculator', 'url' => '/nakshatra-calculator'],
+                    ['label' => 'Mangal Dosh Calculator', 'url' => '/mangal-dosh-calculator'],
+                    ['label' => 'Sade Sati Calculator', 'url' => '/sade-sati-calculator'],
+                    ['label' => 'Kaal Sarp Dosh', 'url' => '/kaal-sarp-dosh-calculator'],
+                    ['label' => 'Love Calculator', 'url' => '/love-calculator'],
+                    ['label' => 'FLAMES Calculator', 'url' => '/flames-calculator'],
+                    ['label' => 'Age Calculator', 'url' => '/age-calculator'],
+                ]],
+                ['label' => 'Panchang', 'url' => '/panchang/today', 'children' => [
+                    ['label' => 'Today Panchang', 'url' => '/panchang/today'],
+                    ['label' => 'Tomorrow Panchang', 'url' => '/panchang/tomorrow'],
+                    ['label' => 'Rahu Kaal', 'url' => '/panchang/rahu-kaal'],
+                    ['label' => 'Choghadiya', 'url' => '/panchang/choghadiya'],
+                    ['label' => 'Tithi', 'url' => '/panchang/tithi'],
+                    ['label' => 'Vaar', 'url' => '/panchang/vaar'],
+                    ['label' => 'Hora', 'url' => '/panchang/hora'],
+                    ['label' => 'Karana', 'url' => '/panchang/karana'],
+                    ['label' => 'Yoga', 'url' => '/panchang/yoga'],
+                    ['label' => 'Shubh Muhurat', 'url' => '/shubh-muhurat'],
+                ]],
+                ['label' => 'Blog', 'url' => '/blog', 'children' => []],
+            ];
+        }
+    @endphp
+
+    <!-- SECTION 1: NAVIGATION HEADER (ASTROTALK-GRADE POLISH + SURYA PATH BRAND) -->
+    <header class="{{ request()->is('/') ? 'fixed top-0 left-0 right-0' : 'sticky top-0' }} z-50 transition-all duration-300"
+        :class="isScrolled ? 'bg-[#FFFDF7]/95 dark:bg-[#120A0E]/95 backdrop-blur-md border-b border-amber-200/40 dark:border-surya-gold/20 shadow-sm' : 'bg-transparent border-b border-transparent'">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
             <!-- Brand Logo & Name -->
-            <a href="{{ url('/') }}" class="flex items-center gap-3 group">
-                <img src="{{ asset('images/logo.jpeg') }}" alt="Surya Path Logo"
-                    class="w-12 h-12 object-contain rounded-xl border border-surya-gold/50 shadow-md group-hover:scale-105 transition-transform duration-300">
-                <div class="flex flex-col">
-                    <span class="font-serif text-2xl font-bold tracking-tight text-surya-red dark:text-surya-gold">Surya
-                        Path</span>
-                    <span class="brand-tagline text-[10px] tracking-widest uppercase font-semibold text-surya-gold">Astrology Guide</span>
-                </div>
+            <a href="{{ url('/') }}" class="flex items-center gap-2.5 group shrink-0">
+                <img src="/images/logo.jpeg" alt="Surya Path Logo"
+                    class="w-10 h-10 object-contain rounded-full border border-surya-gold/50 shadow-sm group-hover:scale-105 transition-transform duration-300 shrink-0">
+                <span class="type-h2-20-600 text-surya-red dark:text-surya-gold whitespace-nowrap">Surya Path</span>
             </a>
 
-            <!-- Desktop Navigation Links -->
-            <nav class="hidden md:flex items-center gap-6 font-medium text-sm">
-                <a href="{{ url('/') }}#home"
-                    class="text-slate-700 dark:text-slate-200 hover:text-surya-red dark:hover:text-surya-gold transition-colors font-semibold">Home</a>
-                <a href="{{ url('/') }}#panchang"
-                    class="flex items-center gap-1 text-slate-700 dark:text-slate-200 hover:text-surya-red dark:hover:text-surya-gold transition-colors">
-                    Panchang
-                </a>
-                <a href="{{ url('/') }}#numerology"
-                    class="flex items-center gap-1 text-slate-700 dark:text-slate-200 hover:text-surya-red dark:hover:text-surya-gold transition-colors">
-                    Numerology
-                </a>
-                <a href="{{ url('/') }}#blogs"
-                    class="text-slate-700 dark:text-slate-200 hover:text-surya-red dark:hover:text-surya-gold transition-colors">Blogs</a>
-                <a href="{{ route('about') }}"
-                    class="text-slate-700 dark:text-slate-200 hover:text-surya-red dark:hover:text-surya-gold transition-colors font-semibold">About Us</a>
-                <a href="{{ route('support') }}"
-                    class="text-slate-700 dark:text-slate-200 hover:text-surya-red dark:hover:text-surya-gold transition-colors">Contact
-                    Us</a>
+            <!-- Desktop Dynamic Dropdown Navigation (No Scrollbars, 2-Col Mega Menu for Calculators) -->
+            <nav class="hidden lg:flex items-center gap-1 xl:gap-3 type-button-13-500 whitespace-nowrap" aria-label="Main navigation">
+                @foreach($spHeaderMenus as $navItem)
+                    @php
+                        $childCount = !empty($navItem['children']) ? count($navItem['children']) : 0;
+                        $isMega = $childCount > 10;
+                        $isYear = str_contains((string) $navItem['label'], '2027');
+                    @endphp
+                    @if($childCount > 0)
+                        <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                            <button type="button" @click="open = !open"
+                                class="relative inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg type-button-13-500 text-slate-800 dark:text-slate-100 hover:text-surya-red dark:hover:text-surya-gold transition-colors">
+                                @if($isYear)
+                                    <span class="absolute -top-2 right-0 px-1.5 py-[1px] rounded-full bg-surya-gold text-slate-950 type-small-10-700 shadow-sm">New</span>
+                                @endif
+                                <span>{{ $navItem['label'] }}</span>
+                                <i class="fa-solid fa-chevron-down text-[9px] opacity-60 transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+                            </button>
+                            <div x-show="open" x-cloak
+                                x-transition:enter="transition ease-out duration-150"
+                                x-transition:enter-start="opacity-0 translate-y-1"
+                                x-transition:enter-end="opacity-100 translate-y-0"
+                                class="absolute {{ $isMega ? '-left-24 w-[460px]' : 'left-0 w-60' }} top-full pt-2 z-50">
+                                <ul class="sp-nav-panel border border-amber-200 dark:border-surya-gold/30 rounded-2xl shadow-2xl shadow-slate-900/20 p-2 {{ $isMega ? 'grid grid-cols-2 gap-0.5' : 'space-y-0.5' }} no-scrollbar overflow-y-auto max-h-[75vh]">
+                                    @foreach($navItem['children'] as $child)
+                                        <li>
+                                            <a href="{{ url($child['url']) }}"
+                                                class="block px-3.5 py-2 rounded-xl type-link-13 text-slate-700 dark:text-amber-100/90 hover:bg-amber-50 dark:hover:bg-surya-red/25 hover:text-surya-red dark:hover:text-surya-gold transition-colors truncate">
+                                                {{ $child['label'] }}
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                    @else
+                        <a href="{{ url($navItem['url']) }}"
+                            class="px-2.5 py-2 rounded-lg type-button-13-500 text-slate-800 dark:text-slate-100 hover:text-surya-red dark:hover:text-surya-gold transition-colors">
+                            {{ $navItem['label'] }}
+                        </a>
+                    @endif
+                @endforeach
             </nav>
 
             <!-- CTA Right Action Buttons -->
-            <div class="hidden sm:flex items-center gap-4">
-                <div class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                    <button @click="toggleTheme()"
-                        class="w-9 h-9 rounded-full border border-amber-300/60 dark:border-surya-gold/40 flex items-center justify-center text-amber-600 dark:text-surya-gold hover:bg-amber-100/50 dark:hover:bg-surya-gold/10 transition-all"
-                        title="Toggle Light/Dark Theme">
-                        <i class="fa-solid" :class="darkMode ? 'fa-sun text-surya-gold' : 'fa-moon text-slate-700'"></i>
-                    </button>
-                    <?php /*<button
-                        class="w-9 h-9 rounded-full border border-amber-300/60 dark:border-surya-gold/40 flex items-center justify-center hover:text-surya-gold transition-colors text-xs font-bold">अA</button>
-                    <button
-                        class="w-9 h-9 rounded-full border border-amber-300/60 dark:border-surya-gold/40 flex items-center justify-center hover:text-surya-gold transition-colors"><i
-                            class="fa-solid fa-user text-xs"></i></button> */?>
+            <div class="hidden sm:flex items-center gap-2.5 shrink-0 whitespace-nowrap">
+                <button @click="toggleTheme()"
+                    class="w-9 h-9 rounded-full border border-amber-300/60 dark:border-surya-gold/35 bg-white/50 dark:bg-white/5 flex items-center justify-center text-amber-700 dark:text-surya-gold hover:bg-amber-50 dark:hover:bg-surya-gold/10 transition-all shrink-0"
+                    title="Toggle Light/Dark Theme">
+                    <i class="fa-solid text-sm" :class="darkMode ? 'fa-sun text-surya-gold' : 'fa-moon text-slate-700'"></i>
+                </button>
+                <!-- Language Switcher Dropdown (Per-Page Translation URLs — never jumps to a different page!) -->
+                @php
+                    $spLangSwitch = $meta['language_urls'] ?? [
+                        'en' => url('/'),
+                        'hi' => url('/hi/panchang/aaj-ka-panchang'),
+                        'mr' => url('/mr/panchang/aajche-panchang'),
+                        'kn' => url('/kn/panchang/indina-panchanga'),
+                    ];
+                @endphp
+                <div class="relative" x-data="{ langOpen: false }" @mouseenter="langOpen = true" @mouseleave="langOpen = false">
+                    <button type="button" @click="langOpen = !langOpen"
+                        class="w-9 h-9 rounded-full border border-amber-300/60 dark:border-surya-gold/35 bg-white/50 dark:bg-white/5 flex items-center justify-center type-caption-12 text-slate-800 dark:text-surya-gold hover:bg-amber-50 dark:hover:bg-surya-gold/10 transition-all"
+                        title="Change Language">अA</button>
+                    <div x-show="langOpen" x-cloak class="absolute right-0 top-full pt-2 w-44 z-50">
+                        <ul class="sp-nav-panel border border-amber-200 dark:border-surya-gold/30 rounded-2xl shadow-2xl shadow-slate-900/20 p-1.5 type-link-12 no-scrollbar">
+                            <li><a href="{{ $spLangSwitch['en'] ?? url('/') }}" class="block px-3.5 py-2 rounded-xl hover:bg-amber-50 dark:hover:bg-surya-red/25 {{ ($localeCode ?? 'en') === 'en' ? 'type-caption-12 text-surya-red dark:text-surya-gold bg-amber-50/70 dark:bg-surya-gold/10' : '' }}">A English</a></li>
+                            <li><a href="{{ $spLangSwitch['hi'] ?? url('/hi/panchang/aaj-ka-panchang') }}" class="block px-3.5 py-2 rounded-xl hover:bg-amber-50 dark:hover:bg-surya-red/25 {{ ($localeCode ?? 'en') === 'hi' ? 'type-caption-12 text-surya-red dark:text-surya-gold bg-amber-50/70 dark:bg-surya-gold/10' : '' }}">अ हिन्दी</a></li>
+                            <li><a href="{{ $spLangSwitch['mr'] ?? url('/mr/panchang/aajche-panchang') }}" class="block px-3.5 py-2 rounded-xl hover:bg-amber-50 dark:hover:bg-surya-red/25 {{ ($localeCode ?? 'en') === 'mr' ? 'type-caption-12 text-surya-red dark:text-surya-gold bg-amber-50/70 dark:bg-surya-gold/10' : '' }}">म मराठी</a></li>
+                            <li><a href="{{ $spLangSwitch['kn'] ?? url('/kn/panchang/indina-panchanga') }}" class="block px-3.5 py-2 rounded-xl hover:bg-amber-50 dark:hover:bg-surya-red/25 {{ ($localeCode ?? 'en') === 'kn' ? 'type-caption-12 text-surya-red dark:text-surya-gold bg-amber-50/70 dark:bg-surya-gold/10' : '' }}">ಕ ಕನ್ನಡ</a></li>
+                        </ul>
+                    </div>
                 </div>
-                <a href="{{ url('/') }}#astrologers"
-                    class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 font-bold text-xs shadow-lg shadow-surya-gold/30 hover:scale-105 transition-all">
-                    Join Now &rarr;
+                <a href="{{ url('/chat-with-astrologer') }}"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 type-button-13 shadow-md shadow-surya-gold/25 transition-all whitespace-nowrap shrink-0">
+                    <span>Consult Now</span>
+                    <span class="hidden xl:inline text-slate-900/40">|</span>
+                    <span class="hidden xl:inline type-button-13-500">First Chat Free</span>
+                    <i class="fa-solid fa-arrow-right text-[11px]"></i>
                 </a>
+                <button @click="mobileMenuOpen = !mobileMenuOpen"
+                    class="lg:hidden p-2 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none shrink-0"
+                    aria-label="Open menu">
+                    <i class="fa-solid" :class="mobileMenuOpen ? 'fa-xmark text-xl' : 'fa-bars text-xl'"></i>
+                </button>
             </div>
 
             <!-- Mobile Action Bar -->
-            <div class="flex items-center gap-2 sm:hidden">
+            <div class="flex items-center gap-2 sm:hidden shrink-0">
                 <button @click="toggleTheme()"
                     class="w-9 h-9 rounded-full border border-amber-300/60 dark:border-surya-gold/40 flex items-center justify-center text-amber-600 dark:text-surya-gold bg-amber-50/50 dark:bg-white/5"
                     title="Toggle Light/Dark Theme">
                     <i class="fa-solid" :class="darkMode ? 'fa-sun text-surya-gold' : 'fa-moon text-slate-700'"></i>
                 </button>
                 <button @click="mobileMenuOpen = !mobileMenuOpen"
-                    class="p-2 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none">
+                    class="p-2 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none"
+                    aria-label="Open menu">
                     <i class="fa-solid" :class="mobileMenuOpen ? 'fa-xmark text-xl' : 'fa-bars text-xl'"></i>
                 </button>
             </div>
-            
-            <button @click="mobileMenuOpen = !mobileMenuOpen"
-                class="hidden md:hidden sm:block p-2 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none">
-                <i class="fa-solid" :class="mobileMenuOpen ? 'fa-xmark text-xl' : 'fa-bars text-xl'"></i>
-            </button>
         </div>
 
-        <!-- Mobile Menu Drawer -->
-        <div x-show="mobileMenuOpen" x-cloak
-            class="md:hidden bg-white dark:bg-cosmic-card border-b border-amber-200 dark:border-cosmic-border px-4 pt-2 pb-6 space-y-3">
-            
-            <div class="flex items-center justify-between px-3 py-2 border-b border-amber-100 dark:border-white/10 mb-1">
-                <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Appearance Theme</span>
-                <button @click="toggleTheme()"
-                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-300/60 dark:border-surya-gold/40 text-xs font-bold text-slate-800 dark:text-surya-gold bg-amber-50 dark:bg-white/5">
-                    <i class="fa-solid" :class="darkMode ? 'fa-sun text-surya-gold' : 'fa-moon text-slate-700'"></i>
-                    <span x-text="darkMode ? 'Dark Mode' : 'Light Mode'"></span>
-                </button>
-            </div>
+        <!-- Mobile / Tablet Left Slide-Over Drawer (AstroTalk-Style, Zero Scrollbar) -->
+        <div x-show="mobileMenuOpen" x-cloak class="lg:hidden fixed inset-0 z-[70]">
+            <!-- Dark Blurred Backdrop -->
+            <div x-show="mobileMenuOpen"
+                 x-transition:enter="transition-opacity ease-out duration-200"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 x-transition:leave="transition-opacity ease-in duration-150"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0"
+                 @click="mobileMenuOpen = false"
+                 class="fixed inset-0 bg-[#06040A]/55 backdrop-blur-[2px]"></div>
 
-            <a href="{{ url('/') }}#home" @click="mobileMenuOpen = false"
-                class="block px-3 py-2 rounded-md font-medium">Home</a>
-            <a href="{{ url('/') }}#panchang" @click="mobileMenuOpen = false"
-                class="block px-3 py-2 rounded-md font-medium">Panchang</a>
-            <a href="{{ url('/') }}#numerology" @click="mobileMenuOpen = false"
-                class="block px-3 py-2 rounded-md font-medium">Numerology</a>
-            <a href="{{ url('/') }}#blogs" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md font-medium">Blogs</a>
-            <a href="{{ route('about') }}" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md font-medium">About Us</a>
-            <a href="{{ route('support') }}" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md font-medium">Contact Us</a>
-            <a href="{{ url('/') }}#astrologers" @click="mobileMenuOpen = false"
-                class="w-full text-center block px-6 py-3 rounded-full bg-surya-red text-white font-medium">Talk Now</a>
+            <!-- Slide-Over Panel -->
+            <aside x-show="mobileMenuOpen"
+                   x-transition:enter="transition-transform ease-out duration-250"
+                   x-transition:enter-start="-translate-x-full"
+                   x-transition:enter-end="translate-x-0"
+                   x-transition:leave="transition-transform ease-in duration-200"
+                   x-transition:leave-start="translate-x-0"
+                   x-transition:leave-end="-translate-x-full"
+                   class="fixed top-0 left-0 bottom-0 w-[305px] max-w-[85vw] bg-[#FFFDF7] dark:bg-[#160B10] shadow-2xl flex flex-col z-[80]">
+
+                <!-- Drawer Top Bar -->
+                <div class="flex items-center justify-between px-4 py-4 border-b border-amber-200/50 dark:border-white/10 shrink-0">
+                    <a href="{{ url('/') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5">
+                        <img src="/images/logo.jpeg" alt="Surya Path Logo" class="w-9 h-9 rounded-full object-contain border border-surya-gold/50">
+                        <span class="type-large-body-18-600 text-surya-red dark:text-surya-gold">Surya Path</span>
+                    </a>
+                    <button type="button" @click="mobileMenuOpen = false" aria-label="Close menu"
+                        class="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-stone-200 dark:border-white/15 flex items-center justify-center text-slate-700 dark:text-white shadow-sm">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <!-- Scrollable Content (Hidden Scrollbar) -->
+                <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-4">
+                    <!-- Primary CTA Button -->
+                    <div class="text-center">
+                        <a href="{{ url('/chat-with-astrologer') }}" @click="mobileMenuOpen = false"
+                           class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-surya-gold hover:bg-surya-gold-hover text-slate-950 type-button-14 shadow-md transition">
+                            <i class="fa-regular fa-user text-xs"></i> Consult Astrologer
+                        </a>
+                        <p class="type-small-11-400 text-slate-500 dark:text-amber-100/60 mt-1.5">Verified Vedic experts available online</p>
+                    </div>
+
+                    <!-- Language Quick Switcher -->
+                    <div class="grid grid-cols-4 gap-1.5 type-small-11">
+                        <a href="{{ $spLangSwitch['en'] ?? url('/') }}" class="text-center py-1.5 rounded-lg border {{ ($localeCode ?? 'en') === 'en' ? 'bg-amber-50 border-surya-gold text-surya-red dark:bg-surya-gold/15 dark:text-surya-gold' : 'bg-white dark:bg-white/5 border-stone-200/80 dark:border-white/10 text-slate-800 dark:text-amber-100' }}">EN</a>
+                        <a href="{{ $spLangSwitch['hi'] ?? url('/hi/panchang/aaj-ka-panchang') }}" class="text-center py-1.5 rounded-lg border {{ ($localeCode ?? 'en') === 'hi' ? 'bg-amber-50 border-surya-gold text-surya-red dark:bg-surya-gold/15 dark:text-surya-gold' : 'bg-white dark:bg-white/5 border-stone-200/80 dark:border-white/10 text-slate-800 dark:text-amber-100' }}">HI</a>
+                        <a href="{{ $spLangSwitch['mr'] ?? url('/mr/panchang/aajche-panchang') }}" class="text-center py-1.5 rounded-lg border {{ ($localeCode ?? 'en') === 'mr' ? 'bg-amber-50 border-surya-gold text-surya-red dark:bg-surya-gold/15 dark:text-surya-gold' : 'bg-white dark:bg-white/5 border-stone-200/80 dark:border-white/10 text-slate-800 dark:text-amber-100' }}">MR</a>
+                        <a href="{{ $spLangSwitch['kn'] ?? url('/kn/panchang/indina-panchanga') }}" class="text-center py-1.5 rounded-lg border {{ ($localeCode ?? 'en') === 'kn' ? 'bg-amber-50 border-surya-gold text-surya-red dark:bg-surya-gold/15 dark:text-surya-gold' : 'bg-white dark:bg-white/5 border-stone-200/80 dark:border-white/10 text-slate-800 dark:text-amber-100' }}">KN</a>
+                    </div>
+
+                    @php
+                        $drawerIcons = [
+                            'Consult' => 'fa-comments',
+                            'Consultations' => 'fa-comments',
+                            'Horoscope' => 'fa-sun',
+                            '2027' => 'fa-calendar-check',
+                            'Year 2027' => 'fa-calendar-check',
+                            'Free Services' => 'fa-star',
+                            'Calculators' => 'fa-calculator',
+                            'Panchang' => 'fa-calendar-days',
+                            'Blog' => 'fa-newspaper',
+                        ];
+                    @endphp
+
+                    <!-- Card-Based Accordion Menu Items -->
+                    <div class="space-y-2">
+                        @foreach($spHeaderMenus as $navItem)
+                            @php
+                                $mIcon = $drawerIcons[$navItem['label']] ?? 'fa-compass';
+                                $isYear = str_contains((string) $navItem['label'], '2027');
+                            @endphp
+                            @if(!empty($navItem['children']))
+                                <div x-data="{ sub: false }" class="bg-white dark:bg-[#25101A] border border-stone-200/80 dark:border-white/10 rounded-2xl overflow-hidden shadow-xs">
+                                    <button type="button" @click="sub = !sub" class="w-full flex items-center gap-3 px-3.5 py-3 text-left">
+                                        <span class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-surya-gold/15 text-surya-red dark:text-surya-gold flex items-center justify-center text-xs shrink-0">
+                                            <i class="fa-solid {{ $mIcon }}"></i>
+                                        </span>
+                                        <span class="flex-1 type-button-14 text-slate-800 dark:text-white flex items-center gap-2">
+                                            {{ $navItem['label'] }}
+                                            @if($isYear)<span class="px-1.5 py-0.5 rounded-full bg-surya-gold text-slate-950 type-small-10-700">New</span>@endif
+                                        </span>
+                                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 transition-transform duration-200" :class="sub ? 'rotate-90 text-surya-red' : ''"></i>
+                                    </button>
+                                    <div x-show="sub" x-cloak class="px-4 pb-3 pt-0.5 space-y-1 border-t border-stone-100 dark:border-white/5">
+                                        @foreach($navItem['children'] as $child)
+                                            <a href="{{ url($child['url']) }}" @click="mobileMenuOpen = false"
+                                               class="block py-2 pl-9 type-link-13 text-slate-600 dark:text-amber-100/80 hover:text-surya-red dark:hover:text-surya-gold transition-colors">
+                                                {{ $child['label'] }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @else
+                                <a href="{{ url($navItem['url']) }}" @click="mobileMenuOpen = false"
+                                   class="flex items-center gap-3 px-3.5 py-3 bg-white dark:bg-[#25101A] border border-stone-200/80 dark:border-white/10 rounded-2xl shadow-xs">
+                                    <span class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-surya-gold/15 text-surya-red dark:text-surya-gold flex items-center justify-center text-xs shrink-0">
+                                        <i class="fa-solid {{ $mIcon }}"></i>
+                                    </span>
+                                    <span class="flex-1 type-button-14 text-slate-800 dark:text-white">{{ $navItem['label'] }}</span>
+                                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                                </a>
+                            @endif
+                        @endforeach
+                    </div>
+                </div>
+            </aside>
         </div>
     </header>

@@ -711,6 +711,47 @@
                         </a>
                     </li>
 
+                    <!-- SEO & Dynamic CMS Engine -->
+                    <li x-data="{ open: {{ request()->routeIs('admin.seo.*') ? 'true' : 'false' }} }">
+                        <button @click="open = !open"
+                                class="w-full flex items-center justify-between px-6 py-3 text-[14px] font-medium transition-all duration-300
+                                       {{ request()->routeIs('admin.seo.*')
+                                          ? 'bg-sidebar-hover text-primary'
+                                          : 'text-text-secondary hover:bg-sidebar-hover hover:text-primary' }}">
+                            <div class="flex items-center gap-4">
+                                <i class="fas fa-globe w-5 text-center text-base"></i>
+                                <span>SEO & CMS Engine</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-[10px] transition-transform duration-300" :class="open ? 'rotate-90' : ''"></i>
+                        </button>
+                        <ul x-show="open" x-collapse class="bg-light/30 border-l-[3px] border-primary/20 ml-6">
+                            <li>
+                                <a href="{{ route('admin.seo.pages.index') }}"
+                                   class="flex items-center gap-3 px-6 py-2.5 text-xs font-semibold {{ request()->routeIs('admin.seo.pages.*') ? 'text-primary' : 'text-gray hover:text-primary' }}">
+                                    <i class="fas fa-circle text-[6px]"></i> SEO Pages & Slugs
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('admin.seo.menus.index') }}"
+                                   class="flex items-center gap-3 px-6 py-2.5 text-xs font-semibold {{ request()->routeIs('admin.seo.menus.*') ? 'text-primary' : 'text-gray hover:text-primary' }}">
+                                    <i class="fas fa-circle text-[6px]"></i> Navigation Menus
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('admin.seo.redirects.index') }}"
+                                   class="flex items-center gap-3 px-6 py-2.5 text-xs font-semibold {{ request()->routeIs('admin.seo.redirects.*') ? 'text-primary' : 'text-gray hover:text-primary' }}">
+                                    <i class="fas fa-circle text-[6px]"></i> 301 Redirects
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('admin.seo.settings.index') }}"
+                                   class="flex items-center gap-3 px-6 py-2.5 text-xs font-semibold {{ request()->routeIs('admin.seo.settings.*') ? 'text-primary' : 'text-gray hover:text-primary' }}">
+                                    <i class="fas fa-circle text-[6px]"></i> SEO Settings & Cities
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
                     <!-- Settings -->
                     <li x-data="{ open: {{ request()->routeIs('admin.settings.*') ? 'true' : 'false' }} }">
                         <button @click="open = !open" 

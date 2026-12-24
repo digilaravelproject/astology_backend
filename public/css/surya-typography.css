@@ -1,0 +1,295 @@
+/* Surya Path Kundli — Master Typography Tokens & Semantic Type Styles */
+/* Fonts: Raleway (Primary), Poppins (Numeric/UI Accent), Tiro Devanagari Hindi (Devanagari Accent) */
+
+:root {
+  --font-raleway: 'Raleway', sans-serif;
+  --font-poppins: 'Poppins', sans-serif;
+  --font-tiro-devanagari-hindi: 'Tiro Devanagari Hindi', sans-serif;
+
+  --text-8: 8px;
+  --text-10: 10px;
+  --text-11: 11px;
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-17: 17px;
+  --text-18: 18px;
+  --text-19: 19px;
+  --text-20: 20px;
+  --text-22: 22px;
+  --text-26: 26px;
+  --text-30: 30px;
+  --text-44: 44px;
+  --text-72: 72px;
+
+  --tracking-neg-1-8: -1.8px;
+  --tracking-neg-1-1: -1.1px;
+  --tracking-neg-0-75: -0.75px;
+  --tracking-neg-0-22: -0.22px;
+  --tracking-neg-0-4: -0.4px;
+  --tracking-neg-0-255: -0.255px;
+  --tracking-0-5: 0.5px;
+  --tracking-1-2: 1.2px;
+  --tracking-1-8: 1.8px;
+  --tracking-0-96: 0.96px;
+  --tracking-0-48: 0.48px;
+  --tracking-1-54: 1.54px;
+  --tracking-1-32: 1.32px;
+}
+
+/* Global Base Mapping */
+html,
+body {
+  font-family: var(--font-raleway);
+  font-size: var(--text-16);
+  font-weight: 400;
+  line-height: 1.50;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-raleway);
+}
+
+html[lang="hi"],
+html[lang="mr"] {
+  font-family: var(--font-tiro-devanagari-hindi), var(--font-raleway);
+}
+
+main h1 {
+  font-family: var(--font-raleway);
+  font-size: clamp(30px, 3.6vw, var(--text-44));
+  font-weight: 600;
+  line-height: 1.20;
+  letter-spacing: var(--tracking-neg-1-1);
+}
+
+nav[aria-label="Breadcrumb"] {
+  font-family: var(--font-raleway);
+  font-size: var(--text-12);
+  font-weight: 600;
+  line-height: 1.38;
+  letter-spacing: var(--tracking-0-96);
+}
+
+/* Semantic Type Styles (Layer 1) */
+.type-h2 { font-family: var(--font-raleway); font-size: var(--text-72); font-weight: 500; line-height: 1.02; letter-spacing: var(--tracking-neg-1-8); }
+.type-h1 { font-family: var(--font-raleway); font-size: var(--text-44); font-weight: 600; line-height: 1.20; letter-spacing: var(--tracking-neg-1-1); }
+.type-title { font-family: var(--font-raleway); font-size: var(--text-30); font-weight: 700; line-height: 1.50; letter-spacing: var(--tracking-neg-0-75); }
+.type-h2-26 { font-family: var(--font-raleway); font-size: var(--text-26); font-weight: 600; line-height: 1.50; }
+.type-h2-26-600 { font-family: var(--font-raleway); font-size: var(--text-26); font-weight: 600; line-height: 1.12; }
+.type-subheading { font-family: var(--font-raleway); font-size: var(--text-22); font-weight: 600; line-height: 1.50; letter-spacing: var(--tracking-neg-0-22); }
+.type-h2-20 { font-family: var(--font-raleway); font-size: var(--text-20); font-weight: 600; line-height: 1.70; }
+.type-h2-20-600 { font-family: var(--font-raleway); font-size: var(--text-20); font-weight: 600; line-height: 1.50; }
+.type-subheading-20 { font-family: var(--font-raleway); font-size: var(--text-20); font-weight: 500; line-height: 1.50; letter-spacing: var(--tracking-neg-0-4); }
+.type-link, .type-large-body { font-family: var(--font-raleway); font-size: var(--text-19); font-weight: 700; line-height: 1.25; }
+.type-h3, .type-large-body-19 { font-family: var(--font-raleway); font-size: var(--text-19); font-weight: 600; line-height: 1.50; }
+.type-large-body-18 { font-family: var(--font-raleway); font-size: var(--text-18); font-weight: 700; line-height: 1.50; }
+.type-large-body-18-700 { font-family: var(--font-poppins); font-size: var(--text-18); font-weight: 700; line-height: 1.56; }
+.type-large-body-18-600 { font-family: var(--font-raleway); font-size: var(--text-18); font-weight: 600; line-height: 1.50; }
+.type-heading { font-family: var(--font-raleway); font-size: var(--text-17); font-weight: 600; line-height: 1.38; }
+.type-body { font-family: var(--font-raleway); font-size: var(--text-17); font-weight: 500; line-height: 1.35; letter-spacing: var(--tracking-neg-0-255); }
+.type-body-16, .type-body-16-400, .type-button, .type-button-16 { font-family: var(--font-raleway); font-size: var(--text-16); font-weight: 400; line-height: 1.50; }
+.type-subheading-15 { font-family: var(--font-tiro-devanagari-hindi); font-size: var(--text-15); font-weight: 600; line-height: 1.50; }
+.type-subheading-15-600 { font-family: var(--font-raleway); font-size: var(--text-15); font-weight: 600; line-height: 1.55; }
+.type-button-15 { font-family: var(--font-raleway); font-size: var(--text-15); font-weight: 600; line-height: 1.50; }
+.type-body-15, .type-small-body, .type-small-body-15-400, .type-link-15, .type-body-15-400 { font-family: var(--font-raleway); font-size: var(--text-15); font-weight: 400; line-height: 1.70; }
+.type-small-body-15 { font-family: var(--font-raleway); font-size: var(--text-15); font-weight: 400; line-height: 1.50; }
+.type-subheading-14 { font-family: var(--font-raleway); font-size: var(--text-14); font-weight: 600; line-height: 1.50; }
+.type-button-14 { font-family: var(--font-raleway); font-size: var(--text-14); font-weight: 600; line-height: 1.55; }
+.type-button-14-500, .type-link-14 { font-family: var(--font-raleway); font-size: var(--text-14); font-weight: 500; line-height: 1.50; }
+.type-small-body-14 { font-family: var(--font-raleway); font-size: var(--text-14); font-weight: 500; line-height: 1.38; }
+.type-small-body-14-400 { font-family: var(--font-raleway); font-size: var(--text-14); font-weight: 400; line-height: 1.80; }
+.type-body-14 { font-family: var(--font-raleway); font-size: var(--text-14); font-weight: 400; line-height: 1.68; }
+.type-caption { font-family: var(--font-raleway); font-size: var(--text-13); font-weight: 700; line-height: 1.50; }
+.type-button-13 { font-family: var(--font-raleway); font-size: var(--text-13); font-weight: 700; line-height: 1.56; }
+.type-caption-13 { font-family: var(--font-poppins); font-size: var(--text-13); font-weight: 700; line-height: 1.50; letter-spacing: var(--tracking-0-5); }
+.type-caption-13-600 { font-family: var(--font-raleway); font-size: var(--text-13); font-weight: 600; line-height: 1.38; }
+.type-button-13-600 { font-family: var(--font-raleway); font-size: var(--text-13); font-weight: 600; line-height: 1.50; }
+.type-caption-13-500 { font-family: var(--font-raleway); font-size: var(--text-13); font-weight: 500; line-height: 1.38; }
+.type-button-13-500, .type-link-13 { font-family: var(--font-raleway); font-size: var(--text-13); font-weight: 500; line-height: 1.50; }
+.type-link-13-400 { font-family: var(--font-raleway); font-size: var(--text-13); font-weight: 400; line-height: 1.50; }
+.type-button-13-400, .type-caption-13-400 { font-family: var(--font-raleway); font-size: var(--text-13); font-weight: 400; line-height: 1.56; }
+.type-body-13 { font-family: var(--font-raleway); font-size: var(--text-13); font-weight: 400; line-height: 1.69; }
+.type-body-13-400 { font-family: var(--font-raleway); font-size: var(--text-13); font-weight: 400; line-height: 1.63; }
+.type-caption-12 { font-family: var(--font-raleway); font-size: var(--text-12); font-weight: 700; line-height: 1.50; letter-spacing: var(--tracking-1-2); }
+.type-body-12 { font-family: var(--font-raleway); font-size: var(--text-12); font-weight: 700; line-height: 1.50; letter-spacing: var(--tracking-1-8); }
+.type-caption-12-600 { font-family: var(--font-raleway); font-size: var(--text-12); font-weight: 600; line-height: 1.38; letter-spacing: var(--tracking-0-96); }
+.type-link-12, .type-button-12 { font-family: var(--font-raleway); font-size: var(--text-12); font-weight: 600; line-height: 1.50; }
+.type-caption-12-500 { font-family: var(--font-raleway); font-size: var(--text-12); font-weight: 500; line-height: 1.50; }
+.type-link-12-400 { font-family: var(--font-poppins); font-size: var(--text-12); font-weight: 400; line-height: 1.56; }
+.type-caption-12-400 { font-family: var(--font-raleway); font-size: var(--text-12); font-weight: 400; line-height: 1.50; }
+.type-body-12-400 { font-family: var(--font-poppins); font-size: var(--text-12); font-weight: 400; line-height: 1.67; }
+.type-small { font-family: var(--font-raleway); font-size: var(--text-11); font-weight: 700; line-height: 1.50; letter-spacing: var(--tracking-1-54); }
+.type-small-11 { font-family: var(--font-raleway); font-size: var(--text-11); font-weight: 700; line-height: 1.50; letter-spacing: var(--tracking-1-32); }
+.type-small-11-600 { font-family: var(--font-raleway); font-size: var(--text-11); font-weight: 600; line-height: 1.50; }
+.type-small-11-400 { font-family: var(--font-raleway); font-size: var(--text-11); font-weight: 400; line-height: 1.57; }
+.type-small-10 { font-family: var(--font-raleway); font-size: var(--text-10); font-weight: 700; line-height: 1.50; }
+.type-small-10-700 { font-family: var(--font-poppins); font-size: var(--text-10); font-weight: 700; line-height: 1.60; }
+.type-small-8 { font-family: var(--font-poppins); font-size: var(--text-8); font-weight: 400; line-height: 1.00; }
+
+/* Long-Form SEO Guide Article Typography */
+.sp-seo-guide {
+  font-family: var(--font-raleway);
+  font-size: var(--text-16);
+  font-weight: 400;
+  line-height: 1.70;
+  color: #4a433b;
+}
+.dark .sp-seo-guide {
+  color: rgba(254, 243, 199, 0.86);
+}
+.sp-seo-guide h2 {
+  font-family: var(--font-raleway);
+  font-size: var(--text-20);
+  font-weight: 600;
+  line-height: 1.50;
+  color: #2c241d;
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+.dark .sp-seo-guide h2 {
+  color: #fff8eb;
+}
+.sp-seo-guide h2:not(:first-child) {
+  margin-top: 28px;
+}
+.sp-seo-guide h3 {
+  font-family: var(--font-raleway);
+  font-size: var(--text-16);
+  font-weight: 600;
+  line-height: 1.50;
+  color: #2c241d;
+  margin-top: 22px;
+  margin-bottom: 6px;
+}
+.dark .sp-seo-guide h3 {
+  color: #fde68a;
+}
+.sp-seo-guide p,
+.sp-seo-guide ul,
+.sp-seo-guide ol {
+  font-family: var(--font-raleway);
+  font-size: var(--text-15);
+  font-weight: 400;
+  line-height: 1.70;
+  color: #575047;
+  margin-bottom: 14px;
+}
+.dark .sp-seo-guide p,
+.dark .sp-seo-guide ul,
+.dark .sp-seo-guide ol {
+  color: rgba(254, 243, 199, 0.8);
+}
+.sp-seo-guide ul,
+.sp-seo-guide ol {
+  padding-left: 20px;
+}
+.sp-seo-guide li {
+  margin-bottom: 8px;
+}
+.sp-seo-guide strong {
+  font-weight: 600;
+  color: #2c241d;
+}
+.dark .sp-seo-guide strong {
+  color: #fff8eb;
+}
+.sp-seo-guide a {
+  color: #8B0D31;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.dark .sp-seo-guide a {
+  color: #D1A167;
+}
+
+/* Static / CMS Dynamic Content Typography (About, Privacy, Terms, Payment, Support, Custom Pages) */
+.dynamic-content {
+  font-family: var(--font-raleway);
+  font-size: var(--text-15);
+  font-weight: 400;
+  line-height: 1.70;
+}
+.dynamic-content p {
+  font-family: var(--font-raleway);
+  font-size: var(--text-15);
+  font-weight: 400;
+  line-height: 1.70;
+  margin-bottom: 1.25rem;
+}
+.dynamic-content h2 {
+  font-family: var(--font-raleway);
+  font-size: var(--text-26);
+  font-weight: 600;
+  line-height: 1.50;
+  color: #8B0D31;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+.dynamic-content h3 {
+  font-family: var(--font-raleway);
+  font-size: var(--text-20);
+  font-weight: 600;
+  line-height: 1.50;
+  color: #8B0D31;
+  margin-top: 1.5rem;
+  margin-bottom: 0.6rem;
+}
+.dynamic-content h4 {
+  font-family: var(--font-raleway);
+  font-size: var(--text-17);
+  font-weight: 600;
+  line-height: 1.38;
+  color: #8B0D31;
+  margin-top: 1.35rem;
+  margin-bottom: 0.5rem;
+}
+.dark .dynamic-content h2,
+.dark .dynamic-content h3,
+.dark .dynamic-content h4 {
+  color: #D1A167;
+}
+.dynamic-content ul,
+.dynamic-content ol {
+  font-family: var(--font-raleway);
+  font-size: var(--text-15);
+  line-height: 1.70;
+  margin-left: 1.5rem;
+  margin-bottom: 1.25rem;
+  list-style-type: disc;
+}
+.dynamic-content li {
+  margin-bottom: 0.5rem;
+}
+
+/* Numeric accent helper (Poppins) */
+.type-numeric {
+  font-family: var(--font-poppins);
+}
+
+/* Responsive scaling for large display tokens on small mobile screens */
+@media (max-width: 639px) {
+  .type-h1 {
+    font-size: clamp(28px, 8vw, var(--text-44));
+    line-height: 1.20;
+    letter-spacing: -0.75px;
+  }
+  .type-h2 {
+    font-size: clamp(34px, 10vw, var(--text-72));
+    line-height: 1.08;
+    letter-spacing: -1.1px;
+  }
+  .type-title {
+    font-size: clamp(24px, 6.5vw, var(--text-30));
+  }
+}

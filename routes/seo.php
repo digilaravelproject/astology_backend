@@ -1,0 +1,62 @@
+<?php
+
+use App\Http\Controllers\Admin\SeoManagerController;
+use App\Http\Controllers\SeoPublicController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Dynamic SEO, Sitemap & Multi-Language Public Routes
+|--------------------------------------------------------------------------
+| Loaded cleanly from routes/web.php. Zero conflict with /api/* or /admin/*.
+*/
+
+// Sitemap Index & Grouped Sub-Sitemaps
+Route::get('/sitemap.xml', [SeoPublicController::class, 'sitemapIndex'])->name('seo.sitemap.index');
+Route::get('/sitemaps/{group}.xml', [SeoPublicController::class, 'sitemapGroup'])
+    ->whereIn('group', ['pages', 'calculators', 'panchang', 'horoscope', 'astrologers', 'reference'])
+    ->name('seo.sitemap.group');
+
+// Duplicate Policy Route Consolidation (301 to canonical URLs)
+Route::redirect('/page/about-us', '/about-us', 301);
+Route::redirect('/page/privacy-policy', '/privacy-policy', 301);
+Route::redirect('/page/terms-and-conditions', '/terms-and-conditions', 301);
+Route::redirect('/page/payment-policy', '/payment-policy', 301);
+Route::redirect('/page/customer-support', '/support', 301);
+
+// Exact Competitor URL Parity Aliases (301 to single canonical URL — zero duplicate SEO)
+Route::redirect('/freekundli', '/kundli', 301);
+Route::redirect('/matchmaking', '/kundli-matching', 301);
+Route::redirect('/panchang/today-panchang', '/panchang/today', 301);
+Route::redirect('/name-numerology-calculator', '/numerology/name-numerology-calculator', 301);
+Route::redirect('/astrology-blog', '/blog', 301);
+
+// Admin SEO & Navigation Manager Routes (protected by existing admin middleware)
+Route::prefix('admin/seo')->middleware('admin')->name('admin.seo.')->group(function () {
+    Route::get('/', [SeoManagerController::class, 'index'])->name('pages.index');
+    Route::get('/pages/create', [SeoManagerController::class, 'create'])->name('pages.create');
+    Route::post('/pages', [SeoManagerController::class, 'store'])->name('pages.store');
+    Route::get('/pages/{page}/edit', [SeoManagerController::class, 'edit'])->name('pages.edit');
+    Route::put('/pages/{page}', [SeoManagerController::class, 'update'])->name('pages.update');
+    Route::delete('/pages/{page}', [SeoManagerController::class, 'destroy'])->name('pages.destroy');
+
+    Route::get('/menus', [SeoManagerController::class, 'menus'])->name('menus.index');
+    Route::post('/menus/items', [SeoManagerController::class, 'storeMenuItem'])->name('menus.items.store');
+    Route::delete('/menus/items/{item}', [SeoManagerController::class, 'destroyMenuItem'])->name('menus.items.destroy');
+
+    Route::get('/redirects', [SeoManagerController::class, 'redirects'])->name('redirects.index');
+    Route::post('/redirects', [SeoManagerController::class, 'storeRedirect'])->name('redirects.store');
+    Route::delete('/redirects/{redirect}', [SeoManagerController::class, 'destroyRedirect'])->name('redirects.destroy');
+
+    Route::get('/settings', [SeoManagerController::class, 'settings'])->name('settings.index');
+    Route::post('/settings', [SeoManagerController::class, 'updateSettings'])->name('settings.update');
+    Route::post('/cities', [SeoManagerController::class, 'storeCity'])->name('cities.store');
+    Route::post('/horoscopes', [SeoManagerController::class, 'storeHoroscope'])->name('horoscopes.store');
+    Route::post('/authors', [SeoManagerController::class, 'storeAuthor'])->name('authors.store');
+    Route::post('/cache/clear', [SeoManagerController::class, 'clearCache'])->name('cache.clear');
+});
+
+// Dynamic Public SEO Catch-All (excludes api, admin, storage, up, page, about-us, privacy-policy, etc.)
+Route::match(['get', 'post'], '/{path}', [SeoPublicController::class, 'show'])
+    ->where('path', '^(?!api|admin|storage|build|css|js|images|webfonts|up|page|about-us|privacy-policy|terms-and-conditions|payment-policy|support|sitemap\.xml|sitemaps/|robots\.txt|favicon\.ico).*$')
+    ->name('seo.public.show');

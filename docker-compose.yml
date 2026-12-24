@@ -56,6 +56,26 @@ services:
       timeout: 5s
       retries: 5
 
+  # 2b. Dedicated Redis 7 Instance for SEO Cache & Rate Limiting (Isolated from Calls/Queue Broker)
+  astrology-seo-redis:
+    image: redis:7-alpine
+    container_name: astrology-seo-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "no", "--maxmemory", "1gb", "--maxmemory-policy", "volatile-lru"]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 1536M
+    networks:
+      astrology_network:
+        ipv4_address: 172.28.0.4
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   # 3. Main Laravel 12 API Backend (PHP-FPM)
   astrology-app:
     image: astrology-php:8.3
