@@ -290,25 +290,61 @@ class SeoManagerController extends Controller
             'language_id' => 'required|exists:languages,id',
             'headline' => 'nullable|string|max:255',
             'overview' => 'required|string',
+            'love' => 'nullable|string',
+            'career' => 'nullable|string',
+            'finance' => 'nullable|string',
+            'health' => 'nullable|string',
+            'mood' => 'nullable|string|max:60',
+            'lucky_number' => 'nullable|string|max:20',
+            'lucky_color' => 'nullable|string|max:40',
         ]);
+
+        // Rolling daily entries are always stored canonically by calendar date (YYYY-MM-DD)
+        // under period='daily' so tomorrow automatically becomes today and today becomes yesterday.
+        $canonicalPeriod = in_array($data['period'], ['daily', 'tomorrow', 'yesterday'], true)
+            ? 'daily'
+            : $data['period'];
+
+        $content = array_filter([
+            'overview' => $data['overview'],
+            'love' => $data['love'] ?? null,
+            'career' => $data['career'] ?? null,
+            'finance' => $data['finance'] ?? null,
+            'health' => $data['health'] ?? null,
+            'mood' => $data['mood'] ?? null,
+            'lucky_number' => $data['lucky_number'] ?? null,
+            'lucky_color' => $data['lucky_color'] ?? null,
+        ], fn ($v) => $v !== null && $v !== '');
 
         SeoHoroscopeEntry::updateOrCreate(
             [
                 'sign' => $data['sign'],
-                'period' => $data['period'],
+                'period' => $canonicalPeriod,
                 'category' => $data['category'],
                 'period_key' => $data['period_key'],
                 'language_id' => $data['language_id'],
             ],
             [
-                'headline' => $data['headline'] ?: ucfirst($data['sign']) . ' ' . ucfirst($data['period']) . ' Horoscope',
-                'content_json' => ['overview' => $data['overview']],
+                'headline' => $data['headline'] ?: ucfirst($data['sign']) . ' Horoscope (' . $data['period_key'] . ')',
+                'content_json' => $content,
                 'source' => 'editorial',
                 'is_published' => true,
             ]
         );
+
+        // Immediately bust cached horoscope entries for this sign/date across rolling periods
+        try {
+            $store = Cache::store(config('seo.cache_store', 'seo_failover'));
+            foreach (['daily', 'tomorrow', 'yesterday', 'weekly', 'monthly', 'yearly'] as $p) {
+                foreach (['en', 'hi', 'mr', 'kn'] as $loc) {
+                    $store->forget("seo:horoscope:{$data['sign']}:{$p}:{$data['category']}:{$data['period_key']}:{$loc}");
+                }
+            }
+        } catch (\Throwable $e) {
+        }
+
         $this->clearSeoCaches();
-        return back()->with('success', 'Horoscope entry published.');
+        return back()->with('success', "Horoscope entry saved for {$data['period_key']}. It will automatically appear in Tomorrow → Today → Yesterday based on date.");
     }
 
     public function storeAuthor(Request $request)

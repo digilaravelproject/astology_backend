@@ -4,7 +4,13 @@
 
 @section('content')
 @php
-    $todayLabel = now('Asia/Kolkata')->format('d F, Y');
+    $pagePeriod = strtolower((string) (($page->config_json['period'] ?? 'daily')));
+    $targetCarbon = match ($pagePeriod) {
+        'tomorrow' => now('Asia/Kolkata')->addDay(),
+        'yesterday' => now('Asia/Kolkata')->subDay(),
+        default => now('Asia/Kolkata'),
+    };
+    $todayLabel = $targetCarbon->format('d F, Y');
     $currentPath = '/' . ltrim(request()->path(), '/');
     $signMeta = [
         'aries' => ['Mesh', 'Mar 21 – Apr 19', 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300'],
@@ -21,8 +27,11 @@
         'pisces' => ['Meen', 'Feb 19 – Mar 20', 'bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300'],
     ];
     $rawHeading = trim((string) preg_replace('/\s+/', ' ', str_replace('{date}', '', $translation->h1 ?: $translation->title)));
+    if ($pagePeriod === 'daily' && empty($singleSign) && strtolower($rawHeading) === 'daily horoscope') {
+        $rawHeading = "Today's Horoscope";
+    }
     $words = explode(' ', $rawHeading);
-    $firstWord = array_shift($words) ?: 'Daily';
+    $firstWord = array_shift($words) ?: "Today's";
     $restHeading = implode(' ', $words);
 @endphp
 

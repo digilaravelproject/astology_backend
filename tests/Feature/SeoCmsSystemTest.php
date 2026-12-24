@@ -242,4 +242,42 @@ class SeoCmsSystemTest extends TestCase
             $response->assertDontSee('Confused about love, career, or life?', false);
         }
     }
+
+    public function test_horoscope_auto_rolls_across_yesterday_today_tomorrow(): void
+    {
+        $en = \App\Models\Language::where('code', 'en')->firstOrFail();
+        $today = now('Asia/Kolkata')->toDateString();
+        $tomorrow = now('Asia/Kolkata')->addDay()->toDateString();
+
+        \App\Models\SeoHoroscopeEntry::create([
+            'sign' => 'aries',
+            'period' => 'daily',
+            'category' => 'general',
+            'period_key' => $tomorrow,
+            'language_id' => $en->id,
+            'headline' => 'Tomorrow Special Aries',
+            'content_json' => ['overview' => 'Unique tomorrow rolling overview'],
+            'source' => 'editorial',
+            'is_published' => true,
+        ]);
+
+        // On today, tomorrow tab picks up the entry saved for tomorrow under period=daily
+        $service = app(\App\Services\Seo\HoroscopeService::class);
+        $tomRes = $service->getEntry('aries', 'tomorrow', 'general', 'en');
+        $this->assertFalse($tomRes['is_mock']);
+        $this->assertSame('Unique tomorrow rolling overview', $tomRes['content']['overview']);
+
+        // Next day: exact same row saved for $tomorrow becomes 'today'
+        $nextDayAsToday = $service->getEntry('aries', 'daily', 'general', 'en', $tomorrow);
+        $this->assertSame('Unique tomorrow rolling overview', $nextDayAsToday['content']['overview']);
+
+        // Also check H1 on /horoscope/daily-horoscope shows "Today's"
+        $this->get('/horoscope/daily-horoscope')
+            ->assertOk()
+            ->assertSee("Today's", false);
+
+        // And $today remains clean mock/separate
+        $todayRes = $service->getEntry('aries', 'daily', 'general', 'en', $today);
+        $this->assertSame($today, $todayRes['period_key']);
+    }
 }

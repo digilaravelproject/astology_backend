@@ -76,24 +76,32 @@
 </div>
 
 <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-    <h2 class="font-bold mb-3">Publish Horoscope Reading (Multi-Language Editorial)</h2>
+    <h2 class="font-bold mb-1">Publish Horoscope Reading (Auto-Rolling by Date)</h2>
+    <p class="text-xs text-gray-500 mb-3">Enter the target date (<code>YYYY-MM-DD</code>). Example: an entry saved for <strong>2026-12-25</strong> shows in <em>Tomorrow</em> on 24th, automatically moves to <em>Today</em> on 25th, and to <em>Yesterday</em> on 26th!</p>
     <form method="POST" action="{{ route('admin.seo.horoscopes.store') }}" class="grid grid-cols-1 md:grid-cols-5 gap-2 mb-4">
         @csrf
         <select name="sign" class="border rounded px-2.5 py-1.5 text-xs">
             @foreach(['aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn','aquarius','pisces'] as $sg)<option value="{{ $sg }}">{{ ucfirst($sg) }}</option>@endforeach
         </select>
         <select name="period" class="border rounded px-2.5 py-1.5 text-xs">
-            @foreach(['daily','tomorrow','yesterday','weekly','monthly','yearly'] as $pd)<option value="{{ $pd }}">{{ ucfirst($pd) }}</option>@endforeach
+            @foreach(['daily' => 'Daily (Auto-Rolls by Date)','weekly' => 'Weekly','monthly' => 'Monthly','yearly' => 'Yearly'] as $pd => $plbl)<option value="{{ $pd }}">{{ $plbl }}</option>@endforeach
         </select>
         <select name="category" class="border rounded px-2.5 py-1.5 text-xs">
             @foreach(['general','love','career','finance','health'] as $ct)<option value="{{ $ct }}">{{ ucfirst($ct) }}</option>@endforeach
         </select>
-        <input type="text" name="period_key" value="{{ now('Asia/Kolkata')->toDateString() }}" required class="border rounded px-2.5 py-1.5 text-xs">
+        <input type="text" name="period_key" value="{{ now('Asia/Kolkata')->toDateString() }}" placeholder="YYYY-MM-DD" required class="border rounded px-2.5 py-1.5 text-xs">
         <select name="language_id" class="border rounded px-2.5 py-1.5 text-xs">
             @foreach($languages as $lg)<option value="{{ $lg->id }}">{{ $lg->name }} ({{ $lg->code }})</option>@endforeach
         </select>
-        <input type="text" name="headline" placeholder="Headline" class="md:col-span-2 border rounded px-2.5 py-1.5 text-xs">
-        <textarea name="overview" required rows="2" placeholder="Write prediction overview..." class="md:col-span-3 border rounded px-2.5 py-1.5 text-xs"></textarea>
+        <input type="text" name="headline" placeholder="Headline (optional)" class="md:col-span-2 border rounded px-2.5 py-1.5 text-xs">
+        <input type="text" name="mood" placeholder="Mood (e.g. Focused)" class="border rounded px-2.5 py-1.5 text-xs">
+        <input type="text" name="lucky_number" placeholder="Lucky No. (e.g. 3)" class="border rounded px-2.5 py-1.5 text-xs">
+        <input type="text" name="lucky_color" placeholder="Lucky Color (e.g. Gold)" class="border rounded px-2.5 py-1.5 text-xs">
+        <textarea name="overview" required rows="2" placeholder="Overall prediction overview..." class="md:col-span-5 border rounded px-2.5 py-1.5 text-xs"></textarea>
+        <textarea name="love" rows="2" placeholder="Love prediction (optional)..." class="md:col-span-2 border rounded px-2.5 py-1.5 text-xs"></textarea>
+        <textarea name="career" rows="2" placeholder="Career prediction (optional)..." class="md:col-span-3 border rounded px-2.5 py-1.5 text-xs"></textarea>
+        <textarea name="finance" rows="2" placeholder="Finance prediction (optional)..." class="md:col-span-2 border rounded px-2.5 py-1.5 text-xs"></textarea>
+        <textarea name="health" rows="2" placeholder="Health prediction (optional)..." class="md:col-span-3 border rounded px-2.5 py-1.5 text-xs"></textarea>
         <button type="submit" class="md:col-span-5 py-2 bg-primary text-white rounded text-xs font-semibold">Publish Horoscope Entry</button>
     </form>
 </div>

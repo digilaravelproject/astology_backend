@@ -43,25 +43,30 @@ class HoroscopeService
         $lang = Language::whereRaw('LOWER(code) = ?', [strtolower($localeCode)])->first();
         $defaultLang = Language::whereRaw('LOWER(code) = ?', ['en'])->first() ?? $lang;
 
+        // Rolling date logic: for daily/tomorrow/yesterday, look up by calendar date (period_key)
+        // so an entry added for 25 Dec automatically moves from Tomorrow -> Today -> Yesterday!
+        $isRollingDay = in_array($period, ['daily', 'tomorrow', 'yesterday'], true);
+        $findEntry = function (int $langId) use ($sign, $period, $category, $periodKey, $isRollingDay) {
+            $query = SeoHoroscopeEntry::where('sign', $sign)
+                ->where('category', $category)
+                ->where('period_key', $periodKey)
+                ->where('language_id', $langId)
+                ->where('is_published', true);
+
+            if ($isRollingDay) {
+                $candidates = $query->whereIn('period', ['daily', 'tomorrow', 'yesterday'])->get();
+                return $candidates->firstWhere('period', $period)
+                    ?? $candidates->firstWhere('period', 'daily')
+                    ?? $candidates->first();
+            }
+
+            return $query->where('period', $period)->first();
+        };
+
         // Try exact locale entry first, then English fallback
-        $entry = null;
-        if ($lang) {
-            $entry = SeoHoroscopeEntry::where('sign', $sign)
-                ->where('period', $period)
-                ->where('category', $category)
-                ->where('period_key', $periodKey)
-                ->where('language_id', $lang->id)
-                ->where('is_published', true)
-                ->first();
-        }
+        $entry = $lang ? $findEntry($lang->id) : null;
         if (!$entry && $defaultLang && (!$lang || $defaultLang->id !== $lang->id)) {
-            $entry = SeoHoroscopeEntry::where('sign', $sign)
-                ->where('period', $period)
-                ->where('category', $category)
-                ->where('period_key', $periodKey)
-                ->where('language_id', $defaultLang->id)
-                ->where('is_published', true)
-                ->first();
+            $entry = $findEntry($defaultLang->id);
         }
 
         if ($entry) {
