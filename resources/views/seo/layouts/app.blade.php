@@ -60,8 +60,8 @@
     </article>
     @endif
 
-    <!-- Author / E-E-A-T + Conversion Trust Strip (Matching AstroTalk!) -->
-    @if(isset($page) && ($page->author || $page->reviewer))
+    <!-- Author / E-E-A-T + Conversion Trust Strip (Hidden on directory pages like /free-astrology-chat) -->
+    @if(!View::hasSection('hide_author_strip') && isset($page) && ($page->author || $page->reviewer))
     <section class="mt-12 bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-red/30 rounded-3xl p-6 sm:p-7 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div class="flex items-center gap-4 lg:pr-6 lg:border-r lg:border-stone-200/80 dark:lg:border-white/10">
             <div class="w-14 h-14 rounded-full bg-surya-red/10 dark:bg-surya-gold/15 border-2 border-emerald-500/70 text-surya-red dark:text-surya-gold flex items-center justify-center type-h2-20-600 shrink-0">

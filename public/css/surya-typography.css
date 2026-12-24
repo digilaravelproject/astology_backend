@@ -39,16 +39,82 @@
   --tracking-1-32: 1.32px;
 }
 
-/* Global Base Mapping */
+/* Global Base Mapping + Mobile Overflow Safety */
 html,
 body {
   font-family: var(--font-raleway);
   font-size: var(--text-16);
   font-weight: 400;
   line-height: 1.50;
+  max-width: 100%;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+img,
+video,
+iframe {
+  max-width: 100%;
+}
+
+main {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+/* Smooth Mobile / Tablet Typography & Spacing Scale */
+@media (max-width: 768px) {
+  .type-h1,
+  main h1 {
+    font-size: 30px !important;
+    line-height: 1.22 !important;
+    letter-spacing: -0.6px !important;
+  }
+  .type-h2 {
+    font-size: 36px !important;
+    line-height: 1.12 !important;
+    letter-spacing: -0.8px !important;
+  }
+  .type-title {
+    font-size: 24px !important;
+    line-height: 1.35 !important;
+    letter-spacing: -0.4px !important;
+  }
+  .type-h2-26,
+  .type-h2-26-600 {
+    font-size: 21px !important;
+    line-height: 1.35 !important;
+  }
+  .type-h2-20,
+  .type-h2-20-600,
+  .type-subheading {
+    font-size: 18px !important;
+    line-height: 1.4 !important;
+  }
+  .sp-seo-guide {
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+  .sp-seo-guide h2 {
+    font-size: 18px;
+  }
+  .sp-seo-guide p,
+  .sp-seo-guide ul,
+  .sp-seo-guide ol {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .type-h1,
+  main h1 {
+    font-size: 26px !important;
+  }
+  .type-title {
+    font-size: 22px !important;
+  }
 }
 
 button,

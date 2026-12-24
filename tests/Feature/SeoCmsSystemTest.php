@@ -224,13 +224,22 @@ class SeoCmsSystemTest extends TestCase
 
     public function test_astrologer_directory_and_category_pages_render(): void
     {
-        foreach (['/chat-with-astrologer', '/talk-to-astrologer', '/online-astrology', '/astrologer/love-astrologer', '/astrologer/numerology'] as $url) {
+        foreach (['/chat-with-astrologer', '/talk-to-astrologer'] as $url) {
             $response = $this->get($url);
             $response->assertOk();
             $response->assertSee('Why Surya Path?', false);
             $response->assertSee('How we verify astrologers', false);
             $response->assertSee('Filter &amp; Sort Astrologers', false);
             $response->assertSee('About Surya Path', false);
+        }
+
+        foreach (['/free-astrology-chat', '/online-astrology', '/astrologer/love-astrologer', '/astrologer/numerology'] as $url) {
+            $response = $this->get($url);
+            $response->assertOk();
+            $response->assertSee('Filter &amp; Sort Astrologers', false);
+            $response->assertDontSee('Why Surya Path?', false);
+            $response->assertDontSee('About Surya Path', false);
+            $response->assertDontSee('Confused about love, career, or life?', false);
         }
     }
 }

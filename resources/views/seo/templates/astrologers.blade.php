@@ -1,6 +1,7 @@
 @extends('seo.layouts.app')
 
 @section('inline_seo_body', '1')
+@section('hide_author_strip', '1')
 
 @section('content')
 @php
@@ -9,6 +10,7 @@
     $heroSubtitle = trim((string) str_replace('{date}', $todayLabel, $translation->subtitle ?: strip_tags((string) $translation->intro_html)));
     $currentPath = '/' . ltrim(request()->path(), '/');
     $isCallPage = str_contains($currentPath, 'talk-to-astrologer');
+    $isMainHub = in_array(trim($currentPath, '/'), ['chat-with-astrologer', 'talk-to-astrologer', 'astrologers'], true);
     $ctaLabel = $isCallPage ? 'Call now' : 'Chat now';
     $sidebarCtaLabel = $isCallPage ? 'Call' : 'Chat';
     $ctaIcon = $isCallPage ? 'fa-solid fa-phone' : 'fa-regular fa-comment-dots';
@@ -547,7 +549,8 @@
         </aside>
     </div>
 
-    <!-- 5. "Chat with Other Astrologers" Inline Pipe-Separated Links Strip (Matching AstroTalk) -->
+    @if($isMainHub)
+    <!-- 5. "Chat with Other Astrologers" Inline Pipe-Separated Links Strip (Hub Pages Only) -->
     <section class="mt-12">
         <h2 class="type-heading text-[#1E1B16] dark:text-white mb-3">
             {{ $isCallPage ? 'Talk to Other Astrologers' : 'Chat with Other Astrologers' }}
@@ -720,6 +723,11 @@
             </div>
         @endif
     </section>
+    @elseif(!empty($translation->body_html))
+    <section class="mt-10 sp-seo-guide bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-red/30 rounded-2xl p-6 sm:p-8 shadow-xs">
+        {!! $translation->body_html !!}
+    </section>
+    @endif
 
     <!-- Interactive FILTER MODAL -->
     <div x-show="filterOpen" x-cloak
