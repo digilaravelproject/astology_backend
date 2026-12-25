@@ -314,7 +314,7 @@ class SeoPublicController extends Controller
         }
 
         $viewName = view()->exists($page->template_view) ? $page->template_view : 'seo.templates.page';
-        if (in_array($viewName, ['seo.templates.kundli', 'seo.templates.matchmaking', 'seo.templates.compatibility'], true) && empty($viewData['sidebarAstrologers'])) {
+        if (in_array($viewName, ['seo.templates.kundli', 'seo.templates.matchmaking', 'seo.templates.compatibility', 'seo.templates.tarot'], true) && empty($viewData['sidebarAstrologers'])) {
             try {
                 $viewData['sidebarAstrologers'] = Astrologer::with('user')
                     ->where('status', 'approved')
