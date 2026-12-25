@@ -215,6 +215,7 @@
 <!-- 6x2 Clean Zodiac Grid on Hub Page -->
 @php
     $is2027 = str_contains($currentPath, '2027');
+    $isLove2027 = str_contains($currentPath, 'love-horoscope-2027');
     [$gridHeading, $gridSub] = match (true) {
         $is2027 => ['Read Your Yearly Horoscope 2027 by choosing your Zodiac Sign', 'Read the 2027 prediction for all 12 zodiac signs.'],
         $pagePeriod === 'tomorrow' => ["Read Your Tomorrow's Horoscope by choosing your Zodiac Sign", "Read tomorrow's prediction for all 12 zodiac signs."],
@@ -225,6 +226,7 @@
         default => ['Read Your Daily Horoscope by choosing your Zodiac Sign', "Read today's prediction for all 12 zodiac signs."],
     };
 @endphp
+@if(!$isLove2027)
 <section class="mb-12">
     <div class="mb-5">
         <h2 class="type-h2-26 text-slate-900 dark:text-white">{{ $gridHeading }}</h2>
@@ -246,6 +248,7 @@
         @endforeach
     </div>
 </section>
+@endif
 @endif
 
 <!-- Horizontal Period Tabs (All 7 Preserve Current Sign!) -->
