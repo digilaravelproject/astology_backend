@@ -172,6 +172,9 @@
                 <p class="type-body-15 text-slate-600 dark:text-amber-100/80">Explore our free Vedic astrology tools, daily panchang, and personalized consultations using the quick links.</p>
             </div>
         @endif
+        @if($isNumerology2027)
+            <x-seo-page-faqs page-key="numerology-2027" title="Numerology 2027 FAQs" />
+        @endif
     </div>
     <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
         <div class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-red/30 rounded-3xl p-6 shadow-sm">

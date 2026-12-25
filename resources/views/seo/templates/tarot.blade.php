@@ -231,6 +231,8 @@
                 {!! $translation->body_html !!}
             </article>
         @endif
+
+        <x-seo-page-faqs page-key="tarot" title="Tarot Card Reading FAQs" />
     </div>
 
     <!-- Right Sidebar -->

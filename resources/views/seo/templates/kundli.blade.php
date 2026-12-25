@@ -305,6 +305,8 @@
                 {!! $translation->body_html !!}
             </article>
         @endif
+
+        <x-seo-page-faqs page-key="kundli" title="Free Kundli FAQs" />
     </div>
 
     <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">

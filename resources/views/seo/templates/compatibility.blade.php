@@ -181,6 +181,8 @@
                 {!! $translation->body_html !!}
             </article>
         @endif
+
+        <x-seo-page-faqs page-key="compatibility" title="Compatibility FAQs" />
     </div>
 
     <!-- Right Sidebar -->
