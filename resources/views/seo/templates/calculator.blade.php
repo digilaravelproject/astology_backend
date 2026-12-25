@@ -66,9 +66,17 @@
                         </div>
                     </div>
                 @else
-                    <div>
-                        <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Date of Birth</label>
-                        <input type="date" name="dob" value="{{ old('dob', request('dob')) }}" required class="w-full rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 py-2.5 type-body-14">
+                    <div class="grid grid-cols-1 {{ in_array($calculatorKey, ['rashi','ascendant','rising-sign','nakshatra','dasha','birth-chart','mangal-dosh','sade-sati','kaal-sarp','atmakaraka','ishta-devata','transit-chart']) ? 'sm:grid-cols-2' : '' }} gap-4">
+                        <div>
+                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Date of Birth</label>
+                            <input type="date" name="dob" value="{{ old('dob', request('dob')) }}" required class="w-full rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 py-2.5 type-body-14">
+                        </div>
+                        @if(in_array($calculatorKey, ['rashi','ascendant','rising-sign','nakshatra','dasha','birth-chart','mangal-dosh','sade-sati','kaal-sarp','atmakaraka','ishta-devata','transit-chart']))
+                        <div>
+                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Birth Time <span class="font-normal text-slate-400">(Optional)</span></label>
+                            <input type="time" name="time" value="{{ old('time', request('time')) }}" class="w-full rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 py-2.5 type-body-14">
+                        </div>
+                        @endif
                     </div>
                 @endif
                 <div class="flex flex-wrap gap-3">
@@ -180,28 +188,40 @@
                 </div>
             </div>
         @endif
+
+        <x-seo-page-faqs page-key="calculators" title="Calculator FAQs" />
     </div>
 
     <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
         <div class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-red/30 rounded-3xl p-6 shadow-sm">
-            <h3 class="type-small-11 uppercase text-slate-400 dark:text-amber-200/60 mb-4">More Free Calculators</h3>
+            <h3 class="type-small-11 uppercase text-slate-400 dark:text-amber-200/60 mb-4">All 25 Calculators</h3>
             <ul class="space-y-1 type-link-14">
                 @foreach([
-                    ['/numerology/name-numerology-calculator', 'Name Numerology'],
-                    ['/numerology/chaldean-calculator', 'Chaldean Calculator'],
-                    ['/numerology/mobile-number-calculator', 'Mobile Numerology'],
-                    ['/numerology/vehicle-number-calculator', 'Vehicle Numerology'],
-                    ['/numerology/life-path-number-calculator', 'Life Path & Mulank'],
-                    ['/numerology/lo-shu-grid-calculator', 'Lo Shu Grid'],
-                    ['/rashi-calculator', 'Rashi (Moon Sign)'],
-                    ['/ascendant-calculator', 'Ascendant (Lagna)'],
-                    ['/nakshatra-calculator', 'Nakshatra Finder'],
-                    ['/mangal-dosh-calculator', 'Mangal Dosh Check'],
-                    ['/sade-sati-calculator', 'Sade Sati Check'],
-                    ['/kaal-sarp-dosh-calculator', 'Kaal Sarp Dosh'],
                     ['/love-calculator', 'Love Calculator'],
-                    ['/flames-calculator', 'FLAMES Calculator'],
+                    ['/atmakaraka-darakaraka-calculator', 'Atmakaraka & Darakaraka'],
+                    ['/numerology/name-numerology-calculator', 'Numerology Calculator'],
+                    ['/sun-sign-calculator', 'Sun Sign Calculator'],
+                    ['/ascendant-calculator', 'Rising Sign Calculator'],
+                    ['/rashi-calculator', 'Rashi Calculator'],
+                    ['/dasha-calculator', 'Dasha Calculator'],
+                    ['/nakshatra-calculator', 'Nakshatra Calculator'],
+                    ['/mangal-dosh-calculator', 'Mangal Dosha Calculator'],
+                    ['/sade-sati-calculator', 'Shani Sade Sati Calculator'],
+                    ['/moon-phase-calculator', 'Moon Phase Calculator'],
+                    ['/birth-natal-chart-calculator', 'Birth/Natal Chart'],
+                    ['/flames-calculator', 'Flames Calculator'],
+                    ['/numerology/vehicle-number-calculator', 'Lucky Vehicle Number'],
+                    ['/friendship-calculator', 'Friendship Calculator'],
+                    ['/kaal-sarp-dosh-calculator', 'Kaal Sarp Dosh'],
+                    ['/ishta-devata-calculator', 'Ishta Devata Calculator'],
+                    ['/numerology/lo-shu-grid-calculator', 'Lo Shu Grid Calculator'],
+                    ['/transit-chart-calculator', 'Transit Chart Calculator'],
+                    ['/name-compatibility-calculator', 'Name Compatibility'],
+                    ['/numerology/mulank-calculator', 'Mulank Calculator'],
+                    ['/numerology/destiny-number-calculator', 'Destiny Number'],
                     ['/age-calculator', 'Age Calculator'],
+                    ['/numerology/mobile-number-calculator', 'Mobile Number Numerology'],
+                    ['/numerology/lucky-name-calculator', 'Lucky Name Numerology'],
                 ] as [$cUrl, $cLbl])
                     <li>
                         <a href="{{ $cUrl }}" class="flex items-center justify-between px-4 py-2.5 rounded-xl text-slate-700 dark:text-amber-100/90 hover:bg-stone-50 dark:hover:bg-white/5 transition">

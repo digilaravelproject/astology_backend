@@ -17,6 +17,7 @@ final class CalculatorRegistry
         'destiny-number' => [LifePathNumerologyService::class, 'calculateDestinyNumber'],
         'mobile-number' => [LuckyNumberNumerologyService::class, 'calculateMobileNumber'],
         'vehicle-number' => [LuckyNumberNumerologyService::class, 'calculateVehicleNumber'],
+        'lucky-name' => [NameNumerologyService::class, 'calculate'],
         'business-name' => [LuckyNumberNumerologyService::class, 'calculateBusinessName'],
         'baby-name' => [LuckyNumberNumerologyService::class, 'calculateBabyName'],
         'lo-shu-grid' => [LoShuGridService::class, 'calculate'],
@@ -26,6 +27,19 @@ final class CalculatorRegistry
         'name-compatibility' => [LoveCompatibilityService::class, 'calculateNameCompatibility'],
         'age' => [UtilityCalculatorService::class, 'calculateAge'],
         'sun-sign' => [UtilityCalculatorService::class, 'calculateSunSign'],
+        'rashi' => [VedicAstrologyCalculatorService::class, 'calculateRashi'],
+        'ascendant' => [VedicAstrologyCalculatorService::class, 'calculateAscendant'],
+        'rising-sign' => [VedicAstrologyCalculatorService::class, 'calculateAscendant'],
+        'nakshatra' => [VedicAstrologyCalculatorService::class, 'calculateNakshatra'],
+        'dasha' => [VedicAstrologyCalculatorService::class, 'calculateDasha'],
+        'moon-phase' => [VedicAstrologyCalculatorService::class, 'calculateMoonPhase'],
+        'mangal-dosh' => [VedicAstrologyCalculatorService::class, 'calculateMangalDosh'],
+        'sade-sati' => [VedicAstrologyCalculatorService::class, 'calculateSadeSati'],
+        'kaal-sarp' => [VedicAstrologyCalculatorService::class, 'calculateKaalSarp'],
+        'atmakaraka' => [VedicAstrologyCalculatorService::class, 'calculateAtmakaraka'],
+        'ishta-devata' => [VedicAstrologyCalculatorService::class, 'calculateIshtaDevata'],
+        'birth-chart' => [VedicAstrologyCalculatorService::class, 'calculateBirthChart'],
+        'transit-chart' => [VedicAstrologyCalculatorService::class, 'calculateTransitChart'],
     ];
 
     /** @var array<class-string, object> */

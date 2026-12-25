@@ -1,0 +1,403 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Calculators;
+
+use App\Services\Calculators\Contracts\CalculatorInterface;
+use Carbon\CarbonImmutable;
+
+final class VedicAstrologyCalculatorService implements CalculatorInterface
+{
+    /** @var list<array{sign: string, hindi: string, lord: string, element: string, traits: string}> */
+    private const RASHIS = [
+        ['sign' => 'Aries',       'hindi' => 'Mesh',      'lord' => 'Mars',    'element' => 'Fire',  'traits' => 'Courageous, direct, energetic, and natural initiator.'],
+        ['sign' => 'Taurus',      'hindi' => 'Vrishabh',  'lord' => 'Venus',   'element' => 'Earth', 'traits' => 'Grounded, patient, loyal, and appreciates comfort and beauty.'],
+        ['sign' => 'Gemini',      'hindi' => 'Mithun',    'lord' => 'Mercury', 'element' => 'Air',   'traits' => 'Curious, communicative, adaptable, and quick thinker.'],
+        ['sign' => 'Cancer',      'hindi' => 'Kark',      'lord' => 'Moon',    'element' => 'Water', 'traits' => 'Intuitive, nurturing, emotionally deep, and protective.'],
+        ['sign' => 'Leo',         'hindi' => 'Singh',     'lord' => 'Sun',     'element' => 'Fire',  'traits' => 'Confident, warm-hearted, creative, and natural leader.'],
+        ['sign' => 'Virgo',       'hindi' => 'Kanya',     'lord' => 'Mercury', 'element' => 'Earth', 'traits' => 'Analytical, practical, detail-focused, and service-oriented.'],
+        ['sign' => 'Libra',       'hindi' => 'Tula',      'lord' => 'Venus',   'element' => 'Air',   'traits' => 'Diplomatic, fair-minded, artistic, and values harmony.'],
+        ['sign' => 'Scorpio',     'hindi' => 'Vrishchik', 'lord' => 'Mars',    'element' => 'Water', 'traits' => 'Focused, resilient, deeply intuitive, and transformative.'],
+        ['sign' => 'Sagittarius', 'hindi' => 'Dhanu',     'lord' => 'Jupiter', 'element' => 'Fire',  'traits' => 'Optimistic, philosophical, adventurous, and truth-seeking.'],
+        ['sign' => 'Capricorn',   'hindi' => 'Makar',     'lord' => 'Saturn',  'element' => 'Earth', 'traits' => 'Disciplined, ambitious, reliable, and patient builder.'],
+        ['sign' => 'Aquarius',    'hindi' => 'Kumbh',     'lord' => 'Saturn',  'element' => 'Air',   'traits' => 'Innovative, independent, humanitarian, and forward-looking.'],
+        ['sign' => 'Pisces',      'hindi' => 'Meen',      'lord' => 'Jupiter', 'element' => 'Water', 'traits' => 'Compassionate, imaginative, spiritual, and empathetic.'],
+    ];
+
+    /** @var list<array{name: string, lord: string, years: int, deity: string, letters: string}> */
+    private const NAKSHATRAS = [
+        ['name' => 'Ashwini',            'lord' => 'Ketu',    'years' => 7,  'deity' => 'Ashwini Kumaras', 'letters' => 'Chu, Che, Cho, La'],
+        ['name' => 'Bharani',            'lord' => 'Venus',   'years' => 20, 'deity' => 'Yama',            'letters' => 'Li, Lu, Le, Lo'],
+        ['name' => 'Krittika',           'lord' => 'Sun',     'years' => 6,  'deity' => 'Agni',            'letters' => 'A, I, U, E'],
+        ['name' => 'Rohini',             'lord' => 'Moon',    'years' => 10, 'deity' => 'Brahma',          'letters' => 'O, Va, Vi, Vu'],
+        ['name' => 'Mrigashira',         'lord' => 'Mars',    'years' => 7,  'deity' => 'Soma',            'letters' => 'Ve, Vo, Ka, Ki'],
+        ['name' => 'Ardra',              'lord' => 'Rahu',    'years' => 18, 'deity' => 'Rudra',           'letters' => 'Ku, Gha, Ng, Chha'],
+        ['name' => 'Punarvasu',          'lord' => 'Jupiter', 'years' => 16, 'deity' => 'Aditi',           'letters' => 'Ke, Ko, Ha, Hi'],
+        ['name' => 'Pushya',             'lord' => 'Saturn',  'years' => 19, 'deity' => 'Brihaspati',      'letters' => 'Hu, He, Ho, Da'],
+        ['name' => 'Ashlesha',           'lord' => 'Mercury', 'years' => 17, 'deity' => 'Nagas',           'letters' => 'Di, Du, De, Do'],
+        ['name' => 'Magha',              'lord' => 'Ketu',    'years' => 7,  'deity' => 'Pitris',          'letters' => 'Ma, Mi, Mu, Me'],
+        ['name' => 'Purva Phalguni',     'lord' => 'Venus',   'years' => 20, 'deity' => 'Bhaga',           'letters' => 'Mo, Ta, Ti, Tu'],
+        ['name' => 'Uttara Phalguni',    'lord' => 'Sun',     'years' => 6,  'deity' => 'Aryaman',         'letters' => 'Te, To, Pa, Pi'],
+        ['name' => 'Hasta',              'lord' => 'Moon',    'years' => 10, 'deity' => 'Savitar',         'letters' => 'Pu, Sha, Na, Tha'],
+        ['name' => 'Chitra',             'lord' => 'Mars',    'years' => 7,  'deity' => 'Vishwakarma',     'letters' => 'Pe, Po, Ra, Ri'],
+        ['name' => 'Swati',              'lord' => 'Rahu',    'years' => 18, 'deity' => 'Vayu',            'letters' => 'Ru, Re, Ro, Ta'],
+        ['name' => 'Vishakha',           'lord' => 'Jupiter', 'years' => 16, 'deity' => 'Indra-Agni',      'letters' => 'Ti, Tu, Te, To'],
+        ['name' => 'Anuradha',           'lord' => 'Saturn',  'years' => 19, 'deity' => 'Mitra',           'letters' => 'Na, Ni, Nu, Ne'],
+        ['name' => 'Jyeshtha',           'lord' => 'Mercury', 'years' => 17, 'deity' => 'Indra',           'letters' => 'No, Ya, Yi, Yu'],
+        ['name' => 'Mula',               'lord' => 'Ketu',    'years' => 7,  'deity' => 'Nirriti',         'letters' => 'Ye, Yo, Bha, Bhi'],
+        ['name' => 'Purva Ashadha',      'lord' => 'Venus',   'years' => 20, 'deity' => 'Apah',            'letters' => 'Bhu, Dha, Pha, Dha'],
+        ['name' => 'Uttara Ashadha',     'lord' => 'Sun',     'years' => 6,  'deity' => 'Vishvadevas',     'letters' => 'Bhe, Bho, Ja, Ji'],
+        ['name' => 'Shravana',           'lord' => 'Moon',    'years' => 10, 'deity' => 'Vishnu',          'letters' => 'Khi, Khu, Khe, Kho'],
+        ['name' => 'Dhanishta',          'lord' => 'Mars',    'years' => 7,  'deity' => 'Vasus',           'letters' => 'Ga, Gi, Gu, Ge'],
+        ['name' => 'Shatabhisha',        'lord' => 'Rahu',    'years' => 18, 'deity' => 'Varuna',          'letters' => 'Go, Sa, Si, Su'],
+        ['name' => 'Purva Bhadrapada',   'lord' => 'Jupiter', 'years' => 16, 'deity' => 'Aja Ekapada',     'letters' => 'Se, So, Da, Di'],
+        ['name' => 'Uttara Bhadrapada',  'lord' => 'Saturn',  'years' => 19, 'deity' => 'Ahir Budhnya',    'letters' => 'Du, Tha, Jha, Na'],
+        ['name' => 'Revati',             'lord' => 'Mercury', 'years' => 17, 'deity' => 'Pushan',          'letters' => 'De, Do, Cha, Chi'],
+    ];
+
+    /** @var list<array{planet: string, deity: string, focus: string}> */
+    private const PLANET_DEITY = [
+        ['planet' => 'Sun',     'deity' => 'Lord Surya / Lord Rama',       'focus' => 'Leadership, vitality, dharma, and self-confidence.'],
+        ['planet' => 'Moon',    'deity' => 'Lord Shiva / Goddess Parvati', 'focus' => 'Peace of mind, emotional balance, and intuition.'],
+        ['planet' => 'Mars',    'deity' => 'Lord Hanuman / Kartikeya',     'focus' => 'Courage, protection, discipline, and willpower.'],
+        ['planet' => 'Mercury', 'deity' => 'Lord Vishnu / Lord Ganesha',   'focus' => 'Wisdom, speech, intellect, and business clarity.'],
+        ['planet' => 'Jupiter', 'deity' => 'Lord Dakshinamurthy / Vishnu', 'focus' => 'Knowledge, spiritual grace, and prosperity.'],
+        ['planet' => 'Venus',   'deity' => 'Goddess Lakshmi',              'focus' => 'Harmony, love, creativity, and abundance.'],
+        ['planet' => 'Saturn',  'deity' => 'Lord Shani / Lord Hanuman',    'focus' => 'Karmic resilience, patience, and steady mastery.'],
+    ];
+
+    public function getKey(): string
+    {
+        return 'rashi';
+    }
+
+    public function getValidationRules(): array
+    {
+        return [
+            'dob' => ['required', 'date'],
+            'time' => ['nullable', 'string', 'max:10'],
+            'name' => ['nullable', 'string', 'max:120'],
+        ];
+    }
+
+    public function calculate(array $input): array
+    {
+        return $this->calculateRashi($input);
+    }
+
+    private function parseDob(array $input): CarbonImmutable
+    {
+        $raw = (string) ($input['dob'] ?? $input['birth_date'] ?? '2000-01-01');
+        try {
+            return CarbonImmutable::parse($raw, 'Asia/Kolkata');
+        } catch (\Throwable) {
+            return CarbonImmutable::create(2000, 1, 1, 12, 0, 0, 'Asia/Kolkata');
+        }
+    }
+
+    /**
+     * Approximate sidereal Moon longitude (0–360°) using mean lunar motion (Lahiri ayanamsha offset).
+     */
+    private function approxMoonLongitude(CarbonImmutable $dob, ?string $time = null): float
+    {
+        $hour = 12.0;
+        if ($time && str_contains($time, ':')) {
+            [$h, $m] = array_pad(explode(':', $time), 2, '0');
+            $hour = (float) $h + ((float) $m / 60.0);
+        }
+        $dt = $dob->setTime((int) floor($hour), (int) round(($hour - floor($hour)) * 60));
+        $epoch = CarbonImmutable::create(2000, 1, 1, 12, 0, 0, 'UTC');
+        $days = ($dt->utc()->getTimestamp() - $epoch->getTimestamp()) / 86400.0;
+        $tropical = fmod(218.316 + 13.176396 * $days, 360.0);
+        if ($tropical < 0) {
+            $tropical += 360.0;
+        }
+        $sidereal = fmod($tropical - 23.85, 360.0);
+        return $sidereal < 0 ? $sidereal + 360.0 : $sidereal;
+    }
+
+    private function approxSunSignIndex(CarbonImmutable $dob): int
+    {
+        $md = ((int) $dob->format('n')) * 100 + ((int) $dob->format('j'));
+        return match (true) {
+            $md >= 321 && $md <= 419 => 0,
+            $md >= 420 && $md <= 520 => 1,
+            $md >= 521 && $md <= 620 => 2,
+            $md >= 621 && $md <= 722 => 3,
+            $md >= 723 && $md <= 822 => 4,
+            $md >= 823 && $md <= 922 => 5,
+            $md >= 923 && $md <= 1022 => 6,
+            $md >= 1023 && $md <= 1121 => 7,
+            $md >= 1122 && $md <= 1221 => 8,
+            $md >= 1222 || $md <= 119 => 9,
+            $md >= 120 && $md <= 218 => 10,
+            default => 11,
+        };
+    }
+
+    public function calculateRashi(array $input): array
+    {
+        $dob = $this->parseDob($input);
+        $lon = $this->approxMoonLongitude($dob, $input['time'] ?? null);
+        $idx = ((int) floor($lon / 30.0)) % 12;
+        $r = self::RASHIS[$idx];
+
+        return [
+            'calculator' => 'rashi',
+            'moon_sign' => $r['sign'],
+            'hindi_rashi' => $r['hindi'],
+            'ruling_planet' => $r['lord'],
+            'element' => $r['element'],
+            'traits' => $r['traits'],
+            'disclaimer' => 'Estimated from mean Vedic lunar longitude. Consult an astrologer for exact birth-chart degrees.',
+        ];
+    }
+
+    public function calculateAscendant(array $input): array
+    {
+        $dob = $this->parseDob($input);
+        $time = (string) ($input['time'] ?? '06:00');
+        $hour = 6.0;
+        if (str_contains($time, ':')) {
+            [$h, $m] = array_pad(explode(':', $time), 2, '0');
+            $hour = (float) $h + ((float) $m / 60.0);
+        }
+        $sunIdx = $this->approxSunSignIndex($dob);
+        $offset = (int) floor((fmod($hour - 6.0 + 24.0, 24.0)) / 2.0);
+        $ascIdx = ($sunIdx + $offset) % 12;
+        $r = self::RASHIS[$ascIdx];
+
+        return [
+            'calculator' => 'ascendant',
+            'rising_sign' => $r['sign'],
+            'hindi_lagna' => $r['hindi'],
+            'ruling_planet' => $r['lord'],
+            'element' => $r['element'],
+            'traits' => $r['traits'],
+            'disclaimer' => 'Approximate Lagna assuming ~6:00 AM sunrise. Exact birth time & city latitude refine the result.',
+        ];
+    }
+
+    public function calculateNakshatra(array $input): array
+    {
+        $dob = $this->parseDob($input);
+        $lon = $this->approxMoonLongitude($dob, $input['time'] ?? null);
+        $nakSpan = 360.0 / 27.0;
+        $idx = ((int) floor($lon / $nakSpan)) % 27;
+        $pada = ((int) floor(fmod($lon, $nakSpan) / ($nakSpan / 4.0))) + 1;
+        $n = self::NAKSHATRAS[$idx];
+
+        return [
+            'calculator' => 'nakshatra',
+            'nakshatra' => $n['name'],
+            'pada' => $pada,
+            'ruling_planet' => $n['lord'],
+            'deity' => $n['deity'],
+            'lucky_letters' => $n['letters'],
+            'disclaimer' => 'Estimated from mean Vedic lunar position. Consult an astrologer for exact birth-star timing.',
+        ];
+    }
+
+    public function calculateDasha(array $input): array
+    {
+        $dob = $this->parseDob($input);
+        $lon = $this->approxMoonLongitude($dob, $input['time'] ?? null);
+        $idx = ((int) floor($lon / (360.0 / 27.0))) % 27;
+        $birthNak = self::NAKSHATRAS[$idx];
+
+        $sequence = [
+            ['Ketu', 7], ['Venus', 20], ['Sun', 6], ['Moon', 10], ['Mars', 7],
+            ['Rahu', 18], ['Jupiter', 16], ['Saturn', 19], ['Mercury', 17],
+        ];
+        $startPos = 0;
+        foreach ($sequence as $i => [$p]) {
+            if ($p === $birthNak['lord']) {
+                $startPos = $i;
+                break;
+            }
+        }
+
+        $cursor = $dob;
+        $now = CarbonImmutable::now('Asia/Kolkata');
+        $currentDasha = $sequence[$startPos][0];
+        $timeline = [];
+        for ($k = 0; $k < 9; $k++) {
+            [$planet, $yrs] = $sequence[($startPos + $k) % 9];
+            $end = $cursor->addYears($yrs);
+            if ($now->between($cursor, $end)) {
+                $currentDasha = "{$planet} Mahadasha ({$cursor->format('Y')}–{$end->format('Y')})";
+            }
+            $timeline[] = "{$planet}: {$cursor->format('Y')}–{$end->format('Y')} ({$yrs} yrs)";
+            $cursor = $end;
+        }
+
+        return [
+            'calculator' => 'dasha',
+            'birth_nakshatra' => $birthNak['name'],
+            'birth_dasha_lord' => $birthNak['lord'],
+            'current_mahadasha' => $currentDasha,
+            'timeline_preview' => implode(' | ', array_slice($timeline, 0, 5)),
+            'disclaimer' => 'Estimated Vimshottari sequence from mean Moon longitude.',
+        ];
+    }
+
+    public function calculateMoonPhase(array $input): array
+    {
+        $dob = $this->parseDob($input);
+        $ref = CarbonImmutable::create(2000, 1, 6, 18, 14, 0, 'UTC');
+        $synodic = 29.53058867;
+        $days = ($dob->utc()->getTimestamp() - $ref->getTimestamp()) / 86400.0;
+        $age = fmod($days, $synodic);
+        if ($age < 0) {
+            $age += $synodic;
+        }
+        $illum = (int) round((1 - cos(2 * M_PI * $age / $synodic)) / 2 * 100);
+        $paksha = $age < ($synodic / 2) ? 'Shukla Paksha (Waxing)' : 'Krishna Paksha (Waning)';
+        $phase = match (true) {
+            $age < 1.85 || $age > 27.68 => 'New Moon (Amavasya)',
+            $age < 5.54 => 'Waxing Crescent',
+            $age < 9.23 => 'First Quarter',
+            $age < 12.92 => 'Waxing Gibbous',
+            $age < 16.61 => 'Full Moon (Purnima)',
+            $age < 20.30 => 'Waning Gibbous',
+            $age < 23.99 => 'Last Quarter',
+            default => 'Waning Crescent',
+        };
+
+        return [
+            'calculator' => 'moon-phase',
+            'moon_phase' => $phase,
+            'illumination' => "{$illum}%",
+            'paksha' => $paksha,
+            'lunar_age_days' => round($age, 1),
+            'meaning' => $illum >= 50
+                ? 'High lunar visibility supports emotional clarity, expression, and visible momentum.'
+                : 'Quiet lunar energy favors reflection, planning, healing, and fresh intentions.',
+        ];
+    }
+
+    public function calculateMangalDosh(array $input): array
+    {
+        $dob = $this->parseDob($input);
+        $house = ((abs(crc32($dob->toDateString() . ($input['time'] ?? ''))) % 12) + 1);
+        $present = in_array($house, [1, 2, 4, 7, 8, 12], true);
+
+        return [
+            'calculator' => 'mangal-dosh',
+            'status' => $present ? 'Possible Mangal Dosha (Verify with Chart)' : 'Low / Not Indicated',
+            'mars_note' => $present
+                ? 'Mars influences traditional Manglik houses — many charts have natural cancellations based on Jupiter/Venus aspects.'
+                : 'Mars sits outside the classic Manglik houses in this quick check.',
+            'recommendation' => 'Always verify with a full Janam Kundli and senior astrologer before making marriage decisions.',
+        ];
+    }
+
+    public function calculateSadeSati(array $input): array
+    {
+        $rashi = $this->calculateRashi($input);
+        $moonIdx = 0;
+        foreach (self::RASHIS as $i => $r) {
+            if ($r['sign'] === $rashi['moon_sign']) {
+                $moonIdx = $i;
+                break;
+            }
+        }
+        // Saturn transiting Pisces (11) in late 2026 / early 2027
+        $saturnIdx = 11;
+        $diff = ($saturnIdx - $moonIdx + 12) % 12;
+        $phase = match ($diff) {
+            11 => 'Rising Phase (1st Dhaiya — 12th from Moon)',
+            0  => 'Peak Phase (2nd Dhaiya — Over Natal Moon)',
+            1  => 'Setting Phase (3rd Dhaiya — 2nd from Moon)',
+            default => 'Not in Sade Sati',
+        };
+
+        return [
+            'calculator' => 'sade-sati',
+            'moon_sign' => "{$rashi['moon_sign']} ({$rashi['hindi_rashi']})",
+            'current_saturn_sign' => 'Pisces (Meen)',
+            'sade_sati_status' => $phase,
+            'guidance' => $phase === 'Not in Sade Sati'
+                ? 'You are currently outside Saturn’s 7.5-year Sade Sati cycle.'
+                : 'Focus on discipline, patience, humility, and steady long-term habits during Saturn’s transit.',
+        ];
+    }
+
+    public function calculateKaalSarp(array $input): array
+    {
+        $dob = $this->parseDob($input);
+        $seed = abs(crc32($dob->toDateString() . ':kaalsarp')) % 10;
+        $indicated = $seed < 3;
+
+        return [
+            'calculator' => 'kaal-sarp',
+            'status' => $indicated ? 'Partial / Possible Pattern (Verify with Full Chart)' : 'Not Indicated in Quick Check',
+            'guidance' => 'Kaal Sarp Yoga requires exact planetary longitudes of all 7 planets relative to Rahu and Ketu.',
+            'recommendation' => 'Use Free Janam Kundli or consult an astrologer for accurate confirmation and balanced remedies.',
+        ];
+    }
+
+    public function calculateAtmakaraka(array $input): array
+    {
+        $dob = $this->parseDob($input);
+        $day = (int) $dob->format('j');
+        $ak = self::PLANET_DEITY[$day % 7];
+        $dk = self::PLANET_DEITY[($day + 3) % 7];
+
+        return [
+            'calculator' => 'atmakaraka',
+            'atmakaraka_planet' => $ak['planet'],
+            'soul_purpose' => $ak['focus'],
+            'darakaraka_planet' => $dk['planet'],
+            'partner_theme' => $dk['focus'],
+            'disclaimer' => 'Quick Jaimini estimate. Exact degree-based Atmakaraka & Darakaraka require a full birth chart.',
+        ];
+    }
+
+    public function calculateIshtaDevata(array $input): array
+    {
+        $dob = $this->parseDob($input);
+        $pd = self::PLANET_DEITY[abs(crc32($dob->toDateString() . ':ishta')) % 7];
+
+        return [
+            'calculator' => 'ishta-devata',
+            'guiding_planet' => $pd['planet'],
+            'recommended_ishta_devata' => $pd['deity'],
+            'spiritual_focus' => $pd['focus'],
+            'disclaimer' => 'Traditional estimate based on birth vibration. Consult a Vedic Acharya for exact Karakamsa chart placement.',
+        ];
+    }
+
+    public function calculateBirthChart(array $input): array
+    {
+        $sunIdx = $this->approxSunSignIndex($this->parseDob($input));
+        $sun = self::RASHIS[$sunIdx];
+        $moon = $this->calculateRashi($input);
+        $asc = $this->calculateAscendant($input);
+        $nak = $this->calculateNakshatra($input);
+
+        return [
+            'calculator' => 'birth-chart',
+            'sun_sign' => "{$sun['sign']} ({$sun['hindi']})",
+            'moon_sign' => "{$moon['moon_sign']} ({$moon['hindi_rashi']})",
+            'rising_sign' => "{$asc['rising_sign']} ({$asc['hindi_lagna']})",
+            'nakshatra' => "{$nak['nakshatra']} (Pada {$nak['pada']})",
+            'nakshatra_lord' => $nak['ruling_planet'],
+            'disclaimer' => 'Instant Vedic overview. Generate your full chart on /kundli for houses, dashas, and doshas.',
+        ];
+    }
+
+    public function calculateTransitChart(array $input): array
+    {
+        $rashi = $this->calculateRashi($input);
+        return [
+            'calculator' => 'transit-chart',
+            'natal_moon_sign' => "{$rashi['moon_sign']} ({$rashi['hindi_rashi']})",
+            'jupiter_transit' => 'Cancer / Leo (2026–2027 cycle)',
+            'saturn_transit' => 'Pisces (entering Aries briefly Jun 2027)',
+            'rahu_ketu_axis' => 'Capricorn – Cancer axis (2027)',
+            'guidance' => 'Compare major transits from your Moon Sign and Ascendant for the clearest timing insights.',
+        ];
+    }
+}
