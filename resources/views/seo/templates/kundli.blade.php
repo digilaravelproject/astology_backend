@@ -41,8 +41,55 @@
                     @endforeach
                 </div>
             </div>
-            <div><label class="block type-caption-12-600 mb-1.5">Birth Date</label><input type="date" name="birth_date" value="{{ old('birth_date') }}" required class="w-full rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] px-4 py-2.5 type-body-14"></div>
-            <div><label class="block type-caption-12-600 mb-1.5">Birth Time (Optional)</label><input type="time" name="birth_time" value="{{ old('birth_time') }}" class="w-full rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] px-4 py-2.5 type-body-14"></div>
+            <div>
+                <label class="block type-caption-12-600 mb-1.5">Birth Date</label>
+                <div class="relative">
+                    <input type="text" id="kundli-birth-date" name="birth_date" value="{{ old('birth_date') }}" required readonly placeholder="Select birth date" class="w-full cursor-pointer rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] pl-4 pr-10 py-2.5 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                    <i class="fa-regular fa-calendar text-surya-gold pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                </div>
+            </div>
+            <div>
+                <label class="block type-caption-12-600 mb-1.5">Birth Time (Optional)</label>
+                <div class="relative">
+                    <input type="text" id="kundli-birth-time" name="birth_time" value="{{ old('birth_time') }}" readonly placeholder="Select birth time" class="w-full cursor-pointer rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] pl-4 pr-10 py-2.5 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                    <i class="fa-regular fa-clock text-surya-gold pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                </div>
+            </div>
+            <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+            <style>
+                .flatpickr-calendar { border-radius: 16px; border: 1px solid rgba(201,154,91,0.35); box-shadow: 0 18px 40px -12px rgba(28,19,4,0.22); font-family: inherit; }
+                .flatpickr-day.selected, .flatpickr-day.selected:hover { background: #8B0D31; border-color: #8B0D31; }
+                .flatpickr-day.today { border-color: #C99A5B; }
+                .flatpickr-months .flatpickr-month, .flatpickr-weekdays { color: #8B0D31; }
+                .dark .flatpickr-calendar { background: #1e0c15; border-color: rgba(201,154,91,0.35); color: #fef3c7; }
+                .dark .flatpickr-day { color: #fef3c7; }
+                .dark .flatpickr-day:hover { background: rgba(201,154,91,0.2); }
+                .dark .flatpickr-time input, .dark .flatpickr-time .flatpickr-am-pm { color: #fef3c7; }
+            </style>
+            <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    if (typeof flatpickr === 'undefined') return;
+                    flatpickr('#kundli-birth-date', {
+                        dateFormat: 'Y-m-d',
+                        altInput: true,
+                        altFormat: 'd F, Y',
+                        maxDate: 'today',
+                        disableMobile: true,
+                        allowInput: false,
+                    });
+                    flatpickr('#kundli-birth-time', {
+                        enableTime: true,
+                        noCalendar: true,
+                        dateFormat: 'H:i',
+                        altInput: true,
+                        altFormat: 'h:i K',
+                        time_24hr: false,
+                        disableMobile: true,
+                        allowInput: false,
+                    });
+                });
+            </script>
             <div><label class="block type-caption-12-600 mb-1.5">Birth Place</label><input type="text" name="birth_place" value="{{ old('birth_place') }}" placeholder="Mumbai, India" required class="w-full rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] px-4 py-2.5 type-body-14"></div>
             <div class="sm:col-span-2"><button type="submit" class="px-6 py-3 rounded-full bg-surya-red hover:bg-surya-red-dark text-white type-button-13 shadow-md border border-surya-gold/40">Generate Kundli &rarr;</button></div>
         </form>
