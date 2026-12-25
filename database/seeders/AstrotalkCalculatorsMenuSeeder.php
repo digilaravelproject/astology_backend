@@ -46,33 +46,56 @@ class AstrotalkCalculatorsMenuSeeder extends Seeder
             ]
         );
 
-        // Exact 25 Astrotalk calculators in exact order — NO extras!
+        // Update existing calculator translations to exact Astrotalk canonical root slugs
+        $slugRenames = [
+            'atmakaraka-darakaraka-calculator' => 'atmakaraka-and-darakaraka-calculator',
+            'ascendant-calculator'             => 'rising-ascendant-sign-calculator',
+            'rashi-calculator'                 => 'rashi-moon-sign-calculator',
+            'nakshatra-calculator'             => 'nakshatra-birth-star-calculator',
+            'mangal-dosh-calculator'           => 'mangal-dosha-calculator',
+            'sade-sati-calculator'             => 'shani-sade-sati-calculator',
+            'vehicle-number-calculator'        => 'lucky-vehicle-number-calculator',
+            'lo-shu-grid-calculator'           => 'lo-shu-grid-calculator',
+            'mulank-calculator'                => 'mulank-calculator',
+            'destiny-number-calculator'        => 'destiny-number-calculator',
+            'mobile-number-calculator'         => 'mobile-number-numerology-calculator',
+            'lucky-name-calculator'            => 'lucky-name-numerology-calculator',
+            'name-numerology-calculator'       => 'name-numerology-calculator',
+        ];
+        foreach ($slugRenames as $oldSlug => $newSlug) {
+            $t = SeoPageTranslation::where('slug', $oldSlug)->first();
+            if ($t) {
+                $t->update(['slug' => $newSlug, 'full_path' => $newSlug]);
+            }
+        }
+
+        // Exact 25 Astrotalk calculators in exact order — exact Astrotalk URLs, NO extras!
         $exactItems = [
             ['Love Calculator',                      '/love-calculator'],
-            ['Atmakaraka & Darakaraka Calculator',   '/atmakaraka-darakaraka-calculator'],
+            ['Atmakaraka & Darakaraka Calculator',   '/atmakaraka-and-darakaraka-calculator'],
             ['Numerology Calculator',                '/name-numerology-calculator'],
             ['Sun Sign Calculator',                  '/sun-sign-calculator'],
-            ['Rising Sign Calculator',               '/ascendant-calculator'],
-            ['Rashi Calculator',                     '/rashi-calculator'],
+            ['Rising Sign Calculator',               '/rising-ascendant-sign-calculator'],
+            ['Rashi Calculator',                     '/rashi-moon-sign-calculator'],
             ['Dasha Calculator',                     '/dasha-calculator'],
-            ['Nakshatra Calculator',                 '/nakshatra-calculator'],
-            ['Mangal Dosha Calculator',              '/mangal-dosh-calculator'],
-            ['Shani Sade Sati Calculator',           '/sade-sati-calculator'],
+            ['Nakshatra Calculator',                 '/nakshatra-birth-star-calculator'],
+            ['Mangal Dosha Calculator',              '/mangal-dosha-calculator'],
+            ['Shani Sade Sati Calculator',           '/shani-sade-sati-calculator'],
             ['Moon Phase Calculator',                '/moon-phase-calculator'],
             ['Birth/Natal Chart Calculator',         '/birth-natal-chart-calculator'],
             ['Flames Calculator',                    '/flames-calculator'],
-            ['Lucky Vehicle Number Calculator',      '/numerology/vehicle-number-calculator'],
+            ['Lucky Vehicle Number Calculator',      '/lucky-vehicle-number-calculator'],
             ['Friendship Calculator',                '/friendship-calculator'],
             ['Kaal Sarp Dosh Calculator',            '/kaal-sarp-dosh-calculator'],
             ['Ishta Devata Calculator',              '/ishta-devata-calculator'],
-            ['Lo Shu Grid Calculator',               '/numerology/lo-shu-grid-calculator'],
+            ['Lo Shu Grid Calculator',               '/lo-shu-grid-calculator'],
             ['Transit Chart Calculator',             '/transit-chart-calculator'],
             ['Name Compatibility Calculator',        '/name-compatibility-calculator'],
-            ['Mulank Calculator',                    '/numerology/mulank-calculator'],
-            ['Destiny Number Calculator',            '/numerology/destiny-number-calculator'],
+            ['Mulank Calculator',                    '/mulank-calculator'],
+            ['Destiny Number Calculator',            '/destiny-number-calculator'],
             ['Age Calculator',                       '/age-calculator'],
-            ['Mobile Number Numerology Calculator',  '/numerology/mobile-number-calculator'],
-            ['Lucky Name Numerology Calculator',     '/numerology/lucky-name-calculator'],
+            ['Mobile Number Numerology Calculator',  '/mobile-number-numerology-calculator'],
+            ['Lucky Name Numerology Calculator',     '/lucky-name-numerology-calculator'],
         ];
 
         $menu = SeoNavigationMenu::where('location', 'header')->first() ?? SeoNavigationMenu::first();

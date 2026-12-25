@@ -31,18 +31,19 @@ Route::redirect('/matchmaking', '/kundli-matching', 301);
 Route::redirect('/panchang/today-panchang', '/panchang/today', 301);
 Route::redirect('/numerology/name-numerology-calculator', '/name-numerology-calculator', 301);
 Route::redirect('/astrology-blog', '/blog', 301);
-Route::redirect('/atmakaraka-and-darakaraka-calculator', '/atmakaraka-darakaraka-calculator', 301);
-Route::redirect('/rising-ascendant-sign-calculator', '/ascendant-calculator', 301);
-Route::redirect('/rashi-moon-sign-calculator', '/rashi-calculator', 301);
-Route::redirect('/nakshatra-birth-star-calculator', '/nakshatra-calculator', 301);
-Route::redirect('/mangal-dosha-calculator', '/mangal-dosh-calculator', 301);
-Route::redirect('/shani-sade-sati-calculator', '/sade-sati-calculator', 301);
-Route::redirect('/lucky-vehicle-number-calculator', '/numerology/vehicle-number-calculator', 301);
-Route::redirect('/lo-shu-grid-calculator', '/numerology/lo-shu-grid-calculator', 301);
-Route::redirect('/mulank-calculator', '/numerology/mulank-calculator', 301);
-Route::redirect('/destiny-number-calculator', '/numerology/destiny-number-calculator', 301);
-Route::redirect('/mobile-number-numerology-calculator', '/numerology/mobile-number-calculator', 301);
-Route::redirect('/lucky-name-numerology-calculator', '/numerology/lucky-name-calculator', 301);
+// Legacy calculator URLs 301-redirect to exact Astrotalk canonical slugs
+Route::redirect('/atmakaraka-darakaraka-calculator', '/atmakaraka-and-darakaraka-calculator', 301);
+Route::redirect('/ascendant-calculator', '/rising-ascendant-sign-calculator', 301);
+Route::redirect('/rashi-calculator', '/rashi-moon-sign-calculator', 301);
+Route::redirect('/nakshatra-calculator', '/nakshatra-birth-star-calculator', 301);
+Route::redirect('/mangal-dosh-calculator', '/mangal-dosha-calculator', 301);
+Route::redirect('/sade-sati-calculator', '/shani-sade-sati-calculator', 301);
+Route::redirect('/numerology/vehicle-number-calculator', '/lucky-vehicle-number-calculator', 301);
+Route::redirect('/numerology/lo-shu-grid-calculator', '/lo-shu-grid-calculator', 301);
+Route::redirect('/numerology/mulank-calculator', '/mulank-calculator', 301);
+Route::redirect('/numerology/destiny-number-calculator', '/destiny-number-calculator', 301);
+Route::redirect('/numerology/mobile-number-calculator', '/mobile-number-numerology-calculator', 301);
+Route::redirect('/numerology/lucky-name-calculator', '/lucky-name-numerology-calculator', 301);
 Route::get('/horoscope/yearly-horoscope-2027/{sign}-horoscope-2027', [SeoPublicController::class, 'showYearly2027Sign'])
     ->whereIn('sign', ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'])
     ->name('seo.horoscope.yearly2027.sign');
