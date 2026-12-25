@@ -391,11 +391,11 @@
 
     <!-- SECTION: TALK TO INDIA'S TOP RATED ASTROLOGERS (ASTROTALK INSPIRED DESIGN) -->
         <!-- SECTION: TALK TO INDIA'S TOP RATED ASTROLOGERS (ASTROTALK INSPIRED DESIGN) -->
-    <section id="astrologers" class="py-14">
+    <section id="astrologers" class="pt-4 pb-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             <!-- Section Header -->
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-7 gap-4">
                 <div class="space-y-2">
                     <span
                         class="inline-flex items-center gap-2 type-small-11 uppercase text-surya-red dark:text-surya-gold bg-surya-gold/10 px-3 py-1 rounded-full border border-surya-gold/30">
