@@ -424,7 +424,7 @@
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                     @foreach($signMeta as $pairKey => $pairInfo)
-                        <a href="/love-calculator?sign1={{ $singleSign }}&sign2={{ $pairKey }}"
+                        <a href="/compatibility/{{ $singleSign }}/{{ $pairKey }}"
                            class="group flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10 hover:border-surya-gold hover:bg-amber-50/50 transition">
                             <span class="type-caption-12-500 text-slate-800 dark:text-amber-100 truncate">{{ $signName }} &amp; {{ ucfirst($pairKey) }}</span>
                             <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 group-hover:text-surya-red shrink-0"></i>
@@ -441,7 +441,7 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                     @foreach([
-                        ["{$signName} Characteristics & Personality", 'fa-sparkles', "/rashi-calculator"],
+                        ["{$signName} Characteristics & Personality", 'fa-wand-magic-sparkles', "/rashi-calculator"],
                         ["{$signName} Man", 'fa-mars', "/horoscope/daily-horoscope/{$singleSign}"],
                         ["{$signName} Woman", 'fa-venus', "/horoscope/daily-horoscope/{$singleSign}"],
                         ["{$signName} In Love", 'fa-heart', "/horoscope/daily-love-horoscope/{$singleSign}"],
@@ -509,13 +509,26 @@
                 <h2 class="type-h2-26 text-slate-900 dark:text-white mb-4">{{ $signName }} Horoscope Today FAQs</h2>
                 <div class="divide-y divide-stone-100 dark:divide-white/10">
                     @php
-                        $faqs = [
-                            ["How accurate is today's {$signName} horoscope?", "Today's {$signName} ({$smCurrent[0]}) horoscope is prepared using Vedic planetary transits relative to your sign. For chart-specific accuracy, combine it with your Janam Kundli and Moon sign."],
-                            ["What is the lucky color and number for {$signName} today?", "For {$todayLabel}, the auspicious number for {$signName} is {$luckyNum}, and the recommended lucky window is {$auspiciousTime} IST. Your ruling planet is {$smCurrent[4]}."],
-                            ["Is {$signName} daily horoscope based on Sun sign or Moon sign?", "Traditional Vedic astrology prioritizes your Moon sign (Janam Rashi) for daily predictions, while Western readings use your Sun sign. Reading both can give a balanced perspective."],
-                            ["How is {$signName} daily horoscope different from monthly horoscope?", "The daily horoscope tracks fast-moving lunar and daily transits affecting mood and short-term choices, whereas monthly horoscopes focus on major planetary shifts and longer-term trends."],
-                            ["What gemstone is traditionally associated with {$signName}?", "{$signName} ({$smCurrent[0]}) is classically associated with {$smCurrent[7]}. Always consult a qualified astrologer before wearing any gemstone."],
-                        ];
+                        try {
+                            $dbHoroscopeFaqs = \App\Models\SeoPageFaq::where('page_key', 'horoscope')
+                                ->where('is_active', true)
+                                ->orderBy('sort_order')
+                                ->orderBy('id')
+                                ->get();
+                        } catch (\Throwable $e) {
+                            $dbHoroscopeFaqs = collect();
+                        }
+                        if ($dbHoroscopeFaqs->isNotEmpty()) {
+                            $faqs = $dbHoroscopeFaqs->map(fn ($f) => [$f->question, $f->answer])->all();
+                        } else {
+                            $faqs = [
+                                ["How accurate is today's {$signName} horoscope?", "Today's {$signName} ({$smCurrent[0]}) horoscope is prepared using Vedic planetary transits relative to your sign. For chart-specific accuracy, combine it with your Janam Kundli and Moon sign."],
+                                ["What is the lucky color and number for {$signName} today?", "For {$todayLabel}, the auspicious number for {$signName} is {$luckyNum}, and the recommended lucky window is {$auspiciousTime} IST. Your ruling planet is {$smCurrent[4]}."],
+                                ["Is {$signName} daily horoscope based on Sun sign or Moon sign?", "Traditional Vedic astrology prioritizes your Moon sign (Janam Rashi) for daily predictions, while Western readings use your Sun sign. Reading both can give a balanced perspective."],
+                                ["How is {$signName} daily horoscope different from monthly horoscope?", "The daily horoscope tracks fast-moving lunar and daily transits affecting mood and short-term choices, whereas monthly horoscopes focus on major planetary shifts and longer-term trends."],
+                                ["What gemstone is traditionally associated with {$signName}?", "{$signName} ({$smCurrent[0]}) is classically associated with {$smCurrent[7]}. Always consult a qualified astrologer before wearing any gemstone."],
+                            ];
+                        }
                     @endphp
                     @foreach($faqs as $idx => [$fq, $fa])
                         <details class="group py-4" {{ $idx === 0 ? 'open' : '' }}>

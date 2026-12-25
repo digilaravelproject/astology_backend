@@ -1837,7 +1837,23 @@
             <div class="space-y-4">
 @php
     $faqs = [];
-    if (isset($faq) && !empty($faq->content)) {
+    try {
+        $dbHomeFaqs = \App\Models\SeoPageFaq::where('page_key', 'home')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+        if ($dbHomeFaqs->isNotEmpty()) {
+            foreach ($dbHomeFaqs as $df) {
+                $faqs[] = [
+                    'question' => $df->question,
+                    'answer' => $df->answer,
+                ];
+            }
+        }
+    } catch (\Throwable $e) {
+    }
+    if (empty($faqs) && isset($faq) && !empty($faq->content)) {
         preg_match_all('/<h[3-6]>(.*?)<\/h[3-6]>\s*(?:<p>(.*?)<\/p>)?/is', $faq->content, $matches, PREG_SET_ORDER);
         if (!empty($matches)) {
             foreach ($matches as $match) {

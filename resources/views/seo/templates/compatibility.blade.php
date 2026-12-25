@@ -20,6 +20,20 @@
         'pisces'      => ['Meen',      'Feb 19 – Mar 20', 'bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300',       'Water'],
     ];
 
+    // Load dynamic Zodiac metadata from Admin DB (SeoZodiacSign)
+    try {
+        $dbSigns = \App\Models\SeoZodiacSign::orderBy('sort_order')->get();
+        foreach ($dbSigns as $ds) {
+            $signMeta[$ds->sign] = [
+                $ds->hindi_name,
+                $ds->date_range,
+                $ds->badge_classes ?: ($signMeta[$ds->sign][2] ?? 'bg-amber-50 text-surya-red'),
+                $ds->element ?: ($signMeta[$ds->sign][3] ?? 'Fire'),
+            ];
+        }
+    } catch (\Throwable $e) {
+    }
+
     $s1 = strtolower((string) ($compatSign1 ?? ''));
     $s2 = strtolower((string) ($compatSign2 ?? ''));
     $isPair = $s1 !== '' && $s2 !== '' && isset($signMeta[$s1], $signMeta[$s2]);

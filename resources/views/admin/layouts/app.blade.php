@@ -749,6 +749,24 @@
                                     <i class="fas fa-circle text-[6px]"></i> SEO Settings & Cities
                                 </a>
                             </li>
+                            <li>
+                                <a href="{{ route('admin.seo.tarot.index') }}"
+                                   class="flex items-center gap-3 px-6 py-2.5 text-xs font-semibold {{ request()->routeIs('admin.seo.tarot.*') ? 'text-primary' : 'text-gray hover:text-primary' }}">
+                                    <i class="fas fa-circle text-[6px]"></i> Tarot Cards
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('admin.seo.zodiac.index') }}"
+                                   class="flex items-center gap-3 px-6 py-2.5 text-xs font-semibold {{ request()->routeIs('admin.seo.zodiac.*') ? 'text-primary' : 'text-gray hover:text-primary' }}">
+                                    <i class="fas fa-circle text-[6px]"></i> Zodiac &amp; Lucky Config
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('admin.seo.blocks.index') }}"
+                                   class="flex items-center gap-3 px-6 py-2.5 text-xs font-semibold {{ request()->routeIs('admin.seo.blocks.*') ? 'text-primary' : 'text-gray hover:text-primary' }}">
+                                    <i class="fas fa-circle text-[6px]"></i> FAQs &amp; Numerology
+                                </a>
+                            </li>
                         </ul>
                     </li>
 
