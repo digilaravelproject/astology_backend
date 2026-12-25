@@ -125,17 +125,45 @@
                         <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">
                             {{ $calculatorKey === 'mobile-number' ? 'Mobile Number (10 digits)' : 'Vehicle Registration Number (e.g. MH12AB1234)' }}
                         </label>
-                        <input type="text" name="number" value="{{ old('number', request('number')) }}" required placeholder="{{ $calculatorKey === 'mobile-number' ? '9876543210' : 'MH12AB1234' }}" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                        <input type="text" name="value" value="{{ old('value', request('value')) }}" required placeholder="{{ $calculatorKey === 'mobile-number' ? '9876543210' : 'MH12AB1234' }}" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
                     </div>
                 @elseif($isPairCalc)
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">First Name</label>
-                            <input type="text" name="name1" value="{{ old('name1', request('name1')) }}" required placeholder="e.g. Aarav" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                    <div x-data="{ g1: 'male', g2: 'female' }" class="space-y-4">
+                        <div class="flex items-center gap-2 text-surya-red dark:text-surya-gold font-semibold text-sm">
+                            <i class="fa-solid fa-heart"></i>
+                            <span>{{ $calculatorKey === 'friendship' ? 'Check Your Friendship Bond' : ($calculatorKey === 'flames' ? 'Play the Classic FLAMES Game' : 'Check Your Love Compatibility') }}</span>
                         </div>
-                        <div>
-                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Second Name</label>
-                            <input type="text" name="name2" value="{{ old('name2', request('name2')) }}" required placeholder="e.g. Diya" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                        <div class="grid grid-cols-1 md:grid-cols-11 gap-3 items-center">
+                            <!-- Person 1 -->
+                            <div class="md:col-span-5 rounded-2xl bg-rose-50/50 dark:bg-white/5 border border-rose-200/60 dark:border-white/10 p-4 space-y-3">
+                                <div>
+                                    <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Your Name</label>
+                                    <input type="text" name="first_name" value="{{ old('first_name', request('first_name')) }}" required placeholder="Enter your name, e.g. Aarav" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-rose-300/60">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" @click="g1='male'" :class="g1==='male' ? 'bg-surya-red text-white border-surya-red' : 'bg-white dark:bg-[#120A0E] text-slate-600 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-9 rounded-full border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-mars mr-1"></i> Male</button>
+                                    <button type="button" @click="g1='female'" :class="g1==='female' ? 'bg-surya-red text-white border-surya-red' : 'bg-white dark:bg-[#120A0E] text-slate-600 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-9 rounded-full border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-venus mr-1"></i> Female</button>
+                                </div>
+                            </div>
+
+                            <!-- Heart Divider -->
+                            <div class="md:col-span-1 flex justify-center">
+                                <div class="w-11 h-11 rounded-full bg-rose-100 dark:bg-rose-950/60 border-2 border-rose-300 dark:border-rose-700 text-rose-500 flex items-center justify-center shadow-sm">
+                                    <i class="fa-solid fa-heart text-base animate-pulse"></i>
+                                </div>
+                            </div>
+
+                            <!-- Person 2 -->
+                            <div class="md:col-span-5 rounded-2xl bg-rose-50/50 dark:bg-white/5 border border-rose-200/60 dark:border-white/10 p-4 space-y-3">
+                                <div>
+                                    <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Partner's Name</label>
+                                    <input type="text" name="second_name" value="{{ old('second_name', request('second_name')) }}" required placeholder="Enter partner's name, e.g. Diya" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-rose-300/60">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" @click="g2='male'" :class="g2==='male' ? 'bg-surya-red text-white border-surya-red' : 'bg-white dark:bg-[#120A0E] text-slate-600 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-9 rounded-full border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-mars mr-1"></i> Male</button>
+                                    <button type="button" @click="g2='female'" :class="g2==='female' ? 'bg-surya-red text-white border-surya-red' : 'bg-white dark:bg-[#120A0E] text-slate-600 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-9 rounded-full border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-venus mr-1"></i> Female</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 @else
@@ -274,13 +302,31 @@
                     </div>
 
                     @if($meterScore !== null)
-                    <div class="space-y-2">
-                        <div class="flex items-center justify-between type-caption-12-600">
-                            <span class="text-slate-600 dark:text-amber-100/80">Compatibility Score</span>
-                            <span class="type-numeric text-surya-red dark:text-surya-gold text-base">{{ $meterScore }}%</span>
+                    @php
+                        $tierLabel = $meterScore >= 90 ? 'Soulmate Bond' : ($meterScore >= 70 ? 'A Promising Bond' : ($meterScore >= 50 ? 'A Growing Bond' : 'A Tender Bond'));
+                        $tierClass = $meterScore >= 90 ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-200' : ($meterScore >= 70 ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200' : ($meterScore >= 50 ? 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-200' : 'bg-stone-100 text-slate-700 dark:bg-white/10 dark:text-amber-100'));
+                        $dashOffset = round(251.2 * (1 - ($meterScore / 100)), 1);
+                    @endphp
+                    <div class="rounded-2xl bg-gradient-to-br from-rose-50/70 via-white to-amber-50/60 dark:from-[#2e101c] dark:to-[#1e0c15] border border-rose-200/70 dark:border-surya-gold/30 p-5 flex flex-col sm:flex-row items-center gap-6">
+                        <div class="relative w-44 h-24 shrink-0">
+                            <svg viewBox="0 0 200 110" class="w-full h-full">
+                                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(225,29,72,0.15)" stroke-width="16" stroke-linecap="round"/>
+                                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#loveGaugeGrad)" stroke-width="16" stroke-linecap="round"
+                                      stroke-dasharray="251.2" stroke-dashoffset="{{ $dashOffset }}"/>
+                                <defs>
+                                    <linearGradient id="loveGaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#E11D48"/>
+                                        <stop offset="100%" stop-color="#C99A5B"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div class="absolute inset-x-0 bottom-0 text-center">
+                                <div class="text-2xl font-extrabold type-numeric text-surya-red dark:text-surya-gold">{{ $meterScore }}%</div>
+                            </div>
                         </div>
-                        <div class="w-full h-3 rounded-full bg-stone-100 dark:bg-white/10 overflow-hidden">
-                            <div class="h-full rounded-full bg-gradient-to-r from-surya-red to-surya-gold transition-all" style="width: {{ $meterScore }}%;"></div>
+                        <div class="space-y-2 text-center sm:text-left">
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold {{ $tierClass }}">{{ $meterScore }}% — {{ $tierLabel }}</span>
+                            <p class="type-body-13 text-slate-600 dark:text-amber-100/80">Your name-vibration score reflects a unique energetic balance. For deeper marriage compatibility, compare birth charts with <strong>36 Guna Kundli Matching</strong>.</p>
                         </div>
                     </div>
                     @endif
@@ -383,8 +429,8 @@
         @endif
 
         <div class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-red/30 rounded-3xl p-6 shadow-sm">
-            <h3 class="type-small-11 uppercase text-slate-400 dark:text-amber-200/60 mb-4">All 25 Calculators</h3>
-            <ul class="space-y-1 type-link-14">
+            <h3 class="type-small-11 uppercase text-slate-400 dark:text-amber-200/60 mb-3">All 25 Calculators</h3>
+            <ul class="space-y-1 type-link-14 max-h-80 overflow-y-auto pr-1">
                 @foreach($allCalculators as [$cUrl, $cLbl])
                     @php $isAct = $currentPath === $cUrl; @endphp
                     <li>

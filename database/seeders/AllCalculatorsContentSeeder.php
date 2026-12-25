@@ -13,12 +13,91 @@ class AllCalculatorsContentSeeder extends Seeder
     {
         $calculators = [
             'love-calculator' => [
-                'h1' => 'Love Calculator',
-                'subtitle' => 'Check your love compatibility percentage instantly by entering both names. Fun, insightful, and paired with deeper Vedic Kundli matching tips.',
-                'html' => '<section class="space-y-5"><h2>How Does the Love Calculator Work?</h2><p>Our free Love Calculator compares the letter vibration and energy harmony of two names to reveal an instant compatibility percentage. For deeper marriage compatibility based on birth charts, Nakshatras, and the 36 Gunas, explore <a href="/kundli-matching">Kundli Matching</a>.</p><h2>Love Score Interpretation</h2><div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10"><table class="w-full text-left border-collapse text-sm"><thead><tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10"><th class="px-4 py-2.5 font-semibold">Score Range</th><th class="px-4 py-2.5 font-semibold">Meaning</th></tr></thead><tbody class="divide-y divide-stone-100 dark:divide-white/10"><tr><td class="px-4 py-2">80% – 100%</td><td class="px-4 py-2">Strong natural chemistry and easy emotional flow.</td></tr><tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2">60% – 79%</td><td class="px-4 py-2">Balanced bond—communication keeps love thriving.</td></tr><tr><td class="px-4 py-2">Below 60%</td><td class="px-4 py-2">Different styles—patience and mutual respect build lasting trust.</td></tr></tbody></table></div></section>',
+                'h1' => 'Love Calculator by Name',
+                'subtitle' => 'Check your love compatibility percentage instantly by entering both names. Powered by classic letter-vibration matching, paired with score interpretation tiers, zodiac element harmony, and deeper Vedic Kundli matching tips.',
+                'html' => <<<'HTML'
+<section class="space-y-7">
+    <div>
+        <h2>What is a Love Calculator?</h2>
+        <p>A <strong>Love Calculator by Name</strong> is a quick, engaging compatibility tool that evaluates the vibrational harmony between two names. By comparing letter energies and numerical balance, it gives couples and crushes an instant love percentage—helping spark fun conversations about communication, chemistry, and shared strengths.</p>
+    </div>
+
+    <div>
+        <h2>How Does Love Calculator By Name Work?</h2>
+        <p>Every letter in the alphabet carries a distinct numerological frequency. When you enter your name and your partner’s name, our calculator balances both letter sets, reduces the combined vibration, and maps it to a compatibility percentage from 0% to 100%. While it offers a playful snapshot, lasting relationships thrive on trust, empathy, and—for marriage decisions—birth-chart <a href="/kundli-matching">Kundli Matching (36 Gunas)</a>.</p>
+    </div>
+
+    <div>
+        <h2>What Does Your Love Percentage Say?</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
+            <div class="rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/40 p-4">
+                <div class="font-bold text-rose-700 dark:text-rose-300">90% – 100% · Soulmate Bond</div>
+                <p class="text-sm mt-1">Effortless emotional flow, strong mutual respect, and natural alignment in long-term values.</p>
+            </div>
+            <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/40 p-4">
+                <div class="font-bold text-amber-800 dark:text-amber-300">70% – 89% · A Promising Bond</div>
+                <p class="text-sm mt-1">Warm chemistry and shared joy! Open communication turns small differences into lasting strength.</p>
+            </div>
+            <div class="rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/40 p-4">
+                <div class="font-bold text-sky-800 dark:text-sky-300">50% – 69% · A Growing Bond</div>
+                <p class="text-sm mt-1">Complementary personalities—patience, listening, and curiosity deepen trust steadily over time.</p>
+            </div>
+            <div class="rounded-2xl bg-stone-50 dark:bg-white/5 border border-stone-200/80 dark:border-white/10 p-4">
+                <div class="font-bold text-slate-800 dark:text-amber-100">Below 50% · A Tender Bond</div>
+                <p class="text-sm mt-1">Different pacing or styles—don’t judge love by a number alone! Empathy and clear boundaries work wonders.</p>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <h2>Love Compatibility by Zodiac Element</h2>
+        <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10 mt-3">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10">
+                        <th class="px-4 py-2.5 font-semibold">Element</th>
+                        <th class="px-4 py-2.5 font-semibold">Signs</th>
+                        <th class="px-4 py-2.5 font-semibold">Most Compatible Elements</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100 dark:divide-white/10">
+                    <tr><td class="px-4 py-2 font-medium">Fire</td><td class="px-4 py-2">Aries, Leo, Sagittarius</td><td class="px-4 py-2">Fire &amp; Air</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2 font-medium">Earth</td><td class="px-4 py-2">Taurus, Virgo, Capricorn</td><td class="px-4 py-2">Earth &amp; Water</td></tr>
+                    <tr><td class="px-4 py-2 font-medium">Air</td><td class="px-4 py-2">Gemini, Libra, Aquarius</td><td class="px-4 py-2">Air &amp; Fire</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2 font-medium">Water</td><td class="px-4 py-2">Cancer, Scorpio, Pisces</td><td class="px-4 py-2">Water &amp; Earth</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="mt-2">Explore detailed sign-by-sign love pairings on our <a href="/compatibility">Zodiac Compatibility</a> hub.</p>
+    </div>
+
+    <div>
+        <h2>How to Use the Love Calculator (4 Steps)</h2>
+        <ol>
+            <li>Enter your full first name in the <strong>Your Name</strong> field.</li>
+            <li>Enter your partner’s or crush’s name in the <strong>Partner’s Name</strong> field.</li>
+            <li>Select your gender toggles (optional) for a personalized display.</li>
+            <li>Click <strong>Calculate Now →</strong> to instantly see your love percentage and compatibility insight.</li>
+        </ol>
+    </div>
+
+    <div>
+        <h2>Other Love &amp; Compatibility Tools</h2>
+        <ul>
+            <li><a href="/kundli-matching">Kundli Matching (36 Gunas)</a> — Traditional Vedic marriage matching using exact birth charts.</li>
+            <li><a href="/flames-calculator">FLAMES Calculator</a> — Classic Friends, Love, Affection, Marriage, Enemy, Sibling game.</li>
+            <li><a href="/friendship-calculator">Friendship Calculator</a> — Check your bond strength with friends and partners.</li>
+        </ul>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['Is the online Love Calculator accurate for marriage?', 'It is a fun name-vibration snapshot. For serious marriage decisions, use Ashtakoota Kundli Matching (36 Gunas) based on exact birth charts.'],
-                    ['Can two people with a lower score still have a happy relationship?', 'Yes! Effort, honesty, respect, and emotional maturity matter far more than any single score.'],
+                    ['How is the love percentage calculated by name?', 'Letters in both names are converted into deterministic numerological vibrations and balanced together to produce a percentage from 0% to 100%.'],
+                    ['Is the love calculator accurate or scientifically proven?', 'It is a lighthearted name-vibration tool meant for reflection and fun. For serious marriage decisions, consult Ashtakoota Kundli Matching and an experienced Vedic astrologer.'],
+                    ['What does a 100% love score mean?', 'A high score highlights strong symbolic harmony in name vibration—yet real love always grows through mutual respect, honesty, and daily care.'],
+                    ['What if my love percentage is below 50%?', 'A lower score simply suggests contrasting communication or pacing styles. Many deeply happy couples have opposite traits that balance each other.'],
+                    ['Can a love calculator predict my future relationship?', 'No single online score guarantees the future. Full birth-chart analysis (7th house, Venus, Navamsa D9, and Dashas) gives deeper relationship timing insight.'],
+                    ['Why do different love calculators give different results?', 'Each website uses its own letter-mapping or hashing algorithm (Chaldean, Pythagorean, or custom formulas), so scores can vary across platforms.'],
                 ],
             ],
             'atmakaraka-darakaraka-calculator' => [
