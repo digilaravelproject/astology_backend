@@ -53,7 +53,7 @@
     $careerScore = $pickScore(3);
     $healthScore = $pickScore(4);
 
-    // Build sign-preserving period tab URLs
+    // Build sign-preserving period tab URLs for ALL periods (zero 404s!)
     $periodTabs = !empty($singleSign) ? [
         ['/horoscope/yesterday-horoscope/' . $singleSign, 'Yesterday'],
         ['/horoscope/daily-horoscope/' . $singleSign, 'Daily'],
@@ -114,22 +114,69 @@
             </div>
         </div>
 
-        <!-- Change Sign Dropdown -->
+        <!-- Custom Styled Change Sign Dropdown -->
         <div class="relative shrink-0" id="change-sign-wrapper">
-            <label for="change-sign-select" class="sr-only">Change zodiac sign</label>
-            <div class="relative inline-flex items-center">
-                <select id="change-sign-select"
-                        onchange="if(this.value){window.location.href=this.value;}"
-                        class="appearance-none cursor-pointer pl-4 pr-10 py-2.5 rounded-full bg-white dark:bg-[#1a0b12] border border-stone-200 dark:border-surya-gold/40 text-slate-800 dark:text-amber-100 type-button-12 shadow-xs hover:border-surya-gold focus:outline-none focus:ring-2 focus:ring-surya-gold/40 transition">
-                    @foreach($signMeta as $optSign => $optInfo)
-                        <option value="{{ $signBasePath }}/{{ $optSign }}" {{ $optSign === $singleSign ? 'selected' : '' }}>
-                            {{ ucfirst($optSign) }} ({{ $optInfo[0] }})
-                        </option>
-                    @endforeach
-                </select>
-                <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 dark:text-amber-200 pointer-events-none absolute right-4"></i>
+            <button type="button"
+                    id="change-sign-btn"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    class="inline-flex items-center gap-2.5 pl-2.5 pr-4 py-2 rounded-full bg-white dark:bg-[#1a0b12] border border-amber-300/80 dark:border-surya-gold/40 text-slate-800 dark:text-amber-100 type-button-12 shadow-sm hover:border-surya-gold hover:shadow-md focus:outline-none focus:ring-2 focus:ring-surya-gold/40 transition cursor-pointer">
+                <span class="w-7 h-7 rounded-full {{ $smCurrent[2] }} flex items-center justify-center shrink-0">
+                    <x-seo-zodiac-icon :sign="$singleSign" class="w-4 h-4" />
+                </span>
+                <span class="font-semibold">{{ $signName }} <span class="font-normal text-slate-500 dark:text-amber-200/70">({{ $smCurrent[0] }})</span></span>
+                <i id="change-sign-chevron" class="fa-solid fa-chevron-down text-[10px] text-slate-500 dark:text-amber-200 transition-transform duration-200 ml-1"></i>
+            </button>
+
+            <div id="change-sign-menu"
+                 role="listbox"
+                 class="hidden absolute right-0 mt-2 w-[21rem] sm:w-[25rem] grid grid-cols-2 gap-1 rounded-2xl bg-white dark:bg-[#1e0c15] border border-stone-200 dark:border-surya-gold/30 shadow-xl shadow-black/10 p-2 z-50">
+                @foreach($signMeta as $optSign => $optInfo)
+                    @php $isOptActive = $optSign === $singleSign; @endphp
+                    <a href="{{ $signBasePath }}/{{ $optSign }}"
+                       role="option"
+                       aria-selected="{{ $isOptActive ? 'true' : 'false' }}"
+                       class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ $isOptActive ? 'bg-amber-50 dark:bg-surya-gold/15 text-surya-red dark:text-surya-gold' : 'text-slate-700 dark:text-amber-100 hover:bg-stone-50 dark:hover:bg-white/5' }}">
+                        <span class="w-8 h-8 rounded-full {{ $optInfo[2] }} flex items-center justify-center shrink-0">
+                            <x-seo-zodiac-icon :sign="$optSign" class="w-4 h-4" />
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-semibold leading-tight">{{ ucfirst($optSign) }} <span class="font-normal opacity-70">({{ $optInfo[0] }})</span></span>
+                            <span class="block text-[10px] text-slate-400 dark:text-amber-100/50 mt-0.5">{{ $optInfo[1] }}</span>
+                        </span>
+                        @if($isOptActive)
+                            <i class="fa-solid fa-check text-xs text-surya-red dark:text-surya-gold shrink-0"></i>
+                        @endif
+                    </a>
+                @endforeach
             </div>
         </div>
+        <script>
+            (function () {
+                const wrap = document.getElementById('change-sign-wrapper');
+                const btn = document.getElementById('change-sign-btn');
+                const menu = document.getElementById('change-sign-menu');
+                const chev = document.getElementById('change-sign-chevron');
+                if (!wrap || !btn || !menu) return;
+                const closeMenu = () => {
+                    menu.classList.add('hidden');
+                    btn.setAttribute('aria-expanded', 'false');
+                    if (chev) chev.style.transform = '';
+                };
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isHidden = menu.classList.toggle('hidden');
+                    btn.setAttribute('aria-expanded', String(!isHidden));
+                    if (chev) chev.style.transform = isHidden ? '' : 'rotate(180deg)';
+                });
+                document.addEventListener('click', (e) => {
+                    if (!wrap.contains(e.target)) closeMenu();
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') closeMenu();
+                });
+            })();
+        </script>
     </div>
 </section>
 @else
@@ -166,14 +213,29 @@
 </section>
 
 <!-- 6x2 Clean Zodiac Grid on Hub Page -->
+@php
+    $is2027 = str_contains($currentPath, '2027');
+    [$gridHeading, $gridSub] = match (true) {
+        $is2027 => ['Read Your Yearly Horoscope 2027 by choosing your Zodiac Sign', 'Read the 2027 prediction for all 12 zodiac signs.'],
+        $pagePeriod === 'tomorrow' => ["Read Your Tomorrow's Horoscope by choosing your Zodiac Sign", "Read tomorrow's prediction for all 12 zodiac signs."],
+        $pagePeriod === 'yesterday' => ["Read Your Yesterday's Horoscope by choosing your Zodiac Sign", "Read yesterday's prediction for all 12 zodiac signs."],
+        $pagePeriod === 'weekly' => ['Read Your Weekly Horoscope by choosing your Zodiac Sign', "Read this week's prediction for all 12 zodiac signs."],
+        $pagePeriod === 'monthly' => ['Read Your Monthly Horoscope by choosing your Zodiac Sign', "Read this month's prediction for all 12 zodiac signs."],
+        $pagePeriod === 'yearly' => ['Read Your Yearly Horoscope by choosing your Zodiac Sign', "Read this year's prediction for all 12 zodiac signs."],
+        default => ['Read Your Daily Horoscope by choosing your Zodiac Sign', "Read today's prediction for all 12 zodiac signs."],
+    };
+@endphp
 <section class="mb-12">
     <div class="mb-5">
-        <h2 class="type-h2-26 text-slate-900 dark:text-white">Read Your Daily Horoscope by choosing your Zodiac Sign</h2>
-        <p class="type-body-13 text-slate-500 dark:text-amber-100/60 mt-1">Read today's prediction for all 12 zodiac signs.</p>
+        <h2 class="type-h2-26 text-slate-900 dark:text-white">{{ $gridHeading }}</h2>
+        <p class="type-body-13 text-slate-500 dark:text-amber-100/60 mt-1">{{ $gridSub }}</p>
     </div>
     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+        @php
+            $hubGridBase = $is2027 ? '/horoscope/yearly-horoscope-2027' : $signBasePath;
+        @endphp
         @foreach($signMeta as $sign => $sm)
-        <a href="{{ $signBasePath }}/{{ $sign }}"
+        <a href="{{ $hubGridBase }}/{{ $is2027 ? $sign . '-horoscope-2027' : $sign }}"
            class="group bg-white dark:bg-[#25101A]/85 border border-stone-200/80 dark:border-surya-red/30 hover:border-surya-gold rounded-2xl p-5 text-center shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
             <div class="w-16 h-16 mx-auto rounded-full {{ $sm[2] }} border border-surya-gold/25 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                 <x-seo-zodiac-icon :sign="$sign" class="w-8 h-8" />
@@ -475,10 +537,9 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div class="rounded-2xl bg-amber-50/70 dark:bg-white/5 p-3">
                         <div class="text-[10px] uppercase tracking-wide text-slate-500 dark:text-amber-200/60">Lucky Colour</div>
-                        <div class="flex items-center gap-1.5 mt-1.5">
-                            <span class="w-5 h-5 rounded-full border border-black/10 shadow-xs" style="background: {{ $swatches[0] }};"></span>
-                            <span class="w-5 h-5 rounded-full border border-black/10 shadow-xs" style="background: {{ $swatches[1] }};"></span>
-                            @if($luckyColor)<span class="text-xs font-medium text-slate-800 dark:text-white truncate">{{ $luckyColor }}</span>@endif
+                        <div class="flex items-center gap-2 mt-1.5" @if($luckyColor) title="{{ $luckyColor }}" @endif>
+                            <span class="w-6 h-6 rounded-full border border-black/10 shadow-xs" style="background: {{ $swatches[0] }};" aria-label="{{ $luckyColor ?: 'Lucky colour 1' }}"></span>
+                            <span class="w-6 h-6 rounded-full border border-black/10 shadow-xs" style="background: {{ $swatches[1] }};" aria-label="Lucky colour 2"></span>
                         </div>
                     </div>
                     <div class="rounded-2xl bg-amber-50/70 dark:bg-white/5 p-3">

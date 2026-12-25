@@ -45,6 +45,61 @@ class SeoPublicController extends Controller
             ->header('Content-Type', 'application/xml; charset=utf-8');
     }
 
+    public function showYearly2027Sign(Request $request, string $sign)
+    {
+        return $this->renderDynamicHoroscopeSign($sign, 'yearly-horoscope-2027', 'yearly', '2027', 'Horoscope 2027', "/horoscope/yearly-horoscope-2027/{$sign}-horoscope-2027");
+    }
+
+    public function showPeriodSign(Request $request, string $periodSlug, string $sign)
+    {
+        $period = str_replace('-horoscope', '', $periodSlug);
+        $label = ucfirst($period) . ' Horoscope';
+        return $this->renderDynamicHoroscopeSign($sign, $periodSlug, $period, null, $label, "/horoscope/{$periodSlug}/{$sign}");
+    }
+
+    protected function renderDynamicHoroscopeSign(string $sign, string $hubSlug, string $period, ?string $periodKey, string $label, string $canonicalPath)
+    {
+        $sign = strtolower($sign);
+        $resolved = $this->resolver->resolve("horoscope/{$hubSlug}");
+        abort_if(!$resolved || $resolved['type'] !== 'page', 404);
+
+        $page = $resolved['page'];
+        $translation = clone $resolved['translation'];
+        $signTitle = ucfirst($sign);
+        $translation->h1 = "{$signTitle} {$label}";
+        $translation->title = "{$signTitle} {$label}";
+        $translation->subtitle = "Detailed Vedic {$period} predictions for {$signTitle} across love, career, finance, and health.";
+
+        $locale = $resolved['locale'];
+        $localeCode = strtolower($locale?->code ?? 'en');
+        app()->setLocale($localeCode);
+        $isFallback = false;
+
+        $breadcrumbs = $this->resolver->buildBreadcrumbs($page, $locale?->id ?? $page->default_language_id);
+        $meta = $this->metaBuilder->build($page, $translation, $canonicalPath, $isFallback);
+        $schemas = $this->schemaBuilder->build($page, $translation, $meta, $breadcrumbs);
+        $menus = $this->navService->getMenusForLocale($localeCode);
+
+        $singleSign = $sign;
+        $horoscope = $this->horoscopeService->getEntry($sign, $period, 'general', $localeCode, $periodKey);
+
+        try {
+            $sidebarAstrologers = Astrologer::with('user')
+                ->where('status', 'approved')
+                ->orderByDesc('created_at')
+                ->take(3)
+                ->get();
+        } catch (\Throwable $e) {
+            $sidebarAstrologers = collect();
+        }
+
+        return view('seo.templates.horoscope', compact(
+            'page', 'translation', 'locale', 'localeCode', 'isFallback',
+            'breadcrumbs', 'meta', 'schemas', 'menus',
+            'singleSign', 'horoscope', 'sidebarAstrologers'
+        ));
+    }
+
     public function show(Request $request, string $path)
     {
         $resolved = $this->resolver->resolve($path);

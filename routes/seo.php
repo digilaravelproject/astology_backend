@@ -30,6 +30,15 @@ Route::redirect('/matchmaking', '/kundli-matching', 301);
 Route::redirect('/panchang/today-panchang', '/panchang/today', 301);
 Route::redirect('/name-numerology-calculator', '/numerology/name-numerology-calculator', 301);
 Route::redirect('/astrology-blog', '/blog', 301);
+Route::get('/horoscope/yearly-horoscope-2027/{sign}-horoscope-2027', [SeoPublicController::class, 'showYearly2027Sign'])
+    ->whereIn('sign', ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'])
+    ->name('seo.horoscope.yearly2027.sign');
+Route::redirect('/horoscope/yearly-horoscope-2027/{sign}', '/horoscope/yearly-horoscope-2027/{sign}-horoscope-2027', 301)
+    ->whereIn('sign', ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces']);
+Route::get('/horoscope/{periodSlug}/{sign}', [SeoPublicController::class, 'showPeriodSign'])
+    ->whereIn('periodSlug', ['weekly-horoscope', 'monthly-horoscope', 'yearly-horoscope'])
+    ->whereIn('sign', ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'])
+    ->name('seo.horoscope.period.sign');
 
 // Admin SEO & Navigation Manager Routes (protected by existing admin middleware)
 Route::prefix('admin/seo')->middleware('admin')->name('admin.seo.')->group(function () {
