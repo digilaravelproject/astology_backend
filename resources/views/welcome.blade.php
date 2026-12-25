@@ -113,25 +113,34 @@
                         </div>
                     </div>
 
-                    <!-- App Download Buttons -->
-                    <div class="flex flex-wrap items-center gap-4 pt-4">
-                        <a href="{{ !empty($androidAppUrl) ? $androidAppUrl : url('/astrology-app') }}"
-                            class="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-gradient-to-r from-surya-red to-surya-red-dark text-white hover:from-surya-red-dark hover:to-surya-red transition-all shadow-lg shadow-surya-red/30 border border-surya-gold/40 hover:scale-105">
-                            <i class="fa-brands fa-android text-2xl text-surya-gold"></i>
-                            <div class="text-left leading-tight">
-                                <p class="type-small-10 uppercase text-amber-200">Download for</p>
-                                <p class="type-button-14">Android</p>
-                            </div>
-                        </a>
-                        <a href="{{ !empty($iosAppUrl) ? $iosAppUrl : url('/astrology-app') }}"
-                            class="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-white dark:bg-cosmic-card text-slate-900 dark:text-white border-2 border-surya-gold/50 hover:bg-amber-50 dark:hover:bg-cosmic-border transition-all shadow-lg hover:scale-105">
-                            <i class="fa-brands fa-apple text-2xl text-surya-red dark:text-surya-gold"></i>
-                            <div class="text-left leading-tight">
-                                <p class="type-small-10 uppercase text-slate-500 dark:text-slate-400">Download
-                                    on</p>
-                                <p class="type-button-14">App Store</p>
-                            </div>
-                        </a>
+                    <!-- Primary Web CTA + App Download Buttons (Equal Weight) -->
+                    <div class="pt-3 space-y-3">
+                        <div>
+                            <a href="{{ url('/chat-with-astrologer') }}"
+                                class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 type-button-14 font-semibold shadow-lg shadow-surya-gold/25 transition-all hover:scale-[1.02]">
+                                <i class="fa-solid fa-comments text-surya-red"></i>
+                                <span>Consult Astrologer Now</span>
+                                <i class="fa-solid fa-arrow-right text-xs"></i>
+                            </a>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <a href="{{ !empty($androidAppUrl) ? $androidAppUrl : url('/astrology-app') }}"
+                                class="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-gradient-to-r from-surya-red to-surya-red-dark text-white hover:from-surya-red-dark hover:to-surya-red transition-all shadow-lg shadow-surya-red/30 border border-surya-gold/40 hover:scale-105">
+                                <i class="fa-brands fa-android text-2xl text-surya-gold"></i>
+                                <div class="text-left leading-tight">
+                                    <p class="type-small-10 uppercase text-amber-200">Download for</p>
+                                    <p class="type-button-14">Android</p>
+                                </div>
+                            </a>
+                            <a href="{{ !empty($iosAppUrl) ? $iosAppUrl : url('/astrology-app') }}"
+                                class="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-gradient-to-r from-surya-red to-surya-red-dark text-white hover:from-surya-red-dark hover:to-surya-red transition-all shadow-lg shadow-surya-red/30 border border-surya-gold/40 hover:scale-105">
+                                <i class="fa-brands fa-apple text-2xl text-surya-gold"></i>
+                                <div class="text-left leading-tight">
+                                    <p class="type-small-10 uppercase text-amber-200">Download on</p>
+                                    <p class="type-button-14">App Store</p>
+                                </div>
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -243,9 +252,9 @@
                         </div>
                     </div>
 
-                    <!-- Floating Badge (Bottom Right) -->
+                    <!-- Docked Badge (Inside Card Safe Margin) -->
                     <div
-                        class="absolute -bottom-4 -right-2 z-20 bg-surya-gold text-slate-950 px-4 py-2 rounded-2xl shadow-xl type-button-12 flex items-center gap-2 border border-white animate-float-reverse">
+                        class="mt-3 sm:mt-0 sm:absolute sm:bottom-3 sm:right-3 z-20 bg-surya-gold text-slate-950 px-4 py-1.5 rounded-full shadow-lg type-button-12 flex items-center gap-2 border border-white/80">
                         <i class="fa-solid fa-crown text-surya-red text-sm"></i>
                         <span>First Consult @ ₹1</span>
                     </div>
@@ -534,7 +543,7 @@
         </div>
 
         <div
-            class="flex flex-wrap gap-1.5 mb-4 type-small-10 text-slate-700 dark:text-amber-100">
+            class="flex flex-wrap content-start gap-1.5 mb-4 min-h-[50px] type-small-10 text-slate-700 dark:text-amber-100">
             @foreach($tags as $tag)
                 <span
                     class="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-white/5 border border-amber-200/50 dark:border-white/10">{{ $tag }}</span>
@@ -1134,25 +1143,22 @@
                         x-text="getActiveRashiData().desc">
                     </p>
 
-                    <!-- Mood, Lucky Number, Lucky Color Tags -->
-                    <div class="flex flex-wrap items-center gap-4 type-caption-12-500 pt-1">
-                        <div
-                            class="flex items-center gap-1.5 bg-white dark:bg-white/5 px-3 py-1.5 rounded-xl border border-amber-200/60 dark:border-white/10">
+                    <!-- Mood, Lucky Number, Lucky Color Inline Metadata (Non-interactive) -->
+                    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 type-caption-12-500 pt-1">
+                        <div class="inline-flex items-center gap-1.5">
                             <span class="text-slate-500 dark:text-amber-200/60">Mood:</span>
-                            <span class="text-slate-800 dark:text-white" x-text="getActiveRashiData().mood"></span>
+                            <span class="font-semibold text-slate-900 dark:text-white" x-text="getActiveRashiData().mood"></span>
                         </div>
-                        <div
-                            class="flex items-center gap-1.5 bg-white dark:bg-white/5 px-3 py-1.5 rounded-xl border border-amber-200/60 dark:border-white/10">
+                        <div class="inline-flex items-center gap-1.5">
                             <span class="text-slate-500 dark:text-amber-200/60">Lucky #:</span>
-                            <span class="text-surya-red dark:text-surya-gold type-caption-13"
+                            <span class="font-semibold text-surya-red dark:text-surya-gold type-caption-13"
                                 x-text="getActiveRashiData().luckyNum"></span>
                         </div>
-                        <div
-                            class="flex items-center gap-1.5 bg-white dark:bg-white/5 px-3 py-1.5 rounded-xl border border-amber-200/60 dark:border-white/10">
+                        <div class="inline-flex items-center gap-1.5">
                             <span class="text-slate-500 dark:text-amber-200/60">Color:</span>
-                            <span class="w-3.5 h-3.5 rounded-full border border-white"
+                            <span class="w-3 h-3 rounded-full border border-black/10"
                                 :class="getActiveRashiData().colorBg"></span>
-                            <span class="text-slate-800 dark:text-white" x-text="getActiveRashiData().color"></span>
+                            <span class="font-semibold text-slate-900 dark:text-white" x-text="getActiveRashiData().color"></span>
                         </div>
                     </div>
 
@@ -1258,12 +1264,12 @@
                 @if(isset($feedbacks) && $feedbacks->count() > 0)
                     @foreach($feedbacks->take(3) as $feedback)
                         <div
-                            class="bg-amber-50/70 dark:bg-[#25101A]/80 backdrop-blur-md p-6 rounded-3xl border border-amber-200/80 dark:border-surya-red/30 hover:border-surya-gold transition-all duration-300 shadow-lg relative flex flex-col justify-between group">
+                            class="bg-amber-50/70 dark:bg-[#25101A]/80 backdrop-blur-md p-5 rounded-3xl border border-amber-200/80 dark:border-surya-red/30 hover:border-surya-gold transition-all duration-300 shadow-lg relative flex flex-col justify-between group">
                             <i
-                                class="fa-solid fa-quote-right text-3xl text-surya-gold/20 absolute top-6 right-6 pointer-events-none"></i>
+                                class="fa-solid fa-quote-right text-2xl text-surya-gold/20 absolute top-5 right-5 pointer-events-none"></i>
 
                             <div>
-                                <div class="flex items-center gap-1 text-surya-gold text-xs mb-3">
+                                <div class="flex items-center gap-1 text-surya-gold text-xs mb-2.5">
                                     @for ($i = 0; $i < ($feedback->rating ?? 5); $i++)
                                         <i class="fa-solid fa-star"></i>
                                     @endfor
@@ -1272,7 +1278,7 @@
                                     @endfor
                                     <span class="type-caption-13 text-slate-700 dark:text-amber-100 ml-1">{{ number_format($feedback->rating ?? 5.0, 1) }}</span>
                                 </div>
-                                <p class="type-body-13 text-slate-700 dark:text-amber-100/90 italic mb-6">
+                                <p class="type-body-13 text-slate-700 dark:text-amber-100/90 italic mb-4 line-clamp-3">
                                     "{{ $feedback->comment }}"
                                 </p>
                             </div>
@@ -1462,7 +1468,7 @@
                                         <span>5 min read</span>
                                     </div>
                                     <h3
-                                        class="type-subheading-14 text-slate-900 dark:text-white group-hover:text-surya-red dark:group-hover:text-surya-gold transition-colors">
+                                        class="type-subheading-14 text-slate-900 dark:text-white group-hover:text-surya-red dark:group-hover:text-surya-gold transition-colors line-clamp-2 min-h-[2.8em]">
                                         {{ $blog->title }}
                                     </h3>
                                     <p
@@ -1772,23 +1778,34 @@
                 </div>
             </div>
 
-            <div class="mt-6 flex flex-wrap items-center justify-center gap-2 type-caption-12-500">
-                <span class="type-caption-12 text-slate-600 dark:text-amber-200/80 mr-1">Consult Specialists:</span>
-                @foreach([
-                    ['/chat-with-astrologer', 'Chat with Astrologer'],
-                    ['/talk-to-astrologer', 'Talk to Astrologer'],
-                    ['/free-astrology-chat', 'Free Chat'],
-                    ['/astrologer/love-astrologer', 'Love'],
-                    ['/astrologer/marriage-astrologer', 'Marriage'],
-                    ['/astrologer/career-astrologer', 'Career'],
-                    ['/astrologer/vastu', 'Vastu'],
-                    ['/astrologer/numerology', 'Numerology'],
-                    ['/hi/panchang/aaj-ka-panchang', 'हिंदी पंचांग'],
-                    ['/mr/panchang/aajche-panchang', 'मराठी पंचांग'],
-                    ['/kn/panchang/indina-panchanga', 'ಕನ್ನಡ ಪಂಚಾಂಗ'],
-                ] as [$href, $lbl])
-                    <a href="{{ $href }}" class="px-3 py-1 rounded-full bg-white dark:bg-white/5 border border-amber-200/70 dark:border-white/10 text-slate-700 dark:text-amber-100 hover:border-surya-gold hover:text-surya-red dark:hover:text-surya-gold transition">{{ $lbl }}</a>
-                @endforeach
+            <div class="mt-6 space-y-3 text-center">
+                <div class="flex flex-wrap items-center justify-center gap-2 type-caption-12-500">
+                    <span class="type-caption-12 text-slate-600 dark:text-amber-200/80 mr-1">Consult Specialists:</span>
+                    @foreach([
+                        ['/chat-with-astrologer', 'Chat with Astrologer'],
+                        ['/talk-to-astrologer', 'Talk to Astrologer'],
+                        ['/free-astrology-chat', 'Free Chat'],
+                        ['/astrologer/love-astrologer', 'Love'],
+                        ['/astrologer/marriage-astrologer', 'Marriage'],
+                        ['/astrologer/career-astrologer', 'Career'],
+                        ['/astrologer/vastu', 'Vastu'],
+                        ['/astrologer/numerology', 'Numerology'],
+                    ] as [$href, $lbl])
+                        <a href="{{ $href }}" class="px-3 py-1 rounded-full bg-white dark:bg-white/5 border border-amber-200/70 dark:border-white/10 text-slate-700 dark:text-amber-100 hover:border-surya-gold hover:text-surya-red dark:hover:text-surya-gold transition">{{ $lbl }}</a>
+                    @endforeach
+                </div>
+
+                <!-- Dedicated Language Panchang Row -->
+                <div class="flex flex-wrap items-center justify-center gap-2 type-caption-12-500">
+                    <span class="type-caption-12 text-slate-600 dark:text-amber-200/80 mr-1">Panchang Languages:</span>
+                    @foreach([
+                        ['/hi/panchang/aaj-ka-panchang', 'हिंदी पंचांग'],
+                        ['/mr/panchang/aajche-panchang', 'मराठी पंचांग'],
+                        ['/kn/panchang/indina-panchanga', 'ಕನ್ನಡ ಪಂಚಾಂಗ'],
+                    ] as [$href, $lbl])
+                        <a href="{{ $href }}" class="px-3 py-1 rounded-lg bg-amber-50 dark:bg-white/5 border border-surya-gold/40 text-surya-red dark:text-surya-gold hover:bg-amber-100 dark:hover:bg-white/10 transition">{{ $lbl }}</a>
+                    @endforeach
+                </div>
             </div>
 
             @if(isset($seoCities) && $seoCities->count())
@@ -1824,10 +1841,13 @@
         preg_match_all('/<h[3-6]>(.*?)<\/h[3-6]>\s*(?:<p>(.*?)<\/p>)?/is', $faq->content, $matches, PREG_SET_ORDER);
         if (!empty($matches)) {
             foreach ($matches as $match) {
-                if (!empty($match[1]) && !empty($match[2])) {
+                $qText = trim(strip_tags($match[1] ?? ''));
+                $aText = trim($match[2] ?? '');
+                // Skip accidental non-astrology placeholder FAQs (e.g. paint protection / installation)
+                if ($qText !== '' && $aText !== '' && !preg_match('/paint|protection|vehicle|installation/i', $qText . ' ' . $aText)) {
                     $faqs[] = [
-                        'question' => trim(strip_tags($match[1])),
-                        'answer' => trim($match[2]),
+                        'question' => $qText,
+                        'answer' => $aText,
                     ];
                 }
             }
