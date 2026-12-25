@@ -100,7 +100,7 @@ HTML,
                     ['Why do different love calculators give different results?', 'Each website uses its own letter-mapping or hashing algorithm (Chaldean, Pythagorean, or custom formulas), so scores can vary across platforms.'],
                 ],
             ],
-            'atmakaraka-darakaraka-calculator' => [
+            'atmakaraka-and-darakaraka-calculator' => [
                 'h1' => 'Atmakaraka & Darakaraka Calculator',
                 'subtitle' => 'Discover your Jaimini Atmakaraka (soul significator planet) and Darakaraka (spouse significator planet) for deeper life purpose and marriage insights.',
                 'html' => '<section class="space-y-5"><h2>What Are Atmakaraka and Darakaraka?</h2><p>In Jaimini Vedic astrology, the <strong>Atmakaraka (AK)</strong> is the planet with the highest degree in your birth chart—symbolizing your soul’s primary lesson and purpose. The <strong>Darakaraka (DK)</strong> is the planet with the lowest degree—revealing core traits of your future spouse and key partnership lessons.</p><h2>Why Do They Matter?</h2><ul><li><strong>Atmakaraka:</strong> Guides spiritual growth, karmic strengths, and career fulfillment.</li><li><strong>Darakaraka:</strong> Highlights partner temperament, emotional compatibility, and marriage dynamics.</li></ul><p>For degree-exact Jaimini placement, generate your full <a href="/kundli">Janam Kundli</a> or <a href="/chat-with-astrologer">consult a Vedic astrologer</a>.</p></section>',
@@ -223,15 +223,63 @@ HTML,
                     ['Is Sun Sign different from Moon Sign (Rashi)?', 'Yes! Sun Sign depends on your birth date (solar calendar), while Moon Sign (Rashi) depends on the Moon’s exact position at your birth time.'],
                 ],
             ],
-            'ascendant-calculator' => [
+            'rising-ascendant-sign-calculator' => [
                 'h1' => 'Rising Sign (Ascendant) Calculator',
-                'subtitle' => 'Calculate your Rising Sign (Lagna) from your birth date and time to understand your personality, first impression, and Vedic house structure.',
-                'html' => '<section class="space-y-5"><h2>What Is Your Rising Sign (Lagna)?</h2><p>Your <strong>Ascendant (Lagna)</strong> is the zodiac sign rising on the eastern horizon at the exact moment of your birth. Because it changes roughly every 2 hours, birth time is crucial. In Vedic astrology, Lagna anchors all 12 houses of your <a href="/kundli">Janam Kundli</a>.</p><h2>Why Rising Sign Matters</h2><ul><li>Determines which planets act as benefics or challengers in your chart.</li><li>Shapes physical presence, outlook, and how others perceive you.</li><li>Provides the most accurate framework for planetary transits.</li></ul></section>',
+                'subtitle' => 'Find your Rising Sign (Lagna) — the zodiac sign rising on the eastern horizon at your birth — to understand your first impression, life direction, and Vedic house structure.',
+                'html' => <<<'HTML'
+<section class="space-y-7">
+    <div>
+        <h2>What Is a Rising Sign (Ascendant / Lagna)?</h2>
+        <p>Your <strong>Rising Sign (Ascendant or Lagna)</strong> is the zodiac sign rising on the eastern horizon at the exact moment and place of your birth. While your Sun Sign reflects inner identity and your Moon Sign reflects emotions, your Rising Sign shapes your outward personality, physical presence, life approach, and anchors all 12 houses of your <a href="/kundli">Janam Kundli</a>.</p>
+    </div>
+
+    <div>
+        <h2>Rising Sign Elements (Fire, Earth, Air &amp; Water)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
+            <div class="rounded-2xl bg-orange-50/70 dark:bg-orange-950/30 border border-orange-200/70 dark:border-white/10 p-4"><strong>Fire Risings (Aries, Leo, Sagittarius):</strong> Energetic, expressive, confident, and naturally proactive in new environments.</div>
+            <div class="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-white/10 p-4"><strong>Earth Risings (Taurus, Virgo, Capricorn):</strong> Calm, reliable, practical, and focused on tangible long-term progress.</div>
+            <div class="rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-white/10 p-4"><strong>Air Risings (Gemini, Libra, Aquarius):</strong> Communicative, observant, witty, and thrives on ideas and social connection.</div>
+            <div class="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-white/10 p-4"><strong>Water Risings (Cancer, Scorpio, Pisces):</strong> Intuitive, empathetic, deeply perceptive, and emotionally protective.</div>
+        </div>
+    </div>
+
+    <div>
+        <h2>Degrees of the Rising Sign (Lagna)</h2>
+        <ul>
+            <li><strong>Early Degrees (0°–9°):</strong> Pure, energetic, beginner-mind expression of the sign.</li>
+            <li><strong>Middle Degrees (10°–19°):</strong> Balanced, confident, and strongly centered manifestation.</li>
+            <li><strong>Late Degrees (20°–29°):</strong> Mature, nuanced, and transitional energy bridging toward the next sign.</li>
+        </ul>
+    </div>
+
+    <div>
+        <h2>All 12 Rising Signs Explained</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 text-sm">
+            <div class="p-3.5 rounded-xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>♈ Aries Rising (Mesh):</strong> Direct, bold, quick to act, natural pioneer.</div>
+            <div class="p-3.5 rounded-xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>♉ Taurus Rising (Vrishabh):</strong> Steady, calm, artistic, loves comfort &amp; stability.</div>
+            <div class="p-3.5 rounded-xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>♊ Gemini Rising (Mithun):</strong> Curious, expressive, youthful, versatile thinker.</div>
+            <div class="p-3.5 rounded-xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>♋ Cancer Rising (Kark):</strong> Caring, protective, deeply intuitive, family-rooted.</div>
+            <div class="p-3.5 rounded-xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>♌ Leo Rising (Singh):</strong> Warm, radiant, dignified, natural magnetic presence.</div>
+            <div class="p-3.5 rounded-xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>♍ Virgo Rising (Kanya):</strong> Neat, thoughtful, analytical, quietly helpful.</div>
+            <div class="p-3.5 rounded-xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>♎ Libra Rising (Tula):</strong> Charming, diplomatic, balanced, appreciates beauty.</div>
+            <div class="p-3.5 rounded-xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>♏ Scorpio Rising (Vrishchik):</strong> Magnetic, observant, resilient, intensely focused.</div>
+            <div class="p-3.5 rounded-xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>♐ Sagittarius Rising (Dhanu):</strong> Optimistic, open-minded, adventurous, truth-seeker.</div>
+            <div class="p-3.5 rounded-xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>♑ Capricorn Rising (Makar):</strong> Serious, disciplined, ambitious, quietly authoritative.</div>
+            <div class="p-3.5 rounded-xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>♒ Aquarius Rising (Kumbh):</strong> Independent, inventive, humanitarian, original.</div>
+            <div class="p-3.5 rounded-xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>♓ Pisces Rising (Meen):</strong> Gentle, imaginative, empathetic, spiritually attuned.</div>
+        </div>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['Why is exact birth time required for Rising Sign?', 'Because the Earth rotates continuously, the rising sign shifts every ~2 hours. Even 15 minutes can matter near a sign cusp.'],
+                    ['How accurate are online Rising Sign calculators?', 'Accuracy depends directly on your exact birth time and city coordinates because the ascendant shifts roughly every 2 hours.'],
+                    ['How do I find my Rising Sign (Lagna)?', 'Enter your exact date of birth, time of birth, and birthplace into the calculator above.'],
+                    ['What if I don’t know my birth time?', 'Without an exact birth time, a rising sign cannot be locked with certainty. Tick the "I don’t know my exact birth time" option for a reference estimate or consult a Vedic astrologer for birth-time rectification.'],
+                    ['Is my birthday my Rising Sign?', 'No — your birthday determines your Sun Sign, whereas your Rising Sign depends on your exact birth time and location.'],
+                    ['Why is Rising Sign more important than Sun Sign in Vedic astrology?', 'In Vedic astrology, the Lagna anchors all 12 houses and shows which planets act as benefics or challengers in your personal birth chart.'],
                 ],
             ],
-            'rashi-calculator' => [
+            'rashi-moon-sign-calculator' => [
                 'h1' => 'Rashi (Moon Sign) Calculator',
                 'subtitle' => 'Find your Vedic Moon Sign (Janam Rashi) using your date and time of birth—essential for daily horoscopes, Kundli Matching, and Sade Sati.',
                 'html' => '<section class="space-y-5"><h2>What Is Janam Rashi (Moon Sign)?</h2><p>In Vedic astrology, your <strong>Rashi (Moon Sign)</strong> is the zodiac sign occupied by the Moon at birth. It governs your mind, emotions, instincts, habits, and daily <a href="/horoscope/daily-horoscope">horoscope predictions</a>.</p><h2>Uses of Moon Sign in Vedic Astrology</h2><ul><li>Reading accurate daily, weekly, and monthly Rashifal.</li><li>Checking Shani Sade Sati and Dhaiya periods.</li><li>Calculating Ashtakoota 36 Guna Milan for marriage.</li></ul></section>',
@@ -247,7 +295,7 @@ HTML,
                     ['What determines my starting Mahadasha?', 'Your starting Mahadasha lord is determined by the Nakshatra occupied by the Moon at the time of your birth.'],
                 ],
             ],
-            'nakshatra-calculator' => [
+            'nakshatra-birth-star-calculator' => [
                 'h1' => 'Nakshatra (Birth Star) Calculator',
                 'subtitle' => 'Discover your Vedic birth Nakshatra, Pada (quarter), ruling planet, presiding deity, and auspicious baby-naming syllables.',
                 'html' => '<section class="space-y-5"><h2>What Is a Nakshatra?</h2><p>In Vedic astrology, the zodiac is divided into <strong>27 Nakshatras (lunar mansions)</strong> of 13°20′ each, further split into 4 Padas. Your birth Nakshatra reveals deep emotional instincts, compatibility traits, auspicious naming letters, and your starting Vimshottari Dasha.</p></section>',
@@ -255,7 +303,7 @@ HTML,
                     ['How many Padas are in each Nakshatra?', 'Every Nakshatra has 4 Padas (quarters), each associated with specific auspicious starting syllables for naming.'],
                 ],
             ],
-            'mangal-dosh-calculator' => [
+            'mangal-dosha-calculator' => [
                 'h1' => 'Mangal Dosha Calculator',
                 'subtitle' => 'Check whether Mars creates Mangal Dosha (Manglik Yoga) in your chart, along with natural cancellation factors and balanced marriage guidance.',
                 'html' => '<section class="space-y-5"><h2>What Is Mangal Dosha?</h2><p><strong>Mangal Dosha (Kuja Dosha)</strong> occurs when Mars is positioned in the 1st, 2nd, 4th, 7th, 8th, or 12th house from the Lagna or Moon. However, Vedic texts note many natural cancellation conditions—such as benefic aspects from Jupiter or Venus—so it should never be read with fear.</p><h2>Balanced Next Steps</h2><p>Always review both charts together via <a href="/kundli-matching">Kundli Matching</a> or speak with a marriage specialist before drawing conclusions.</p></section>',
@@ -263,7 +311,7 @@ HTML,
                     ['Can a Manglik marry a non-Manglik?', 'Yes! Many Manglik combinations are neutralized by planetary cancellations, Navamsa strength, or strong compatibility in other areas.'],
                 ],
             ],
-            'sade-sati-calculator' => [
+            'shani-sade-sati-calculator' => [
                 'h1' => 'Shani Sade Sati Calculator',
                 'subtitle' => 'Check your current 7.5-year Saturn (Shani) Sade Sati phase—Rising, Peak, or Setting—based on your Vedic Moon Sign.',
                 'html' => '<section class="space-y-5"><h2>What Is Shani Sade Sati?</h2><p><strong>Sade Sati</strong> is the 7.5-year period when Saturn transits the 12th, 1st, and 2nd houses from your natal Moon sign. Far from being purely negative, Saturn rewards discipline, patience, honesty, and steady long-term effort.</p><ul><li><strong>Rising Phase (1st Dhaiya):</strong> 12th from Moon — encourages inner clarity and restructuring.</li><li><strong>Peak Phase (2nd Dhaiya):</strong> Over natal Moon — teaches emotional maturity and focus.</li><li><strong>Setting Phase (3rd Dhaiya):</strong> 2nd from Moon — stabilizes finances and family responsibilities.</li></ul></section>',
@@ -295,7 +343,7 @@ HTML,
                     ['Is FLAMES scientifically accurate?', 'FLAMES is a classic lighthearted name game meant for entertainment and fun!'],
                 ],
             ],
-            'vehicle-number-calculator' => [
+            'lucky-vehicle-number-calculator' => [
                 'h1' => 'Lucky Vehicle Number Calculator',
                 'subtitle' => 'Check the numerology total and lucky vibration of your car or bike registration number instantly.',
                 'html' => '<section class="space-y-5"><h2>Why Check Vehicle Number Numerology?</h2><p>Many vehicle owners calculate the single-digit sum of their registration plate to align it with their personal lucky number, Mulank, or destiny vibration for smooth, confident journeys.</p></section>',
@@ -375,7 +423,7 @@ HTML,
                     ['Does this Age Calculator account for leap years?', 'Yes! Calculations automatically include exact calendar month lengths and leap years.'],
                 ],
             ],
-            'mobile-number-calculator' => [
+            'mobile-number-numerology-calculator' => [
                 'h1' => 'Mobile Number Numerology Calculator',
                 'subtitle' => 'Analyze the numerology sum and vibration of your 10-digit mobile number for career, business, and communication harmony.',
                 'html' => '<section class="space-y-5"><h2>Mobile Number Numerology Explained</h2><p>Because you share your phone number daily for work, relationships, and finances, numerologists check its total reduced digit (1–9) to see whether it supports networking (5), authority (1), growth (3), wealth (6/8), or peace (2).</p></section>',
@@ -383,7 +431,7 @@ HTML,
                     ['Should I include the country code (+91)?', 'Usually calculate your primary 10-digit mobile number as used in daily calls and messaging.'],
                 ],
             ],
-            'lucky-name-calculator' => [
+            'lucky-name-numerology-calculator' => [
                 'h1' => 'Lucky Name Numerology Calculator',
                 'subtitle' => 'Check whether your name spelling carries a lucky numerology vibration for confidence, growth, and success.',
                 'html' => '<section class="space-y-5"><h2>Finding Your Lucky Name Vibration</h2><p>By checking your name’s compound number and root vibration under the Chaldean or Pythagorean chart, you can see how well your spelling harmonizes with your birth date and ambitions. For personal spelling corrections, <a href="/chat-with-astrologer">consult a certified numerologist</a>.</p></section>',
@@ -422,14 +470,17 @@ HTML,
             }
         }
 
-        // Also seed default fallback FAQs under page_key = 'calculators'
+        // Also seed default fallback FAQs under page_key = 'calculators' (public-safe only!)
+        SeoPageFaq::where('page_key', 'calculators')
+            ->where('question', 'like', '%Admin Panel%')
+            ->delete();
         SeoPageFaq::firstOrCreate(
             ['page_key' => 'calculators', 'question' => 'Are these astrology and numerology calculators free to use?'],
             ['answer' => 'Yes, all 25 calculators on Surya Path Kundli are 100% free to use with instant results and no sign-up required.', 'sort_order' => 1, 'is_active' => true]
         );
         SeoPageFaq::firstOrCreate(
-            ['page_key' => 'calculators', 'question' => 'Can I edit calculator content and FAQs from the Admin Panel?'],
-            ['answer' => 'Yes! Every calculator page title, H1, description, SEO guide HTML, and FAQ list is 100% editable from Admin → SEO Manager.', 'sort_order' => 2, 'is_active' => true]
+            ['page_key' => 'calculators', 'question' => 'How can I get a more detailed personalized reading?'],
+            ['answer' => 'For chart-specific analysis covering houses, Dashas, Yogas, and remedies, explore our Free Janam Kundli or consult a verified Vedic astrologer via Chat or Call.', 'sort_order' => 2, 'is_active' => true]
         );
 
         try {

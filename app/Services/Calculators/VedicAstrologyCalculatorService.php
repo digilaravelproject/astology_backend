@@ -157,7 +157,8 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
     public function calculateAscendant(array $input): array
     {
         $dob = $this->parseDob($input);
-        $time = (string) ($input['time'] ?? '06:00');
+        $unknownTime = !empty($input['unknown_time']);
+        $time = $unknownTime ? '12:00' : (string) ($input['time'] ?? '06:00');
         $hour = 6.0;
         if (str_contains($time, ':')) {
             [$h, $m] = array_pad(explode(':', $time), 2, '0');
@@ -168,15 +169,48 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
         $ascIdx = ($sunIdx + $offset) % 12;
         $r = self::RASHIS[$ascIdx];
 
-        return [
+        $careerByEl = [
+            'Fire'  => 'Leadership, entrepreneurship, sports, defense, media, and pioneering roles.',
+            'Earth' => 'Finance, real estate, engineering, architecture, management, and grounded businesses.',
+            'Air'   => 'Communication, technology, law, teaching, writing, design, and consulting.',
+            'Water' => 'Healthcare, counseling, creative arts, hospitality, research, and spiritual guidance.',
+        ];
+        $relByEl = [
+            'Fire'  => 'Passionate, direct, and loyal—thrives with honesty, respect, and shared adventure.',
+            'Earth' => 'Steady, devoted, and practical—values long-term security and consistent affection.',
+            'Air'   => 'Intellectually curious and expressive—connects deeply through conversation and friendship.',
+            'Water' => 'Empathetic, nurturing, and intuitive—seeks emotional depth, trust, and closeness.',
+        ];
+        $healthByEl = [
+            'Fire'  => 'Strong vitality; balance intense pace with hydration, cooling foods, and restful sleep.',
+            'Earth' => 'Reliable stamina; prioritize regular movement, posture, and flexible daily routines.',
+            'Air'   => 'Active mind; calm the nervous system with breathwork, screen breaks, and steady meals.',
+            'Water' => 'Sensitive energy; protect emotional boundaries, digestion, and restorative evening rest.',
+        ];
+
+        $result = [
             'calculator' => 'ascendant',
             'rising_sign' => $r['sign'],
             'hindi_lagna' => $r['hindi'],
             'ruling_planet' => $r['lord'],
             'element' => $r['element'],
-            'traits' => $r['traits'],
-            'disclaimer' => 'Approximate Lagna assuming ~6:00 AM sunrise. Exact birth time & city latitude refine the result.',
+            'personality_traits' => $r['traits'],
+            'career_path' => $careerByEl[$r['element']] ?? '',
+            'relationships' => $relByEl[$r['element']] ?? '',
+            'health_insights' => $healthByEl[$r['element']] ?? '',
+            'disclaimer' => $unknownTime
+                ? 'Birth time marked unknown — shown as a noon reference estimate. Consult an astrologer for birth-time rectification.'
+                : 'Approximate Lagna based on birth date & time (~6:00 AM sunrise baseline). Exact city coordinates refine degree accuracy.',
         ];
+
+        if (!empty($input['name'])) {
+            $result = ['name' => trim((string) $input['name'])] + $result;
+        }
+        if (!empty($input['place'])) {
+            $result['birth_place'] = trim((string) $input['place']);
+        }
+
+        return $result;
     }
 
     public function calculateNakshatra(array $input): array
