@@ -13,13 +13,25 @@
     <div class="mb-4 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">{{ session('success') }}</div>
 @endif
 
+@php
+    $faqPageKeys = [
+        'home','horoscope','kundli','kundli-matching','compatibility','tarot','numerology-2027','calculators',
+        'love-calculator','atmakaraka-darakaraka-calculator','name-numerology-calculator','sun-sign-calculator',
+        'ascendant-calculator','rashi-calculator','dasha-calculator','nakshatra-calculator','mangal-dosh-calculator',
+        'sade-sati-calculator','moon-phase-calculator','birth-natal-chart-calculator','flames-calculator',
+        'vehicle-number-calculator','friendship-calculator','kaal-sarp-dosh-calculator','ishta-devata-calculator',
+        'lo-shu-grid-calculator','transit-chart-calculator','name-compatibility-calculator','mulank-calculator',
+        'destiny-number-calculator','age-calculator','mobile-number-calculator','lucky-name-calculator',
+    ];
+@endphp
+
 <!-- Add New FAQ -->
 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 mb-6">
     <h2 class="text-base font-bold text-gray-800 mb-3">Add Page FAQ</h2>
     <form method="POST" action="{{ route('admin.seo.faqs.store') }}" class="grid grid-cols-1 md:grid-cols-6 gap-3">
         @csrf
         <select name="page_key" class="border rounded-lg px-3 py-2 text-sm">
-            @foreach(['home','horoscope','kundli','kundli-matching','compatibility','tarot','numerology-2027'] as $pk)
+            @foreach($faqPageKeys as $pk)
                 <option value="{{ $pk }}">{{ $pk }}</option>
             @endforeach
         </select>
@@ -39,7 +51,7 @@
         @method('PUT')
         <div class="grid grid-cols-1 md:grid-cols-6 gap-2">
             <select name="page_key" class="border rounded-lg px-2.5 py-1.5 text-xs bg-white">
-                @foreach(['home','horoscope','kundli','kundli-matching','compatibility','tarot','numerology-2027'] as $pk)
+                @foreach($faqPageKeys as $pk)
                     <option value="{{ $pk }}" @selected($faq->page_key === $pk)>{{ $pk }}</option>
                 @endforeach
             </select>

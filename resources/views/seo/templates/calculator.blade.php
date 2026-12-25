@@ -1,28 +1,98 @@
 @extends('seo.layouts.app')
 
+@section('inline_seo_body', '1')
+
 @section('content')
 @php
     $todayLabel = now('Asia/Kolkata')->format('d F, Y');
+    $currentPath = '/' . ltrim(request()->path(), '/');
     $heading = trim((string) str_replace('{date}', $todayLabel, $translation->h1 ?: $translation->title));
     $heroSubtitle = trim((string) str_replace('{date}', $todayLabel, $translation->subtitle ?: strip_tags((string) $translation->intro_html)));
+
+    $hWords = explode(' ', $heading ?: 'Free Astrology Calculator');
+    $hSplit = count($hWords) >= 3 ? 2 : 1;
+    $hFirst = implode(' ', array_slice($hWords, 0, $hSplit));
+    $hRest = implode(' ', array_slice($hWords, $hSplit));
+
+    $needsTime = in_array($calculatorKey ?? '', [
+        'rashi', 'ascendant', 'rising-sign', 'nakshatra', 'dasha',
+        'birth-chart', 'mangal-dosh', 'sade-sati', 'kaal-sarp',
+        'atmakaraka', 'ishta-devata', 'transit-chart',
+    ], true);
+
+    $isNameCalc = in_array($calculatorKey ?? '', ['name-numerology', 'chaldean-numerology', 'lucky-name', 'business-name', 'baby-name'], true);
+    $isNumberCalc = in_array($calculatorKey ?? '', ['mobile-number', 'vehicle-number'], true);
+    $isPairCalc = in_array($calculatorKey ?? '', ['love', 'flames', 'friendship', 'name-compatibility'], true);
+
+    $faqSlug = $translation->slug ?: 'calculators';
+    $hasSpecificFaqs = false;
+    try {
+        $hasSpecificFaqs = \App\Models\SeoPageFaq::where('page_key', $faqSlug)->where('is_active', true)->exists();
+    } catch (\Throwable) {
+    }
+    $resolvedFaqKey = $hasSpecificFaqs ? $faqSlug : 'calculators';
+
+    $allCalculators = [
+        ['/love-calculator', 'Love Calculator'],
+        ['/atmakaraka-darakaraka-calculator', 'Atmakaraka & Darakaraka'],
+        ['/numerology/name-numerology-calculator', 'Numerology Calculator'],
+        ['/sun-sign-calculator', 'Sun Sign Calculator'],
+        ['/ascendant-calculator', 'Rising Sign Calculator'],
+        ['/rashi-calculator', 'Rashi Calculator'],
+        ['/dasha-calculator', 'Dasha Calculator'],
+        ['/nakshatra-calculator', 'Nakshatra Calculator'],
+        ['/mangal-dosh-calculator', 'Mangal Dosha Calculator'],
+        ['/sade-sati-calculator', 'Shani Sade Sati Calculator'],
+        ['/moon-phase-calculator', 'Moon Phase Calculator'],
+        ['/birth-natal-chart-calculator', 'Birth/Natal Chart'],
+        ['/flames-calculator', 'Flames Calculator'],
+        ['/numerology/vehicle-number-calculator', 'Lucky Vehicle Number'],
+        ['/friendship-calculator', 'Friendship Calculator'],
+        ['/kaal-sarp-dosh-calculator', 'Kaal Sarp Dosh'],
+        ['/ishta-devata-calculator', 'Ishta Devata Calculator'],
+        ['/numerology/lo-shu-grid-calculator', 'Lo Shu Grid Calculator'],
+        ['/transit-chart-calculator', 'Transit Chart Calculator'],
+        ['/name-compatibility-calculator', 'Name Compatibility'],
+        ['/numerology/mulank-calculator', 'Mulank Calculator'],
+        ['/numerology/destiny-number-calculator', 'Destiny Number'],
+        ['/age-calculator', 'Age Calculator'],
+        ['/numerology/mobile-number-calculator', 'Mobile Number Numerology'],
+        ['/numerology/lucky-name-calculator', 'Lucky Name Numerology'],
+    ];
 @endphp
 
-<section class="relative pb-8 mb-6 overflow-hidden">
-    <div class="max-w-2xl">
-        <p class="type-caption-12 uppercase text-surya-gold mb-2">Instant Free Vedic Tool</p>
-        <h1 class="type-h1 text-slate-900 dark:text-white">{{ $heading }}</h1>
+<!-- Compact Astrotalk-Parity Hero Banner -->
+<section class="relative mb-6 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-rose-50/50 dark:from-[#25101A]/95 dark:via-[#1E0C15]/95 dark:to-[#2B111C]/90 border border-amber-200/70 dark:border-surya-gold/25 px-5 py-4 sm:px-6 sm:py-5 shadow-sm overflow-hidden">
+    <svg class="hidden md:block absolute -right-12 -top-12 w-56 h-56 text-surya-gold/20 animate-spin-slow pointer-events-none select-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.9">
+        <circle cx="100" cy="100" r="95" /><circle cx="100" cy="100" r="70" /><circle cx="100" cy="100" r="32" />
+    </svg>
+    <div class="relative z-10 max-w-3xl" x-data="{ expandDesc: false }">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100/80 dark:bg-surya-gold/15 border border-amber-300/70 dark:border-surya-gold/30 text-amber-900 dark:text-amber-200 text-[11px] font-semibold mb-2">
+            <i class="fa-solid fa-calculator text-[10px]"></i> Free Instant Vedic Tool
+        </span>
+        <h1 class="type-h1 text-slate-900 dark:text-white leading-tight">
+            {{ $hFirst }} @if($hRest)<span class="surya-headline-gradient">{{ $hRest }}</span>@endif
+        </h1>
         @if($heroSubtitle !== '')
-            <p class="type-body-15 text-slate-600 dark:text-amber-100/80 mt-3">{{ $heroSubtitle }}</p>
+            <p class="type-body-13 text-slate-600 dark:text-amber-100/80 mt-2 leading-snug" :class="expandDesc ? '' : 'line-clamp-2'">
+                {{ $heroSubtitle }}
+            </p>
+            @if(strlen($heroSubtitle) > 120)
+                <button type="button" @click="expandDesc = !expandDesc" class="mt-1 text-xs font-semibold text-surya-red dark:text-surya-gold hover:underline cursor-pointer">
+                    <span x-text="expandDesc ? 'Show less' : '...Read more'"></span>
+                </button>
+            @endif
         @endif
     </div>
 </section>
 
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+    <!-- Main Column -->
     <div class="lg:col-span-8 space-y-6">
         @if(!empty($calcSupported))
             @if(!empty($calcErrors) && $calcErrors->any())
                 <div class="rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 p-4 type-caption-12-400 text-rose-800 dark:text-rose-200">
-                    <div class="type-caption-12 mb-1">Please check your input:</div>
+                    <div class="font-semibold mb-1">Please check your input:</div>
                     <ul class="list-disc pl-4 space-y-0.5">
                         @foreach($calcErrors->all() as $err)
                             <li>{{ $err }}</li>
@@ -31,17 +101,18 @@
                 </div>
             @endif
 
-            <form method="POST" class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
+            <!-- Calculator Input Card -->
+            <form method="POST" class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
                 @csrf
-                @if(in_array($calculatorKey, ['name-numerology','chaldean-numerology','lucky-name','business-name','baby-name']))
+                @if($isNameCalc)
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div class="sm:col-span-2">
                             <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Full Name</label>
-                            <input type="text" name="name" value="{{ old('name', request('name')) }}" required placeholder="e.g. Aarav Sharma" class="w-full rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 py-2.5 type-body-14">
+                            <input type="text" name="name" value="{{ old('name', request('name')) }}" required placeholder="e.g. Aarav Sharma" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
                         </div>
                         <div>
                             <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">System</label>
-                            <select name="system" class="w-full rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 py-2.5 type-body-14">
+                            <select name="system" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14">
                                 <option value="chaldean" @selected(request('system') === 'chaldean')>Chaldean / Cheiro</option>
                                 <option value="pythagorean" @selected(request('system') === 'pythagorean')>Pythagorean</option>
                                 <option value="sepharial" @selected(request('system') === 'sepharial')>Sepharial</option>
@@ -49,38 +120,126 @@
                             </select>
                         </div>
                     </div>
-                @elseif(in_array($calculatorKey, ['mobile-number','vehicle-number']))
+                @elseif($isNumberCalc)
                     <div>
-                        <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">{{ $calculatorKey === 'mobile-number' ? 'Mobile Number (10 digits)' : 'Vehicle Number (e.g. MH12AB1234)' }}</label>
-                        <input type="text" name="number" value="{{ old('number', request('number')) }}" required placeholder="{{ $calculatorKey === 'mobile-number' ? '9876543210' : 'MH12AB1234' }}" class="w-full rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 py-2.5 type-body-14">
+                        <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">
+                            {{ $calculatorKey === 'mobile-number' ? 'Mobile Number (10 digits)' : 'Vehicle Registration Number (e.g. MH12AB1234)' }}
+                        </label>
+                        <input type="text" name="number" value="{{ old('number', request('number')) }}" required placeholder="{{ $calculatorKey === 'mobile-number' ? '9876543210' : 'MH12AB1234' }}" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
                     </div>
-                @elseif(in_array($calculatorKey, ['love','flames','friendship','name-compatibility']))
+                @elseif($isPairCalc)
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">First Name</label>
-                            <input type="text" name="name1" value="{{ old('name1', request('name1')) }}" required placeholder="e.g. Aarav" class="w-full rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 py-2.5 type-body-14">
+                            <input type="text" name="name1" value="{{ old('name1', request('name1')) }}" required placeholder="e.g. Aarav" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
                         </div>
                         <div>
                             <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Second Name</label>
-                            <input type="text" name="name2" value="{{ old('name2', request('name2')) }}" required placeholder="e.g. Diya" class="w-full rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 py-2.5 type-body-14">
+                            <input type="text" name="name2" value="{{ old('name2', request('name2')) }}" required placeholder="e.g. Diya" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
                         </div>
                     </div>
                 @else
-                    <div class="grid grid-cols-1 {{ in_array($calculatorKey, ['rashi','ascendant','rising-sign','nakshatra','dasha','birth-chart','mangal-dosh','sade-sati','kaal-sarp','atmakaraka','ishta-devata','transit-chart']) ? 'sm:grid-cols-2' : '' }} gap-4">
+                    <div class="grid grid-cols-1 {{ $needsTime ? 'sm:grid-cols-2' : '' }} gap-4">
                         <div>
                             <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Date of Birth</label>
-                            <input type="date" name="dob" value="{{ old('dob', request('dob')) }}" required class="w-full rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 py-2.5 type-body-14">
+                            <div class="relative">
+                                <input type="text" id="calc-dob" name="dob" value="{{ old('dob', request('dob')) }}" required readonly placeholder="Select date of birth" class="w-full h-11 cursor-pointer rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-4 pr-10 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                                <i class="fa-regular fa-calendar text-surya-gold pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                            </div>
                         </div>
-                        @if(in_array($calculatorKey, ['rashi','ascendant','rising-sign','nakshatra','dasha','birth-chart','mangal-dosh','sade-sati','kaal-sarp','atmakaraka','ishta-devata','transit-chart']))
-                        <div>
+                        @if($needsTime)
+                        <div class="relative" x-data="{
+                            open: false, hour: '12', minute: '00', ampm: 'PM',
+                            hasValue: {{ old('time', request('time')) ? 'true' : 'false' }},
+                            displayText() { return this.hasValue ? `${this.hour}:${this.minute} ${this.ampm}` : ''; },
+                            hiddenValue() {
+                                if (!this.hasValue) return '';
+                                let h = parseInt(this.hour, 10);
+                                if (this.ampm === 'PM' && h < 12) h += 12;
+                                if (this.ampm === 'AM' && h === 12) h = 0;
+                                return String(h).padStart(2, '0') + ':' + this.minute;
+                            },
+                            init() {
+                                const initVal = '{{ old('time', request('time')) }}';
+                                if (initVal && initVal.includes(':')) {
+                                    const p = initVal.split(':');
+                                    let h = parseInt(p[0], 10);
+                                    this.minute = p[1].padStart(2, '0');
+                                    this.ampm = h >= 12 ? 'PM' : 'AM';
+                                    h = h % 12 || 12;
+                                    this.hour = String(h).padStart(2, '0');
+                                    this.hasValue = true;
+                                }
+                            }
+                        }" @click.outside="open = false" @keydown.escape.window="open = false">
                             <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Birth Time <span class="font-normal text-slate-400">(Optional)</span></label>
-                            <input type="time" name="time" value="{{ old('time', request('time')) }}" class="w-full rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 py-2.5 type-body-14">
+                            <input type="hidden" name="time" :value="hiddenValue()">
+                            <div class="relative">
+                                <button type="button" @click="open = !open"
+                                        class="w-full h-11 text-left cursor-pointer rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] pl-4 pr-10 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40"
+                                        :class="hasValue ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-amber-100/40'">
+                                    <span x-text="hasValue ? displayText() : 'Select birth time'"></span>
+                                </button>
+                                <i class="fa-regular fa-clock text-surya-gold pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                            </div>
+                            <div x-show="open" x-cloak x-transition class="absolute left-0 right-0 sm:right-auto sm:w-72 mt-2 rounded-2xl bg-white dark:bg-[#1e0c15] border border-amber-200/80 dark:border-surya-gold/35 shadow-xl p-4 z-50">
+                                <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-stone-100 dark:border-white/10">
+                                    <span class="text-xs font-semibold uppercase text-slate-400">Select Time</span>
+                                    <span class="text-sm font-bold type-numeric text-surya-red dark:text-surya-gold" x-text="`${hour}:${minute} ${ampm}`"></span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div>
+                                        <div class="text-[10px] font-semibold uppercase text-center text-slate-400 mb-1">Hour</div>
+                                        <div class="h-40 overflow-y-auto no-scrollbar space-y-1">
+                                            @for($h = 1; $h <= 12; $h++)
+                                                @php $hs = str_pad((string) $h, 2, '0', STR_PAD_LEFT); @endphp
+                                                <button type="button" @click="hour='{{ $hs }}'; hasValue=true" :class="hour==='{{ $hs }}' ? 'bg-surya-red text-white' : 'bg-stone-50 dark:bg-white/5 text-slate-700 dark:text-amber-100'" class="w-full py-1.5 rounded-lg text-xs font-semibold type-numeric cursor-pointer">{{ $hs }}</button>
+                                            @endfor
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] font-semibold uppercase text-center text-slate-400 mb-1">Min</div>
+                                        <div class="h-40 overflow-y-auto no-scrollbar space-y-1">
+                                            @for($m = 0; $m < 60; $m++)
+                                                @php $ms = str_pad((string) $m, 2, '0', STR_PAD_LEFT); @endphp
+                                                <button type="button" @click="minute='{{ $ms }}'; hasValue=true" :class="minute==='{{ $ms }}' ? 'bg-surya-red text-white' : 'bg-stone-50 dark:bg-white/5 text-slate-700 dark:text-amber-100'" class="w-full py-1.5 rounded-lg text-xs font-semibold type-numeric cursor-pointer">{{ $ms }}</button>
+                                            @endfor
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <div class="text-[10px] font-semibold uppercase text-center text-slate-400 mb-1">Period</div>
+                                        <div class="space-y-1.5">
+                                            <button type="button" @click="ampm='AM'; hasValue=true" :class="ampm==='AM' ? 'bg-surya-gold text-slate-950 font-bold' : 'bg-stone-50 dark:bg-white/5 text-slate-700 dark:text-amber-100'" class="w-full py-2 rounded-xl text-xs cursor-pointer">AM</button>
+                                            <button type="button" @click="ampm='PM'; hasValue=true" :class="ampm==='PM' ? 'bg-surya-gold text-slate-950 font-bold' : 'bg-stone-50 dark:bg-white/5 text-slate-700 dark:text-amber-100'" class="w-full py-2 rounded-xl text-xs cursor-pointer">PM</button>
+                                        </div>
+                                        <button type="button" @click="hasValue=false; open=false" class="mt-auto w-full py-1.5 text-[11px] text-slate-500 hover:text-rose-600 cursor-pointer">Clear</button>
+                                    </div>
+                                </div>
+                                <button type="button" @click="hasValue=true; open=false" class="mt-3 w-full py-2 rounded-xl bg-surya-red text-white text-xs font-semibold cursor-pointer">Done</button>
+                            </div>
                         </div>
                         @endif
                     </div>
+                    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+                    <style>
+                        .flatpickr-calendar { border-radius: 16px; border: 1px solid rgba(201,154,91,0.35); box-shadow: 0 18px 40px -12px rgba(28,19,4,0.22); }
+                        .flatpickr-day.selected, .flatpickr-day.selected:hover { background: #8B0D31; border-color: #8B0D31; }
+                        .dark .flatpickr-calendar { background: #1e0c15; color: #fef3c7; }
+                        .dark .flatpickr-day { color: #fef3c7; }
+                        .dark .flatpickr-day:hover { background: rgba(201,154,91,0.2); }
+                    </style>
+                    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function () {
+                            if (typeof flatpickr !== 'undefined' && document.getElementById('calc-dob')) {
+                                flatpickr('#calc-dob', { dateFormat: 'Y-m-d', altInput: true, altFormat: 'd F, Y', maxDate: 'today', disableMobile: true, allowInput: false });
+                            }
+                        });
+                    </script>
                 @endif
-                <div class="flex flex-wrap gap-3">
-                    <button type="submit" class="px-6 py-3 rounded-full bg-surya-red hover:bg-surya-red-dark text-white type-button-13 shadow-md border border-surya-gold/40 transition">Calculate Now &rarr;</button>
+
+                <div class="flex flex-wrap gap-3 pt-1">
+                    <button type="submit" class="px-7 py-3 rounded-full bg-surya-red hover:bg-surya-red-dark text-white type-button-13 font-semibold shadow-md border border-surya-gold/40 transition cursor-pointer">Calculate Now &rarr;</button>
                     <a href="{{ url()->current() }}" class="px-5 py-3 rounded-full bg-stone-50 dark:bg-white/5 border border-stone-200 dark:border-white/15 text-slate-700 dark:text-amber-100 type-button-13 hover:border-surya-gold transition">Reset</a>
                 </div>
             </form>
@@ -94,80 +253,65 @@
                             break;
                         }
                     }
+                    $labelMap = [
+                        'compound_sum' => 'Compound Number',
+                        'single_digit' => 'Core Number',
+                        'is_master_number' => 'Master Number',
+                        'life_path_number' => 'Life Path Number',
+                        'mulank' => 'Mulank (Birth No.)',
+                        'bhagyank' => 'Bhagyank (Destiny)',
+                        'lucky_number' => 'Lucky Number',
+                        'ruling_planet' => 'Ruling Planet',
+                        'percentage' => 'Compatibility %',
+                        'score' => 'Score',
+                        'relationship' => 'Relationship',
+                    ];
                 @endphp
                 <div class="bg-white dark:bg-[#25101A]/95 border border-surya-gold/50 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-                    <h2 class="type-h2-20-600 text-surya-red dark:text-surya-gold">Your Result</h2>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <h2 class="type-h2-20-600 text-surya-red dark:text-surya-gold">Your Result</h2>
+                        <a href="/chat-with-astrologer" class="px-4 py-1.5 rounded-full bg-surya-gold text-slate-950 type-button-12 font-semibold hover:bg-surya-gold-hover transition">Discuss with Expert &rarr;</a>
+                    </div>
 
                     @if($meterScore !== null)
                     <div class="space-y-2">
                         <div class="flex items-center justify-between type-caption-12-600">
                             <span class="text-slate-600 dark:text-amber-100/80">Compatibility Score</span>
-                            <span class="type-numeric text-surya-red dark:text-surya-gold">{{ $meterScore }}%</span>
+                            <span class="type-numeric text-surya-red dark:text-surya-gold text-base">{{ $meterScore }}%</span>
                         </div>
                         <div class="w-full h-3 rounded-full bg-stone-100 dark:bg-white/10 overflow-hidden">
-                            <div class="h-full rounded-full bg-gradient-to-r from-surya-red to-surya-gold" style="width: {{ $meterScore }}%;"></div>
+                            <div class="h-full rounded-full bg-gradient-to-r from-surya-red to-surya-gold transition-all" style="width: {{ $meterScore }}%;"></div>
+                        </div>
+                    </div>
+                    @endif
+
+                    @if(!empty($calcResult['grid']) && is_array($calcResult['grid']))
+                    <div>
+                        <div class="type-caption-12-600 text-slate-700 dark:text-amber-100 mb-2">Your 3×3 Lo Shu Grid</div>
+                        <div class="grid grid-cols-3 gap-2 max-w-xs">
+                            @foreach([[4,9,2],[3,5,7],[8,1,6]] as $row)
+                                @foreach($row as $cell)
+                                    @php $cnt = (int) ($calcResult['grid'][$cell] ?? 0); @endphp
+                                    <div class="h-16 rounded-xl border flex flex-col items-center justify-center {{ $cnt > 0 ? 'bg-amber-50 dark:bg-surya-gold/15 border-surya-gold/60 text-surya-red dark:text-surya-gold' : 'bg-stone-50 dark:bg-white/5 border-stone-200 dark:border-white/10 text-slate-400' }}">
+                                        <span class="text-lg font-bold type-numeric">{{ $cnt > 0 ? str_repeat((string) $cell, $cnt) : '—' }}</span>
+                                        <span class="text-[9px] uppercase opacity-70">{{ $cell }}</span>
+                                    </div>
+                                @endforeach
+                            @endforeach
                         </div>
                     </div>
                     @endif
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                        @php
-                            $resultLabelMap = [
-                                'compound_sum' => 'Compound Number',
-                                'single_digit' => 'Core Number',
-                                'is_master_number' => 'Master Number',
-                                'life_path_number' => 'Life Path Number',
-                                'mulank' => 'Mulank (Birth No.)',
-                                'bhagyank' => 'Bhagyank (Destiny)',
-                                'lucky_number' => 'Lucky Number',
-                                'ruling_planet' => 'Ruling Planet',
-                                'percentage' => 'Compatibility %',
-                                'score' => 'Score',
-                                'relationship' => 'Relationship',
-                            ];
-                        @endphp
-                        @foreach($calcResult as $rKey => $rVal)
-                            @if(!in_array($rKey, ['success', 'calculator', 'system', 'letter_breakdown', 'breakdown', 'disclaimer', 'grid', 'lo_shu_grid', 'missing_numbers', 'present_numbers', 'planes']) && !is_array($rVal))
-                                <div class="p-4 rounded-2xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
-                                    <div class="type-small-10 uppercase text-surya-gold">{{ $resultLabelMap[$rKey] ?? ucwords(str_replace('_', ' ', $rKey)) }}</div>
-                                    <div class="type-large-body-18-700 text-slate-900 dark:text-white mt-1">{{ is_bool($rVal) ? ($rVal ? 'Yes' : 'No') : (is_string($rVal) ? ucwords(str_replace(['-', '_'], ' ', $rVal)) : $rVal) }}</div>
+                        @foreach($calcResult as $rk => $rv)
+                            @if(!is_array($rv) && !in_array($rk, ['calculator', 'disclaimer', 'success', 'is_mock'], true))
+                                <div class="p-4 rounded-2xl bg-amber-50/40 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
+                                    <div class="type-small-10 uppercase text-surya-gold">{{ $labelMap[$rk] ?? ucwords(str_replace('_', ' ', $rk)) }}</div>
+                                    <div class="type-subheading-14 text-slate-900 dark:text-white mt-1">{{ is_bool($rv) ? ($rv ? 'Yes' : 'No') : $rv }}</div>
                                 </div>
                             @endif
                         @endforeach
                     </div>
-
-                    @if(!empty($calcResult['grid']) && is_array($calcResult['grid']))
-                        <div>
-                            <h3 class="type-subheading-14 text-slate-900 dark:text-white mb-3">Lo Shu 3×3 Grid</h3>
-                            <div class="grid grid-cols-3 gap-2 max-w-xs">
-                                @foreach([[4,9,2],[3,5,7],[8,1,6]] as $row)
-                                    @foreach($row as $num)
-                                        @php $cellVal = $calcResult['grid'][$num] ?? 0; @endphp
-                                        <div class="aspect-square rounded-2xl border {{ $cellVal ? 'bg-amber-50 dark:bg-surya-gold/15 border-surya-gold/60 text-surya-red dark:text-surya-gold' : 'bg-stone-50 dark:bg-white/5 border-stone-200 dark:border-white/10 text-slate-300 dark:text-white/20' }} flex flex-col items-center justify-center">
-                                            <span class="type-large-body-18-700">{{ $cellVal ? str_repeat((string) $num, is_int($cellVal) ? min($cellVal, 4) : 1) : '—' }}</span>
-                                            <span class="type-small-10-700 opacity-60">{{ $num }}</span>
-                                        </div>
-                                    @endforeach
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
-
-                    @if(!empty($calcResult['letter_breakdown']) && is_array($calcResult['letter_breakdown']))
-                        <div>
-                            <h3 class="type-subheading-14 text-slate-900 dark:text-white mb-3">Letter Value Breakdown</h3>
-                            <div class="flex flex-wrap gap-2">
-                                @foreach($calcResult['letter_breakdown'] as $item)
-                                    @if(is_array($item))
-                                        <div class="w-10 h-12 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200 dark:border-white/10 flex flex-col items-center justify-center">
-                                            <span class="type-caption-12 text-slate-900 dark:text-white">{{ $item['letter'] ?? '' }}</span>
-                                            <span class="type-small-10-700 text-surya-gold">{{ $item['value'] ?? '' }}</span>
-                                        </div>
-                                    @endif
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
 
                     @if(!empty($calcResult['missing_numbers']) && is_array($calcResult['missing_numbers']))
                         <div class="type-caption-12-500 text-slate-700 dark:text-amber-100/85">
@@ -181,61 +325,76 @@
         @else
             <div class="bg-white dark:bg-[#25101A]/85 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-6 sm:p-8 space-y-4 shadow-sm">
                 <h2 class="type-h2-20-600 text-slate-900 dark:text-white">Full Birth-Chart Calculation Required</h2>
-                <p class="type-body-14 text-slate-600 dark:text-amber-100/80">This calculator uses exact birth date, time, and city coordinates from your Vedic Janam Kundli. Generate your free chart or consult a specialist for a personalized reading.</p>
+                <p class="type-body-14 text-slate-600 dark:text-amber-100/80">Generate your free birth chart or consult a specialist for exact personalized readings.</p>
                 <div class="flex flex-wrap gap-3">
                     <a href="/kundli" class="px-5 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white type-button-13 transition">Open Free Kundli &rarr;</a>
-                    <a href="/chat-with-astrologer" class="px-5 py-2.5 rounded-full border border-emerald-500/70 text-emerald-700 dark:text-emerald-300 type-button-13 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition">Chat with Astrologer</a>
+                    <a href="/chat-with-astrologer" class="px-5 py-2.5 rounded-full border border-emerald-500/70 text-emerald-700 dark:text-emerald-300 type-button-13 transition">Chat with Astrologer</a>
                 </div>
             </div>
         @endif
 
-        <x-seo-page-faqs page-key="calculators" title="Calculator FAQs" />
+        @if(!empty($translation->body_html))
+            <article class="sp-seo-guide bg-white/95 dark:bg-[#25101A]/85 border border-stone-200/80 dark:border-surya-red/30 rounded-3xl p-6 sm:p-8 shadow-sm">
+                {!! $translation->body_html !!}
+            </article>
+        @endif
+
+        <x-seo-page-faqs :page-key="$resolvedFaqKey" :title="$heading . ' FAQs'" />
     </div>
 
+    <!-- Right Sticky Sidebar -->
     <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+        @if(!empty($sidebarAstrologers) && $sidebarAstrologers->count())
+        <div class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-5 shadow-sm">
+            <h3 class="type-subheading-15-600 text-slate-900 dark:text-white mb-4">Talk to Astrology &amp; Numerology experts</h3>
+            <div class="space-y-3">
+                @foreach($sidebarAstrologers as $exp)
+                @php
+                    $expName = $exp->display_name ?? $exp->user?->name ?? 'Astrologer';
+                    $expPhoto = $exp->profile_photo_url ?? null;
+                    $expRating = number_format((float) ($exp->average_rating ?? $exp->rating ?? 5), 1);
+                    $expRate = $exp->chat_price_per_minute ?? $exp->price_per_minute ?? null;
+                    $expSkills = is_array($exp->areas_of_expertise) ? implode(', ', array_slice($exp->areas_of_expertise, 0, 3)) : 'Vedic, Numerology';
+                @endphp
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-amber-50/40 dark:bg-white/5 border border-stone-100 dark:border-white/10">
+                    @if($expPhoto)
+                        <img src="{{ $expPhoto }}" alt="{{ $expName }}" class="w-12 h-12 rounded-full object-cover border-2 border-emerald-500/80 shrink-0" loading="lazy">
+                    @else
+                        <div class="w-12 h-12 rounded-full bg-surya-red text-surya-gold border-2 border-emerald-500/80 flex items-center justify-center type-button-14 shrink-0">
+                            {{ strtoupper(substr($expName, 0, 1)) }}
+                        </div>
+                    @endif
+                    <div class="min-w-0 flex-1">
+                        <div class="type-subheading-14 text-slate-900 dark:text-white truncate">{{ $expName }}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-amber-100/60 truncate">{{ $expSkills }}</div>
+                        <div class="text-[11px] text-amber-600 dark:text-amber-300 font-semibold flex items-center gap-1.5 mt-0.5">
+                            <span><i class="fa-solid fa-star text-[9px]"></i> {{ $expRating }}</span>
+                            @if($expRate)<span class="text-slate-400">·</span><span class="type-numeric">₹{{ (int) $expRate }}/min</span>@endif
+                        </div>
+                    </div>
+                    <a href="/chat-with-astrologer" class="px-4 py-1.5 rounded-xl bg-white dark:bg-white/10 border border-emerald-500/70 text-emerald-700 dark:text-emerald-300 type-button-12 font-semibold hover:bg-emerald-50 transition shrink-0">Chat</a>
+                </div>
+                @endforeach
+            </div>
+            <a href="/astrologers" class="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border border-amber-300/80 dark:border-surya-gold/40 text-slate-800 dark:text-amber-100 type-button-12 font-semibold hover:bg-amber-50 dark:hover:bg-white/5 transition">
+                View all astrologers
+            </a>
+        </div>
+        @endif
+
         <div class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-red/30 rounded-3xl p-6 shadow-sm">
             <h3 class="type-small-11 uppercase text-slate-400 dark:text-amber-200/60 mb-4">All 25 Calculators</h3>
             <ul class="space-y-1 type-link-14">
-                @foreach([
-                    ['/love-calculator', 'Love Calculator'],
-                    ['/atmakaraka-darakaraka-calculator', 'Atmakaraka & Darakaraka'],
-                    ['/numerology/name-numerology-calculator', 'Numerology Calculator'],
-                    ['/sun-sign-calculator', 'Sun Sign Calculator'],
-                    ['/ascendant-calculator', 'Rising Sign Calculator'],
-                    ['/rashi-calculator', 'Rashi Calculator'],
-                    ['/dasha-calculator', 'Dasha Calculator'],
-                    ['/nakshatra-calculator', 'Nakshatra Calculator'],
-                    ['/mangal-dosh-calculator', 'Mangal Dosha Calculator'],
-                    ['/sade-sati-calculator', 'Shani Sade Sati Calculator'],
-                    ['/moon-phase-calculator', 'Moon Phase Calculator'],
-                    ['/birth-natal-chart-calculator', 'Birth/Natal Chart'],
-                    ['/flames-calculator', 'Flames Calculator'],
-                    ['/numerology/vehicle-number-calculator', 'Lucky Vehicle Number'],
-                    ['/friendship-calculator', 'Friendship Calculator'],
-                    ['/kaal-sarp-dosh-calculator', 'Kaal Sarp Dosh'],
-                    ['/ishta-devata-calculator', 'Ishta Devata Calculator'],
-                    ['/numerology/lo-shu-grid-calculator', 'Lo Shu Grid Calculator'],
-                    ['/transit-chart-calculator', 'Transit Chart Calculator'],
-                    ['/name-compatibility-calculator', 'Name Compatibility'],
-                    ['/numerology/mulank-calculator', 'Mulank Calculator'],
-                    ['/numerology/destiny-number-calculator', 'Destiny Number'],
-                    ['/age-calculator', 'Age Calculator'],
-                    ['/numerology/mobile-number-calculator', 'Mobile Number Numerology'],
-                    ['/numerology/lucky-name-calculator', 'Lucky Name Numerology'],
-                ] as [$cUrl, $cLbl])
+                @foreach($allCalculators as [$cUrl, $cLbl])
+                    @php $isAct = $currentPath === $cUrl; @endphp
                     <li>
-                        <a href="{{ $cUrl }}" class="flex items-center justify-between px-4 py-2.5 rounded-xl text-slate-700 dark:text-amber-100/90 hover:bg-stone-50 dark:hover:bg-white/5 transition">
+                        <a href="{{ $cUrl }}" class="flex items-center justify-between px-4 py-2 rounded-xl transition {{ $isAct ? 'bg-amber-50 dark:bg-surya-gold/15 border border-surya-gold/50 text-surya-red dark:text-surya-gold font-semibold' : 'text-slate-700 dark:text-amber-100/90 hover:bg-stone-50 dark:hover:bg-white/5' }}">
                             <span>{{ $cLbl }}</span>
-                            <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                            <i class="fa-solid fa-chevron-right text-[10px] {{ $isAct ? 'text-surya-gold' : 'text-slate-400' }}"></i>
                         </a>
                     </li>
                 @endforeach
             </ul>
-        </div>
-        <div class="crimson-gradient-bg rounded-3xl p-6 text-white border border-surya-gold/40 shadow-md">
-            <h3 class="type-subheading-15-600 mb-1.5">Want Expert Reading?</h3>
-            <p class="type-caption-12-400 text-amber-100/85 mb-4">Talk to a certified numerologist or Vedic astrologer.</p>
-            <a href="/chat-with-astrologer" class="block text-center py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 type-button-13">Consult Now &rarr;</a>
         </div>
     </aside>
 </div>
