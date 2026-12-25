@@ -46,4 +46,5 @@ CODEBUDDY.md
 gemini.md
 opencode.jsonc
 qoder.md
-.agent
+*.agent
+*.Agents
