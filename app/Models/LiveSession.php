@@ -47,6 +47,15 @@ class LiveSession extends Model
         'is_live_notified' => 'boolean',
     ];
 
+    /**
+     * Always serialize timestamps in explicit UTC ISO-8601 format with 'Z' suffix
+     * to prevent client-side IST/UTC offset negative timer bugs.
+     */
+    protected function serializeDate(\DateTimeInterface $date): string
+    {
+        return \Carbon\Carbon::instance($date)->utc()->toIso8601String();
+    }
+
     public function participants(): HasMany
     {
         return $this->hasMany(LiveSessionParticipant::class);

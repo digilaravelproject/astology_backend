@@ -389,6 +389,65 @@ class CallController extends Controller
     }
 
     // ─────────────────────────────────────────────────────────
+    // REMOTE MIC MUTE SIGNALING (idempotent)
+    // ─────────────────────────────────────────────────────────
+
+    public function mediaStatus(Request $request, $sessionId)
+    {
+        $request->validate([
+            'is_muted' => 'nullable|boolean',
+            'type'     => 'nullable|in:audio',
+            'status'   => 'nullable|in:on,off',
+        ]);
+
+        try {
+            $userId  = $request->user()->id;
+            $session = $this->callService->getSession($sessionId);
+
+            if (!$session) {
+                return ApiResponse::error('Call session not found', 404);
+            }
+
+            if ((int) $session->consumer_id === (int) $userId) {
+                $role = 'consumer';
+            } elseif ((int) $session->provider_id === (int) $userId) {
+                $role = 'provider';
+            } else {
+                return ApiResponse::error('Unauthorized participation in this session', 403);
+            }
+
+            // Support both { is_muted: bool } and LiveSession pattern { type: 'audio', status: 'on'|'off' }
+            if ($request->has('is_muted')) {
+                $isMuted = (bool) $request->boolean('is_muted');
+            } elseif ($request->filled('status')) {
+                $isMuted = $request->input('status') === 'off';
+            } else {
+                return ApiResponse::error('Provide either is_muted or status (on|off)', 422);
+            }
+
+            $updatedAt = now()->utc()->toIso8601String();
+
+            try {
+                broadcast(new \App\Events\CallMediaStatusUpdated((int) $session->id, $role, $isMuted, $updatedAt))->toOthers();
+            } catch (\Throwable $bcEx) {
+                \Illuminate\Support\Facades\Log::warning('CallMediaStatusUpdated broadcast failed', [
+                    'session_id' => $sessionId,
+                    'error'      => $bcEx->getMessage(),
+                ]);
+            }
+
+            return ApiResponse::success([
+                'session_id' => (int) $session->id,
+                'role'       => $role,
+                'is_muted'   => $isMuted,
+                'updated_at' => $updatedAt,
+            ], 'Media status updated');
+        } catch (Exception $e) {
+            return ApiResponse::error($e->getMessage(), 500);
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────
     // ICE CANDIDATE RELAY
     // ─────────────────────────────────────────────────────────
 

@@ -46,6 +46,15 @@ class CallSession extends Model
     ];
 
     /**
+     * Always serialize timestamps in explicit UTC ISO-8601 format with 'Z' suffix
+     * to prevent client-side IST/UTC offset negative timer bugs (e.g. -329:37).
+     */
+    protected function serializeDate(\DateTimeInterface $date): string
+    {
+        return \Carbon\Carbon::instance($date)->utc()->toIso8601String();
+    }
+
+    /**
      * Get astrologer net earning. Falls back to calculating based on Admin commission if not explicitly stored.
      */
     public function getAstrologerEarningAttribute($value): float

@@ -458,6 +458,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/{sessionId}/reject',          [CallController::class, 'rejectCall']);
             Route::post('/{sessionId}/cancel',          [CallController::class, 'cancelCall']);
             Route::post('/{sessionId}/end',             [CallController::class, 'endCall']);
+Route::post('/{sessionId}/media-status',    [CallController::class, 'mediaStatus']);
             Route::post('/{sessionId}/ice-candidate',   [CallController::class, 'sendIceCandidate'])->withoutMiddleware('throttle:tiered')->middleware('throttle:call_signaling');
             Route::post('/{sessionId}/sdp',             [CallController::class, 'updateSdp'])->withoutMiddleware('throttle:tiered')->middleware('throttle:call_signaling');
         });
