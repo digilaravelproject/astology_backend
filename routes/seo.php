@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\SeoDynamicContentController;
 use App\Http\Controllers\Admin\SeoManagerController;
 use App\Http\Controllers\SeoPublicController;
 use Illuminate\Support\Facades\Route;
@@ -69,6 +70,23 @@ Route::prefix('admin/seo')->middleware('admin')->name('admin.seo.')->group(funct
     Route::post('/horoscopes', [SeoManagerController::class, 'storeHoroscope'])->name('horoscopes.store');
     Route::post('/authors', [SeoManagerController::class, 'storeAuthor'])->name('authors.store');
     Route::post('/cache/clear', [SeoManagerController::class, 'clearCache'])->name('cache.clear');
+
+    // Phase 1: Tarot Cards (CRUD + Image Upload)
+    Route::get('/tarot-cards', [SeoDynamicContentController::class, 'tarotIndex'])->name('tarot.index');
+    Route::post('/tarot-cards', [SeoDynamicContentController::class, 'tarotStore'])->name('tarot.store');
+    Route::put('/tarot-cards/{card}', [SeoDynamicContentController::class, 'tarotUpdate'])->name('tarot.update');
+    Route::delete('/tarot-cards/{card}', [SeoDynamicContentController::class, 'tarotDestroy'])->name('tarot.destroy');
+
+    // Phase 2: Zodiac Signs & Lucky Config
+    Route::get('/zodiac-signs', [SeoDynamicContentController::class, 'zodiacIndex'])->name('zodiac.index');
+    Route::put('/zodiac-signs/{sign}', [SeoDynamicContentController::class, 'zodiacUpdate'])->name('zodiac.update');
+
+    // Phase 3: Page FAQs & Numerology 1–9 Cards
+    Route::get('/blocks', [SeoDynamicContentController::class, 'blocksIndex'])->name('blocks.index');
+    Route::post('/faqs', [SeoDynamicContentController::class, 'faqStore'])->name('faqs.store');
+    Route::put('/faqs/{faq}', [SeoDynamicContentController::class, 'faqUpdate'])->name('faqs.update');
+    Route::delete('/faqs/{faq}', [SeoDynamicContentController::class, 'faqDestroy'])->name('faqs.destroy');
+    Route::put('/numerology/{card}', [SeoDynamicContentController::class, 'numerologyUpdate'])->name('numerology.update');
 });
 
 // Dynamic Public SEO Catch-All (excludes api, admin, storage, up, page, about-us, privacy-policy, etc.)

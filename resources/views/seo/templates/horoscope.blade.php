@@ -29,6 +29,28 @@
         'pisces'      => ['Meen',      'Feb 19 – Mar 20', 'bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300',      '♓', 'Jupiter', 'Fish 🐟',      'The Moon',         'Yellow Sapphire',    ['#14B8A6', '#8B5CF6'], 3, '01:00 PM – 01:55 PM', 'Dreamy 🌊'],
     ];
 
+    // Override $signMeta dynamically from Admin DB (SeoZodiacSign)
+    try {
+        $dbSigns = \App\Models\SeoZodiacSign::orderBy('sort_order')->get();
+        foreach ($dbSigns as $ds) {
+            $signMeta[$ds->sign] = [
+                $ds->hindi_name,
+                $ds->date_range,
+                $ds->badge_classes ?: ($signMeta[$ds->sign][2] ?? 'bg-amber-50 text-surya-red'),
+                $ds->glyph ?: ($signMeta[$ds->sign][3] ?? '✦'),
+                $ds->ruling_planet,
+                $ds->symbol,
+                $ds->tarot_card,
+                $ds->lucky_stone,
+                [$ds->swatch_color_1, $ds->swatch_color_2],
+                (int) $ds->default_lucky_number,
+                $ds->auspicious_time,
+                $ds->default_mood,
+            ];
+        }
+    } catch (\Throwable $e) {
+    }
+
     $rawHeading = trim((string) preg_replace('/\s+/', ' ', str_replace('{date}', '', $translation->h1 ?: $translation->title)));
     if ($pagePeriod === 'daily' && empty($singleSign) && strtolower($rawHeading) === 'daily horoscope') {
         $rawHeading = "Today's Horoscope";

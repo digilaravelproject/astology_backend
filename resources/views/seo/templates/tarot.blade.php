@@ -33,19 +33,29 @@
         ['num' => 'XXI',   'name' => 'The World',         'icon' => 'fa-globe',            'yesno' => 'Yes',   'kw' => 'Completion, mastery, fulfillment',              'up' => 'A proud milestone arrives—celebrate your growth and readiness for more.',                    'rev' => 'Tie up final loose ends so you can complete this cycle smoothly.'],
     ];
 
-    // Check for optional custom card images in public/images/tarot/{slug}.{webp|jpg|png}
-    foreach ($majorArcana as &$cRef) {
-        $slug = \Illuminate\Support\Str::slug($cRef['name']);
-        $cRef['slug'] = $slug;
-        $cRef['image'] = null;
-        foreach (['webp', 'jpg', 'jpeg', 'png'] as $ext) {
-            if (file_exists(public_path("images/tarot/{$slug}.{$ext}"))) {
-                $cRef['image'] = asset("images/tarot/{$slug}.{$ext}");
-                break;
-            }
-        }
+    // Load Tarot cards dynamically from Admin DB (SeoTarotCard)
+    $dbTarotCards = \App\Models\SeoTarotCard::where('arcana_type', 'major')
+        ->where('is_active', true)
+        ->orderBy('sort_order')
+        ->orderBy('id')
+        ->get();
+
+    if ($dbTarotCards->isNotEmpty()) {
+        $majorArcana = $dbTarotCards->map(fn ($tc) => [
+            'num'   => $tc->numeral,
+            'name'  => $tc->name,
+            'slug'  => $tc->slug,
+            'icon'  => $tc->icon_class ?: 'fa-star',
+            'yesno' => $tc->yes_no ?: 'Yes',
+            'kw'    => $tc->keywords ?: '',
+            'up'    => $tc->upright_meaning ?: '',
+            'rev'   => $tc->reversed_meaning ?: '',
+            'image' => $tc->image_url,
+        ])->values()->all();
+    } else {
+        // Safe fallback if table not seeded yet
+        $majorArcana = [];
     }
-    unset($cRef);
 
     $minorSuits = [
         ['name' => 'Wands (Fire)',     'icon' => 'fa-fire-flame-curved', 'color' => 'text-orange-600 bg-orange-50 dark:bg-orange-950/30 border-orange-200/70', 'desc' => 'Passion, creativity, ambition, career energy, and bold action.'],

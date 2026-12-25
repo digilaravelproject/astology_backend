@@ -7,6 +7,9 @@
         <p class="text-sm text-gray-500">Edit slugs per language, manage navigation menus, redirects, and schema markup.</p>
     </div>
     <div class="flex flex-wrap gap-2">
+        <a href="{{ route('admin.seo.tarot.index') }}" class="px-4 py-2 bg-white border rounded-lg text-sm font-semibold hover:bg-gray-50"><i class="fas fa-star mr-1 text-amber-500"></i> Tarot Cards</a>
+        <a href="{{ route('admin.seo.zodiac.index') }}" class="px-4 py-2 bg-white border rounded-lg text-sm font-semibold hover:bg-gray-50"><i class="fas fa-sun mr-1 text-rose-500"></i> Zodiac &amp; Lucky</a>
+        <a href="{{ route('admin.seo.blocks.index') }}" class="px-4 py-2 bg-white border rounded-lg text-sm font-semibold hover:bg-gray-50"><i class="fas fa-question-circle mr-1 text-indigo-500"></i> FAQs &amp; Numerology</a>
         <a href="{{ route('admin.seo.menus.index') }}" class="px-4 py-2 bg-white border rounded-lg text-sm font-semibold hover:bg-gray-50"><i class="fas fa-bars mr-1"></i> Menus</a>
         <a href="{{ route('admin.seo.redirects.index') }}" class="px-4 py-2 bg-white border rounded-lg text-sm font-semibold hover:bg-gray-50"><i class="fas fa-directions mr-1"></i> Redirects</a>
         <a href="{{ route('admin.seo.settings.index') }}" class="px-4 py-2 bg-white border rounded-lg text-sm font-semibold hover:bg-gray-50"><i class="fas fa-sliders-h mr-1"></i> Settings</a>

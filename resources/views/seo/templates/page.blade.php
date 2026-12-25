@@ -118,17 +118,14 @@
                 </div>
                 <script>
                     (function () {
-                        const themes = {
-                            1: ['New Beginnings & Leadership', 'A fresh 9-year cycle starts. Ideal for launching projects, bold career moves, and independence.'],
-                            2: ['Harmony & Partnerships', 'Double Moon energy in 2027. Focus on relationships, diplomacy, teamwork, and patience.'],
-                            3: ['Creativity & Expansion', 'A joyful year for communication, artistic expression, networking, and social visibility.'],
-                            4: ['Structure & Stability', 'Time to build solid foundations in work, health, and finances through steady discipline.'],
-                            5: ['Change & Freedom', 'Expect dynamic shifts, travel, new opportunities, and exciting personal flexibility.'],
-                            6: ['Love, Family & Responsibility', 'Focus centers on home, marriage, caregiving, and creating beauty and harmony around you.'],
-                            7: ['Wisdom & Introspection', 'A reflective year favoring research, spirituality, skill mastery, and inner clarity.'],
-                            8: ['Power, Wealth & Achievement', 'Strong momentum for career recognition, business growth, and financial rewards.'],
-                            9: ['Completion & Renewal', 'Release old chapters gracefully, forgive, and prepare your space for a brand-new cycle in 2028.']
-                        };
+                        @php
+                            $dbNumCards = \App\Models\SeoNumerologyCard::orderBy('number')->get();
+                            $numThemes = [];
+                            foreach ($dbNumCards as $nc) {
+                                $numThemes[$nc->number] = [$nc->theme_title, $nc->calculator_description];
+                            }
+                        @endphp
+                        const themes = @json($numThemes);
                         const btn = document.getElementById('ny-calc-btn');
                         if (!btn) return;
                         btn.addEventListener('click', () => {
@@ -150,26 +147,16 @@
             <section>
                 <h2 class="type-h2-26 text-slate-900 dark:text-white mb-4">Numerology 2027 Predictions (Numbers 1–9)</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                    @foreach([
-                        [1, 'Sun', 'bg-amber-50 dark:bg-amber-950/30 border-amber-200/70', 'Strong year for leadership collaborations. Balance ambition with patience in relationships and finances.'],
-                        [2, 'Moon', 'bg-sky-50 dark:bg-sky-950/30 border-sky-200/70', 'Your signature year! Intuition peaks, emotional bonds deepen, and creative partnerships flourish.'],
-                        [3, 'Jupiter', 'bg-yellow-50 dark:bg-yellow-950/30 border-yellow-200/70', 'Great for communication, learning, and expanding your social and professional circle.'],
-                        [4, 'Rahu', 'bg-slate-50 dark:bg-slate-800/40 border-slate-200/80', 'Steady planning pays off. Stay adaptable to unexpected shifts and prioritize long-term security.'],
-                        [5, 'Mercury', 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200/70', 'Travel, networking, and fresh ideas bring growth. Channel restless energy into focused goals.'],
-                        [6, 'Venus', 'bg-rose-50 dark:bg-rose-950/30 border-rose-200/70', 'A harmonious year for love, marriage, home upgrades, and luxury or creative ventures.'],
-                        [7, 'Ketu', 'bg-indigo-50 dark:bg-indigo-950/30 border-indigo-200/70', 'Deep spiritual and intellectual breakthroughs. Trust your instincts before major commitments.'],
-                        [8, 'Saturn', 'bg-stone-100 dark:bg-stone-800/40 border-stone-300/70', 'Career authority and financial discipline bring tangible rewards through patient effort.'],
-                        [9, 'Mars', 'bg-orange-50 dark:bg-orange-950/30 border-orange-200/70', 'High energy and completion of key goals. Lead with compassion to avoid unnecessary conflicts.'],
-                    ] as [$num, $planet, $cls, $pred])
-                        <div class="rounded-2xl border {{ $cls }} dark:border-white/10 p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all">
+                    @foreach($dbNumCards as $nc)
+                        <div class="rounded-2xl border {{ $nc->badge_classes }} dark:border-white/10 p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all">
                             <div class="flex items-center gap-3 mb-2">
-                                <span class="w-10 h-10 rounded-full bg-surya-red text-surya-gold flex items-center justify-center font-bold text-lg shrink-0">{{ $num }}</span>
+                                <span class="w-10 h-10 rounded-full bg-surya-red text-surya-gold flex items-center justify-center font-bold text-lg shrink-0">{{ $nc->number }}</span>
                                 <div>
-                                    <div class="type-subheading-14 text-slate-900 dark:text-white">Number {{ $num }}</div>
-                                    <div class="type-small-10 text-slate-500 dark:text-amber-200/70">Ruler: {{ $planet }}</div>
+                                    <div class="type-subheading-14 text-slate-900 dark:text-white">Number {{ $nc->number }}</div>
+                                    <div class="type-small-10 text-slate-500 dark:text-amber-200/70">Ruler: {{ $nc->planet }}</div>
                                 </div>
                             </div>
-                            <p class="type-body-13 text-slate-700 dark:text-amber-100/85">{{ $pred }}</p>
+                            <p class="type-body-13 text-slate-700 dark:text-amber-100/85">{{ $nc->short_card_text }}</p>
                         </div>
                     @endforeach
                 </div>
