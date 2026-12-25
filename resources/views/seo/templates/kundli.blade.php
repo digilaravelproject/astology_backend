@@ -48,11 +48,95 @@
                     <i class="fa-regular fa-calendar text-surya-gold pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"></i>
                 </div>
             </div>
-            <div>
+            <div class="relative" id="kundli-time-wrapper" x-data="{
+                open: false,
+                hour: '12',
+                minute: '00',
+                ampm: 'PM',
+                hasValue: {{ old('birth_time') ? 'true' : 'false' }},
+                displayText() { return this.hasValue ? `${this.hour}:${this.minute} ${this.ampm}` : ''; },
+                hiddenValue() {
+                    if (!this.hasValue) return '';
+                    let h = parseInt(this.hour, 10);
+                    if (this.ampm === 'PM' && h < 12) h += 12;
+                    if (this.ampm === 'AM' && h === 12) h = 0;
+                    return String(h).padStart(2, '0') + ':' + this.minute;
+                },
+                init() {
+                    const initVal = '{{ old('birth_time') }}';
+                    if (initVal && initVal.includes(':')) {
+                        const parts = initVal.split(':');
+                        let h = parseInt(parts[0], 10);
+                        this.minute = parts[1].padStart(2, '0');
+                        this.ampm = h >= 12 ? 'PM' : 'AM';
+                        h = h % 12 || 12;
+                        this.hour = String(h).padStart(2, '0');
+                        this.hasValue = true;
+                    }
+                }
+            }" @click.outside="open = false" @keydown.escape.window="open = false">
                 <label class="block type-caption-12-600 mb-1.5">Birth Time (Optional)</label>
+                <input type="hidden" name="birth_time" :value="hiddenValue()">
                 <div class="relative">
-                    <input type="text" id="kundli-birth-time" name="birth_time" value="{{ old('birth_time') }}" readonly placeholder="Select birth time" class="w-full cursor-pointer rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] pl-4 pr-10 py-2.5 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                    <button type="button" @click="open = !open"
+                            class="w-full text-left cursor-pointer rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] pl-4 pr-10 py-2.5 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40 transition"
+                            :class="hasValue ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-amber-100/40'">
+                        <span x-text="hasValue ? displayText() : 'Select birth time'"></span>
+                    </button>
                     <i class="fa-regular fa-clock text-surya-gold pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                </div>
+
+                <!-- Custom Sleek Time Picker Popover -->
+                <div x-show="open" x-cloak x-transition
+                     class="absolute left-0 right-0 sm:right-auto sm:w-72 mt-2 rounded-2xl bg-white dark:bg-[#1e0c15] border border-amber-200/80 dark:border-surya-gold/35 shadow-xl shadow-black/15 p-4 z-50">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-stone-100 dark:border-white/10">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-amber-200/60">Select Time</span>
+                        <span class="text-sm font-bold type-numeric text-surya-red dark:text-surya-gold" x-text="`${hour}:${minute} ${ampm}`"></span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <!-- Hours -->
+                        <div>
+                            <div class="text-[10px] font-semibold uppercase text-center text-slate-400 mb-1">Hour</div>
+                            <div class="h-44 overflow-y-auto no-scrollbar space-y-1 pr-0.5">
+                                @for($h = 1; $h <= 12; $h++)
+                                    @php $hs = str_pad((string) $h, 2, '0', STR_PAD_LEFT); @endphp
+                                    <button type="button" @click="hour = '{{ $hs }}'; hasValue = true"
+                                            :class="hour === '{{ $hs }}' ? 'bg-surya-red text-white shadow-xs' : 'bg-stone-50 dark:bg-white/5 text-slate-700 dark:text-amber-100 hover:bg-amber-50 dark:hover:bg-white/10'"
+                                            class="w-full py-1.5 rounded-lg text-xs font-semibold type-numeric transition cursor-pointer">{{ $hs }}</button>
+                                @endfor
+                            </div>
+                        </div>
+                        <!-- Minutes -->
+                        <div>
+                            <div class="text-[10px] font-semibold uppercase text-center text-slate-400 mb-1">Min</div>
+                            <div class="h-44 overflow-y-auto no-scrollbar space-y-1 pr-0.5">
+                                @for($m = 0; $m < 60; $m++)
+                                    @php $ms = str_pad((string) $m, 2, '0', STR_PAD_LEFT); @endphp
+                                    <button type="button" @click="minute = '{{ $ms }}'; hasValue = true"
+                                            :class="minute === '{{ $ms }}' ? 'bg-surya-red text-white shadow-xs' : 'bg-stone-50 dark:bg-white/5 text-slate-700 dark:text-amber-100 hover:bg-amber-50 dark:hover:bg-white/10'"
+                                            class="w-full py-1.5 rounded-lg text-xs font-semibold type-numeric transition cursor-pointer">{{ $ms }}</button>
+                                @endfor
+                            </div>
+                        </div>
+                        <!-- AM / PM -->
+                        <div class="flex flex-col">
+                            <div class="text-[10px] font-semibold uppercase text-center text-slate-400 mb-1">Period</div>
+                            <div class="space-y-1.5">
+                                <button type="button" @click="ampm = 'AM'; hasValue = true"
+                                        :class="ampm === 'AM' ? 'bg-surya-gold text-slate-950 font-bold shadow-xs' : 'bg-stone-50 dark:bg-white/5 text-slate-700 dark:text-amber-100 hover:bg-amber-50'"
+                                        class="w-full py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer">AM</button>
+                                <button type="button" @click="ampm = 'PM'; hasValue = true"
+                                        :class="ampm === 'PM' ? 'bg-surya-gold text-slate-950 font-bold shadow-xs' : 'bg-stone-50 dark:bg-white/5 text-slate-700 dark:text-amber-100 hover:bg-amber-50'"
+                                        class="w-full py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer">PM</button>
+                            </div>
+                            <button type="button" @click="hasValue = false; open = false"
+                                    class="mt-auto w-full py-1.5 rounded-lg text-[11px] text-slate-500 hover:text-rose-600 transition cursor-pointer">Clear</button>
+                        </div>
+                    </div>
+                    <button type="button" @click="hasValue = true; open = false"
+                            class="mt-3 w-full py-2 rounded-xl bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                        Done
+                    </button>
                 </div>
             </div>
             <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -64,7 +148,6 @@
                 .dark .flatpickr-calendar { background: #1e0c15; border-color: rgba(201,154,91,0.35); color: #fef3c7; }
                 .dark .flatpickr-day { color: #fef3c7; }
                 .dark .flatpickr-day:hover { background: rgba(201,154,91,0.2); }
-                .dark .flatpickr-time input, .dark .flatpickr-time .flatpickr-am-pm { color: #fef3c7; }
             </style>
             <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
             <script>
@@ -75,16 +158,6 @@
                         altInput: true,
                         altFormat: 'd F, Y',
                         maxDate: 'today',
-                        disableMobile: true,
-                        allowInput: false,
-                    });
-                    flatpickr('#kundli-birth-time', {
-                        enableTime: true,
-                        noCalendar: true,
-                        dateFormat: 'H:i',
-                        altInput: true,
-                        altFormat: 'h:i K',
-                        time_24hr: false,
                         disableMobile: true,
                         allowInput: false,
                     });
