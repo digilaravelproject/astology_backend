@@ -290,7 +290,11 @@
                                 <span>I don't know my exact birth time</span>
                             </label>
                         </div>
-                        <p class="text-[11px] text-slate-500 dark:text-amber-100/60">Your exact birth time fixes the Lagna — it decides which sign was rising on the eastern horizon.</p>
+                        <p class="text-[11px] text-slate-500 dark:text-amber-100/60">
+                            {{ ($calculatorKey ?? '') === 'dasha'
+                                ? 'The Moon’s Nakshatra at your exact birth moment anchors the full 120-year Vimshottari Dasha sequence.'
+                                : 'Your exact birth time fixes the Lagna — it decides which sign was rising on the eastern horizon.' }}
+                        </p>
                         @endif
                     </div>
                     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -403,6 +407,34 @@
                             @endif
                         @endforeach
                     </div>
+
+                    @if(!empty($calcResult['dasha_timeline']) && is_array($calcResult['dasha_timeline']))
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="type-subheading-14 text-slate-900 dark:text-white">Full 9-Planet Vimshottari Mahadasha Timeline (120 Years)</h3>
+                            <span class="text-[11px] font-semibold text-surya-red dark:text-surya-gold">9 Total Periods · 1 Birth Dasha</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            @foreach($calcResult['dasha_timeline'] as $dp)
+                                <div class="rounded-2xl p-4 border transition {{ !empty($dp['is_current']) ? 'bg-amber-50 dark:bg-surya-gold/15 border-surya-gold shadow-sm ring-1 ring-surya-gold/40' : 'bg-stone-50/80 dark:bg-white/5 border-stone-200/70 dark:border-white/10' }}">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <span class="font-bold text-slate-900 dark:text-white text-sm">{{ $dp['planet'] }} Mahadasha</span>
+                                        <div class="flex items-center gap-1.5">
+                                            @if(!empty($dp['is_birth']))
+                                                <span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-200 text-[10px] font-bold">Birth Dasha</span>
+                                            @endif
+                                            @if(!empty($dp['is_current']))
+                                                <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-200 text-[10px] font-bold">Active Now</span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                    <div class="text-xs font-semibold type-numeric text-surya-red dark:text-surya-gold mb-1">{{ $dp['start'] }} – {{ $dp['end'] }} <span class="font-normal text-slate-500">({{ $dp['years'] }} yrs)</span></div>
+                                    <p class="text-xs text-slate-600 dark:text-amber-100/80 leading-relaxed">{{ $dp['theme'] }}</p>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
 
                     @if(!empty($calcResult['missing_numbers']) && is_array($calcResult['missing_numbers']))
                         <div class="type-caption-12-500 text-slate-700 dark:text-amber-100/85">

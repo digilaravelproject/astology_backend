@@ -289,10 +289,87 @@ HTML,
             ],
             'dasha-calculator' => [
                 'h1' => 'Vimshottari Dasha Calculator',
-                'subtitle' => 'Check your 120-year Vimshottari Mahadasha sequence and active planetary period based on your birth Nakshatra.',
-                'html' => '<section class="space-y-5"><h2>Understanding Vimshottari Dasha</h2><p>The <strong>Vimshottari Dasha</strong> system divides human life into a 120-year cycle of 9 planetary periods (Mahadashas). Knowing your running Mahadasha explains why certain years emphasize career growth, marriage, study, or inner reflection.</p><h2>9 Planetary Dasha Durations</h2><div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10"><table class="w-full text-left border-collapse text-sm"><thead><tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10"><th class="px-4 py-2.5 font-semibold">Planet</th><th class="px-4 py-2.5 font-semibold">Years</th><th class="px-4 py-2.5 font-semibold">Key Themes</th></tr></thead><tbody class="divide-y divide-stone-100 dark:divide-white/10"><tr><td class="px-4 py-2">Ketu</td><td class="px-4 py-2">7</td><td class="px-4 py-2">Detachment, intuition, spiritual focus</td></tr><tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2">Venus</td><td class="px-4 py-2">20</td><td class="px-4 py-2">Love, comfort, arts, marriage</td></tr><tr><td class="px-4 py-2">Sun</td><td class="px-4 py-2">6</td><td class="px-4 py-2">Authority, confidence, leadership</td></tr><tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2">Moon</td><td class="px-4 py-2">10</td><td class="px-4 py-2">Emotions, home, creativity</td></tr><tr><td class="px-4 py-2">Mars</td><td class="px-4 py-2">7</td><td class="px-4 py-2">Energy, courage, property, ambition</td></tr><tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2">Rahu</td><td class="px-4 py-2">18</td><td class="px-4 py-2">Ambition, foreign growth, breakthroughs</td></tr><tr><td class="px-4 py-2">Jupiter</td><td class="px-4 py-2">16</td><td class="px-4 py-2">Wisdom, wealth, family blessings</td></tr><tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2">Saturn</td><td class="px-4 py-2">19</td><td class="px-4 py-2">Discipline, karma, long-term mastery</td></tr><tr><td class="px-4 py-2">Mercury</td><td class="px-4 py-2">17</td><td class="px-4 py-2">Intellect, business, communication</td></tr></tbody></table></div></section>',
+                'subtitle' => 'Find your active Mahadasha and complete 120-year 9-planet Vimshottari Dasha sequence with birth-balance dates, Antardasha & Pratyantar Dasha guides, and balanced remedies.',
+                'html' => <<<'HTML'
+<section class="space-y-7">
+    <div>
+        <h2>Vimshottari Dasha Meaning</h2>
+        <p><strong>Vimshottari Dasha</strong> is Vedic astrology’s most widely used timing system. Dividing human life into a <strong>120-year cycle</strong> across 9 planetary periods (Mahadashas), it is anchored by the Moon’s exact birth Nakshatra and explains why specific phases highlight growth, marriage, career shifts, or inner reflection.</p>
+    </div>
+
+    <div>
+        <h2>9 Planetary Mahadasha Durations</h2>
+        <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10 mt-3">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead><tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10"><th class="px-4 py-2.5 font-semibold">Planet</th><th class="px-4 py-2.5 font-semibold">Years</th><th class="px-4 py-2.5 font-semibold">Key Themes</th></tr></thead>
+                <tbody class="divide-y divide-stone-100 dark:divide-white/10">
+                    <tr><td class="px-4 py-2 font-medium">Ketu</td><td class="px-4 py-2">7</td><td class="px-4 py-2">Detachment, intuition, spiritual focus</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2 font-medium">Venus</td><td class="px-4 py-2">20</td><td class="px-4 py-2">Love, comfort, arts, marriage</td></tr>
+                    <tr><td class="px-4 py-2 font-medium">Sun</td><td class="px-4 py-2">6</td><td class="px-4 py-2">Authority, confidence, leadership</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2 font-medium">Moon</td><td class="px-4 py-2">10</td><td class="px-4 py-2">Emotions, home, creativity</td></tr>
+                    <tr><td class="px-4 py-2 font-medium">Mars</td><td class="px-4 py-2">7</td><td class="px-4 py-2">Energy, courage, property, ambition</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2 font-medium">Rahu</td><td class="px-4 py-2">18</td><td class="px-4 py-2">Ambition, foreign growth, breakthroughs</td></tr>
+                    <tr><td class="px-4 py-2 font-medium">Jupiter</td><td class="px-4 py-2">16</td><td class="px-4 py-2">Wisdom, wealth, family blessings</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2 font-medium">Saturn</td><td class="px-4 py-2">19</td><td class="px-4 py-2">Discipline, karma, long-term mastery</td></tr>
+                    <tr><td class="px-4 py-2 font-medium">Mercury</td><td class="px-4 py-2">17</td><td class="px-4 py-2">Intellect, business, communication</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div>
+        <h2>Impact of All 9 Mahadashas</h2>
+        <ul>
+            <li><strong>Sun (6 yrs):</strong> Confidence, visibility, leadership; guard against ego clashes.</li>
+            <li><strong>Moon (10 yrs):</strong> Emotional depth, family focus, creativity; avoid overthinking.</li>
+            <li><strong>Mars (7 yrs):</strong> Drive, property, bold action; channel anger calmly.</li>
+            <li><strong>Rahu (18 yrs):</strong> Ambition, innovation, foreign opportunities; stay grounded in ethics.</li>
+            <li><strong>Jupiter (16 yrs):</strong> Wisdom, education, marriage &amp; prosperity; avoid complacency.</li>
+            <li><strong>Saturn (19 yrs):</strong> Steady rewards, responsibility, discipline; patience is essential.</li>
+            <li><strong>Mercury (17 yrs):</strong> Business, communication, skills; watch scattered focus.</li>
+            <li><strong>Ketu (7 yrs):</strong> Spiritual insight, letting go, deep research; nurture close ties.</li>
+            <li><strong>Venus (20 yrs):</strong> Romance, comfort, luxury, arts; balance indulgence wisely.</li>
+        </ul>
+    </div>
+
+    <div>
+        <h2>Antardasha &amp; Pratyantar Dasha</h2>
+        <p>Each <strong>Mahadasha</strong> (major period) is subdivided into 9 <strong>Antardashas</strong> (Bhukti / sub-periods), and each Antardasha into 9 <strong>Pratyantar Dashas</strong> for finer event timing across career, marriage, and finances.</p>
+    </div>
+
+    <div>
+        <h2>How to Evaluate If a Mahadasha Is Favorable</h2>
+        <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10 mt-3">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead><tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10"><th class="px-4 py-2.5 font-semibold">Factor</th><th class="px-4 py-2.5 font-semibold">Favorable</th><th class="px-4 py-2.5 font-semibold">Challenging</th></tr></thead>
+                <tbody class="divide-y divide-stone-100 dark:divide-white/10">
+                    <tr><td class="px-4 py-2 font-medium">House Placement</td><td class="px-4 py-2">Kendra (1,4,7,10) / Trikona (5,9)</td><td class="px-4 py-2">Dusthana (6,8,12) without support</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2 font-medium">Sign Strength</td><td class="px-4 py-2">Own, exalted, or friendly sign</td><td class="px-4 py-2">Debilitated or enemy sign</td></tr>
+                    <tr><td class="px-4 py-2 font-medium">Benefic Aspects</td><td class="px-4 py-2">Aspected by Jupiter, Venus, Mercury</td><td class="px-4 py-2">Heavy unmitigated malefic pressure</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2 font-medium">Navamsa (D9)</td><td class="px-4 py-2">Strong D9 placement</td><td class="px-4 py-2">Weak D9 dignity</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div>
+        <h2>Simple Remedies for Challenging Mahadashas</h2>
+        <ul>
+            <li><strong>Rahu Mahadasha:</strong> Practice honesty, avoid shortcuts, stay consistent with meditation.</li>
+            <li><strong>Shani (Saturn) Mahadasha:</strong> Value hard work, discipline, punctuality, and service to elders.</li>
+            <li><strong>Ketu Mahadasha:</strong> Journaling, mindfulness, and gratitude soften detachment phases.</li>
+        </ul>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['What determines my starting Mahadasha?', 'Your starting Mahadasha lord is determined by the Nakshatra occupied by the Moon at the time of your birth.'],
+                    ['Is Vimshottari Dasha the same as Mahadasha?', 'Vimshottari Dasha is the 120-year timing system, while each of the 9 major planetary chapters inside it is called a Mahadasha.'],
+                    ['How do I know which Mahadasha is currently running?', 'Enter your date, time, and place of birth above—your active period is automatically marked "Active Now".'],
+                    ['How is Mercury Mahadasha generally experienced?', 'Lasting 17 years, Mercury Mahadasha supports communication, education, business, analytics, and networking when well placed.'],
+                    ['What comes after Saturn Mahadasha?', 'In the Vimshottari sequence, Saturn (19 yrs) is always followed by Mercury Mahadasha (17 yrs).'],
+                    ['What comes after Rahu Mahadasha?', 'Rahu Mahadasha (18 yrs) is always followed by Jupiter (Guru) Mahadasha (16 yrs).'],
+                    ['What happens during Saturn Mahadasha?', 'Saturn rewards patience, ethical work, and long-term discipline while restructuring weak habits.'],
+                    ['How can I navigate a challenging Rahu Mahadasha?', 'Stay grounded, avoid impulsive speculation, practice mindfulness, and seek chart-specific guidance from a verified Vedic astrologer.'],
                 ],
             ],
             'nakshatra-birth-star-calculator' => [

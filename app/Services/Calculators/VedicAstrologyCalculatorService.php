@@ -236,13 +236,25 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
     public function calculateDasha(array $input): array
     {
         $dob = $this->parseDob($input);
-        $lon = $this->approxMoonLongitude($dob, $input['time'] ?? null);
-        $idx = ((int) floor($lon / (360.0 / 27.0))) % 27;
+        $unknownTime = !empty($input['unknown_time']);
+        $time = $unknownTime ? null : ($input['time'] ?? null);
+        $lon = $this->approxMoonLongitude($dob, $time);
+        $nakSpan = 360.0 / 27.0;
+        $idx = ((int) floor($lon / $nakSpan)) % 27;
+        $fracElapsed = fmod($lon, $nakSpan) / $nakSpan;
+        $fracRemaining = max(0.05, 1.0 - $fracElapsed);
         $birthNak = self::NAKSHATRAS[$idx];
 
         $sequence = [
-            ['Ketu', 7], ['Venus', 20], ['Sun', 6], ['Moon', 10], ['Mars', 7],
-            ['Rahu', 18], ['Jupiter', 16], ['Saturn', 19], ['Mercury', 17],
+            ['Ketu',    7,  'Spiritual clarity, detachment, introspection, and karmic release.'],
+            ['Venus',   20, 'Love, marriage, luxury, creativity, comforts, and relationships.'],
+            ['Sun',     6,  'Leadership, vitality, recognition, career authority, and confidence.'],
+            ['Moon',    10, 'Emotions, home, intuition, travel, and mental harmony.'],
+            ['Mars',    7,  'Energy, courage, property, ambition, and decisive action.'],
+            ['Rahu',    18, 'Rapid growth, ambition, foreign connections, and big shifts.'],
+            ['Jupiter', 16, 'Wisdom, wealth, education, family blessings, and expansion.'],
+            ['Saturn',  19, 'Discipline, patience, karmic mastery, and lasting career foundations.'],
+            ['Mercury', 17, 'Communication, business, learning, logic, and networking.'],
         ];
         $startPos = 0;
         foreach ($sequence as $i => [$p]) {
@@ -255,25 +267,41 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
         $cursor = $dob;
         $now = CarbonImmutable::now('Asia/Kolkata');
         $currentDasha = $sequence[$startPos][0];
-        $timeline = [];
+        $dashaTimeline = [];
         for ($k = 0; $k < 9; $k++) {
-            [$planet, $yrs] = $sequence[($startPos + $k) % 9];
-            $end = $cursor->addYears($yrs);
-            if ($now->between($cursor, $end)) {
-                $currentDasha = "{$planet} Mahadasha ({$cursor->format('Y')}–{$end->format('Y')})";
+            [$planet, $yrs, $theme] = $sequence[($startPos + $k) % 9];
+            $days = $k === 0
+                ? (int) round($yrs * $fracRemaining * 365.2425)
+                : (int) round($yrs * 365.2425);
+            $end = $cursor->addDays($days);
+            $isCurrent = $now->between($cursor, $end);
+            if ($isCurrent) {
+                $currentDasha = "{$planet} Mahadasha ({$cursor->format('d-m-Y')} – {$end->format('d-m-Y')})";
             }
-            $timeline[] = "{$planet}: {$cursor->format('Y')}–{$end->format('Y')} ({$yrs} yrs)";
+            $dashaTimeline[] = [
+                'planet' => $planet,
+                'years' => $k === 0 ? round($yrs * $fracRemaining, 1) : $yrs,
+                'start' => $k === 0 ? 'Birth' : $cursor->format('d-m-Y'),
+                'end' => $end->format('d-m-Y'),
+                'theme' => $theme,
+                'is_birth' => $k === 0,
+                'is_current' => $isCurrent,
+            ];
             $cursor = $end;
         }
 
-        return [
+        $result = [
             'calculator' => 'dasha',
             'birth_nakshatra' => $birthNak['name'],
             'birth_dasha_lord' => $birthNak['lord'],
             'current_mahadasha' => $currentDasha,
-            'timeline_preview' => implode(' | ', array_slice($timeline, 0, 5)),
-            'disclaimer' => 'Estimated Vimshottari sequence from mean Moon longitude.',
+            'dasha_timeline' => $dashaTimeline,
+            'disclaimer' => 'Vimshottari sequence computed from mean Vedic Moon longitude and remaining Nakshatra balance at birth.',
         ];
+        if (!empty($input['name'])) {
+            $result = ['name' => trim((string) $input['name'])] + $result;
+        }
+        return $result;
     }
 
     public function calculateMoonPhase(array $input): array
