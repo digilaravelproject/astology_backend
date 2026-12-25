@@ -1,0 +1,65 @@
+name: Deploy to Production VPS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      seeder:
+        description: 'Optional seeder class name to run once (e.g. MyNewSeeder)'
+        required: false
+        default: ''
+
+jobs:
+  deploy:
+    name: Pull, Migrate & Deploy on VPS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          MANUAL_SEEDER: ${{ github.event.inputs.seeder }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          envs: MANUAL_SEEDER,COMMIT_MSG
+          script: |
+            set -e
+            cd /var/www/astrology/astology_backend
+
+            echo "==> Pulling latest main..."
+            git pull origin main
+
+            echo "==> Running new migrations (if any)..."
+            docker exec astrology-app php artisan migrate --force
+
+            # Optional one-time seeder via manual input OR [seed:ClassName] commit tag
+            SEEDER_CLASS=""
+            if [ -n "$MANUAL_SEEDER" ]; then
+              SEEDER_CLASS="$MANUAL_SEEDER"
+            elif echo "$COMMIT_MSG" | grep -qE '\[seed:[A-Za-z0-9_]+\]'; then
+              SEEDER_CLASS="$(echo "$COMMIT_MSG" | grep -oE '\[seed:[A-Za-z0-9_]+\]' | head -n1 | sed 's/\[seed://;s/\]//')"
+            fi
+
+            if [ -n "$SEEDER_CLASS" ]; then
+              echo "==> Running requested seeder: $SEEDER_CLASS"
+              docker exec astrology-app php artisan db:seed --class="$SEEDER_CLASS" --force
+            else
+              echo "==> No seeder requested (Admin edits stay safe)."
+            fi
+
+            echo "==> Refreshing views, permissions & OPcache (no route:cache)..."
+            docker exec astrology-app php artisan view:clear
+            docker exec astrology-app php artisan view:cache
+            docker exec astrology-app chown -R www-data:www-data /var/www/html/storage/framework/views /var/www/html/bootstrap/cache
+            docker exec astrology-app kill -USR2 1
+
+            echo "==> DEPLOY_OK"
