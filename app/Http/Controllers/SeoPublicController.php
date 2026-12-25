@@ -57,6 +57,54 @@ class SeoPublicController extends Controller
         return $this->renderDynamicHoroscopeSign($sign, $periodSlug, $period, null, $label, "/horoscope/{$periodSlug}/{$sign}");
     }
 
+    public function showCompatibility(Request $request, string $sign1, ?string $sign2 = null)
+    {
+        $compatSign1 = strtolower($sign1);
+        $compatSign2 = $sign2 ? strtolower($sign2) : null;
+
+        $resolved = $this->resolver->resolve('compatibility');
+        abort_if(!$resolved || $resolved['type'] !== 'page', 404);
+
+        $page = $resolved['page'];
+        $translation = clone $resolved['translation'];
+        if ($compatSign2) {
+            $translation->h1 = ucfirst($compatSign1) . ' & ' . ucfirst($compatSign2) . ' Compatibility';
+            $translation->title = $translation->h1;
+            $canonicalPath = "/compatibility/{$compatSign1}/{$compatSign2}";
+        } else {
+            $translation->h1 = ucfirst($compatSign1) . ' Compatibility';
+            $translation->title = $translation->h1;
+            $canonicalPath = "/compatibility/{$compatSign1}";
+        }
+
+        $locale = $resolved['locale'];
+        $localeCode = strtolower($locale?->code ?? 'en');
+        app()->setLocale($localeCode);
+        $isFallback = false;
+
+        $breadcrumbs = $this->resolver->buildBreadcrumbs($page, $locale?->id ?? $page->default_language_id);
+        $meta = $this->metaBuilder->build($page, $translation, $canonicalPath, $isFallback);
+        $schemas = $this->schemaBuilder->build($page, $translation, $meta, $breadcrumbs);
+        $menus = $this->navService->getMenusForLocale($localeCode);
+
+        try {
+            $sidebarAstrologers = Astrologer::with('user')
+                ->where('status', 'approved')
+                ->orderByDesc('is_online')
+                ->orderByDesc('created_at')
+                ->take(5)
+                ->get();
+        } catch (\Throwable $e) {
+            $sidebarAstrologers = collect();
+        }
+
+        return view('seo.templates.compatibility', compact(
+            'page', 'translation', 'locale', 'localeCode', 'isFallback',
+            'breadcrumbs', 'meta', 'schemas', 'menus',
+            'compatSign1', 'compatSign2', 'sidebarAstrologers'
+        ));
+    }
+
     protected function renderDynamicHoroscopeSign(string $sign, string $hubSlug, string $period, ?string $periodKey, string $label, string $canonicalPath)
     {
         $sign = strtolower($sign);
@@ -266,7 +314,7 @@ class SeoPublicController extends Controller
         }
 
         $viewName = view()->exists($page->template_view) ? $page->template_view : 'seo.templates.page';
-        if (in_array($viewName, ['seo.templates.kundli', 'seo.templates.matchmaking'], true) && empty($viewData['sidebarAstrologers'])) {
+        if (in_array($viewName, ['seo.templates.kundli', 'seo.templates.matchmaking', 'seo.templates.compatibility'], true) && empty($viewData['sidebarAstrologers'])) {
             try {
                 $viewData['sidebarAstrologers'] = Astrologer::with('user')
                     ->where('status', 'approved')

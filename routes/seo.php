@@ -40,6 +40,12 @@ Route::get('/horoscope/{periodSlug}/{sign}', [SeoPublicController::class, 'showP
     ->whereIn('sign', ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'])
     ->name('seo.horoscope.period.sign');
 
+// Zodiac Compatibility Sign & Pair Pages
+Route::get('/compatibility/{sign1}/{sign2?}', [SeoPublicController::class, 'showCompatibility'])
+    ->whereIn('sign1', ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'])
+    ->whereIn('sign2', ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'])
+    ->name('seo.compatibility.show');
+
 // Admin SEO & Navigation Manager Routes (protected by existing admin middleware)
 Route::prefix('admin/seo')->middleware('admin')->name('admin.seo.')->group(function () {
     Route::get('/', [SeoManagerController::class, 'index'])->name('pages.index');
