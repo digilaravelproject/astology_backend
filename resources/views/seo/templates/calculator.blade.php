@@ -190,8 +190,8 @@
                                 <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Gender</label>
                                 <input type="hidden" name="gender" :value="vGender">
                                 <div class="grid grid-cols-2 gap-2">
-                                    <button type="button" @click="vGender='male'" :class="vGender==='male' ? 'bg-surya-red text-white border-surya-red' : 'bg-stone-50 dark:bg-[#120A0E] text-slate-700 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-11 rounded-xl border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-mars mr-1"></i> Male</button>
-                                    <button type="button" @click="vGender='female'" :class="vGender==='female' ? 'bg-surya-red text-white border-surya-red' : 'bg-stone-50 dark:bg-[#120A0E] text-slate-700 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-11 rounded-xl border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-venus mr-1"></i> Female</button>
+                                    <button type="button" @click="vGender='male'" :aria-pressed="vGender==='male'" :class="vGender==='male' ? 'bg-surya-red text-white border-surya-red' : 'bg-stone-50 dark:bg-[#120A0E] text-slate-700 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-11 rounded-xl border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-mars mr-1"></i> Male</button>
+                                    <button type="button" @click="vGender='female'" :aria-pressed="vGender==='female'" :class="vGender==='female' ? 'bg-surya-red text-white border-surya-red' : 'bg-stone-50 dark:bg-[#120A0E] text-slate-700 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-11 rounded-xl border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-venus mr-1"></i> Female</button>
                                 </div>
                             </div>
                         </div>
@@ -293,7 +293,9 @@
                         <p class="text-[11px] text-slate-500 dark:text-amber-100/60">
                             {{ ($calculatorKey ?? '') === 'dasha'
                                 ? 'The Moon’s Nakshatra at your exact birth moment anchors the full 120-year Vimshottari Dasha sequence.'
-                                : 'Your exact birth time fixes the Lagna — it decides which sign was rising on the eastern horizon.' }}
+                                : (($calculatorKey ?? '') === 'mangal-dosh'
+                                    ? 'Checks Mars placement in houses 1, 2, 4, 7, 8, and 12 from both Lagna and Moon charts, plus classic cancellation rules.'
+                                    : 'Your exact birth time fixes the Lagna — it decides which sign was rising on the eastern horizon.') }}
                         </p>
                         @endif
                     </div>
@@ -397,16 +399,87 @@
                     </div>
                     @endif
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                        @foreach($calcResult as $rk => $rv)
-                            @if(!is_array($rv) && !in_array($rk, ['calculator', 'disclaimer', 'success', 'is_mock'], true))
-                                <div class="p-4 rounded-2xl bg-amber-50/40 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
-                                    <div class="type-small-10 uppercase text-surya-gold">{{ $labelMap[$rk] ?? ucwords(str_replace('_', ' ', $rk)) }}</div>
-                                    <div class="type-subheading-14 text-slate-900 dark:text-white mt-1">{{ is_bool($rv) ? ($rv ? 'Yes' : 'No') : $rv }}</div>
+                    @if(!empty($calcResult['mangal_report']) && is_array($calcResult['mangal_report']))
+                        @php
+                            $mr = $calcResult['mangal_report'];
+                            $mrTitle = !empty($mr['has_name']) ? ($mr['name'] . "'s Mangal Dosha Analysis") : 'Your Mangal Dosha Analysis';
+                            $mrBadgeClass = match($mr['tone'] ?? 'safe') {
+                                'high' => 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-900/40 dark:text-rose-200 dark:border-rose-700',
+                                'mild' => 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/40 dark:text-amber-200 dark:border-amber-700',
+                                default => 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-200 dark:border-emerald-700',
+                            };
+                            $mrIcon = ($mr['tone'] ?? 'safe') === 'safe' ? 'fa-circle-check' : 'fa-triangle-exclamation';
+                        @endphp
+                        <div class="space-y-5">
+                            <div class="rounded-2xl bg-gradient-to-br from-amber-50/70 via-white to-rose-50/40 dark:from-[#2e101c] dark:to-[#1e0c15] border border-amber-200/80 dark:border-surya-gold/30 p-5 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                        <h3 class="type-h2-20-600 text-slate-900 dark:text-white">{{ $mrTitle }}</h3>
+                                        <p class="text-xs text-slate-500 dark:text-amber-100/70">Complete astrological assessment (Lagna &amp; Moon charts)</p>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border text-xs font-bold {{ $mrBadgeClass }}">
+                                        <i class="fa-solid {{ $mrIcon }}"></i> {{ $mr['status_label'] }}
+                                    </span>
                                 </div>
-                            @endif
-                        @endforeach
-                    </div>
+                                <p class="type-body-13 text-slate-700 dark:text-amber-100/85 leading-relaxed">{{ $mr['summary_text'] }}</p>
+                            </div>
+
+                            <div class="rounded-2xl border border-stone-200/80 dark:border-white/10 bg-stone-50/60 dark:bg-white/5 p-5 space-y-3">
+                                <h4 class="type-subheading-14 text-slate-900 dark:text-white">Dosha Status Overview</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div class="p-3.5 rounded-xl bg-white dark:bg-[#1e0c15] border border-stone-200/70 dark:border-white/10">
+                                        <div class="text-[10px] uppercase tracking-wider text-surya-gold font-semibold">Current Status</div>
+                                        <div class="text-sm font-bold text-slate-900 dark:text-white mt-1">{{ $mr['current_status'] }}</div>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-white dark:bg-[#1e0c15] border border-stone-200/70 dark:border-white/10">
+                                        <div class="text-[10px] uppercase tracking-wider text-surya-gold font-semibold">Natural Dosha</div>
+                                        <div class="text-sm font-bold text-slate-900 dark:text-white mt-1">{{ $mr['natural_dosha'] }}</div>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-white dark:bg-[#1e0c15] border border-stone-200/70 dark:border-white/10">
+                                        <div class="text-[10px] uppercase tracking-wider text-surya-gold font-semibold">Moon Chart</div>
+                                        <div class="text-sm font-bold text-slate-900 dark:text-white mt-1">{{ $mr['moon_chart_status'] }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="rounded-2xl border border-stone-200/80 dark:border-white/10 bg-stone-50/60 dark:bg-white/5 p-5 space-y-3">
+                                <h4 class="type-subheading-14 text-slate-900 dark:text-white">Planetary Information</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div class="p-3.5 rounded-xl bg-white dark:bg-[#1e0c15] border border-stone-200/70 dark:border-white/10">
+                                        <div class="text-[10px] uppercase tracking-wider text-surya-gold font-semibold">Mars Position</div>
+                                        <div class="text-sm font-bold text-slate-900 dark:text-white mt-1">{{ $mr['mars_house_label'] }}</div>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-white dark:bg-[#1e0c15] border border-stone-200/70 dark:border-white/10">
+                                        <div class="text-[10px] uppercase tracking-wider text-surya-gold font-semibold">Moon Rashi</div>
+                                        <div class="text-sm font-bold text-slate-900 dark:text-white mt-1">{{ $mr['moon_rashi'] }}</div>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-white dark:bg-[#1e0c15] border border-stone-200/70 dark:border-white/10">
+                                        <div class="text-[10px] uppercase tracking-wider text-surya-gold font-semibold">Mars Rashi</div>
+                                        <div class="text-sm font-bold text-slate-900 dark:text-white mt-1">{{ $mr['mars_rashi'] }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-3 pt-1" x-data="{ copied: false }">
+                                <button type="button" @click="const txt = '{{ addslashes($mrTitle . ' — ' . $mr['status_label'] . '. ' . $mr['summary_text']) }} ' + window.location.href; if (navigator.share) { navigator.share({ title: '{{ addslashes($mrTitle) }}', text: txt }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="px-5 py-2.5 rounded-full bg-surya-gold text-slate-950 text-xs font-bold hover:bg-surya-gold-hover transition cursor-pointer">
+                                    <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share Result'"></span>
+                                </button>
+                                <a href="{{ url()->current() }}" class="px-5 py-2.5 rounded-full border border-stone-300 dark:border-white/20 text-slate-700 dark:text-amber-100 text-xs font-semibold hover:border-surya-gold transition">Calculate Again</a>
+                                <a href="/kundli-matching" class="px-5 py-2.5 rounded-full bg-surya-red text-white text-xs font-semibold hover:bg-surya-red-dark transition">Check Kundli Matching &rarr;</a>
+                            </div>
+                        </div>
+                    @else
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            @foreach($calcResult as $rk => $rv)
+                                @if(!is_array($rv) && !in_array($rk, ['calculator', 'disclaimer', 'success', 'is_mock'], true))
+                                    <div class="p-4 rounded-2xl bg-amber-50/40 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
+                                        <div class="type-small-10 uppercase text-surya-gold">{{ $labelMap[$rk] ?? ucwords(str_replace('_', ' ', $rk)) }}</div>
+                                        <div class="type-subheading-14 text-slate-900 dark:text-white mt-1">{{ is_bool($rv) ? ($rv ? 'Yes' : 'No') : $rv }}</div>
+                                    </div>
+                                @endif
+                            @endforeach
+                        </div>
+                    @endif
 
                     @if(!empty($calcResult['dasha_timeline']) && is_array($calcResult['dasha_timeline']))
                     <div class="space-y-3">

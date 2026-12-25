@@ -381,11 +381,139 @@ HTML,
                 ],
             ],
             'mangal-dosha-calculator' => [
-                'h1' => 'Mangal Dosha Calculator',
-                'subtitle' => 'Check whether Mars creates Mangal Dosha (Manglik Yoga) in your chart, along with natural cancellation factors and balanced marriage guidance.',
-                'html' => '<section class="space-y-5"><h2>What Is Mangal Dosha?</h2><p><strong>Mangal Dosha (Kuja Dosha)</strong> occurs when Mars is positioned in the 1st, 2nd, 4th, 7th, 8th, or 12th house from the Lagna or Moon. However, Vedic texts note many natural cancellation conditions—such as benefic aspects from Jupiter or Venus—so it should never be read with fear.</p><h2>Balanced Next Steps</h2><p>Always review both charts together via <a href="/kundli-matching">Kundli Matching</a> or speak with a marriage specialist before drawing conclusions.</p></section>',
+                'h1' => 'Mangal Dosha Calculator – Check Manglik Dosh Online',
+                'subtitle' => 'Check whether Mars creates Mangal Dosha (Kuja Dosha) across your Lagna and Moon charts instantly, with house-by-house effects, natural cancellation rules, and balanced Vedic remedies for marriage harmony.',
+                'html' => <<<'HTML'
+<section class="space-y-6">
+    <div>
+        <h2>What Does Manglik Dosha Mean?</h2>
+        <p><strong>Mangal Dosha (Kuja Dosha)</strong> occurs in Vedic astrology when Mars (Mangal) occupies the <strong>1st, 2nd, 4th, 7th, 8th, or 12th house</strong> from the Ascendant (Lagna), Moon (Chandra), or Venus (Shukra). Mars represents courage, passion, drive, and assertiveness—when strongly placed in relationship-sensitive houses without balancing aspects, it can create ego friction or delays in marriage.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+            <div class="p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/40">
+                <h3 class="text-sm font-bold text-rose-800 dark:text-rose-200 mb-1">High / Poorna Manglik</h3>
+                <p class="text-xs leading-relaxed">Mars sits in Manglik houses across <strong>all three charts</strong> (Lagna, Moon, and Venus). Requires careful compatibility matching and remedies.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/40">
+                <h3 class="text-sm font-bold text-amber-800 dark:text-amber-200 mb-1">Double Manglik</h3>
+                <p class="text-xs leading-relaxed">Mars influences Manglik houses from both the <strong>Ascendant (Lagna) and Moon charts</strong>. Check Jupiter/Venus aspects for cancellation.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/40">
+                <h3 class="text-sm font-bold text-emerald-800 dark:text-emerald-200 mb-1">Low / Anshik Manglik</h3>
+                <p class="text-xs leading-relaxed">Mars appears in a Manglik house from <strong>only one chart</strong>. Usually mild and naturally softened by maturity or simple Tuesday practices.</p>
+            </div>
+        </div>
+        <p class="mt-3 text-sm">Want a detailed chart-level confirmation? You can <a href="/chat-with-astrologer">chat with expert Vedic astrologers</a> anytime.</p>
+    </div>
+
+    <div>
+        <h2>What Are the Effects of Mangal in Different Houses?</h2>
+        <p>The influence of Mars depends heavily on which house it occupies in your Janam Kundli. Here are the classic interpretations:</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/80 dark:border-white/10">
+                <h3 class="text-sm font-bold text-surya-red dark:text-surya-gold mb-2">Mangal in 1st House</h3>
+                <ul class="list-disc pl-4 space-y-1 text-xs">
+                    <li>High energy &amp; assertiveness</li>
+                    <li>Dominating behaviour at times</li>
+                    <li>Ego clashes if patience lacks</li>
+                </ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/80 dark:border-white/10">
+                <h3 class="text-sm font-bold text-surya-red dark:text-surya-gold mb-2">Mangal in 2nd House</h3>
+                <ul class="list-disc pl-4 space-y-1 text-xs">
+                    <li>Direct or blunt speech patterns</li>
+                    <li>Occasional family disagreements</li>
+                    <li>Need for disciplined budgeting</li>
+                </ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/80 dark:border-white/10">
+                <h3 class="text-sm font-bold text-surya-red dark:text-surya-gold mb-2">Mangal in 4th House</h3>
+                <ul class="list-disc pl-4 space-y-1 text-xs">
+                    <li>Restlessness inside the home</li>
+                    <li>Domestic or property friction</li>
+                    <li>Deep inner emotional intensity</li>
+                </ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/80 dark:border-white/10">
+                <h3 class="text-sm font-bold text-surya-red dark:text-surya-gold mb-2">Mangal in 7th House</h3>
+                <ul class="list-disc pl-4 space-y-1 text-xs">
+                    <li>Delays in marriage decisions</li>
+                    <li>Ego friction with partners</li>
+                    <li>Strong drive in partnerships</li>
+                </ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/80 dark:border-white/10">
+                <h3 class="text-sm font-bold text-surya-red dark:text-surya-gold mb-2">Mangal in 8th House</h3>
+                <ul class="list-disc pl-4 space-y-1 text-xs">
+                    <li>Adjustments with in-laws</li>
+                    <li>Sudden financial ups &amp; downs</li>
+                    <li>Intense emotional transformations</li>
+                </ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/80 dark:border-white/10">
+                <h3 class="text-sm font-bold text-surya-red dark:text-surya-gold mb-2">Mangal in 12th House</h3>
+                <ul class="list-disc pl-4 space-y-1 text-xs">
+                    <li>Hidden stress or sleep restlessness</li>
+                    <li>High impulse expenses</li>
+                    <li>Private emotional struggles</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <h2>How to Check Manglik Dosha in 5 Simple Steps</h2>
+        <ol class="list-decimal pl-5 space-y-2 text-sm">
+            <li>Generate your accurate birth chart using our <a href="/kundli">Free Janam Kundli</a> tool with exact date, time, and city.</li>
+            <li>Locate <strong>Mars (Ma / Mangal)</strong> in the Lagna (D1) chart and check if it sits in houses <strong>1, 2, 4, 7, 8, or 12</strong>.</li>
+            <li>Repeat the same check from your <strong>Moon (Chandra) chart</strong> and Venus placement.</li>
+            <li>Verify natural cancellations—such as Mars in <strong>Aries, Scorpio, or Capricorn</strong>, or benefic aspects from <strong>Jupiter or Venus</strong>.</li>
+            <li>Compare both partners together using <a href="/kundli-matching">36 Guna Kundli Matching</a> or consult a senior Vedic astrologer.</li>
+        </ol>
+    </div>
+
+    <div>
+        <h2>Classic Natural Cancellation Rules (Dosha Bhang)</h2>
+        <ul class="list-disc pl-5 space-y-1.5 text-sm">
+            <li><strong>Own or Exalted Sign:</strong> Mars placed in <strong>Aries, Scorpio</strong> (own signs), or <strong>Capricorn</strong> (exalted sign) neutralizes harsh Dosha effects.</li>
+            <li><strong>Sign-Specific Exceptions:</strong> Mars in Gemini or Virgo in the 2nd house, or Taurus/Libra in the 12th house, softens Manglik influence.</li>
+            <li><strong>Jupiter Aspect:</strong> Strong aspect or conjunction with Jupiter (Guru) cools fiery Martian energy significantly.</li>
+            <li><strong>Both Partners Manglik:</strong> When both bride and groom share comparable Manglik placements, the Dosha mutually balances out.</li>
+        </ul>
+    </div>
+
+    <div>
+        <h2>Traditional Manglik Dosha Remedies</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+            <div class="p-5 rounded-2xl bg-amber-50/50 dark:bg-white/5 border border-amber-200/70 dark:border-white/10">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-2">Remedies for Male</h3>
+                <ul class="list-disc pl-4 space-y-1.5 text-xs leading-relaxed">
+                    <li>Worship Lord Hanuman, observe simple Tuesday fasts, and recite <em>Hanuman Chalisa</em> regularly.</li>
+                    <li>Recite <em>Mangal Stotra</em> or donate blood (if medically eligible) to channel Martian energy positively.</li>
+                    <li>Redirect excess drive into disciplined fitness, sports, or structured physical routines.</li>
+                    <li>Under expert guidance, perform traditional Vedic rituals like Arka Vivah or Mangal Shanti puja if strongly advised.</li>
+                </ul>
+            </div>
+            <div class="p-5 rounded-2xl bg-rose-50/50 dark:bg-white/5 border border-rose-200/70 dark:border-white/10">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-2">Remedies for Female</h3>
+                <ul class="list-disc pl-4 space-y-1.5 text-xs leading-relaxed">
+                    <li>Perform Monday prayers or Abhishek to Lord Shiva for emotional calmness and marital harmony.</li>
+                    <li>Recite <em>Balkand</em> of Ramcharitmanas or <em>Hanuman Chalisa</em> with steady devotion.</li>
+                    <li>Donate red lentils (masoor dal), jaggery, or red cloth to the needy on Tuesdays.</li>
+                    <li>Consult an experienced Acharya before opting for traditional symbolic rituals such as Kumbh Vivah.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['Can a Manglik marry a non-Manglik?', 'Yes! Many Manglik combinations are neutralized by planetary cancellations, Navamsa strength, or strong compatibility in other areas.'],
+                    ['How do I know if I have Mangal Dosha?', 'Check whether Mars occupies the 1st, 2nd, 4th, 7th, 8th, or 12th house from your Lagna (Ascendant), Moon, or Venus chart. Our free calculator gives an instant Lagna and Moon check, and you can confirm exact degrees in your full Janam Kundli.'],
+                    ['Which deity helps balance Mangal Dosha?', 'Lord Hanuman is traditionally worshipped to balance the fiery energy of Mars. Reciting Hanuman Chalisa and staying calm and disciplined on Tuesdays are widely recommended remedies.'],
+                    ['Which dosha affects marriage the most?', 'Mangal Dosha (Kuja Dosha) is the most discussed marriage-related yoga because Mars can heighten ego friction or impatience if unmatched. Always evaluate the entire chart and 36 Guna Milan together.'],
+                    ['In which house is Mars most sensitive for marriage?', 'Among the Manglik houses (1, 2, 4, 7, 8, and 12), the 7th house directly governs marriage and partnerships, and the 8th house governs in-laws and shared stability—so these receive the closest review.'],
+                    ['What cancels Mangal Dosha naturally?', 'Mars in Aries, Scorpio, or Capricorn, benefic aspects from Jupiter or Venus, specific sign exceptions in the 2nd or 12th house, and matching with another Manglik chart are classic cancellation factors.'],
+                    ['Can a Manglik marry a non-Manglik?', 'Yes! Many Manglik combinations are neutralized by planetary cancellations, strong Navamsa (D9) compatibility, or mature communication and mutual respect.'],
+                    ['How accurate is an online Mangal Dosha Calculator?', 'Online calculators quickly flag Mars placement from Lagna and Moon signs using mean longitudes. For final marriage decisions, verify exact city latitude/longitude and planetary aspects with a qualified Vedic astrologer.'],
                 ],
             ],
             'shani-sade-sati-calculator' => [

@@ -339,19 +339,148 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
         ];
     }
 
+    /**
+     * Approximate sidereal Mars longitude (0–360°) using mean orbital motion (Lahiri ayanamsha offset).
+     */
+    private function approxMarsLongitude(CarbonImmutable $dob, ?string $time = null): float
+    {
+        $hour = 12.0;
+        if ($time && str_contains($time, ':')) {
+            [$h, $m] = array_pad(explode(':', $time), 2, '0');
+            $hour = (float) $h + ((float) $m / 60.0);
+        }
+        $dt = $dob->setTime((int) floor($hour), (int) round(($hour - floor($hour)) * 60));
+        $epoch = CarbonImmutable::create(2000, 1, 1, 12, 0, 0, 'UTC');
+        $days = ($dt->utc()->getTimestamp() - $epoch->getTimestamp()) / 86400.0;
+        // Mars mean heliocentric longitude & gentle equation of center approximation
+        $meanLon = fmod(355.453 + 0.524033 * $days, 360.0);
+        if ($meanLon < 0) {
+            $meanLon += 360.0;
+        }
+        $anomalyRad = deg2rad(fmod(19.373 + 0.524021 * $days, 360.0));
+        $tropical = fmod($meanLon + 10.691 * sin($anomalyRad) + 0.623 * sin(2 * $anomalyRad), 360.0);
+        if ($tropical < 0) {
+            $tropical += 360.0;
+        }
+        $sidereal = fmod($tropical - 23.85, 360.0);
+        return $sidereal < 0 ? $sidereal + 360.0 : $sidereal;
+    }
+
+    private function ordinal(int $num): string
+    {
+        $suffix = match ($num % 100) {
+            11, 12, 13 => 'th',
+            default => match ($num % 10) {
+                1 => 'st',
+                2 => 'nd',
+                3 => 'rd',
+                default => 'th',
+            },
+        };
+        return $num . $suffix;
+    }
+
     public function calculateMangalDosh(array $input): array
     {
         $dob = $this->parseDob($input);
-        $house = ((abs(crc32($dob->toDateString() . ($input['time'] ?? ''))) % 12) + 1);
-        $present = in_array($house, [1, 2, 4, 7, 8, 12], true);
+        $unknownTime = !empty($input['unknown_time']);
+        $time = $unknownTime ? null : (string) ($input['time'] ?? '');
+        $name = trim((string) ($input['name'] ?? ''));
+
+        // Sidereal positions
+        $moonLon = $this->approxMoonLongitude($dob, $time ?: null);
+        $moonIdx = ((int) floor($moonLon / 30.0)) % 12;
+        $moonRashi = self::RASHIS[$moonIdx];
+
+        $marsLon = $this->approxMarsLongitude($dob, $time ?: null);
+        $marsIdx = ((int) floor($marsLon / 30.0)) % 12;
+        $marsRashi = self::RASHIS[$marsIdx];
+
+        // Lagna index (mirrors calculateAscendant)
+        $hour = 12.0;
+        if (!$unknownTime && $time !== '' && str_contains($time, ':')) {
+            [$h, $m] = array_pad(explode(':', $time), 2, '0');
+            $hour = (float) $h + ((float) $m / 60.0);
+        } elseif (!$unknownTime) {
+            $hour = 6.0;
+        }
+        $sunIdx = $this->approxSunSignIndex($dob);
+        $offset = (int) floor((fmod($hour - 6.0 + 24.0, 24.0)) / 2.0);
+        $ascIdx = ($sunIdx + $offset) % 12;
+
+        // Houses (1-indexed) where Mars sits from Lagna & Moon
+        $marsHouseFromLagna = (($marsIdx - $ascIdx + 12) % 12) + 1;
+        $marsHouseFromMoon = (($marsIdx - $moonIdx + 12) % 12) + 1;
+
+        $manglikHouses = [1, 2, 4, 7, 8, 12];
+        $inLagna = in_array($marsHouseFromLagna, $manglikHouses, true);
+        $inMoon = in_array($marsHouseFromMoon, $manglikHouses, true);
+
+        // Classic Parashari cancellation check (Mars in own/exalted sign: Aries=0, Scorpio=7, Capricorn=9)
+        $cancelledBySign = in_array($marsIdx, [0, 7, 9], true)
+            || ($marsHouseFromLagna === 2 && in_array($marsIdx, [2, 5], true)) // Gemini/Virgo in 2nd
+            || ($marsHouseFromLagna === 12 && in_array($marsIdx, [1, 6], true)); // Taurus/Libra in 12th
+
+        $rawDosha = $inLagna || $inMoon;
+        $cancelled = $rawDosha && $cancelledBySign;
+        $isManglik = $rawDosha && !$cancelled;
+
+        if (!$rawDosha) {
+            $statusLabel = 'Non Manglik';
+            $naturalDosha = 'Not Present';
+            $tone = 'safe';
+        } elseif ($cancelled) {
+            $statusLabel = 'Non Manglik';
+            $naturalDosha = 'Not Present (Cancelled)';
+            $tone = 'safe';
+        } elseif ($inLagna && $inMoon) {
+            $statusLabel = 'Double Manglik';
+            $naturalDosha = 'Present (Lagna & Moon)';
+            $tone = 'high';
+        } else {
+            $statusLabel = 'Anshik (Low) Manglik';
+            $naturalDosha = 'Present (Partial)';
+            $tone = 'mild';
+        }
+
+        $houseOrd = $this->ordinal($marsHouseFromLagna);
+        $moonHouseOrd = $this->ordinal($marsHouseFromMoon);
+        $marsSignNum = $marsIdx + 1;
+        $moonSignNum = $moonIdx + 1;
+
+        if ($cancelled) {
+            $summary = "Mars is placed in the {$houseOrd} house in {$marsRashi['sign']} ({$marsRashi['hindi']}) sign, where traditional Vedic rules indicate natural cancellation of Mangal Dosha. Hence this quick check reads as Non Manglik.";
+        } elseif ($isManglik) {
+            $summary = "Mars is placed in the {$houseOrd} house from Lagna ({$moonHouseOrd} from Moon) in {$marsRashi['sign']} ({$marsRashi['hindi']}) sign, which falls inside the classical Manglik houses (1, 2, 4, 7, 8, 12). Verify benefic aspects (Jupiter/Venus) in a full Janam Kundli.";
+        } else {
+            $summary = "Since Mars sits in the {$houseOrd} house in {$marsRashi['sign']} ({$marsRashi['hindi']}) sign (outside the Manglik houses), this quick check reads as Non Manglik.";
+        }
+
+        $moonChartStatus = ($inMoon && !$cancelled) ? 'Manglik' : 'Non-Manglik';
+        $recommendation = 'This is a computer-generated result based on mean planetary longitudes. Always consult a qualified Vedic astrologer with exact city coordinates before making marriage decisions.';
 
         return [
             'calculator' => 'mangal-dosh',
-            'status' => $present ? 'Possible Mangal Dosha (Verify with Chart)' : 'Low / Not Indicated',
-            'mars_note' => $present
-                ? 'Mars influences traditional Manglik houses — many charts have natural cancellations based on Jupiter/Venus aspects.'
-                : 'Mars sits outside the classic Manglik houses in this quick check.',
-            'recommendation' => 'Always verify with a full Janam Kundli and senior astrologer before making marriage decisions.',
+            'status' => $statusLabel,
+            'mars_note' => $summary,
+            'recommendation' => $recommendation,
+            'mangal_report' => [
+                'name' => $name !== '' ? $name : 'Your',
+                'has_name' => $name !== '',
+                'is_manglik' => $isManglik,
+                'tone' => $tone,
+                'status_label' => $statusLabel,
+                'summary_text' => $summary,
+                'current_status' => $statusLabel,
+                'natural_dosha' => $naturalDosha,
+                'moon_chart_status' => $moonChartStatus,
+                'moon_rashi' => "{$this->ordinal($moonSignNum)} Sign ({$moonRashi['sign']} / {$moonRashi['hindi']})",
+                'mars_rashi' => "{$this->ordinal($marsSignNum)} Sign ({$marsRashi['sign']} / {$marsRashi['hindi']})",
+                'mars_house_label' => "{$houseOrd} House (Lagna) · {$moonHouseOrd} (Moon)",
+            ],
+            'disclaimer' => $unknownTime
+                ? 'Birth time marked unknown — noon estimate used for Lagna. Consult an astrologer for birth-time rectification.'
+                : 'Estimated from mean Vedic sidereal longitudes (Lahiri ayanamsha). Confirm exact degrees via Free Janam Kundli.',
         ];
     }
 
