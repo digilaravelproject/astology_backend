@@ -33,6 +33,20 @@
         ['num' => 'XXI',   'name' => 'The World',         'icon' => 'fa-globe',            'yesno' => 'Yes',   'kw' => 'Completion, mastery, fulfillment',              'up' => 'A proud milestone arrives—celebrate your growth and readiness for more.',                    'rev' => 'Tie up final loose ends so you can complete this cycle smoothly.'],
     ];
 
+    // Check for optional custom card images in public/images/tarot/{slug}.{webp|jpg|png}
+    foreach ($majorArcana as &$cRef) {
+        $slug = \Illuminate\Support\Str::slug($cRef['name']);
+        $cRef['slug'] = $slug;
+        $cRef['image'] = null;
+        foreach (['webp', 'jpg', 'jpeg', 'png'] as $ext) {
+            if (file_exists(public_path("images/tarot/{$slug}.{$ext}"))) {
+                $cRef['image'] = asset("images/tarot/{$slug}.{$ext}");
+                break;
+            }
+        }
+    }
+    unset($cRef);
+
     $minorSuits = [
         ['name' => 'Wands (Fire)',     'icon' => 'fa-fire-flame-curved', 'color' => 'text-orange-600 bg-orange-50 dark:bg-orange-950/30 border-orange-200/70', 'desc' => 'Passion, creativity, ambition, career energy, and bold action.'],
         ['name' => 'Cups (Water)',     'icon' => 'fa-droplet',           'color' => 'text-sky-600 bg-sky-50 dark:bg-sky-950/30 border-sky-200/70',             'desc' => 'Love, emotions, intuition, relationships, and heartfelt healing.'],
@@ -125,12 +139,17 @@
                     <template x-for="card in drawn" :key="card.name + card.label">
                         <div class="rounded-2xl bg-amber-50/70 dark:bg-white/5 border border-surya-gold/50 p-4 flex flex-col items-center text-center shadow-sm">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-surya-red dark:text-surya-gold mb-2" x-text="card.label"></span>
-                            <div class="w-24 h-36 rounded-xl bg-gradient-to-br from-[#FFF9DC] to-[#FDE68A] dark:from-[#3B0616] dark:to-[#1E0C15] border-2 border-surya-gold flex flex-col items-center justify-center shadow mb-3 transition-transform"
-                                 :class="card.reversed ? 'rotate-180' : ''">
-                                <span class="text-[10px] font-bold text-surya-red dark:text-surya-gold" x-text="card.num"></span>
-                                <i class="fa-solid text-2xl text-surya-red dark:text-surya-gold my-2" :class="card.icon"></i>
-                                <span class="text-[10px] font-semibold text-slate-800 dark:text-amber-100 px-1 leading-tight" x-text="card.name"></span>
-                            </div>
+                            <template x-if="card.image">
+                                <img :src="card.image" :alt="card.name" class="w-28 aspect-[2/3] object-cover rounded-xl border-2 border-surya-gold shadow mb-3 transition-transform" :class="card.reversed ? 'rotate-180' : ''">
+                            </template>
+                            <template x-if="!card.image">
+                                <div class="w-24 h-36 rounded-xl bg-gradient-to-br from-[#FFF9DC] to-[#FDE68A] dark:from-[#3B0616] dark:to-[#1E0C15] border-2 border-surya-gold flex flex-col items-center justify-center shadow mb-3 transition-transform"
+                                     :class="card.reversed ? 'rotate-180' : ''">
+                                    <span class="text-[10px] font-bold text-surya-red dark:text-surya-gold" x-text="card.num"></span>
+                                    <i class="fa-solid text-2xl text-surya-red dark:text-surya-gold my-2" :class="card.icon"></i>
+                                    <span class="text-[10px] font-semibold text-slate-800 dark:text-amber-100 px-1 leading-tight" x-text="card.name"></span>
+                                </div>
+                            </template>
                             <h3 class="type-subheading-14 text-slate-900 dark:text-white" x-text="card.name"></h3>
                             <div class="flex items-center gap-2 mt-1 mb-2">
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold"
@@ -179,11 +198,17 @@
             <h2 class="type-h2-26 text-slate-900 dark:text-white mb-4">22 Major Arcana Tarot Cards</h2>
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                 @foreach($majorArcana as $card)
-                    <div class="rounded-2xl bg-white dark:bg-[#25101A]/85 border border-stone-200/80 dark:border-surya-gold/25 p-3.5 text-center shadow-xs hover:border-surya-gold hover:-translate-y-0.5 transition-all">
-                        <div class="w-12 h-16 mx-auto rounded-lg bg-gradient-to-br from-[#FFF9DC] to-[#FDE68A] dark:from-[#3B0616] dark:to-[#1E0C15] border border-surya-gold/70 flex flex-col items-center justify-center mb-2">
-                            <span class="text-[9px] font-bold text-surya-red dark:text-surya-gold">{{ $card['num'] }}</span>
-                            <i class="fa-solid {{ $card['icon'] }} text-surya-red dark:text-surya-gold text-base mt-0.5"></i>
-                        </div>
+                    <div class="rounded-2xl bg-white dark:bg-[#25101A]/85 border border-stone-200/80 dark:border-surya-gold/25 p-3 text-center shadow-xs hover:border-surya-gold hover:-translate-y-0.5 transition-all">
+                        @if(!empty($card['image']))
+                            <img src="{{ $card['image'] }}" alt="{{ $card['name'] }}" class="w-full aspect-[2/3] object-cover rounded-xl border border-surya-gold/50 mb-2" loading="lazy">
+                        @else
+                            <div class="w-full aspect-[2/3] max-w-[110px] mx-auto rounded-xl bg-gradient-to-br from-[#FFF9DC] to-[#FDE68A] dark:from-[#3B0616] dark:to-[#1E0C15] border-2 border-surya-gold/70 flex flex-col items-center justify-center mb-2 relative overflow-hidden">
+                                <span class="absolute inset-1 rounded-lg border border-surya-gold/40 pointer-events-none"></span>
+                                <span class="text-[10px] font-bold text-surya-red dark:text-surya-gold">{{ $card['num'] }}</span>
+                                <i class="fa-solid {{ $card['icon'] }} text-surya-red dark:text-surya-gold text-2xl my-1.5"></i>
+                                <span class="text-[9px] font-semibold uppercase tracking-wide text-slate-700 dark:text-amber-200 px-1">{{ $card['name'] }}</span>
+                            </div>
+                        @endif
                         <div class="type-caption-12-600 text-slate-900 dark:text-white truncate">{{ $card['name'] }}</div>
                         <div class="text-[10px] text-slate-500 dark:text-amber-100/60 mt-0.5 line-clamp-2">{{ $card['kw'] }}</div>
                     </div>
