@@ -35,7 +35,7 @@
     $allCalculators = [
         ['/love-calculator', 'Love Calculator'],
         ['/atmakaraka-darakaraka-calculator', 'Atmakaraka & Darakaraka'],
-        ['/numerology/name-numerology-calculator', 'Numerology Calculator'],
+        ['/name-numerology-calculator', 'Numerology Calculator'],
         ['/sun-sign-calculator', 'Sun Sign Calculator'],
         ['/ascendant-calculator', 'Rising Sign Calculator'],
         ['/rashi-calculator', 'Rashi Calculator'],
@@ -105,19 +105,31 @@
             <form method="POST" class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
                 @csrf
                 @if($isNameCalc)
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div class="sm:col-span-2">
-                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Full Name</label>
-                            <input type="text" name="name" value="{{ old('name', request('name')) }}" required placeholder="e.g. Aarav Sharma" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                    <div class="space-y-4" x-data="{ sys: '{{ old('system', request('system', 'chaldean')) }}' }">
+                        <div>
+                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Full Name <span class="text-rose-500">*</span></label>
+                            <div class="relative">
+                                <i class="fa-regular fa-user text-surya-gold pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm"></i>
+                                <input type="text" name="name" value="{{ old('name', request('name')) }}" required placeholder="Enter Name in English Only, e.g. Aarav Sharma" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-10 pr-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                            </div>
                         </div>
                         <div>
-                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">System</label>
-                            <select name="system" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14">
-                                <option value="chaldean" @selected(request('system') === 'chaldean')>Chaldean / Cheiro</option>
-                                <option value="pythagorean" @selected(request('system') === 'pythagorean')>Pythagorean</option>
-                                <option value="sepharial" @selected(request('system') === 'sepharial')>Sepharial</option>
-                                <option value="modern" @selected(request('system') === 'modern')>Modern</option>
-                            </select>
+                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-2">Numerology System</label>
+                            <input type="hidden" name="system" :value="sys">
+                            <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Numerology system">
+                                @foreach([
+                                    ['chaldean',    'Cheiro / Chaldean'],
+                                    ['pythagorean', 'Pythagorean'],
+                                    ['sepharial',   'Sepharial'],
+                                    ['modern',      'Modern'],
+                                ] as [$sysKey, $sysLabel])
+                                    <button type="button" @click="sys='{{ $sysKey }}'"
+                                            :class="sys==='{{ $sysKey }}' ? 'bg-surya-gold text-slate-950 border-surya-gold font-bold shadow-xs' : 'bg-stone-50 dark:bg-white/5 text-slate-700 dark:text-amber-100 border-stone-200 dark:border-white/15 hover:border-surya-gold'"
+                                            class="px-4 py-2 rounded-full border text-xs font-medium transition cursor-pointer">
+                                        {{ $sysLabel }}
+                                    </button>
+                                @endforeach
+                            </div>
                         </div>
                     </div>
                 @elseif($isNumberCalc)

@@ -111,11 +111,108 @@ HTML,
             ],
             'name-numerology-calculator' => [
                 'h1' => 'Name Numerology Calculator',
-                'subtitle' => 'Calculate your Name Number using Chaldean, Pythagorean, Sepharial, and Modern systems to uncover personality, destiny, and lucky vibration.',
-                'html' => '<section class="space-y-5"><h2>How Name Numerology Works</h2><p>Every letter in your name carries a specific numerical frequency. By converting letters into numbers and reducing them to a compound and single-digit root, <strong>Name Numerology</strong> reveals how your name aligns with your personality, career goals, and public perception.</p><h2>Chaldean vs Pythagorean System</h2><div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10"><table class="w-full text-left border-collapse text-sm"><thead><tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10"><th class="px-4 py-2.5 font-semibold">System</th><th class="px-4 py-2.5 font-semibold">Key Trait</th></tr></thead><tbody class="divide-y divide-stone-100 dark:divide-white/10"><tr><td class="px-4 py-2">Chaldean (Cheiro)</td><td class="px-4 py-2">Sound-based vibration, numbers 1–8; most popular in India.</td></tr><tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2">Pythagorean</td><td class="px-4 py-2">Sequential 1–9 mapping; widely used in Western numerology.</td></tr></tbody></table></div></section>',
+                'subtitle' => 'Ever wondered why each letter in your name carries a unique vibration? Calculate your Name Number across Cheiro / Chaldean, Pythagorean, Sepharial, and Modern systems with full letter charts, 1–9 meanings, and personalized attributes.',
+                'html' => <<<'HTML'
+<section class="space-y-7">
+    <div>
+        <h2>What Is Name Numerology?</h2>
+        <p>In <strong>Name Numerology</strong>, every letter of the alphabet holds a specific numerical frequency. The habitual use of your name shapes how your inner intentions and outer personality resonate with career opportunities, relationships, and confidence.</p>
+    </div>
+
+    <div>
+        <h2>Difference Between Name Numerology Systems</h2>
+        <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10 mt-3">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10">
+                        <th class="px-4 py-2.5 font-semibold">Aspect</th>
+                        <th class="px-4 py-2.5 font-semibold">Chaldean</th>
+                        <th class="px-4 py-2.5 font-semibold">Pythagorean</th>
+                        <th class="px-4 py-2.5 font-semibold">Sepharial</th>
+                        <th class="px-4 py-2.5 font-semibold">Modern</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100 dark:divide-white/10">
+                    <tr><td class="px-4 py-2 font-medium">Numbers Used</td><td class="px-4 py-2">1 – 8 (9 sacred)</td><td class="px-4 py-2">1 – 9</td><td class="px-4 py-2">1 – 8</td><td class="px-4 py-2">1 – 9</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2 font-medium">Core Principle</td><td class="px-4 py-2">Sound vibration</td><td class="px-4 py-2">Alphabetical order</td><td class="px-4 py-2">Chaldean + occult</td><td class="px-4 py-2">Pythagorean + modern</td></tr>
+                    <tr><td class="px-4 py-2 font-medium">Name Used</td><td class="px-4 py-2">Common calling name</td><td class="px-4 py-2">Full birth name</td><td class="px-4 py-2">Calling name</td><td class="px-4 py-2">Full legal name</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-amber-50/60 dark:bg-white/5 border border-amber-200/70 dark:border-white/10 p-4">
+            <h3 class="font-semibold mb-2">Chaldean Letter Chart (1–8)</h3>
+            <ul class="text-sm space-y-1">
+                <li><strong>1:</strong> A, I, J, Q, Y</li>
+                <li><strong>2:</strong> B, K, R</li>
+                <li><strong>3:</strong> C, G, L, S</li>
+                <li><strong>4:</strong> D, M, T</li>
+                <li><strong>5:</strong> E, H, N, X</li>
+                <li><strong>6:</strong> U, V, W</li>
+                <li><strong>7:</strong> O, Z</li>
+                <li><strong>8:</strong> F, P</li>
+            </ul>
+        </div>
+        <div class="rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10 p-4">
+            <h3 class="font-semibold mb-2">Pythagorean Letter Chart (1–9)</h3>
+            <ul class="text-sm space-y-1">
+                <li><strong>1:</strong> A, J, S &nbsp;|&nbsp; <strong>2:</strong> B, K, T &nbsp;|&nbsp; <strong>3:</strong> C, L, U</li>
+                <li><strong>4:</strong> D, M, V &nbsp;|&nbsp; <strong>5:</strong> E, N, W &nbsp;|&nbsp; <strong>6:</strong> F, O, X</li>
+                <li><strong>7:</strong> G, P, Y &nbsp;|&nbsp; <strong>8:</strong> H, Q, Z &nbsp;|&nbsp; <strong>9:</strong> I, R</li>
+            </ul>
+            <p class="text-xs mt-3 opacity-80">Example: <strong>RAJAT</strong> → 9+1+1+1+2 = <strong>14 → 5</strong> (Mercury)</p>
+        </div>
+    </div>
+
+    <div>
+        <h2>Name Numerology Number Meanings (1 to 9)</h2>
+        <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10 mt-3">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10">
+                        <th class="px-4 py-2.5 font-semibold">Number</th>
+                        <th class="px-4 py-2.5 font-semibold">Ruling Planet</th>
+                        <th class="px-4 py-2.5 font-semibold">Key Qualities</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100 dark:divide-white/10">
+                    <tr><td class="px-4 py-2 font-bold">1</td><td class="px-4 py-2">Sun</td><td class="px-4 py-2">Bold, independent, courageous, ambitious</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2 font-bold">2</td><td class="px-4 py-2">Moon</td><td class="px-4 py-2">Caring, sensitive, emotional, intuitive</td></tr>
+                    <tr><td class="px-4 py-2 font-bold">3</td><td class="px-4 py-2">Jupiter</td><td class="px-4 py-2">Creative, communicator, storyteller, enthusiastic</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2 font-bold">4</td><td class="px-4 py-2">Rahu</td><td class="px-4 py-2">Disciplined, responsible, trustworthy, hardworking</td></tr>
+                    <tr><td class="px-4 py-2 font-bold">5</td><td class="px-4 py-2">Mercury</td><td class="px-4 py-2">Witty, adventurous, quick thinker, adaptable</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2 font-bold">6</td><td class="px-4 py-2">Venus</td><td class="px-4 py-2">Artistic, magnetic, charming, caring</td></tr>
+                    <tr><td class="px-4 py-2 font-bold">7</td><td class="px-4 py-2">Ketu</td><td class="px-4 py-2">Intuitive, philosophical, analytical, introspective</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-2 font-bold">8</td><td class="px-4 py-2">Saturn</td><td class="px-4 py-2">Ambitious, authoritative, resilient, disciplined</td></tr>
+                    <tr><td class="px-4 py-2 font-bold">9</td><td class="px-4 py-2">Mars</td><td class="px-4 py-2">Energetic, brave, humanitarian, independent</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div>
+        <h2>Why Check Your Name Number With Date of Birth?</h2>
+        <p>Numerologists evaluate your Name Number alongside your <a href="/numerology/mulank-calculator">Mulank (Birth Number)</a> and <a href="/numerology/destiny-number-calculator">Bhagyank (Destiny Number)</a> so your name vibration harmonizes smoothly with your innate strengths.</p>
+    </div>
+
+    <div>
+        <h2>Everyday Uses of Name Numerology</h2>
+        <ul>
+            <li><strong>Baby Name Numerology:</strong> Choosing a harmonious spelling from birth.</li>
+            <li><strong>Business Name Numerology:</strong> Aligning brand names with growth and trust.</li>
+            <li><strong>Name Correction:</strong> Subtle spelling refinements after consulting a verified numerologist.</li>
+        </ul>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['Which numerology system is best for Indian names?', 'The Chaldean (Cheiro) system is most widely used in India because it focuses on sound vibration and compound numbers.'],
-                    ['Should I include my middle name?', 'Try both your everyday calling name and your full legal name to compare both vibrations.'],
+                    ['How do I check my name numerology?', 'Enter your name in English, choose a system (Cheiro/Chaldean, Pythagorean, Sepharial, or Modern), and click Calculate Now to see your Name Total and ruling planet vibration.'],
+                    ['What is the best number in Name Numerology?', 'Number 5 (Mercury) is widely considered the most versatile and broadly compatible, while 1, 3, and 6 are also highly favorable depending on your birth date.'],
+                    ['Which numerology system is best for Indian names?', 'The Chaldean (Cheiro) system is most popular in India because it measures sound vibrations and compound numbers.'],
+                    ['Should I use my full name or my nickname?', 'In Chaldean numerology use your commonly called name; in Pythagorean numerology use your full birth certificate name.'],
+                    ['What are Master Numbers 11, 22, and 33?', 'Master Numbers carry heightened spiritual and practical potential—11 (intuition), 22 (master builder), and 33 (compassion & service).'],
                 ],
             ],
             'sun-sign-calculator' => [
@@ -300,11 +397,16 @@ HTML,
         foreach ($calculators as $slug => $cfg) {
             $t = SeoPageTranslation::where('slug', $slug)->first();
             if ($t) {
-                $t->update([
+                $updates = [
                     'h1' => $cfg['h1'],
                     'subtitle' => $cfg['subtitle'],
                     'body_html' => $cfg['html'],
-                ]);
+                ];
+                // Keep Name Numerology Calculator at exact root slug (no /numerology/ prefix)
+                if ($slug === 'name-numerology-calculator') {
+                    $updates['full_path'] = 'name-numerology-calculator';
+                }
+                $t->update($updates);
                 $updated++;
             }
 

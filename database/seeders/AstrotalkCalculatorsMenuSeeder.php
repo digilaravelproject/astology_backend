@@ -50,7 +50,7 @@ class AstrotalkCalculatorsMenuSeeder extends Seeder
         $exactItems = [
             ['Love Calculator',                      '/love-calculator'],
             ['Atmakaraka & Darakaraka Calculator',   '/atmakaraka-darakaraka-calculator'],
-            ['Numerology Calculator',                '/numerology/name-numerology-calculator'],
+            ['Numerology Calculator',                '/name-numerology-calculator'],
             ['Sun Sign Calculator',                  '/sun-sign-calculator'],
             ['Rising Sign Calculator',               '/ascendant-calculator'],
             ['Rashi Calculator',                     '/rashi-calculator'],

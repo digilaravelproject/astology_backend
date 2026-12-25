@@ -29,7 +29,7 @@ Route::redirect('/page/customer-support', '/support', 301);
 Route::redirect('/freekundli', '/kundli', 301);
 Route::redirect('/matchmaking', '/kundli-matching', 301);
 Route::redirect('/panchang/today-panchang', '/panchang/today', 301);
-Route::redirect('/name-numerology-calculator', '/numerology/name-numerology-calculator', 301);
+Route::redirect('/numerology/name-numerology-calculator', '/name-numerology-calculator', 301);
 Route::redirect('/astrology-blog', '/blog', 301);
 Route::redirect('/atmakaraka-and-darakaraka-calculator', '/atmakaraka-darakaraka-calculator', 301);
 Route::redirect('/rising-ascendant-sign-calculator', '/ascendant-calculator', 301);
