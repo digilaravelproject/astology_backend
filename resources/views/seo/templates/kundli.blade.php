@@ -7,9 +7,9 @@
     $heroSubtitle = trim((string) str_replace('{date}', $todayLabel, $translation->subtitle ?: strip_tags((string) $translation->intro_html)));
 @endphp
 
-<section class="relative mb-8 rounded-3xl bg-gradient-to-br from-amber-50/90 via-white to-rose-50/40 dark:from-[#25101A]/95 dark:via-[#1E0C15]/95 dark:to-[#2B111C]/90 border border-amber-200/70 dark:border-surya-gold/25 p-6 sm:p-8 shadow-sm overflow-hidden">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
-        <div class="lg:col-span-8" x-data="{ expandDesc: false }">
+<section class="relative mb-5 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-rose-50/40 dark:from-[#25101A]/95 dark:via-[#1E0C15]/95 dark:to-[#2B111C]/90 border border-amber-200/70 dark:border-surya-gold/25 px-5 py-4 sm:px-6 sm:py-4 shadow-sm overflow-hidden">
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center relative z-10">
+        <div class="sm:col-span-9" x-data="{ expandDesc: false }">
             @php
                 $kWords = explode(' ', $heading ?: 'Free Kundli Online By Date of Birth');
                 $kFirst = implode(' ', array_slice($kWords, 0, 3));
@@ -19,7 +19,7 @@
             <h1 class="type-h1 text-slate-900 dark:text-white leading-tight">
                 {{ $kFirst }} @if($kRest)<span class="surya-headline-gradient">{{ $kRest }}</span>@endif
             </h1>
-            <p class="type-body-15 text-slate-600 dark:text-amber-100/80 mt-3 leading-relaxed" :class="expandDesc ? '' : 'line-clamp-3'">
+            <p class="type-body-13 text-slate-600 dark:text-amber-100/80 mt-1.5 leading-snug" :class="expandDesc ? '' : 'line-clamp-2'">
                 {{ $kDesc }}
             </p>
             @if(strlen($kDesc) > 120)
@@ -29,14 +29,14 @@
             @endif
         </div>
 
-        <!-- Animated North-Indian Kundli Scroll SVG -->
-        <div class="lg:col-span-4 flex justify-center lg:justify-end">
-            <div class="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center">
+        <!-- Compact Animated North-Indian Kundli Scroll SVG -->
+        <div class="hidden sm:flex sm:col-span-3 justify-end">
+            <div class="relative w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
                 <svg class="absolute inset-0 w-full h-full text-surya-gold/25 animate-spin-slow pointer-events-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1">
                     <circle cx="100" cy="100" r="95" stroke-dasharray="4 4" />
                     <circle cx="100" cy="100" r="78" />
                 </svg>
-                <svg class="relative w-36 h-36 sm:w-44 sm:h-44 drop-shadow-md animate-[bounce_5s_ease-in-out_infinite]" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg class="relative w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md animate-[bounce_5s_ease-in-out_infinite]" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect x="20" y="24" width="160" height="152" rx="6" fill="#FFF9DC" stroke="#8B5A2B" stroke-width="3"/>
                     <rect x="10" y="18" width="10" height="164" rx="5" fill="#8B5A2B"/>
                     <rect x="180" y="18" width="10" height="164" rx="5" fill="#8B5A2B"/>
@@ -299,6 +299,12 @@
                 @endforeach
             </div>
         </section>
+
+        @if(!empty($translation->body_html))
+            <article class="sp-seo-guide bg-white/95 dark:bg-[#25101A]/85 border border-stone-200/80 dark:border-surya-red/30 rounded-3xl p-6 sm:p-8 shadow-sm">
+                {!! $translation->body_html !!}
+            </article>
+        @endif
     </div>
 
     <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
