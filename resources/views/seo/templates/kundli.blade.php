@@ -7,13 +7,53 @@
     $heroSubtitle = trim((string) str_replace('{date}', $todayLabel, $translation->subtitle ?: strip_tags((string) $translation->intro_html)));
 @endphp
 
-<section class="relative pb-8 mb-6 overflow-hidden">
-    <div class="max-w-2xl">
-        <p class="type-caption-12 uppercase text-surya-gold mb-2">Vedic Birth Chart</p>
-        <h1 class="type-h1 text-slate-900 dark:text-white">{{ $heading }}</h1>
-        <p class="type-body-15 text-slate-600 dark:text-amber-100/80 mt-3">
-            {{ $heroSubtitle !== '' ? $heroSubtitle : 'Enter your birth details for an instant Janam Kundli overview, planetary details, and house insights.' }}
-        </p>
+<section class="relative mb-8 rounded-3xl bg-gradient-to-br from-amber-50/90 via-white to-rose-50/40 dark:from-[#25101A]/95 dark:via-[#1E0C15]/95 dark:to-[#2B111C]/90 border border-amber-200/70 dark:border-surya-gold/25 p-6 sm:p-8 shadow-sm overflow-hidden">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
+        <div class="lg:col-span-8" x-data="{ expandDesc: false }">
+            @php
+                $kWords = explode(' ', $heading ?: 'Free Kundli Online By Date of Birth');
+                $kFirst = implode(' ', array_slice($kWords, 0, 3));
+                $kRest = implode(' ', array_slice($kWords, 3));
+                $kDesc = $heroSubtitle !== '' ? $heroSubtitle : 'Our free online kundli tool helps you generate a detailed Janam Kundli instantly. Based on Vedic Astrology, it provides accurate details of planetary positions, houses, doshas, dashas, and nakshatras in your birth chart.';
+            @endphp
+            <h1 class="type-h1 text-slate-900 dark:text-white leading-tight">
+                {{ $kFirst }} @if($kRest)<span class="surya-headline-gradient">{{ $kRest }}</span>@endif
+            </h1>
+            <p class="type-body-15 text-slate-600 dark:text-amber-100/80 mt-3 leading-relaxed" :class="expandDesc ? '' : 'line-clamp-3'">
+                {{ $kDesc }}
+            </p>
+            @if(strlen($kDesc) > 120)
+                <button type="button" @click="expandDesc = !expandDesc" class="mt-1 text-xs font-semibold text-surya-red dark:text-surya-gold hover:underline cursor-pointer">
+                    <span x-text="expandDesc ? 'Show less' : '...Read more'"></span>
+                </button>
+            @endif
+        </div>
+
+        <!-- Animated North-Indian Kundli Scroll SVG -->
+        <div class="lg:col-span-4 flex justify-center lg:justify-end">
+            <div class="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center">
+                <svg class="absolute inset-0 w-full h-full text-surya-gold/25 animate-spin-slow pointer-events-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1">
+                    <circle cx="100" cy="100" r="95" stroke-dasharray="4 4" />
+                    <circle cx="100" cy="100" r="78" />
+                </svg>
+                <svg class="relative w-36 h-36 sm:w-44 sm:h-44 drop-shadow-md animate-[bounce_5s_ease-in-out_infinite]" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="20" y="24" width="160" height="152" rx="6" fill="#FFF9DC" stroke="#8B5A2B" stroke-width="3"/>
+                    <rect x="10" y="18" width="10" height="164" rx="5" fill="#8B5A2B"/>
+                    <rect x="180" y="18" width="10" height="164" rx="5" fill="#8B5A2B"/>
+                    <polygon points="100,34 166,100 100,166 34,100" fill="#FFEFA8" fill-opacity="0.7" stroke="#8B0D31" stroke-width="1.6"/>
+                    <line x1="34" y1="34" x2="166" y2="166" stroke="#8B0D31" stroke-width="1.4"/>
+                    <line x1="166" y1="34" x2="34" y2="166" stroke="#8B0D31" stroke-width="1.4"/>
+                    <rect x="34" y="34" width="132" height="132" stroke="#8B0D31" stroke-width="1.6"/>
+                    <circle cx="100" cy="67" r="10" fill="#FDE047" opacity="0.75" class="animate-pulse"/>
+                    <text x="100" y="71" text-anchor="middle" font-size="11" font-weight="700" fill="#8B0D31">1</text>
+                    <text x="64" y="53" text-anchor="middle" font-size="9" fill="#6b4226">2</text>
+                    <text x="136" y="53" text-anchor="middle" font-size="9" fill="#6b4226">12</text>
+                    <text x="51" y="103" text-anchor="middle" font-size="9" fill="#6b4226">4</text>
+                    <text x="149" y="103" text-anchor="middle" font-size="9" fill="#6b4226">10</text>
+                    <text x="100" y="139" text-anchor="middle" font-size="9" fill="#6b4226">7</text>
+                </svg>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -262,6 +302,44 @@
     </div>
 
     <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+        @if(!empty($sidebarAstrologers) && $sidebarAstrologers->count())
+        <div class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-5 shadow-sm">
+            <h3 class="type-subheading-15-600 text-slate-900 dark:text-white mb-4">Talk to Kundli &amp; birth chart experts</h3>
+            <div class="space-y-3">
+                @foreach($sidebarAstrologers as $exp)
+                @php
+                    $expName = $exp->display_name ?? $exp->user?->name ?? 'Astrologer';
+                    $expPhoto = $exp->profile_photo_url ?? null;
+                    $expRating = number_format((float) ($exp->average_rating ?? $exp->rating ?? 5), 1);
+                    $expRate = $exp->chat_price_per_minute ?? $exp->price_per_minute ?? null;
+                    $expSkills = is_array($exp->areas_of_expertise) ? implode(', ', array_slice($exp->areas_of_expertise, 0, 3)) : 'Vedic, Kundli';
+                @endphp
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-amber-50/40 dark:bg-white/5 border border-stone-100 dark:border-white/10">
+                    @if($expPhoto)
+                        <img src="{{ $expPhoto }}" alt="{{ $expName }}" class="w-12 h-12 rounded-full object-cover border-2 border-emerald-500/80 shrink-0" loading="lazy">
+                    @else
+                        <div class="w-12 h-12 rounded-full bg-surya-red text-surya-gold border-2 border-emerald-500/80 flex items-center justify-center type-button-14 shrink-0">
+                            {{ strtoupper(substr($expName, 0, 1)) }}
+                        </div>
+                    @endif
+                    <div class="min-w-0 flex-1">
+                        <div class="type-subheading-14 text-slate-900 dark:text-white truncate">{{ $expName }}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-amber-100/60 truncate">{{ $expSkills }}</div>
+                        <div class="text-[11px] text-amber-600 dark:text-amber-300 font-semibold flex items-center gap-1.5 mt-0.5">
+                            <span><i class="fa-solid fa-star text-[9px]"></i> {{ $expRating }}</span>
+                            @if($expRate)<span class="text-slate-400">·</span><span class="type-numeric">₹{{ (int) $expRate }}/min</span>@endif
+                        </div>
+                    </div>
+                    <a href="/chat-with-astrologer" class="px-4 py-1.5 rounded-xl bg-white dark:bg-white/10 border border-emerald-500/70 text-emerald-700 dark:text-emerald-300 type-button-12 font-semibold hover:bg-emerald-50 transition shrink-0">Chat</a>
+                </div>
+                @endforeach
+            </div>
+            <a href="/astrologers" class="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border border-amber-300/80 dark:border-surya-gold/40 text-slate-800 dark:text-amber-100 type-button-12 font-semibold hover:bg-amber-50 dark:hover:bg-white/5 transition">
+                View all astrologers
+            </a>
+        </div>
+        @endif
+
         <div class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-red/30 rounded-3xl p-6 shadow-sm">
             <h3 class="type-small-11 uppercase text-slate-400 dark:text-amber-200/60 mb-4">Kundli Tools</h3>
             <ul class="space-y-1 type-link-14">
