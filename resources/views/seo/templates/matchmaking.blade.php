@@ -7,13 +7,28 @@
     $heroSubtitle = trim((string) str_replace('{date}', $todayLabel, $translation->subtitle ?: strip_tags((string) $translation->intro_html)));
 @endphp
 
-<section class="relative pb-8 mb-6 overflow-hidden">
-    <div class="max-w-2xl">
-        <p class="type-caption-12 uppercase text-surya-gold mb-2">Ashtakoota 36 Gun Milan</p>
-        <h1 class="type-h1 text-slate-900 dark:text-white">{{ $heading }}</h1>
-        <p class="type-body-15 text-slate-600 dark:text-amber-100/80 mt-3">
-            {{ $heroSubtitle !== '' ? $heroSubtitle : 'Compare two birth charts across the traditional 8 Kootas for marriage compatibility.' }}
+<section class="relative mb-6 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-rose-50/40 dark:from-[#25101A]/95 dark:via-[#1E0C15]/95 dark:to-[#2B111C]/90 border border-amber-200/70 dark:border-surya-gold/25 px-5 py-4 sm:px-6 sm:py-5 shadow-sm overflow-hidden">
+    <svg class="hidden md:block absolute -right-12 -top-12 w-64 h-64 text-surya-gold/20 animate-spin-slow pointer-events-none select-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.9">
+        <circle cx="100" cy="100" r="95" /><circle cx="100" cy="100" r="70" /><circle cx="100" cy="100" r="32" />
+    </svg>
+    <div class="relative z-10 max-w-3xl" x-data="{ expandDesc: false }">
+        @php
+            $mWords = explode(' ', $heading ?: 'Kundali Matching for Marriage');
+            $mFirst = implode(' ', array_slice($mWords, 0, 2));
+            $mRest = implode(' ', array_slice($mWords, 2));
+            $mDesc = $heroSubtitle !== '' ? $heroSubtitle : 'Use our free online Kundli Matching tool to check marriage compatibility instantly using the Ashtakoota 36 Guna Milan method, Mangal Dosha analysis, and Vedic horoscope insights.';
+        @endphp
+        <h1 class="type-h1 text-slate-900 dark:text-white leading-tight">
+            {{ $mFirst }} @if($mRest)<span class="surya-headline-gradient">{{ $mRest }}</span>@endif
+        </h1>
+        <p class="type-body-13 text-slate-600 dark:text-amber-100/80 mt-2 leading-snug" :class="expandDesc ? '' : 'line-clamp-2'">
+            {{ $mDesc }}
         </p>
+        @if(strlen($mDesc) > 120)
+            <button type="button" @click="expandDesc = !expandDesc" class="mt-1 text-xs font-semibold text-surya-red dark:text-surya-gold hover:underline cursor-pointer">
+                <span x-text="expandDesc ? 'Show less' : '...Read more'"></span>
+            </button>
+        @endif
     </div>
 </section>
 
@@ -158,9 +173,53 @@
                 @endforeach
             </div>
         </section>
+
+        @if(!empty($translation->body_html))
+            <article class="sp-seo-guide bg-white/95 dark:bg-[#25101A]/85 border border-stone-200/80 dark:border-surya-red/30 rounded-3xl p-6 sm:p-8 shadow-sm">
+                {!! $translation->body_html !!}
+            </article>
+        @endif
     </div>
 
     <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+        @if(!empty($sidebarAstrologers) && $sidebarAstrologers->count())
+        <div class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-5 shadow-sm">
+            <h3 class="type-subheading-15-600 text-slate-900 dark:text-white mb-4">Talk to Marriage &amp; Kundli experts</h3>
+            <div class="space-y-3">
+                @foreach($sidebarAstrologers as $exp)
+                @php
+                    $expName = $exp->display_name ?? $exp->user?->name ?? 'Astrologer';
+                    $expPhoto = $exp->profile_photo_url ?? null;
+                    $expRating = number_format((float) ($exp->average_rating ?? $exp->rating ?? 5), 1);
+                    $expRate = $exp->chat_price_per_minute ?? $exp->price_per_minute ?? null;
+                    $expSkills = is_array($exp->areas_of_expertise) ? implode(', ', array_slice($exp->areas_of_expertise, 0, 3)) : 'Vedic, Marriage';
+                @endphp
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-amber-50/40 dark:bg-white/5 border border-stone-100 dark:border-white/10">
+                    @if($expPhoto)
+                        <img src="{{ $expPhoto }}" alt="{{ $expName }}" class="w-12 h-12 rounded-full object-cover border-2 border-emerald-500/80 shrink-0" loading="lazy">
+                    @else
+                        <div class="w-12 h-12 rounded-full bg-surya-red text-surya-gold border-2 border-emerald-500/80 flex items-center justify-center type-button-14 shrink-0">
+                            {{ strtoupper(substr($expName, 0, 1)) }}
+                        </div>
+                    @endif
+                    <div class="min-w-0 flex-1">
+                        <div class="type-subheading-14 text-slate-900 dark:text-white truncate">{{ $expName }}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-amber-100/60 truncate">{{ $expSkills }}</div>
+                        <div class="text-[11px] text-amber-600 dark:text-amber-300 font-semibold flex items-center gap-1.5 mt-0.5">
+                            <span><i class="fa-solid fa-star text-[9px]"></i> {{ $expRating }}</span>
+                            @if($expRate)<span class="text-slate-400">·</span><span class="type-numeric">₹{{ (int) $expRate }}/min</span>@endif
+                        </div>
+                    </div>
+                    <a href="/chat-with-astrologer" class="px-4 py-1.5 rounded-xl bg-white dark:bg-white/10 border border-emerald-500/70 text-emerald-700 dark:text-emerald-300 type-button-12 font-semibold hover:bg-emerald-50 transition shrink-0">Chat</a>
+                </div>
+                @endforeach
+            </div>
+            <a href="/astrologers" class="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border border-amber-300/80 dark:border-surya-gold/40 text-slate-800 dark:text-amber-100 type-button-12 font-semibold hover:bg-amber-50 dark:hover:bg-white/5 transition">
+                View all astrologers
+            </a>
+        </div>
+        @endif
+
         <div class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-red/30 rounded-3xl p-6 shadow-sm">
             <h3 class="type-small-11 uppercase text-slate-400 dark:text-amber-200/60 mb-4">Marriage Tools</h3>
             <ul class="space-y-1 type-link-14">
