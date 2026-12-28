@@ -243,6 +243,11 @@ class SeoPublicController extends Controller
             }
         }
 
+        $baseTitle = trim((string) ($blog->meta_title ?: $blog->title));
+        $finalTitle = stripos($baseTitle, 'Surya Path') !== false
+            ? $baseTitle
+            : ($baseTitle . ' | Surya Path Kundli');
+
         return view('seo.templates.blog_show', [
             'blog' => $blog,
             'relatedBlogs' => $relatedBlogs,
@@ -251,7 +256,7 @@ class SeoPublicController extends Controller
             'blogCategories' => $blogCategories,
             'sidebarAstrologers' => $sidebarAstrologers,
             'meta' => [
-                'title' => $metaTitle . ' | Surya Path Kundli',
+                'title' => $finalTitle,
                 'description' => $metaDesc,
                 'canonical' => $canonical,
                 'robots' => $blog->robots ?: 'index,follow',

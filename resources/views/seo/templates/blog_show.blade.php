@@ -1,5 +1,7 @@
 @extends('seo.layouts.app')
 
+@section('full_breadcrumbs', '1')
+
 @section('content')
 @php
     $pubDate = optional($blog->published_at ?? $blog->created_at)->format('F j, Y');
@@ -150,6 +152,7 @@
             @if($blog->blog_image)
                 <figure class="m-0 aspect-[16/9] w-full rounded-2xl overflow-hidden border border-[#1a120814] dark:border-surya-gold/25 bg-stone-100 dark:bg-[#25101A]">
                     <img src="{{ $blog->blog_image_url }}" alt="{{ $blog->image_alt ?: $blog->title }}"
+                         onerror="this.onerror=null;this.closest('figure').style.display='none';"
                          class="block w-full h-full object-cover object-center">
                 </figure>
             @endif
@@ -257,6 +260,14 @@
                 <a href="https://twitter.com/intent/tweet?text={{ $encodedTitle }}&url={{ $encodedUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Share on X"
                    class="h-10 w-10 rounded-full border border-[#1a12081a] dark:border-white/20 bg-white dark:bg-white/5 text-[#1a1208] dark:text-amber-100 hover:border-[#1a1208] inline-flex items-center justify-center transition">
                     <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                </a>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ $encodedUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn"
+                   class="h-10 w-10 rounded-full border border-[#1a12081a] dark:border-white/20 bg-white dark:bg-white/5 text-[#1a1208] dark:text-amber-100 hover:border-blue-600 hover:text-blue-600 inline-flex items-center justify-center transition">
+                    <i class="fa-brands fa-linkedin-in text-sm"></i>
+                </a>
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ $encodedUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook"
+                   class="h-10 w-10 rounded-full border border-[#1a12081a] dark:border-white/20 bg-white dark:bg-white/5 text-[#1a1208] dark:text-amber-100 hover:border-blue-700 hover:text-blue-700 inline-flex items-center justify-center transition">
+                    <i class="fa-brands fa-facebook-f text-sm"></i>
                 </a>
                 <button type="button" @click="copyLink()"
                         class="h-10 px-4 rounded-full border border-[#1a12081a] dark:border-white/20 bg-white dark:bg-white/5 text-[13px] font-semibold text-[#1a1208] dark:text-amber-100 hover:border-surya-gold inline-flex items-center gap-1.5 transition cursor-pointer">

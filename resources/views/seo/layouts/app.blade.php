@@ -27,7 +27,7 @@
     <!-- Breadcrumbs (Clean 2-Item Uppercase Style Matching AstroTalk: HOME › CURRENT PAGE) -->
     @if(!empty($breadcrumbs) && count($breadcrumbs) > 1)
     @php
-        $displayBreadcrumbs = count($breadcrumbs) > 2
+        $displayBreadcrumbs = (count($breadcrumbs) > 2 && !View::hasSection('full_breadcrumbs'))
             ? [$breadcrumbs[0], end($breadcrumbs)]
             : $breadcrumbs;
     @endphp
