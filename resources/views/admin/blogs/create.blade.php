@@ -178,40 +178,48 @@
                                class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
                     </div>
 
-                    <!-- Auto Slug -->
+                    <!-- Auto Slug (smart 5-word limit + full visibility) -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label for="blog-slug" class="text-xs font-semibold text-gray-700">SEO URL Slug <span class="text-gray-400 font-normal">(auto-generated, 3–5 words best)</span></label>
+                            <label for="blog-slug" class="text-xs font-semibold text-gray-700">SEO URL Slug <span class="text-gray-400 font-normal">(auto 3–5 words, guaranteed unique on save)</span></label>
                             <button type="button" @click="regenerateSlug()" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">
                                 <i class="fas fa-sync-alt mr-0.5"></i> Regenerate
                             </button>
                         </div>
                         <div class="flex items-center rounded-xl border border-gray-300 bg-gray-50 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
-                            <span class="hidden sm:inline-block px-3 py-2.5 text-xs text-gray-500 bg-gray-100 border-r border-gray-200 whitespace-nowrap">suryapathkundli.com/blogs/</span>
+                            <span class="px-3 py-2.5 text-xs text-gray-500 bg-gray-100 border-r border-gray-200 whitespace-nowrap shrink-0">/blogs/</span>
                             <input id="blog-slug" type="text" name="slug" x-model="slug" @input="slugTouched = true"
                                    placeholder="mangal-dosha-remedies"
                                    class="flex-1 min-w-0 bg-white px-3 py-2.5 text-xs font-semibold text-gray-800 outline-none">
-                            <span class="px-2.5 text-[10px] font-bold whitespace-nowrap" :class="slugWordCount() >= 2 && slugWordCount() <= 6 ? 'text-emerald-600' : 'text-amber-600'" x-text="slugWordCount() + ' words'"></span>
+                            <span class="px-3 text-xs font-semibold whitespace-nowrap shrink-0" :class="slugWordCount() >= 2 && slugWordCount() <= 6 ? 'text-emerald-600' : 'text-amber-600'" x-text="slugWordCount() + ' words'"></span>
                         </div>
+                        <p class="text-[11px] text-gray-400 mt-1 truncate" x-text="'Preview: https://suryapathkundli.com/blogs/' + (slug || 'your-slug')"></p>
                     </div>
 
-                    <!-- Subtitle -->
-                    <div>
-                        <label for="blog-subtitle" class="block text-xs font-semibold text-gray-700 mb-1.5">Short Summary / Subtitle</label>
-                        <input id="blog-subtitle" type="text" name="subtitle" x-model="subtitle"
-                               placeholder="Brief one-line hook shown on blog cards..."
-                               class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
-                    </div>
-
-                    <!-- TL;DR Answer-First Block -->
+                    <!-- Subtitle (multi-line textarea with word & char counter) -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label for="blog-tldr" class="text-xs font-semibold text-gray-700">Answer-First Intro / TL;DR <span class="text-gray-400 font-normal">(2–3 sentences for Google &amp; AI answers)</span></label>
-                            <span class="text-[11px] text-gray-400" x-text="wordCountOf(tldr) + ' words'"></span>
+                            <label for="blog-subtitle" class="text-xs font-semibold text-gray-700">Short Summary / Subtitle <span class="text-gray-400 font-normal">(recommended: 15–30 words)</span></label>
+                            <span class="text-xs font-medium" :class="subtitle.length > 240 ? 'text-amber-600' : 'text-gray-400'">
+                                <span x-text="wordCountOf(subtitle)">0</span> words · <span x-text="subtitle.length">0</span> / 255 chars
+                            </span>
                         </div>
-                        <textarea id="blog-tldr" name="tldr" rows="2" x-model="tldr"
+                        <textarea id="blog-subtitle" name="subtitle" rows="3" maxlength="255" x-model="subtitle"
+                                  placeholder="Brief 1–2 sentence hook shown on blog cards..."
+                                  class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm leading-relaxed text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition resize-y"></textarea>
+                    </div>
+
+                    <!-- TL;DR Answer-First Block (taller textarea with word guide) -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="blog-tldr" class="text-xs font-semibold text-gray-700">Answer-First Intro / TL;DR <span class="text-gray-400 font-normal">(recommended: 35–60 words for Google &amp; AI answers)</span></label>
+                            <span class="text-xs font-medium" :class="wordCountOf(tldr) >= 25 && wordCountOf(tldr) <= 70 ? 'text-emerald-600' : 'text-gray-400'">
+                                <span x-text="wordCountOf(tldr)">0</span> words
+                            </span>
+                        </div>
+                        <textarea id="blog-tldr" name="tldr" rows="4" x-model="tldr"
                                   placeholder="Direct answer to the reader's core question including your primary keyword naturally..."
-                                  class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition resize-y"></textarea>
+                                  class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm leading-relaxed text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition resize-y"></textarea>
                     </div>
 
                     <!-- Custom Dropdowns: Type, Language + Author + Published Date (spacious 2x2 grid) -->
@@ -266,12 +274,16 @@
                                    class="w-full h-10 rounded-xl border border-gray-300 px-3.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
                         </div>
 
-                        <!-- Published Date -->
+                        <!-- Published Date (Custom Flatpickr Calendar, defaults to today) -->
                         <div>
                             <label for="blog-published-at" class="block text-xs font-semibold text-gray-700 mb-1.5">Publish Date</label>
-                            <input id="blog-published-at" type="date" name="published_at"
-                                   value="{{ old('published_at', optional($blog->published_at)->format('Y-m-d')) }}"
-                                   class="w-full h-10 rounded-xl border border-gray-300 px-3.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+                            <div class="relative">
+                                <input id="blog-published-at" type="text" name="published_at" readonly
+                                       value="{{ old('published_at', optional($blog->published_at)->format('Y-m-d') ?? now('Asia/Kolkata')->format('Y-m-d')) }}"
+                                       placeholder="Select publish date"
+                                       class="w-full h-10 cursor-pointer rounded-xl border border-gray-300 bg-white pl-3.5 pr-10 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+                                <i class="far fa-calendar-alt text-primary pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -601,6 +613,13 @@
     </div>
 </div>
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    .flatpickr-calendar { border-radius: 14px; border: 1px solid #e5e7eb; box-shadow: 0 18px 38px -12px rgba(17, 24, 39, 0.22); }
+    .flatpickr-day.selected, .flatpickr-day.selected:hover { background: #8B0D31; border-color: #8B0D31; }
+    .flatpickr-day.today { border-color: #8B0D31; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://js.nicedit.com/nicEdit-latest.js"></script>
 <script>
 function blogFormEditor() {
@@ -647,6 +666,17 @@ function blogFormEditor() {
 
         init() {
             this.recalcStats(this.content);
+            if (typeof flatpickr !== 'undefined' && document.getElementById('blog-published-at')) {
+                const pubEl = document.getElementById('blog-published-at');
+                flatpickr(pubEl, {
+                    dateFormat: 'Y-m-d',
+                    altInput: true,
+                    altFormat: 'd F, Y',
+                    defaultDate: pubEl.value || 'today',
+                    disableMobile: true,
+                    allowInput: false,
+                });
+            }
             if (typeof bkLib !== 'undefined' && document.getElementById('blog-content')) {
                 bkLib.onDomLoaded(() => {
                     editorInstance = new nicEditor({
@@ -672,25 +702,30 @@ function blogFormEditor() {
             }
         },
 
-        slugify(text) {
-            return String(text || '')
+        slugify(text, limitWords = 0) {
+            const stopWords = new Set(['a','an','the','and','or','for','of','to','in','on','with','at','by','from','is','are','your']);
+            let clean = String(text || '')
                 .toLowerCase()
-                .replace(/[^a-z0-9\s-]/g, '')
+                .replace(/[^a-z0-9\s-]/g, ' ')
                 .trim()
-                .replace(/\s+/g, '-')
-                .replace(/-+/g, '-')
-                .slice(0, 70);
+                .split(/[\s-]+/)
+                .filter(Boolean);
+            if (limitWords > 0 && clean.length > limitWords) {
+                const filtered = clean.filter(w => !stopWords.has(w));
+                clean = (filtered.length >= 2 ? filtered : clean).slice(0, limitWords);
+            }
+            return clean.join('-').slice(0, 70);
         },
 
         onTitleInput() {
             if (!this.slugTouched) {
-                this.slug = this.slugify(this.title);
+                this.slug = this.slugify(this.title, 5);
             }
         },
 
         regenerateSlug() {
             this.slugTouched = false;
-            this.slug = this.slugify(this.primaryKeyword || this.title);
+            this.slug = this.slugify(this.primaryKeyword || this.title, 5);
         },
 
         slugWordCount() {
