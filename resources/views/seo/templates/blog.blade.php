@@ -22,6 +22,11 @@
 @endphp
 
 <!-- Astrotalk-Parity 50/50 Hero Header + Full-Width Pill Search -->
+<style>
+    @media (prefers-reduced-motion: reduce) {
+        .blog-card-motion, .blog-card-motion img { transition: none !important; transform: none !important; }
+    }
+</style>
 <section class="mb-6 lg:mb-8 lg:grid lg:grid-cols-2 lg:items-end lg:gap-8">
     <div>
         <h1 class="m-0 text-[28px] sm:text-[38px] lg:text-[48px] font-medium leading-[1.1] tracking-[-0.025em] text-slate-900 dark:text-white">
@@ -149,7 +154,7 @@
                         $bRead = max(1, (int) ($blog->reading_time_minutes ?? 1));
                     @endphp
                     <a href="{{ $bUrl }}"
-                       class="group flex flex-col h-full rounded-2xl border border-[#1a120814] dark:border-surya-gold/25 bg-white dark:bg-[#25101A]/90 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+                       class="blog-card-motion group flex flex-col h-full rounded-2xl border border-[#1a120814] dark:border-surya-gold/25 bg-white dark:bg-[#25101A]/90 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surya-gold">
                         <!-- 16:9 Image with subtle top-right pill -->
                         <div class="relative aspect-[16/9] overflow-hidden bg-[#1a12081a] dark:bg-[#32121f]">
                             @if($blog->blog_image)
@@ -173,7 +178,7 @@
                             <h2 class="m-0 mb-2.5 line-clamp-2 text-[16px] font-semibold leading-[1.4] min-h-[45px] text-[#1a1208] dark:text-white group-hover:text-[#C46A0A] dark:group-hover:text-surya-gold transition-colors">
                                 {{ $blog->title }}
                             </h2>
-                            <time class="mt-auto text-[12px] text-[#9a8a6e] dark:text-amber-100/60">{{ $bDate }}</time>
+                            <time class="mt-auto text-[12px] text-[#6b5a42] dark:text-amber-100/75">{{ $bDate }}</time>
                         </div>
                     </a>
                 @endforeach

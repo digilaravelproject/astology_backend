@@ -451,12 +451,17 @@ class BlogService
         $blogId = $blog->id;
         $langId = (int) $blog->language_id;
 
-        if ($blog->blog_image && Storage::disk('public')->exists($blog->blog_image)) {
-            Storage::disk('public')->delete($blog->blog_image);
-        }
-
+        // Soft-delete so Undo restore keeps the cover image intact
         $blog->delete();
         $this->clearCache($blogId, $langId);
+    }
+
+    public function restoreBlog(int|string $id): Blog
+    {
+        $blog = Blog::withTrashed()->findOrFail($id);
+        $blog->restore();
+        $this->clearCache($blog->id, (int) $blog->language_id);
+        return $blog;
     }
 
     public function formatSummary(Blog $blog): array

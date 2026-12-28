@@ -9,7 +9,19 @@
     $shareUrl = url()->current();
 @endphp
 
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<style>
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+</style>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" x-data="{ toast: false, toastMsg: '' }">
+    <!-- Accessible Toast -->
+    <div x-show="toast" x-cloak x-transition role="status" aria-live="polite"
+         class="fixed bottom-5 right-5 z-50 rounded-xl bg-slate-900 text-white px-4 py-3 text-xs font-semibold shadow-xl flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span x-text="toastMsg"></span>
+    </div>
     <!-- Article Column -->
     <article class="lg:col-span-8 space-y-6">
         <header class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/25 rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
@@ -41,20 +53,20 @@
                         <div class="text-[11px] text-slate-500 dark:text-amber-100/60">Vedic Astrology Contributor</div>
                     </div>
                 </div>
-                <button type="button" x-data="{ copied: false }"
-                        @click="if (navigator.share) { navigator.share({ title: @js($blog->title), url: @js($shareUrl) }); } else if (navigator.clipboard) { navigator.clipboard.writeText(@js($shareUrl)); copied = true; setTimeout(() => copied = false, 2000); }"
-                        class="px-4 py-2 rounded-full border border-stone-200 dark:border-white/20 text-xs font-semibold text-slate-700 dark:text-amber-100 hover:border-surya-gold transition cursor-pointer">
+                <button type="button"
+                        @click="if (navigator.share) { navigator.share({ title: @js($blog->title), url: @js($shareUrl) }).catch(() => {}); } else if (navigator.clipboard) { navigator.clipboard.writeText(@js($shareUrl)); toastMsg = 'Link copied to clipboard!'; toast = true; setTimeout(() => toast = false, 2500); }"
+                        class="px-4 py-2 rounded-full border border-stone-200 dark:border-white/20 text-xs font-semibold text-slate-700 dark:text-amber-100 hover:border-surya-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surya-gold transition cursor-pointer">
                     <i class="fa-solid fa-share-nodes mr-1.5 text-surya-gold"></i>
-                    <span x-text="copied ? 'Link Copied!' : 'Share'"></span>
+                    <span>Share</span>
                 </button>
             </div>
         </header>
 
-        <!-- Featured Cover Image -->
+        <!-- Featured Cover Image (Fixed 16:9 prevents CLS) -->
         @if($blog->blog_image)
-            <figure class="rounded-3xl overflow-hidden border border-stone-200/80 dark:border-surya-gold/25 shadow-sm bg-white dark:bg-[#25101A]">
+            <figure class="aspect-[16/9] rounded-3xl overflow-hidden border border-stone-200/80 dark:border-surya-gold/25 shadow-sm bg-stone-100 dark:bg-[#25101A]">
                 <img src="{{ $blog->blog_image_url }}" alt="{{ $blog->image_alt ?: $blog->title }}"
-                     class="w-full max-h-[460px] object-cover">
+                     class="w-full h-full object-cover">
             </figure>
         @endif
 
@@ -80,8 +92,8 @@
                 <div class="divide-y divide-stone-100 dark:divide-white/10">
                     @foreach($blog->faqs as $idx => $faq)
                         <div x-data="{ open: {{ $idx === 0 ? 'true' : 'false' }} }" class="py-3.5">
-                            <button type="button" @click="open = !open"
-                                    class="w-full flex items-center justify-between gap-3 text-left font-semibold text-sm text-slate-900 dark:text-white cursor-pointer">
+                            <button type="button" @click="open = !open" :aria-expanded="open"
+                                    class="w-full flex items-center justify-between gap-3 text-left font-semibold text-sm text-slate-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surya-gold rounded-lg py-1 cursor-pointer">
                                 <span>{{ $faq['question'] ?? '' }}</span>
                                 <i class="fa-solid fa-chevron-down text-xs text-surya-gold transition-transform shrink-0" :class="open ? 'rotate-180' : ''"></i>
                             </button>

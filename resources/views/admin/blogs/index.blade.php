@@ -21,7 +21,7 @@
 
 <script id="blog-list-config" type="application/json">{!! json_encode($blogListConfig, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>
 
-<div x-data="blogListPage()" class="max-w-7xl mx-auto">
+<div x-data="blogListPage()" @keydown.escape.window="openType = false; openStatus = false; previewOpen = false" class="max-w-7xl mx-auto">
 
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-200">
@@ -36,9 +36,19 @@
     </div>
 
     @if(session('success'))
-        <div class="mb-5 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800 flex items-center gap-2">
-            <i class="fas fa-check-circle text-emerald-600"></i>
-            <span>{{ session('success') }}</span>
+        <div role="status" aria-live="polite" class="mb-5 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-900 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-check-circle text-emerald-600"></i>
+                <span>{{ session('success') }}</span>
+            </div>
+            @if(session('undo_blog_id'))
+                <form action="{{ route('admin.blogs.restore', session('undo_blog_id')) }}" method="POST" class="inline">
+                    @csrf
+                    <button type="submit" class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition cursor-pointer">
+                        <i class="fas fa-undo mr-1"></i> Undo
+                    </button>
+                </form>
+            @endif
         </div>
     @endif
 

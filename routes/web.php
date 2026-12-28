@@ -342,6 +342,7 @@ Route::prefix('admin')->group(function () {
 
         // Content: Blogs
         Route::post('blogs/upload-image', [AdminBlogController::class, 'uploadContentImage'])->name('admin.blogs.upload-image');
+        Route::post('blogs/{id}/restore', [AdminBlogController::class, 'restore'])->name('admin.blogs.restore');
         Route::resource('blogs', AdminBlogController::class)->names('admin.blogs');
 
         // Content: Matrimony Profiles

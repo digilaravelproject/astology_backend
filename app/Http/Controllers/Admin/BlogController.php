@@ -62,9 +62,21 @@ class BlogController extends Controller
     public function destroy($id)
     {
         $blog = $this->blogService->findById($id);
+        $blogId = $blog->id;
+        $title = $blog->title;
         $this->blogService->deleteBlog($blog);
 
-        return redirect()->route('admin.blogs.index')->with('success', 'Blog post deleted successfully.');
+        return redirect()->route('admin.blogs.index')
+            ->with('success', "Blog \"{$title}\" moved to trash.")
+            ->with('undo_blog_id', $blogId);
+    }
+
+    public function restore($id)
+    {
+        $blog = $this->blogService->restoreBlog($id);
+
+        return redirect()->route('admin.blogs.index')
+            ->with('success', "Blog \"{$blog->title}\" restored successfully.");
     }
 
     /**

@@ -97,12 +97,24 @@
     .nicEdit-main a { color: #8B0D31; text-decoration: underline; }
     .nicEdit-main figure { margin: 1rem 0; }
     .nicEdit-main figure img { max-width: 100%; height: auto; border-radius: 10px; }
-    .nicEdit-main figcaption { font-size: 12px; color: #6b7280; margin-top: 6px; text-align: center; }
+    .nicEdit-main figcaption { font-size: 12px; color: #4b5563; margin-top: 6px; text-align: center; }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
 </style>
 
 <script id="blog-editor-config" type="application/json">{!! json_encode($editorConfig, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>
 
-<div x-data="blogFormEditor()" x-init="init()" class="max-w-7xl mx-auto">
+<div x-data="blogFormEditor()" x-init="init()" @keydown.escape.window="openType = false; openLang = false; openRobots = false; showImgModal = false" class="max-w-7xl mx-auto">
+
+    <!-- Accessible Toast Notification -->
+    <div x-show="toast.show" x-cloak x-transition role="status" aria-live="polite"
+         class="fixed bottom-5 right-5 z-50 max-w-sm rounded-xl px-4 py-3 shadow-xl border text-sm font-medium flex items-center gap-2.5"
+         :class="toast.type === 'error' ? 'bg-red-600 text-white border-red-700' : 'bg-gray-900 text-white border-gray-800'">
+        <i class="fas" :class="toast.type === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle text-emerald-400'"></i>
+        <span x-text="toast.message"></span>
+        <button type="button" @click="toast.show = false" aria-label="Dismiss notification" class="ml-2 opacity-75 hover:opacity-100 cursor-pointer"><i class="fas fa-times text-xs"></i></button>
+    </div>
 
     <!-- Top Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-200">
@@ -117,13 +129,15 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-3 shrink-0">
-            <button type="button" @click="submitWithStatus('0')"
-                class="h-10 px-4 inline-flex items-center gap-2 bg-white border border-gray-300 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition cursor-pointer">
-                <i class="far fa-save"></i> Save Draft
+            <button type="button" @click="submitWithStatus('0')" :disabled="isSubmitting"
+                class="h-10 px-4 inline-flex items-center gap-2 bg-white border border-gray-300 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition cursor-pointer">
+                <i class="fas" :class="isSubmitting && pendingStatus === '0' ? 'fa-spinner fa-spin' : 'fa-save'"></i>
+                <span x-text="isSubmitting && pendingStatus === '0' ? 'Saving...' : 'Save Draft'"></span>
             </button>
-            <button type="button" @click="submitWithStatus('1')"
-                class="h-10 px-5 inline-flex items-center gap-2 bg-primary text-white text-sm font-semibold rounded-xl hover:opacity-90 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition cursor-pointer">
-                <i class="fas fa-paper-plane"></i> {{ $isEdit ? 'Update & Publish' : 'Publish Blog' }}
+            <button type="button" @click="submitWithStatus('1')" :disabled="isSubmitting"
+                class="h-10 px-5 inline-flex items-center gap-2 bg-primary text-white text-sm font-semibold rounded-xl hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition cursor-pointer">
+                <i class="fas" :class="isSubmitting && pendingStatus === '1' ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i>
+                <span x-text="isSubmitting && pendingStatus === '1' ? 'Publishing...' : '{{ $isEdit ? 'Update & Publish' : 'Publish Blog' }}'"></span>
             </button>
         </div>
     </div>
@@ -173,9 +187,11 @@
                                 <span x-text="title.length">0</span> / 60 chars
                             </span>
                         </div>
-                        <input id="blog-title" type="text" name="title" x-model="title" @input="onTitleInput()" required
+                        <input id="blog-title" type="text" name="title" x-model="title" @input="onTitleInput(); markDirty()" required
+                               @error('title') aria-invalid="true" aria-describedby="title-error" @enderror
                                placeholder="e.g. Mangal Dosha Remedies: 7 Simple Vedic Steps"
-                               class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
+                               class="w-full rounded-xl border @error('title') border-red-400 @else border-gray-300 @enderror px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
+                        @error('title') <p id="title-error" class="text-xs font-medium text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <!-- Auto Slug (smart 5-word limit + full visibility) -->
@@ -256,7 +272,7 @@
                             <div x-show="openLang" x-cloak x-transition role="listbox"
                                  class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl p-1.5 space-y-0.5 max-h-60 overflow-y-auto overflow-x-hidden">
                                 <template x-for="opt in languages" :key="opt.value">
-                                    <button type="button" role="option" :aria-selected="languageId === opt.value" @click="languageId = opt.value; openLang = false"
+                                    <button type="button" role="option" :aria-selected="languageId === opt.value" @click="languageId = opt.value; openLang = false; markDirty()"
                                             :class="languageId === opt.value ? 'bg-primary/10 text-primary font-semibold' : 'text-gray-700 hover:bg-gray-50'"
                                             class="w-full h-9 rounded-lg flex items-center justify-between px-3 text-sm text-left transition cursor-pointer">
                                         <span class="truncate" x-text="opt.label"></span>
@@ -264,6 +280,7 @@
                                     </button>
                                 </template>
                             </div>
+                            @error('language_id') <p class="text-xs font-medium text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
 
                         <!-- Author -->
@@ -601,7 +618,10 @@
                 <label class="block text-xs font-semibold text-gray-700 mb-1">Caption (optional)</label>
                 <input type="text" x-model="inlineCaption" placeholder="Short caption under image..." class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-primary">
             </div>
-            <p x-show="inlineError" class="text-xs text-red-600" x-text="inlineError"></p>
+            <div x-show="inlineError" class="flex items-center justify-between gap-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">
+                <span x-text="inlineError"></span>
+                <button type="button" @click="uploadInlineImage()" class="font-semibold underline shrink-0 cursor-pointer">Retry</button>
+            </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" @click="showImgModal = false" class="px-4 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 cursor-pointer">Cancel</button>
                 <button type="button" @click="uploadInlineImage()" :disabled="inlineUploading"
@@ -662,10 +682,29 @@ function blogFormEditor() {
         inlineCaption: '',
         inlineUploading: false,
         inlineError: '',
+        isSubmitting: false,
+        pendingStatus: '1',
+        isDirty: false,
+        toast: { show: false, message: '', type: 'success' },
         stats: { words: 0, readMins: 0, h2: 0 },
+
+        showToast(message, type = 'success') {
+            this.toast = { show: true, message, type };
+            setTimeout(() => { this.toast.show = false; }, 3200);
+        },
+
+        markDirty() {
+            this.isDirty = true;
+        },
 
         init() {
             this.recalcStats(this.content);
+            window.addEventListener('beforeunload', (e) => {
+                if (this.isDirty && !this.isSubmitting) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
             if (typeof flatpickr !== 'undefined' && document.getElementById('blog-published-at')) {
                 const pubEl = document.getElementById('blog-published-at');
                 flatpickr(pubEl, {
@@ -858,8 +897,11 @@ function blogFormEditor() {
                 }
                 fileInput.value = '';
                 this.showImgModal = false;
+                this.markDirty();
+                this.showToast('Image uploaded and inserted into content.');
             } catch (err) {
                 this.inlineError = 'Network error while uploading image.';
+                this.showToast('Image upload failed. Please retry.', 'error');
             } finally {
                 this.inlineUploading = false;
             }
@@ -891,6 +933,7 @@ function blogFormEditor() {
         },
 
         submitWithStatus(val) {
+            if (this.isSubmitting) return;
             this.commitTags();
             this.commitKeywords();
             const ed = typeof nicEditors !== 'undefined' ? nicEditors.findEditor('blog-content') : null;
@@ -899,6 +942,9 @@ function blogFormEditor() {
                 this.content = ed.getContent();
             }
             this.status = val;
+            this.pendingStatus = val;
+            this.isSubmitting = true;
+            this.isDirty = false;
             this.$nextTick(() => this.$refs.blogForm.submit());
         }
     };
