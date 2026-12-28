@@ -268,30 +268,30 @@
                 <div class="space-y-1">
                     <p
                         class="type-title type-numeric text-slate-900 dark:text-white">
-                        5Cr<span class="text-surya-gold">+</span></p>
-                    <p class="type-small-11 text-slate-600 dark:text-amber-200/70 uppercase">Users
-                        Guided</p>
+                        25</p>
+                    <p class="type-small-11 text-slate-600 dark:text-amber-200/70 uppercase">Astrology
+                        Calculators</p>
                 </div>
                 <div class="space-y-1">
                     <p
                         class="type-title type-numeric text-slate-900 dark:text-white">
-                        50,000<span class="text-surya-gold">+</span></p>
+                        12</p>
                     <p class="type-small-11 text-slate-600 dark:text-amber-200/70 uppercase">
-                        Verified Astrologers</p>
+                        City Panchang Guides</p>
                 </div>
                 <div class="space-y-1">
                     <p
                         class="type-title type-numeric text-slate-900 dark:text-white">
-                        13<span class="text-surya-gold">+</span></p>
+                        3</p>
                     <p class="type-small-11 text-slate-600 dark:text-amber-200/70 uppercase">
-                        Languages</p>
+                        Regional Language Panchangs</p>
                 </div>
                 <div class="space-y-1">
                     <p
                         class="type-title type-numeric text-slate-900 dark:text-white">
-                        60<span class="text-surya-gold">+</span></p>
+                        Free</p>
                     <p class="type-small-11 text-slate-600 dark:text-amber-200/70 uppercase">
-                        Countries</p>
+                        Kundli Generation</p>
                 </div>
             </div>
 
@@ -1059,6 +1059,13 @@
             ],
             getActiveRashiData() {
                 return this.zodiacs.find(z => z.name === this.activeRashi) || this.zodiacs[8];
+            },
+            getDetailUrl() {
+                const sign = (this.activeRashi || 'sagittarius').toLowerCase();
+                if (this.activeTab === 'Week') return '/horoscope/weekly-horoscope/' + sign;
+                if (this.activeTab === 'Month') return '/horoscope/monthly-horoscope/' + sign;
+                if (this.activeTab === 'Tomorrow') return '/horoscope/daily-horoscope/' + sign + '?day=tomorrow';
+                return '/horoscope/daily-horoscope/' + sign;
             }
         }">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1088,21 +1095,21 @@
                 </div>
             </div>
 
-            <!-- 12 Zodiac Raashi Grid (Astrotalk Clean Card Grid) -->
-            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12 gap-3 mb-8">
+            <!-- 12 Zodiac Raashi Grid (Responsive — zero overflow on any screen) -->
+            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-12 gap-2.5 sm:gap-3 mb-8">
                 <template x-for="z in zodiacs" :key="z.name">
-                    <button @click="activeRashi = z.name"
-                        class="group relative flex flex-col items-center justify-center p-3 rounded-2xl border transition-all duration-300 cursor-pointer text-center"
-                        :class="activeRashi === z.name ? 'bg-gradient-to-b from-surya-gold to-amber-600 text-slate-950 border-2 border-surya-gold shadow-lg shadow-surya-gold/20 scale-105' : 'bg-white dark:bg-[#25101A]/80 text-slate-800 dark:text-amber-100 border-amber-200/80 dark:border-surya-red/30 hover:border-surya-gold hover:bg-amber-100/50 dark:hover:bg-[#341724]'">
+                    <button type="button" @click="activeRashi = z.name"
+                        class="group relative min-w-0 w-full flex flex-col items-center justify-center px-1.5 py-2.5 rounded-2xl border transition-all duration-300 cursor-pointer text-center"
+                        :class="activeRashi === z.name ? 'bg-gradient-to-b from-surya-gold to-amber-600 text-slate-950 border-2 border-surya-gold shadow-lg shadow-surya-gold/20 sm:scale-[1.03] z-10' : 'bg-white dark:bg-[#25101A]/80 text-slate-800 dark:text-amber-100 border-amber-200/80 dark:border-surya-red/30 hover:border-surya-gold hover:bg-amber-100/50 dark:hover:bg-[#341724]'">
 
                         <!-- Icon Circle Badge -->
-                        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg mb-1.5 transition-transform group-hover:scale-110 shadow-sm"
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-base sm:text-lg mb-1.5 transition-transform group-hover:scale-105 shadow-sm shrink-0"
                             :class="activeRashi === z.name ? 'bg-slate-950 text-surya-gold' : 'bg-surya-gold/15 dark:bg-surya-gold/10 text-surya-red dark:text-surya-gold border border-surya-gold/30'">
                             <span x-text="z.icon"></span>
                         </div>
 
-                        <span class="type-caption-12" x-text="z.name"></span>
-                        <span class="type-small-10 opacity-80"
+                        <span class="text-[11px] font-semibold tracking-tight leading-tight max-w-full truncate" x-text="z.name"></span>
+                        <span class="text-[10px] leading-tight opacity-85 max-w-full truncate mt-0.5"
                             :class="activeRashi === z.name ? 'text-slate-900' : 'text-surya-gold'"
                             x-text="z.hindi"></span>
                     </button>
@@ -1164,7 +1171,7 @@
 
                     <!-- CTA Buttons -->
                     <div class="flex items-center gap-3 pt-2">
-                        <a href="{{ url('/horoscope/daily-horoscope') }}"
+                        <a :href="getDetailUrl()" href="{{ url('/horoscope/daily-horoscope/sagittarius') }}"
                             class="px-5 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 type-button-13 transition-colors shadow flex items-center gap-2">
                             <span>Get detailed horoscope</span>
                             <i class="fa-solid fa-arrow-right text-xs"></i>
