@@ -172,7 +172,7 @@
     <!-- Main Uniform 3-Column Blog Grid -->
     <div class="min-w-0">
         @if($isFiltered)
-            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#5a4a2e] dark:text-amber-100/80">
+            <div x-show="!hasLiveResult && !isLoadingBlogs" class="mb-4 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#5a4a2e] dark:text-amber-100/80">
                 <div>
                     Showing <strong>{{ $blogs->total() }}</strong> article(s)
                     @if($activeCatMeta) in <strong>{{ $activeCatMeta['label'] }}</strong> @endif
@@ -200,12 +200,12 @@
 
         <!-- Live Debounced Search Results (replaces initial grid once user types) -->
         <div x-show="hasLiveResult && !isLoadingBlogs" x-cloak>
-            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#5a4a2e] dark:text-amber-100/80">
-                <div>
+            <div x-show="liveItems.length > 0" class="mb-4 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#5a4a2e] dark:text-amber-100/80">
+                <div class="min-w-0 break-words">
                     Showing <strong x-text="liveTotal">0</strong> article(s)
                     <span x-show="query.trim() !== ''"> for "<strong x-text="query.trim()"></strong>"</span>
                 </div>
-                <button type="button" @click="clearSearch()" class="font-semibold text-[#C46A0A] dark:text-surya-gold hover:underline cursor-pointer">Clear search</button>
+                <button type="button" @click="clearSearch()" class="font-semibold text-[#C46A0A] dark:text-surya-gold hover:underline cursor-pointer shrink-0">Clear search</button>
             </div>
 
             <template x-if="liveItems.length > 0">
@@ -325,7 +325,7 @@ function blogHubSearch(cfg) {
 
         onType() {
             clearTimeout(timer);
-            timer = setTimeout(() => this.runSearch(false), 300);
+            timer = setTimeout(() => this.runSearch(false), 650);
         },
 
         clearSearch() {
