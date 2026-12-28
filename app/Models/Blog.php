@@ -78,6 +78,7 @@ class Blog extends Model
         'canonical_url',
         'faqs',
         'reading_time_minutes',
+        'views_count',
         'is_active',
         'published_at',
     ];
@@ -88,6 +89,7 @@ class Blog extends Model
         'meta_keywords' => 'array',
         'faqs' => 'array',
         'reading_time_minutes' => 'integer',
+        'views_count' => 'integer',
         'published_at' => 'datetime',
     ];
 
@@ -96,6 +98,18 @@ class Blog extends Model
     public function getBlogImageUrlAttribute(): ?string
     {
         return \App\Helpers\MediaHelper::getFullUrl($this->blog_image);
+    }
+
+    public function getFormattedViewsAttribute(): string
+    {
+        $n = (int) ($this->views_count ?? 0);
+        if ($n >= 1000000) {
+            return rtrim(rtrim(number_format($n / 1000000, 1), '0'), '.') . 'M';
+        }
+        if ($n >= 1000) {
+            return rtrim(rtrim(number_format($n / 1000, 1), '0'), '.') . 'K';
+        }
+        return (string) $n;
     }
 
     public function language()

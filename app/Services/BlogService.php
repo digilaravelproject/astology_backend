@@ -71,6 +71,7 @@ class BlogService
                 'blog_tags',
                 'primary_keyword',
                 'reading_time_minutes',
+                'views_count',
                 'type',
                 'is_active',
                 'published_at',
@@ -92,6 +93,22 @@ class BlogService
                 ->where('is_active', true)
                 ->first();
         });
+    }
+
+    /**
+     * Record a unique view per visitor IP/blog within a 30-minute window (atomic DB increment).
+     */
+    public function recordView(Blog $blog, ?string $viewerKey = null): void
+    {
+        try {
+            $key = 'blog_viewed:' . $blog->id . ':' . sha1($viewerKey ?: (request()->ip() ?? 'guest'));
+            if (Cache::add($key, 1, 1800)) {
+                Blog::where('id', $blog->id)->increment('views_count');
+                $blog->views_count = ((int) $blog->views_count) + 1;
+            }
+        } catch (\Throwable) {
+            // Never block page render on view counter failure
+        }
     }
 
     /**

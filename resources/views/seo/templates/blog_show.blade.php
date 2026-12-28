@@ -22,6 +22,7 @@
                     <span class="text-slate-500 dark:text-amber-100/60"><i class="fa-regular fa-calendar mr-1"></i>{{ $pubDate }}</span>
                 @endif
                 <span class="text-slate-500 dark:text-amber-100/60"><i class="fa-regular fa-clock mr-1"></i>{{ $readMins }} min read</span>
+                <span class="text-slate-500 dark:text-amber-100/60"><i class="fa-regular fa-eye mr-1"></i>{{ $blog->formatted_views }} views</span>
             </div>
 
             <h1 class="type-h1 text-slate-900 dark:text-white leading-tight">{{ $blog->title }}</h1>

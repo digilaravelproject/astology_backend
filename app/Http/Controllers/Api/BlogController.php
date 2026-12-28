@@ -51,6 +51,8 @@ class BlogController extends Controller
                 ], 404);
             }
 
+            $this->blogService->recordView($blog, request()->ip());
+
             return response()->json([
                 'status' => 'success',
                 'data' => [

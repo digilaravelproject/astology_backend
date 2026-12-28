@@ -160,8 +160,8 @@
                                     <i class="fa-solid fa-star-and-crescent text-3xl"></i>
                                 </div>
                             @endif
-                            <span class="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/85 dark:bg-[#120A0E]/80 backdrop-blur border border-[#1a120814] dark:border-white/15 px-2.5 py-1 text-[12px] font-semibold text-[#1a1208] dark:text-amber-100 leading-none">
-                                <i class="fa-regular fa-clock text-[10px] opacity-70"></i> {{ $bRead }} min
+                            <span class="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 dark:bg-[#120A0E]/85 backdrop-blur border border-[#1a120814] dark:border-white/15 px-2.5 py-1 text-[12px] font-semibold text-[#1a1208] dark:text-amber-100 leading-none">
+                                <i class="fa-regular fa-eye text-[11px] opacity-75"></i> {{ $blog->formatted_views }}
                             </span>
                         </div>
 

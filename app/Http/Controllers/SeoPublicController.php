@@ -156,6 +156,8 @@ class SeoPublicController extends Controller
             abort(404);
         }
 
+        $blogService->recordView($blog, request()->ip());
+
         $relatedBlogs = $blogService->getRelatedBlogs($blog, 3);
         $sidebarAstrologers = collect();
         try {
