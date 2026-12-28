@@ -1,155 +1,231 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div x-data="{ blogModal: false, selectedBlog: {} }">
-    <!-- Page Header -->
-    <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+@php
+    $typeOptions = array_merge(
+        [['value' => '', 'label' => 'All Types']],
+        collect(\App\Models\Blog::types())->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values()->all()
+    );
+    $statusOptions = [
+        ['value' => '', 'label' => 'All Status'],
+        ['value' => 'active', 'label' => 'Published'],
+        ['value' => 'inactive', 'label' => 'Draft'],
+    ];
+    $blogListConfig = [
+        'type' => (string) request('type', ''),
+        'status' => (string) request('status', ''),
+        'types' => $typeOptions,
+        'statuses' => $statusOptions,
+    ];
+@endphp
+
+<script id="blog-list-config" type="application/json">{!! json_encode($blogListConfig, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>
+
+<div x-data="blogListPage()" class="max-w-7xl mx-auto">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-200">
         <div>
-            <h1 class="text-2xl md:text-3xl font-bold text-dark mb-1">Content Repository</h1>
-            <p class="text-sm text-gray font-medium">Intellectual property and educational outreach management.</p>
+            <h1 class="text-2xl font-bold text-gray-900 leading-snug tracking-tight">Blogs</h1>
+            <p class="text-sm text-gray-500 mt-1">Manage your published articles, drafts, and updates.</p>
         </div>
-        <div class="flex gap-3">
-            <button class="bg-white border border-gray-lighter text-dark px-5 py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-light transition-all shadow-sm">
-                <i class="fas fa-layer-group mr-2"></i> Categories
+        <a href="{{ route('admin.blogs.create') }}"
+           class="h-10 px-5 inline-flex items-center justify-center gap-2 bg-primary text-white text-sm font-semibold rounded-xl hover:opacity-90 shadow-sm transition shrink-0">
+            <i class="fas fa-plus text-xs"></i> New Blog
+        </a>
+    </div>
+
+    @if(session('success'))
+        <div class="mb-5 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800 flex items-center gap-2">
+            <i class="fas fa-check-circle text-emerald-600"></i>
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm">
+            <div class="text-xs font-semibold text-gray-500">Total Blogs</div>
+            <div class="text-2xl font-bold text-gray-900 mt-1">{{ $total ?? 0 }}</div>
+        </div>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm">
+            <div class="text-xs font-semibold text-gray-500">Published</div>
+            <div class="text-2xl font-bold text-emerald-600 mt-1">{{ $active ?? 0 }}</div>
+        </div>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm">
+            <div class="text-xs font-semibold text-gray-500">Drafts</div>
+            <div class="text-2xl font-bold text-amber-600 mt-1">{{ $drafts ?? 0 }}</div>
+        </div>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm">
+            <div class="text-xs font-semibold text-gray-500">Showing Now</div>
+            <div class="text-2xl font-bold text-gray-900 mt-1">{{ $blogs->count() }}</div>
+        </div>
+    </div>
+
+    <!-- Unified Filter Bar (keeps Search + Type + Status together) -->
+    <form method="GET" action="{{ route('admin.blogs.index') }}"
+          class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+        <input type="hidden" name="type" :value="type">
+        <input type="hidden" name="status" :value="status">
+
+        <div class="lg:col-span-5 relative">
+            <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none"></i>
+            <input name="search" value="{{ request('search') }}" type="text"
+                   placeholder="Search by title, keyword, or author..."
+                   class="w-full h-10 rounded-xl border border-gray-300 pl-9 pr-3.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+        </div>
+
+        <!-- Custom Type Dropdown -->
+        <div class="lg:col-span-2 relative" @click.outside="openType = false">
+            <button type="button" aria-haspopup="listbox" :aria-expanded="openType"
+                    @click="openType = !openType; openStatus = false"
+                    class="w-full h-10 flex items-center justify-between rounded-xl border border-gray-300 bg-white px-3.5 text-sm text-gray-800 hover:border-primary transition cursor-pointer">
+                <span class="truncate" x-text="labelFor(types, type, 'All Types')"></span>
+                <i class="fas fa-chevron-down text-xs text-gray-400 transition-transform" :class="openType ? 'rotate-180' : ''"></i>
             </button>
-            <a href="{{ route('admin.blogs.create') }}" class="bg-primary text-white px-6 py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-primary-dark transition-all shadow-lg shadow-primary/20 flex items-center gap-2">
-                <i class="fas fa-feather-alt"></i> Draft New Entry
+            <div x-show="openType" x-cloak x-transition role="listbox"
+                 class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl p-1.5 space-y-0.5 overflow-hidden">
+                <template x-for="opt in types" :key="opt.value">
+                    <button type="button" role="option" :aria-selected="type === opt.value"
+                            @click="type = opt.value; openType = false"
+                            :class="type === opt.value ? 'bg-primary/10 text-primary font-semibold' : 'text-gray-700 hover:bg-gray-50'"
+                            class="w-full h-9 rounded-lg flex items-center justify-between px-3 text-sm text-left transition cursor-pointer">
+                        <span class="truncate" x-text="opt.label"></span>
+                        <i x-show="type === opt.value" class="fas fa-check text-xs shrink-0"></i>
+                    </button>
+                </template>
+            </div>
+        </div>
+
+        <!-- Custom Status Dropdown -->
+        <div class="lg:col-span-2 relative" @click.outside="openStatus = false">
+            <button type="button" aria-haspopup="listbox" :aria-expanded="openStatus"
+                    @click="openStatus = !openStatus; openType = false"
+                    class="w-full h-10 flex items-center justify-between rounded-xl border border-gray-300 bg-white px-3.5 text-sm text-gray-800 hover:border-primary transition cursor-pointer">
+                <span class="truncate" x-text="labelFor(statuses, status, 'All Status')"></span>
+                <i class="fas fa-chevron-down text-xs text-gray-400 transition-transform" :class="openStatus ? 'rotate-180' : ''"></i>
+            </button>
+            <div x-show="openStatus" x-cloak x-transition role="listbox"
+                 class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl p-1.5 space-y-0.5 overflow-hidden">
+                <template x-for="opt in statuses" :key="opt.value">
+                    <button type="button" role="option" :aria-selected="status === opt.value"
+                            @click="status = opt.value; openStatus = false"
+                            :class="status === opt.value ? 'bg-primary/10 text-primary font-semibold' : 'text-gray-700 hover:bg-gray-50'"
+                            class="w-full h-9 rounded-lg flex items-center justify-between px-3 text-sm text-left transition cursor-pointer">
+                        <span class="truncate" x-text="opt.label"></span>
+                        <i x-show="status === opt.value" class="fas fa-check text-xs shrink-0"></i>
+                    </button>
+                </template>
+            </div>
+        </div>
+
+        <div class="lg:col-span-3 flex items-center gap-2">
+            <button type="submit"
+                    class="flex-1 h-10 px-4 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-primary transition cursor-pointer">
+                Filter
+            </button>
+            <a href="{{ route('admin.blogs.index') }}"
+               class="h-10 px-4 inline-flex items-center justify-center rounded-xl border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">
+                Reset
             </a>
         </div>
-    </div>
+    </form>
 
-    <!-- Content Intelligence -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div class="bg-white p-6 rounded-[32px] border border-gray-lighter shadow-sm group hover:shadow-xl transition-all relative overflow-hidden">
-            <div class="absolute -right-2 -bottom-2 w-16 h-16 bg-primary/5 rounded-full group-hover:scale-150 transition-all duration-500"></div>
-            <div class="text-[10px] font-black text-gray uppercase tracking-widest mb-3">Total Publications</div>
-            <div class="text-3xl font-black text-dark">{{ $total ?? 0 }}</div>
-            <div class="mt-2 flex items-center gap-1.5 text-success font-black text-[9px] uppercase">
-                <i class="fas fa-arrow-up"></i> {{ $total > 0 ? number_format(($active / max($total,1)) * 100, 1) : 0 }}% Active
-            </div>
-        </div>
-        <div class="bg-white p-6 rounded-[32px] border border-gray-lighter shadow-sm group hover:shadow-xl transition-all relative overflow-hidden">
-            <div class="absolute -right-2 -bottom-2 w-16 h-16 bg-success/5 rounded-full group-hover:scale-150 transition-all duration-500"></div>
-            <div class="text-[10px] font-black text-gray uppercase tracking-widest mb-3">Active Posts</div>
-            <div class="text-3xl font-black text-dark">{{ $active ?? 0 }}</div>
-            <div class="mt-2 flex items-center gap-1.5 text-success font-black text-[9px] uppercase">
-                <i class="fas fa-check-circle"></i> Published
-            </div>
-        </div>
-        <div class="bg-white p-6 rounded-[32px] border border-gray-lighter shadow-sm group hover:shadow-xl transition-all relative overflow-hidden">
-            <div class="absolute -right-2 -bottom-2 w-16 h-16 bg-info/5 rounded-full group-hover:scale-150 transition-all duration-500"></div>
-            <div class="text-[10px] font-black text-gray uppercase tracking-widest mb-3">Drafts</div>
-            <div class="text-3xl font-black text-dark">{{ $drafts ?? 0 }}</div>
-            <div class="mt-2 flex items-center gap-1.5 text-info font-black text-[9px] uppercase">
-                <i class="fas fa-edit"></i> Needs Review
-            </div>
-        </div>
-        <div class="bg-white p-6 rounded-[32px] border border-gray-lighter shadow-sm group hover:shadow-xl transition-all relative overflow-hidden">
-            <div class="absolute -right-2 -bottom-2 w-16 h-16 bg-warning/5 rounded-full group-hover:scale-150 transition-all duration-500"></div>
-            <div class="text-[10px] font-black text-gray uppercase tracking-widest mb-3">Recent Posts</div>
-            <div class="text-3xl font-black text-dark">{{ $blogs->count() }}</div>
-            <div class="mt-2 flex items-center gap-1.5 text-warning font-black text-[9px] uppercase">
-                <i class="fas fa-clock"></i> This Page
-            </div>
-        </div>
-    </div>
-
-    <!-- Filter Console -->
-    <div class="bg-white p-6 rounded-[28px] border border-gray-lighter shadow-sm mb-8 flex flex-wrap gap-4 items-end">
-        <div class="flex-1 min-w-[200px]">
-            <label class="text-[10px] font-black text-gray uppercase tracking-widest mb-2 block">Content Filter</label>
-            <form method="GET" action="{{ route('admin.blogs.index') }}" class="relative group">
-                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray transition-colors group-focus-within:text-dark"></i>
-                <input name="search" value="{{ request('search') }}" type="text" placeholder="Search by title, keyword, or author..." class="w-full bg-light/50 border border-gray-lighter pl-11 pr-4 py-3.5 rounded-2xl text-xs font-bold focus:outline-none focus:border-dark transition-all focus:bg-white focus:shadow-sm">
-            </form>
-        </div>
-        <div class="w-full sm:w-48">
-            <label class="text-[10px] font-black text-gray uppercase tracking-widest mb-2 block">Type</label>
-            <form method="GET" action="{{ route('admin.blogs.index') }}">
-                <select name="type" onchange="this.form.submit()" class="w-full bg-light/50 border border-gray-lighter px-4 py-3.5 rounded-2xl text-xs font-bold focus:outline-none focus:border-dark transition-all appearance-none cursor-pointer">
-                    <option value="">All Types</option>
-                    @foreach(\App\Models\Blog::types() as $value => $label)
-                        <option value="{{ $value }}" {{ request('type') === $value ? 'selected' : '' }}>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </form>
-        </div>
-        <div class="w-full sm:w-48">
-            <label class="text-[10px] font-black text-gray uppercase tracking-widest mb-2 block">Status</label>
-            <form method="GET" action="{{ route('admin.blogs.index') }}">
-                <select name="status" onchange="this.form.submit()" class="w-full bg-light/50 border border-gray-lighter px-4 py-3.5 rounded-2xl text-xs font-bold focus:outline-none focus:border-dark transition-all appearance-none cursor-pointer">
-                    <option value="" {{ request('status') === null ? 'selected' : '' }}>All</option>
-                    <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
-                    <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Inactive</option>
-                </select>
-            </form>
-        </div>
-        <button onclick="location.href='{{ route('admin.blogs.create') }}'" class="bg-dark text-white px-8 py-3.5 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-black transition-all shadow-xl shadow-dark/10 transform active:scale-95 h-[52px]">New Post</button>
-    </div>
-
-    <!-- Repository Grid/Table -->
-    <div class="bg-white rounded-[32px] shadow-sm border border-gray-lighter overflow-hidden">
+    <!-- Desktop Table View -->
+    <div class="hidden md:block bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
-                <thead class="bg-light/30 border-b border-gray-lighter">
+                <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
                     <tr>
-                        <th class="px-6 py-5 text-[10px] font-black text-gray uppercase tracking-widest">Article Manifest</th>
-                        <th class="px-6 py-5 text-[10px] font-black text-gray uppercase tracking-widest">Metadata</th>
-                        <th class="px-6 py-5 text-[10px] font-black text-gray uppercase tracking-widest">Curator</th>
-                        <th class="px-6 py-5 text-[10px] font-black text-gray uppercase tracking-widest">Metrics</th>
-                        <th class="px-6 py-5 text-[10px] font-black text-gray uppercase tracking-widest">Language</th>
-                        <th class="px-6 py-5 text-[10px] font-black text-gray uppercase tracking-widest">Status</th>
-                        <th class="px-6 py-5 text-[10px] font-black text-gray uppercase tracking-widest text-right">Ops</th>
+                        <th class="px-5 py-3.5 font-semibold">Blog</th>
+                        <th class="px-4 py-3.5 font-semibold">Type &amp; Language</th>
+                        <th class="px-4 py-3.5 font-semibold">Author &amp; Date</th>
+                        <th class="px-4 py-3.5 font-semibold">Status</th>
+                        <th class="px-5 py-3.5 font-semibold text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-lighter">
+                <tbody class="divide-y divide-gray-100 text-sm">
                     @forelse($blogs as $blog)
-                        <tr class="hover:bg-light/30 transition-all group">
-                            <td class="px-6 py-5">
-                                <div class="flex items-center gap-4">
-                                    <div class="w-14 h-14 rounded-2xl bg-light border border-gray-lighter flex items-center justify-center">
-                                        <span class="text-xs font-black text-gray">B-{{ $blog->id }}</span>
-                                    </div>
-                                    <div>
-                                        <div class="text-sm font-black text-dark line-clamp-1 group-hover:text-primary transition-colors cursor-pointer"
-                                             @click="selectedBlog = {{ json_encode($blog) }}; blogModal = true">{{ $blog->title }}</div>
-                                        <div class="text-[9px] font-bold text-gray uppercase mt-1 tracking-widest">{{ $blog->subtitle ?? '-' }}</div>
+                        @php
+                            $previewPayload = [
+                                'id' => $blog->id,
+                                'title' => $blog->title,
+                                'slug' => $blog->slug,
+                                'subtitle' => $blog->subtitle,
+                                'tldr' => $blog->tldr,
+                                'content' => $blog->content,
+                                'author' => $blog->author ?: 'Surya Path Team',
+                                'type' => \App\Models\Blog::types()[$blog->type] ?? ucfirst((string) $blog->type),
+                                'language' => $blog->language?->name ?? 'N/A',
+                                'image' => $blog->blog_image ? $blog->blog_image_url : '',
+                                'reading_time' => $blog->reading_time_minutes ?? 1,
+                                'is_active' => (bool) $blog->is_active,
+                                'date' => optional($blog->published_at ?? $blog->created_at)->format('d M Y'),
+                                'edit_url' => route('admin.blogs.edit', $blog->id),
+                            ];
+                        @endphp
+                        <tr class="hover:bg-gray-50/70 transition">
+                            <td class="px-5 py-4 max-w-md">
+                                <div class="flex items-center gap-3.5">
+                                    @if($blog->blog_image)
+                                        <img src="{{ $blog->blog_image_url }}" alt="{{ $blog->image_alt ?: $blog->title }}"
+                                             class="w-16 h-11 rounded-lg object-cover border border-gray-200 shrink-0" loading="lazy">
+                                    @else
+                                        <div class="w-16 h-11 rounded-lg bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-400 shrink-0">
+                                            <i class="far fa-image"></i>
+                                        </div>
+                                    @endif
+                                    <div class="min-w-0">
+                                        <button type="button" data-blog="{{ json_encode($previewPayload, JSON_UNESCAPED_UNICODE) }}"
+                                                @click="openPreview($event)"
+                                                class="text-left font-semibold text-gray-900 hover:text-primary line-clamp-1 transition cursor-pointer">
+                                            {{ $blog->title }}
+                                        </button>
+                                        <div class="text-xs text-gray-500 truncate mt-0.5">
+                                            {{ $blog->slug ? '/blogs/' . $blog->slug : ($blog->subtitle ?: 'No summary') }}
+                                        </div>
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-6 py-5">
-                                <div class="text-[10px] font-black text-gray uppercase tracking-widest">Type</div>
-                                <div class="text-sm font-black text-dark">{{ \App\Models\Blog::types()[$blog->type] ?? ucfirst($blog->type) }}</div>
-                                <div class="mt-2 text-[9px] text-gray">Tags: {{ $blog->blog_tags ? implode(', ', $blog->blog_tags) : '-' }}</div>
+                            <td class="px-4 py-4 whitespace-nowrap">
+                                <div class="text-xs font-semibold text-gray-800">{{ \App\Models\Blog::types()[$blog->type] ?? ucfirst((string) $blog->type) }}</div>
+                                <div class="text-xs text-gray-500 mt-0.5">{{ $blog->language?->name ?? 'N/A' }} ({{ strtoupper($blog->language?->code ?? '-') }})</div>
                             </td>
-                            <td class="px-6 py-5">
-                                <div class="text-xs font-bold text-dark italic underline decoration-primary/20 decoration-2 underline-offset-4">{{ $blog->author ?? '-' }}</div>
-                                <div class="text-[9px] font-bold text-gray-light uppercase mt-1">{{ $blog->created_at?->format('M d, Y') }}</div>
+                            <td class="px-4 py-4 whitespace-nowrap">
+                                <div class="text-xs font-semibold text-gray-800">{{ $blog->author ?: '-' }}</div>
+                                <div class="text-xs text-gray-500 mt-0.5">
+                                    {{ optional($blog->published_at ?? $blog->created_at)->format('d M Y') }}
+                                    @if(!empty($blog->reading_time_minutes)) · {{ $blog->reading_time_minutes }} min @endif
+                                </div>
                             </td>
-                            <td class="px-6 py-5 border-l border-gray-lighter/30">
-                                <div class="text-sm font-black text-dark">{{ $blog->created_at?->diffForHumans() }}</div>
-                                <div class="text-[8px] font-black text-success uppercase">Updated {{ $blog->updated_at?->diffForHumans() }}</div>
-                            </td>
-                            <td class="px-6 py-5">
-                                <div class="text-xs font-bold text-dark">{{ $blog->language?->name ?? 'N/A' }}</div>
-                                <div class="text-[9px] font-bold text-gray-light uppercase mt-1">({{ $blog->language?->code ?? '-' }})</div>
-                            </td>
-                            <td class="px-6 py-5">
+                            <td class="px-4 py-4 whitespace-nowrap">
                                 @if($blog->is_active)
-                                    <span class="px-3 py-1 bg-success/10 text-success text-[9px] font-black uppercase rounded-full border border-success/20">Active</span>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+                                        <i class="fas fa-circle text-[6px]"></i> Published
+                                    </span>
                                 @else
-                                    <span class="px-3 py-1 bg-gray/10 text-gray text-[9px] font-black uppercase rounded-full border border-gray/20">Inactive</span>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">
+                                        <i class="fas fa-circle text-[6px]"></i> Draft
+                                    </span>
                                 @endif
                             </td>
-                            <td class="px-6 py-5 text-right">
-                                <div class="flex items-center justify-end gap-2">
-                                    <a href="{{ route('admin.blogs.edit', $blog->id) }}" class="w-10 h-10 bg-white border border-gray-lighter text-dark rounded-xl flex items-center justify-center hover:bg-dark hover:text-white transition-all shadow-sm">
+                            <td class="px-5 py-4 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-2">
+                                    <button type="button" data-blog="{{ json_encode($previewPayload, JSON_UNESCAPED_UNICODE) }}"
+                                            @click="openPreview($event)" title="Preview"
+                                            class="w-9 h-9 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-100 inline-flex items-center justify-center transition cursor-pointer">
+                                        <i class="far fa-eye text-xs"></i>
+                                    </button>
+                                    <a href="{{ route('admin.blogs.edit', $blog->id) }}" title="Edit"
+                                       class="w-9 h-9 rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-primary hover:text-white hover:border-primary inline-flex items-center justify-center transition">
                                         <i class="fas fa-edit text-xs"></i>
                                     </a>
-                                    <form action="{{ route('admin.blogs.destroy', $blog->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this post?');">
+                                    <form action="{{ route('admin.blogs.destroy', $blog->id) }}" method="POST" class="inline"
+                                          onsubmit="return confirm('Delete this blog post?');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="w-10 h-10 bg-white border border-gray-lighter text-danger rounded-xl flex items-center justify-center hover:bg-danger hover:text-white transition-all shadow-sm">
+                                        <button type="submit" title="Delete"
+                                                class="w-9 h-9 rounded-lg border border-gray-200 bg-white text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 inline-flex items-center justify-center transition cursor-pointer">
                                             <i class="fas fa-trash-alt text-xs"></i>
                                         </button>
                                     </form>
@@ -158,94 +234,141 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-10 text-center text-gray">No blog posts found.</td>
+                            <td colspan="5" class="px-6 py-12 text-center text-gray-500">
+                                <i class="far fa-newspaper text-3xl text-gray-300 mb-2 block"></i>
+                                <div class="text-sm font-medium">No blog posts found.</div>
+                                <a href="{{ route('admin.blogs.create') }}" class="inline-block mt-3 text-xs font-semibold text-primary hover:underline">Create your first blog →</a>
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        <!-- Pagination -->
-        <div class="px-6 py-6 border-t border-gray-lighter flex flex-col md:flex-row justify-between items-center gap-4 bg-light/20">
-            <div class="text-[10px] font-black text-gray uppercase tracking-widest">Showing {{ $blogs->firstItem() ?? 0 }} to {{ $blogs->lastItem() ?? 0 }} of {{ $blogs->total() }} posts</div>
-            <div>
-                {{ $blogs->withQueryString()->links() }}
-            </div>
-        </div>
     </div>
 
-    <!-- Blog Preview Modal -->
-    <div x-show="blogModal" 
-         class="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
-         x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="opacity-0 scale-95"
-         x-transition:enter-end="opacity-100 scale-100"
-         x-transition:leave="transition ease-in duration-200"
-         x-transition:leave-start="opacity-100 scale-100"
-         x-transition:leave-end="opacity-0 scale-95"
-         style="display: none;">
-        
-        <div class="bg-white w-full max-w-4xl rounded-[40px] shadow-[0_40px_120px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col md:flex-row h-full max-h-[85vh]" @click.away="blogModal = false">
-            <!-- Left Side Image -->
-            <div class="w-full md:w-1/3 bg-dark relative overflow-hidden">
-                    <div class="absolute inset-0 bg-gradient-to-br from-dark via-transparent to-black opacity-80"></div>
-                    <div class="absolute inset-0 flex flex-col justify-end p-8">
-                        <div class="px-4 py-2 bg-primary/20 backdrop-blur-md border border-primary/30 rounded-full inline-block text-[10px] font-black text-white uppercase tracking-widest w-fit mb-4" x-text="selectedBlog.author || 'Author' "></div>
+    <!-- Mobile Card View (no horizontal scroll on phones) -->
+    <div class="md:hidden space-y-3">
+        @forelse($blogs as $blog)
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 space-y-3">
+                <div class="flex items-start gap-3">
+                    @if($blog->blog_image)
+                        <img src="{{ $blog->blog_image_url }}" alt="{{ $blog->image_alt ?: $blog->title }}"
+                             class="w-20 h-14 rounded-lg object-cover border border-gray-200 shrink-0" loading="lazy">
+                    @else
+                        <div class="w-20 h-14 rounded-lg bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-400 shrink-0">
+                            <i class="far fa-image"></i>
+                        </div>
+                    @endif
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-[11px] font-semibold text-gray-500">{{ \App\Models\Blog::types()[$blog->type] ?? ucfirst((string) $blog->type) }} · {{ strtoupper($blog->language?->code ?? '-') }}</span>
+                            @if($blog->is_active)
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold border border-emerald-200">Published</span>
+                            @else
+                                <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-semibold border border-amber-200">Draft</span>
+                            @endif
+                        </div>
+                        <h3 class="text-sm font-semibold text-gray-900 line-clamp-2">{{ $blog->title }}</h3>
+                        <p class="text-xs text-gray-500 mt-1">{{ $blog->author ?: '-' }} · {{ optional($blog->published_at ?? $blog->created_at)->format('d M Y') }}</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                    <a href="{{ route('admin.blogs.edit', $blog->id) }}"
+                       class="h-9 px-4 inline-flex items-center gap-1.5 rounded-lg bg-primary text-white text-xs font-semibold">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <form action="{{ route('admin.blogs.destroy', $blog->id) }}" method="POST" onsubmit="return confirm('Delete this blog post?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="h-9 px-3.5 inline-flex items-center gap-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-semibold cursor-pointer">
+                            <i class="fas fa-trash-alt"></i> Delete
+                        </button>
+                    </form>
                 </div>
             </div>
+        @empty
+            <div class="bg-white rounded-2xl border border-gray-200 p-8 text-center text-gray-500 text-sm">
+                No blog posts found.
+            </div>
+        @endforelse
+    </div>
 
-            <!-- Right Side Content -->
-            <div class="w-full md:w-2/3 flex flex-col">
-                <div class="p-8 border-b border-gray-lighter flex justify-between items-center bg-light/30">
-                    <div class="flex items-center gap-4">
-                        <div class="w-12 h-12 rounded-full border-2 border-primary overflow-hidden">
-                            <img src="https://i.pravatar.cc/150?u=admin" class="w-full h-full object-cover">
-                        </div>
-                        <div>
-                            <div class="text-xs font-black text-dark uppercase tracking-widest" x-text="selectedBlog.author"></div>
-                            <div class="text-[9px] font-bold text-gray uppercase mt-1" x-text="'Verified Curator • ' + selectedBlog.date"></div>
-                        </div>
-                    </div>
-                    <button @click="blogModal = false" class="w-12 h-12 bg-white hover:bg-gray-lighter text-gray rounded-2xl flex items-center justify-center transition-all shadow-sm">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
+    <!-- Pagination -->
+    @if($blogs->total() > 0)
+        <div class="mt-5 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-gray-500">
+            <div>Showing <strong>{{ $blogs->firstItem() ?? 0 }}</strong> to <strong>{{ $blogs->lastItem() ?? 0 }}</strong> of <strong>{{ $blogs->total() }}</strong> blogs</div>
+            <div>{{ $blogs->withQueryString()->links() }}</div>
+        </div>
+    @endif
 
-                <div class="p-10 flex-1 overflow-y-auto custom-scrollbar">
-                    <div class="prose prose-sm max-w-none">
-                        <p class="text-dark font-black text-lg mb-6 leading-relaxed">Celestial movements are signaling a profound shift in market dynamics as Jupiter prepares to transit. This period marks a pivotal moment for those seeking clarity in fiscal growth.</p>
-                        <div class="grid grid-cols-2 gap-6 mb-8">
-                            <div class="bg-light/40 p-6 rounded-3xl border border-gray-lighter">
-                                <div class="text-[9px] font-black text-gray uppercase tracking-widest mb-1">Impact Radius</div>
-                                <div class="text-sm font-black text-dark">Global Financial Hubs</div>
-                            </div>
-                            <div class="bg-light/40 p-6 rounded-3xl border border-gray-lighter">
-                                <div class="text-[9px] font-black text-gray uppercase tracking-widest mb-1">Key Remedy</div>
-                                <div class="text-sm font-black text-dark">Yellow Sapphire / Rituals</div>
-                            </div>
-                        </div>
-                        <p class="text-gray-light leading-relaxed mb-6 font-medium" x-text="selectedBlog.content || 'No content available yet.'"></p>
-                    </div>
+    <!-- Clean Real Preview Modal -->
+    <div x-show="previewOpen" x-cloak @keydown.escape.window="previewOpen = false"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-2xl max-h-[88vh] rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden"
+             @click.outside="previewOpen = false">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200 bg-gray-50">
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="px-2.5 py-0.5 rounded-full font-semibold"
+                          :class="selected.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'"
+                          x-text="selected.is_active ? 'Published' : 'Draft'"></span>
+                    <span class="text-gray-500" x-text="selected.type + ' · ' + selected.language"></span>
                 </div>
+                <button type="button" @click="previewOpen = false" class="w-8 h-8 rounded-lg hover:bg-gray-200 text-gray-500 flex items-center justify-center cursor-pointer">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
 
-                <div class="p-8 border-t border-gray-lighter bg-light/30 flex justify-between items-center">
-                    <div class="flex gap-4">
-                        <div class="text-center">
-                            <div class="text-lg font-black text-dark" x-text="selectedBlog.created_at ? new Date(selectedBlog.created_at).toLocaleDateString() : '-' "></div>
-                            <div class="text-[8px] font-black text-gray uppercase tracking-widest">Created</div>
-                        </div>
-                        <div class="w-px h-8 bg-gray-lighter mx-2"></div>
-                        <div class="text-center">
-                            <div class="text-lg font-black text-dark" x-text="selectedBlog.updated_at ? new Date(selectedBlog.updated_at).toLocaleDateString() : '-' "></div>
-                            <div class="text-[8px] font-black text-gray uppercase tracking-widest">Updated</div>
-                        </div>
-                    </div>
-                    <div class="flex gap-3">
-                        <a :href="selectedBlog.id ? '/admin/blogs/' + selectedBlog.id + '/edit' : '#'
-                        " class="px-10 py-4 bg-dark text-white text-[11px] font-black uppercase rounded-2xl hover:bg-black transition-all shadow-xl shadow-dark/20">Edit Entry</a>
-                    </div>
+            <div class="p-6 overflow-y-auto space-y-4">
+                <template x-if="selected.image">
+                    <img :src="selected.image" :alt="selected.title" class="w-full max-h-64 object-cover rounded-xl border border-gray-200">
+                </template>
+                <div>
+                    <h2 class="text-xl font-bold text-gray-900 leading-snug" x-text="selected.title"></h2>
+                    <p class="text-xs text-gray-500 mt-1" x-text="selected.author + ' · ' + selected.date + ' · ' + selected.reading_time + ' min read'"></p>
+                    <p class="text-xs text-primary mt-1" x-show="selected.slug" x-text="'/blogs/' + selected.slug"></p>
                 </div>
+                <div x-show="selected.tldr" class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-gray-800 leading-relaxed">
+                    <div class="text-[11px] font-bold uppercase text-amber-800 mb-1">Quick Summary</div>
+                    <p x-text="selected.tldr"></p>
+                </div>
+                <div class="text-sm text-gray-700 leading-relaxed space-y-3 prose max-w-none" x-html="selected.content || '<p class=&quot;text-gray-400&quot;>No content written yet.</p>'"></div>
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-gray-200 bg-gray-50 flex items-center justify-end gap-2">
+                <button type="button" @click="previewOpen = false" class="h-9 px-4 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 cursor-pointer">Close</button>
+                <a :href="selected.edit_url || '#'" class="h-9 px-4 inline-flex items-center gap-1.5 rounded-lg bg-primary text-white text-xs font-semibold hover:opacity-90">
+                    <i class="fas fa-edit"></i> Edit Blog
+                </a>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+function blogListPage() {
+    const cfg = JSON.parse(document.getElementById('blog-list-config').textContent);
+    return {
+        type: cfg.type,
+        status: cfg.status,
+        types: cfg.types,
+        statuses: cfg.statuses,
+        openType: false,
+        openStatus: false,
+        previewOpen: false,
+        selected: {},
+        labelFor(list, val, fallback) {
+            const found = list.find(i => String(i.value) === String(val));
+            return found ? found.label : fallback;
+        },
+        openPreview(event) {
+            try {
+                this.selected = JSON.parse(event.currentTarget.getAttribute('data-blog') || '{}');
+                this.previewOpen = true;
+            } catch (e) {
+                this.selected = {};
+            }
+        }
+    };
+}
+</script>
 @endsection
