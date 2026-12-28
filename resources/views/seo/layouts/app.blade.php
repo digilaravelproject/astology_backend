@@ -23,7 +23,7 @@
 
 @include('layouts.header')
 
-<main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 min-h-[65vh]">
+<main class="max-w-[1400px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 min-h-[65vh]">
     <!-- Breadcrumbs (Clean 2-Item Uppercase Style Matching AstroTalk: HOME › CURRENT PAGE) -->
     @if(!empty($breadcrumbs) && count($breadcrumbs) > 1)
     @php
