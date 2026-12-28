@@ -101,6 +101,12 @@
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
+    @keyframes spFormShimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    .sp-skeleton {
+        background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+        background-size: 200% 100%;
+        animation: spFormShimmer 1.3s ease-in-out infinite;
+    }
 </style>
 
 <script id="blog-editor-config" type="application/json">{!! json_encode($editorConfig, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>
@@ -326,8 +332,17 @@
                         </div>
                     </div>
 
-                    <div class="blog-editor-wrap w-full">
-                        <textarea id="blog-content" name="content" rows="16" class="w-full rounded-xl border border-gray-300 p-4 text-sm">{{ old('content', $blog->content ?? '') }}</textarea>
+                    <div class="relative min-h-[380px]">
+                        <div x-show="!editorReady" aria-busy="true" aria-label="Loading editor" class="absolute inset-0 z-10 rounded-xl border border-gray-200 p-4 space-y-3 bg-white">
+                            <div class="h-8 w-full rounded-lg sp-skeleton"></div>
+                            <div class="h-4 w-5/6 rounded sp-skeleton"></div>
+                            <div class="h-4 w-2/3 rounded sp-skeleton"></div>
+                            <div class="h-4 w-4/5 rounded sp-skeleton"></div>
+                            <div class="h-48 w-full rounded-lg sp-skeleton"></div>
+                        </div>
+                        <div class="blog-editor-wrap w-full">
+                            <textarea id="blog-content" name="content" rows="16" class="w-full rounded-xl border border-gray-300 p-4 text-sm">{{ old('content', $blog->content ?? '') }}</textarea>
+                        </div>
                     </div>
                     <p class="text-[11px] text-gray-400">
                         Tip: Use headings, short 2–4 sentence paragraphs, bullet points, and helpful links for easy reading.
@@ -439,8 +454,10 @@
                             </span>
                         </div>
                         <input id="blog-meta-title" type="text" name="meta_title" x-model="metaTitle" maxlength="70"
+                               @error('meta_title') aria-invalid="true" aria-describedby="meta-title-error" @enderror
                                placeholder="Defaults to your blog title if left blank"
-                               class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+                               class="w-full rounded-xl border @error('meta_title') border-red-400 @else border-gray-300 @enderror px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+                        @error('meta_title') <p id="meta-title-error" class="text-xs font-medium text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <!-- Meta Description -->
@@ -452,16 +469,20 @@
                             </span>
                         </div>
                         <textarea id="blog-meta-desc" name="meta_description" rows="2" x-model="metaDescription" maxlength="170"
+                                  @error('meta_description') aria-invalid="true" aria-describedby="meta-desc-error" @enderror
                                   placeholder="Compelling 150–160 character summary with primary keyword and reason to click..."
-                                  class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none"></textarea>
+                                  class="w-full rounded-xl border @error('meta_description') border-red-400 @else border-gray-300 @enderror px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none"></textarea>
+                        @error('meta_description') <p id="meta-desc-error" class="text-xs font-medium text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <!-- Canonical URL -->
                     <div>
                         <label for="blog-canonical" class="block text-xs font-semibold text-gray-700 mb-1.5">Original Page URL <span class="text-gray-400 font-normal">(optional — leave blank for new posts)</span></label>
                         <input id="blog-canonical" type="url" name="canonical_url" x-model="canonicalUrl"
+                               @error('canonical_url') aria-invalid="true" aria-describedby="canonical-error" @enderror
                                placeholder="https://suryapathkundli.com/blogs/..."
-                               class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-xs text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+                               class="w-full rounded-xl border @error('canonical_url') border-red-400 @else border-gray-300 @enderror px-3.5 py-2.5 text-xs text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+                        @error('canonical_url') <p id="canonical-error" class="text-xs font-medium text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <!-- Google Search Snippet Preview -->
@@ -685,6 +706,7 @@ function blogFormEditor() {
         isSubmitting: false,
         pendingStatus: '1',
         isDirty: false,
+        editorReady: false,
         toast: { show: false, message: '', type: 'success' },
         stats: { words: 0, readMins: 0, h2: 0 },
 
@@ -726,6 +748,7 @@ function blogFormEditor() {
                             'link', 'unlink', 'removeformat', 'xhtml'
                         ]
                     }).panelInstance('blog-content');
+                    this.editorReady = true;
 
                     const self = this;
                     const sync = () => {
@@ -738,6 +761,8 @@ function blogFormEditor() {
                     };
                     setInterval(sync, 1200);
                 });
+            } else {
+                this.editorReady = true;
             }
         },
 

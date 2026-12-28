@@ -23,10 +23,22 @@
 
 <!-- Astrotalk-Parity 50/50 Hero Header + Full-Width Pill Search -->
 <style>
+    @keyframes spShimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    .sp-skeleton {
+        background: linear-gradient(90deg, rgba(229,221,206,0.55) 25%, rgba(247,242,232,0.9) 50%, rgba(229,221,206,0.55) 75%);
+        background-size: 200% 100%;
+        animation: spShimmer 1.3s ease-in-out infinite;
+    }
+    .dark .sp-skeleton {
+        background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.13) 50%, rgba(255,255,255,0.06) 75%);
+        background-size: 200% 100%;
+    }
     @media (prefers-reduced-motion: reduce) {
         .blog-card-motion, .blog-card-motion img { transition: none !important; transform: none !important; }
+        .sp-skeleton { animation: none !important; }
     }
 </style>
+<div x-data="{ isLoadingBlogs: false }" @pageshow.window="isLoadingBlogs = false" @click="const a = $event.target.closest('a[href*=\'/blog?\'], a[href$=\'/blog\']'); if (a && !$event.metaKey && !$event.ctrlKey) isLoadingBlogs = true;" @submit="if ($event.target.matches('form')) isLoadingBlogs = true;">
 <section class="mb-6 lg:mb-8 lg:grid lg:grid-cols-2 lg:items-end lg:gap-8">
     <div>
         <h1 class="m-0 text-[28px] sm:text-[38px] lg:text-[48px] font-medium leading-[1.1] tracking-[-0.025em] text-slate-900 dark:text-white">
@@ -145,6 +157,22 @@
             </div>
         @endif
 
+        <!-- Layout-Matching Skeleton Loader (shown immediately on filter/search navigation) -->
+        <div x-show="isLoadingBlogs" x-cloak aria-busy="true" aria-label="Loading articles" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            @for($sk = 0; $sk < 6; $sk++)
+                <div class="rounded-2xl border border-[#1a120814] dark:border-surya-gold/20 bg-white dark:bg-[#25101A]/80 overflow-hidden">
+                    <div class="aspect-[16/9] sp-skeleton"></div>
+                    <div class="p-4 space-y-2.5">
+                        <div class="h-3 w-24 rounded sp-skeleton"></div>
+                        <div class="h-4 w-full rounded sp-skeleton"></div>
+                        <div class="h-4 w-3/4 rounded sp-skeleton"></div>
+                        <div class="h-3 w-20 rounded sp-skeleton mt-3"></div>
+                    </div>
+                </div>
+            @endfor
+        </div>
+
+        <div x-show="!isLoadingBlogs">
         @if($blogs->count() > 0)
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
                 @foreach($blogs as $blog)
@@ -201,6 +229,8 @@
         @if(isset($blogs) && method_exists($blogs, 'links') && $blogs->hasPages())
             <div class="mt-10 flex justify-center">{{ $blogs->links() }}</div>
         @endif
+        </div>
     </div>
+</div>
 </div>
 @endsection
