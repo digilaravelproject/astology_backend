@@ -233,13 +233,13 @@
                                 <i class="fas fa-chevron-down text-xs text-gray-400 transition-transform" :class="openType ? 'rotate-180' : ''"></i>
                             </button>
                             <div x-show="openType" x-cloak x-transition role="listbox"
-                                 class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl py-1.5">
+                                 class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl p-1.5 space-y-0.5 overflow-hidden">
                                 <template x-for="opt in types" :key="opt.value">
                                     <button type="button" role="option" :aria-selected="type === opt.value" @click="type = opt.value; openType = false"
                                             :class="type === opt.value ? 'bg-primary/10 text-primary font-semibold' : 'text-gray-700 hover:bg-gray-50'"
-                                            class="w-full h-9 flex items-center justify-between px-3.5 text-sm text-left cursor-pointer">
-                                        <span x-text="opt.label"></span>
-                                        <i x-show="type === opt.value" class="fas fa-check text-xs"></i>
+                                            class="w-full h-9 rounded-lg flex items-center justify-between px-3 text-sm text-left transition cursor-pointer">
+                                        <span class="truncate" x-text="opt.label"></span>
+                                        <i x-show="type === opt.value" class="fas fa-check text-xs shrink-0"></i>
                                     </button>
                                 </template>
                             </div>
@@ -254,13 +254,13 @@
                                 <i class="fas fa-chevron-down text-xs text-gray-400 transition-transform" :class="openLang ? 'rotate-180' : ''"></i>
                             </button>
                             <div x-show="openLang" x-cloak x-transition role="listbox"
-                                 class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl py-1.5 max-h-60 overflow-y-auto">
+                                 class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl p-1.5 space-y-0.5 max-h-60 overflow-y-auto overflow-x-hidden">
                                 <template x-for="opt in languages" :key="opt.value">
                                     <button type="button" role="option" :aria-selected="languageId === opt.value" @click="languageId = opt.value; openLang = false"
                                             :class="languageId === opt.value ? 'bg-primary/10 text-primary font-semibold' : 'text-gray-700 hover:bg-gray-50'"
-                                            class="w-full h-9 flex items-center justify-between px-3.5 text-sm text-left cursor-pointer">
-                                        <span x-text="opt.label"></span>
-                                        <i x-show="languageId === opt.value" class="fas fa-check text-xs"></i>
+                                            class="w-full h-9 rounded-lg flex items-center justify-between px-3 text-sm text-left transition cursor-pointer">
+                                        <span class="truncate" x-text="opt.label"></span>
+                                        <i x-show="languageId === opt.value" class="fas fa-check text-xs shrink-0"></i>
                                     </button>
                                 </template>
                             </div>
@@ -378,13 +378,13 @@
                                 <i class="fas fa-chevron-down text-xs text-gray-400 transition-transform" :class="openRobots ? 'rotate-180' : ''"></i>
                             </button>
                             <div x-show="openRobots" x-cloak x-transition role="listbox"
-                                 class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl py-1.5">
+                                 class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl p-1.5 space-y-0.5 overflow-hidden">
                                 <template x-for="opt in robotsList" :key="opt.value">
                                     <button type="button" role="option" :aria-selected="robots === opt.value" @click="robots = opt.value; openRobots = false"
                                             :class="robots === opt.value ? 'bg-primary/10 text-primary font-semibold' : 'text-gray-700 hover:bg-gray-50'"
-                                            class="w-full h-9 flex items-center justify-between px-3.5 text-sm text-left cursor-pointer">
-                                        <span x-text="opt.label"></span>
-                                        <i x-show="robots === opt.value" class="fas fa-check text-xs"></i>
+                                            class="w-full h-9 rounded-lg flex items-center justify-between px-3 text-sm text-left transition cursor-pointer">
+                                        <span class="truncate" x-text="opt.label"></span>
+                                        <i x-show="robots === opt.value" class="fas fa-check text-xs shrink-0"></i>
                                     </button>
                                 </template>
                             </div>
