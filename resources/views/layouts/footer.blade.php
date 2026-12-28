@@ -48,7 +48,7 @@
         }
     @endphp
     <footer id="contact" class="bg-[#12050B] text-amber-100 pt-12 pb-6 border-t border-surya-gold/30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-6 gap-y-8 pb-10">
 
                 <!-- Col 1-2: Brand + Social + App Buttons (Balanced Stack) -->

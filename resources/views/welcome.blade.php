@@ -63,7 +63,7 @@
             </div>
         </div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
             <!-- Live Ticker Bar (Astrotalk Style) -->
             <div
@@ -392,7 +392,7 @@
     <!-- SECTION: TALK TO INDIA'S TOP RATED ASTROLOGERS (ASTROTALK INSPIRED DESIGN) -->
         <!-- SECTION: TALK TO INDIA'S TOP RATED ASTROLOGERS (ASTROTALK INSPIRED DESIGN) -->
     <section id="astrologers" class="pt-4 pb-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
 
             <!-- Section Header -->
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-7 gap-4">
@@ -576,7 +576,7 @@
     </section>
 <!-- SECTION 3: OUR POWERFUL FEATURES (ALL REAL LINKED TOOLS, NO BORDER LINE) -->
     <section class="py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-10">
                 <h2 class="type-title text-slate-900 dark:text-white">
                     Our Powerful Features
@@ -614,7 +614,7 @@
 
     <!-- SECTION 4: TODAY'S PANCHANG & NUMEROLOGY CALCULATOR -->
     <section id="panchang" class="py-14">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
             <div
                 class="crimson-gradient-bg p-8 sm:p-10 rounded-3xl text-white shadow-xl border border-surya-gold/40 relative overflow-hidden">
                 <!-- Background Decorative Accent Glow -->
@@ -968,7 +968,7 @@
                 22: { ruler: 'Rahu / Master 22', desc: 'Master Number 22 is the Master Builder, combining practical discipline with large-scale ambition, organization, and lasting impact.', colors: 'Blue, Cream, Gold', match: 'Numbers 4, 6, 8' }
             }
         }" @number-calculated.window="selectedNumber = numProfiles[$event.detail.num] ? $event.detail.num : (((parseInt($event.detail.num, 10) - 1) % 9) + 1)">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-10">
                 <h2 class="type-title text-slate-900 dark:text-white">
                     Explore <span class="surya-headline-gradient">Numerology Vibrations</span>
@@ -1068,7 +1068,7 @@
                 return '/horoscope/daily-horoscope/' + sign;
             }
         }">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
 
             <!-- Section Header & Timeframe Tabs -->
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
@@ -1253,7 +1253,7 @@
 
     <!-- SECTION 6: WHAT OUR CUSTOMERS SAY (PREMIUM ASTROTALK REVIEWS DESIGN) -->
     <section class="py-14">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
 
             <div class="text-center max-w-2xl mx-auto mb-10">
                 <span
@@ -1406,7 +1406,7 @@
 
     <!-- SECTION 7: LATEST BLOGS & ARTICLES (ASTROTALK HIGH-QUALITY DESIGN) -->
     <section id="blogs" class="py-14">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
                 <div>
                     <span
@@ -1720,7 +1720,7 @@
 
     <!-- REAL TOOLS & SEO INTERNAL LINKING HUB (Dynamic, Zero-Crash) -->
     <section id="explore-tools" class="py-14">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-10">
                 <span class="inline-flex items-center gap-2 type-small-11 uppercase text-surya-red dark:text-surya-gold bg-surya-gold/10 px-3 py-1 rounded-full border border-surya-gold/30 mb-2">
                     Explore Everything
@@ -1828,7 +1828,7 @@
 
         <!-- FAQ SECTION (PREMIUM ASTROTALK DESIGN) -->
     <section class="py-14" x-data="{ openFaq: 1 }">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-10">
                 <span
                     class="inline-flex items-center gap-2 type-small-11 uppercase text-surya-red dark:text-surya-gold bg-surya-gold/10 px-3 py-1 rounded-full border border-surya-gold/30 mb-2">
