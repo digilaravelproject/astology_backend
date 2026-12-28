@@ -237,11 +237,22 @@
             </template>
 
             <template x-if="liveItems.length === 0">
-                <div class="rounded-2xl border border-[#1a120814] dark:border-surya-gold/25 bg-white dark:bg-[#25101A]/85 p-10 text-center space-y-2.5">
-                    <i class="fa-regular fa-newspaper text-3xl text-surya-gold/70"></i>
-                    <h2 class="text-[16px] font-semibold text-[#1a1208] dark:text-white">No articles found for "<span x-text="query.trim()"></span>"</h2>
-                    <p class="text-[13px] text-[#5a4a2e] dark:text-amber-100/70">Try a different keyword or browse all articles.</p>
-                    <button type="button" @click="clearSearch()" class="inline-block mt-2 rounded-full bg-surya-gold text-[#1c1304] px-6 py-2 text-[13px] font-semibold cursor-pointer">Show All Blogs</button>
+                <div class="rounded-3xl border border-amber-200/70 dark:border-surya-gold/25 bg-white/75 dark:bg-[#25101A]/75 backdrop-blur-sm px-6 py-12 sm:py-16 text-center">
+                    <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-amber-50 dark:bg-surya-gold/15 border border-amber-200/80 dark:border-surya-gold/30 flex items-center justify-center shadow-xs">
+                        <i class="fa-solid fa-magnifying-glass text-lg text-[#C46A0A] dark:text-surya-gold"></i>
+                    </div>
+                    <h2 class="m-0 text-[18px] sm:text-[20px] font-semibold text-[#1a1208] dark:text-white">
+                        No articles found for "<span class="text-[#C46A0A] dark:text-surya-gold" x-text="query.trim()"></span>"
+                    </h2>
+                    <p class="mt-2 max-w-md mx-auto text-[13.5px] leading-relaxed text-[#6b5a42] dark:text-amber-100/75">
+                        Try a different keyword or browse our latest Vedic astrology, Panchang, and Kundli guides.
+                    </p>
+                    <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                        <button type="button" @click="clearSearch()"
+                                class="inline-flex items-center gap-2 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-[#1c1304] px-6 py-2.5 text-[13px] font-semibold shadow-sm transition cursor-pointer">
+                            <i class="fa-solid fa-arrow-left text-xs"></i> Show All Blogs
+                        </button>
+                    </div>
                 </div>
             </template>
         </div>
@@ -286,16 +297,37 @@
                 @endforeach
             </div>
         @else
-            <div class="rounded-2xl border border-[#1a120814] dark:border-surya-gold/25 bg-white dark:bg-[#25101A]/85 p-10 text-center space-y-2.5">
-                <i class="fa-regular fa-newspaper text-3xl text-surya-gold/70"></i>
-                <h2 class="text-[16px] font-semibold text-[#1a1208] dark:text-white">
-                    {{ $isFiltered ? 'No articles found for this filter' : 'Articles coming soon' }}
+            <div class="rounded-3xl border border-amber-200/70 dark:border-surya-gold/25 bg-white/75 dark:bg-[#25101A]/75 backdrop-blur-sm px-6 py-12 sm:py-16 text-center">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-amber-50 dark:bg-surya-gold/15 border border-amber-200/80 dark:border-surya-gold/30 flex items-center justify-center shadow-xs">
+                    <i class="fa-solid {{ $activeCatMeta['icon'] ?? 'fa-book-open' }} text-xl text-[#C46A0A] dark:text-surya-gold"></i>
+                </div>
+                <h2 class="m-0 text-[18px] sm:text-[20px] font-semibold text-[#1a1208] dark:text-white">
+                    @if($activeCatMeta)
+                        No {{ $activeCatMeta['label'] }} articles published yet
+                    @elseif($isFiltered)
+                        No articles match this filter
+                    @else
+                        Fresh astrology guides coming soon
+                    @endif
                 </h2>
-                <p class="text-[13px] text-[#5a4a2e] dark:text-amber-100/70">
-                    {{ $isFiltered ? 'Try selecting All categories or another language.' : 'Fresh Vedic astrology guides will appear here once published.' }}
+                <p class="mt-2 max-w-md mx-auto text-[13.5px] leading-relaxed text-[#6b5a42] dark:text-amber-100/75">
+                    @if($isFiltered)
+                        We're adding new {{ $activeCatMeta['label'] ?? 'astrology' }} guides soon. Meanwhile, explore our other published articles below.
+                    @else
+                        New Vedic astrology, Kundli, and festival guides will appear here once published.
+                    @endif
                 </p>
                 @if($isFiltered)
-                    <a href="{{ url('/blog') }}" class="inline-block mt-2 rounded-full bg-surya-gold text-[#1c1304] px-6 py-2 text-[13px] font-semibold">Show All Blogs</a>
+                    <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                        <a href="{{ url('/blog') }}"
+                           class="inline-flex items-center gap-2 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-[#1c1304] px-6 py-2.5 text-[13px] font-semibold shadow-sm transition">
+                            <i class="fa-solid fa-arrow-left text-xs"></i> View All Blogs
+                        </a>
+                        <a href="{{ url('/chat-with-astrologer') }}"
+                           class="inline-flex items-center gap-2 rounded-full bg-white dark:bg-white/5 border border-amber-300/80 dark:border-surya-gold/35 text-[#1a1208] dark:text-amber-100 px-5 py-2.5 text-[13px] font-semibold hover:border-surya-gold transition">
+                            <i class="fa-regular fa-comment-dots text-xs text-[#C46A0A] dark:text-surya-gold"></i> Ask an Astrologer
+                        </a>
+                    </div>
                 @endif
             </div>
         @endif
