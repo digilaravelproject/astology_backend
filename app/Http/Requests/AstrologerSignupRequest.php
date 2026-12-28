@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Log;
 
 class AstrologerSignupRequest extends FormRequest
 {
@@ -121,5 +123,21 @@ class AstrologerSignupRequest extends FormRequest
             'date_of_birth.date' => 'Date of birth must be a valid date.',
             'date_of_birth.before_or_equal' => 'You must be at least 18 years old.',
         ];
+    }
+
+    /**
+     * Log failed astrologer signup attempts so silent 422 rejections are visible in laravel.log.
+     */
+    protected function failedValidation(Validator $validator): void
+    {
+        Log::warning('Astrologer signup validation failed', [
+            'ip'     => $this->ip(),
+            'phone'  => $this->input('phone'),
+            'email'  => $this->input('email'),
+            'errors' => $validator->errors()->toArray(),
+            'fields' => array_keys($this->except(['profile_photo', 'id_proof', 'certificate'])),
+        ]);
+
+        parent::failedValidation($validator);
     }
 }
