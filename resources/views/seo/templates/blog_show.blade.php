@@ -117,7 +117,7 @@
     }
 </style>
 
-<div class="mx-auto max-w-[1240px] w-full min-w-0 overflow-x-clip" x-data="{ toast: false, toastMsg: '', navLoading: false, coverLoaded: false, copyLink() { if (navigator.clipboard) { navigator.clipboard.writeText(@js($shareUrl)); this.toastMsg = 'Link copied to clipboard!'; this.toast = true; setTimeout(() => this.toast = false, 2400); } } }" @pageshow.window="navLoading = false" @click="const a = $event.target.closest('a[href*=\'/blog\']'); if (a && !a.target && !$event.metaKey && !$event.ctrlKey && !a.getAttribute('href').startsWith('#')) navLoading = true;">
+<div class="w-full min-w-0 overflow-x-clip" x-data="{ toast: false, toastMsg: '', navLoading: false, coverLoaded: false, copyLink() { if (navigator.clipboard) { navigator.clipboard.writeText(@js($shareUrl)); this.toastMsg = 'Link copied to clipboard!'; this.toast = true; setTimeout(() => this.toast = false, 2400); } } }" @pageshow.window="navLoading = false" @click="const a = $event.target.closest('a[href*=\'/blog\']'); if (a && !a.target && !$event.metaKey && !$event.ctrlKey && !a.getAttribute('href').startsWith('#')) navLoading = true;">
 
     <!-- Accessible Toast -->
     <div x-show="toast" x-cloak x-transition role="status" aria-live="polite"
