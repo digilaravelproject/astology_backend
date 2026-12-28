@@ -8,10 +8,8 @@
         ->map(fn ($c) => ['value' => $c['slug'], 'label' => $c['label'], 'icon' => $c['icon']])
         ->values()
         ->all();
-    $currentTypeValue = (string) old('type', $blog->type ?? 'vedic');
-    if ($isEdit && !collect($typeOptions)->contains('value', $currentTypeValue) && array_key_exists($currentTypeValue, \App\Models\Blog::types())) {
-        array_unshift($typeOptions, ['value' => $currentTypeValue, 'label' => \App\Models\Blog::types()[$currentTypeValue], 'icon' => 'fa-file-lines']);
-    }
+    $rawTypeValue = (string) old('type', $blog->type ?? 'vedic');
+    $currentTypeValue = collect($typeOptions)->contains('value', $rawTypeValue) ? $rawTypeValue : 'vedic';
     $languageOptions = $languages->map(fn ($l) => ['value' => (string) $l->id, 'label' => "{$l->name} (" . strtoupper($l->code) . ')'])->values()->all();
     $robotsOptions = collect(\App\Models\Blog::ROBOTS_OPTIONS)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values()->all();
 
