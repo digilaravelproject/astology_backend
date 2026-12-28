@@ -71,10 +71,9 @@
         .sp-article-prose h3 { font-size: 22px; }
     }
     .sp-article-prose p { margin: 0 0 1.25rem; }
-    /* Clean up NicEdit raw <div> paragraphs & empty spacer divs */
-    .sp-article-prose > div { margin: 0 0 1rem; }
-    .sp-article-prose > div:empty,
-    .sp-article-prose > p:empty { display: none; margin: 0; }
+    /* Preserve exact spacing/formatting saved from Admin editor */
+    .sp-article-prose div { margin: 0 0 0.85rem; }
+    .sp-article-prose div:empty { min-height: 0.75rem; margin-bottom: 0; }
     .sp-article-prose ul, .sp-article-prose ol { margin: 0 0 1.25rem; padding-left: 1.5rem; }
     .sp-article-prose ul { list-style: disc; }
     .sp-article-prose ol { list-style: decimal; }
@@ -82,8 +81,16 @@
     .sp-article-prose li::marker { color: #C46A0A; font-weight: 600; }
     .sp-article-prose a { color: #C46A0A; text-decoration: underline; text-underline-offset: 3px; }
     .dark .sp-article-prose a { color: #D1A167; }
-    .sp-article-prose figure { margin: 1.75rem 0; }
-    .sp-article-prose figure img { width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(26,18,8,0.08); }
+    .sp-article-prose img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 1.5rem auto;
+        border-radius: 14px;
+        border: 1px solid rgba(26,18,8,0.08);
+    }
+    .sp-article-prose figure { margin: 1.75rem auto; text-align: center; }
+    .sp-article-prose figure img { margin: 0 auto; width: 100%; }
     .sp-article-prose figcaption { font-size: 13px; color: #6b5a42; text-align: center; margin-top: 8px; }
     .sp-article-prose blockquote {
         margin: 1.5rem 0;
@@ -139,11 +146,11 @@
                 </div>
             </header>
 
-            <!-- Featured Cover Image (Fixed 16:9 prevents CLS) -->
+            <!-- Featured Cover Image (Fixed 16:9, crisp centered crop, prevents CLS) -->
             @if($blog->blog_image)
-                <figure class="aspect-[16/9] w-full rounded-2xl overflow-hidden border border-[#1a120814] dark:border-surya-gold/25 bg-stone-100 dark:bg-[#25101A]">
+                <figure class="m-0 aspect-[16/9] w-full rounded-2xl overflow-hidden border border-[#1a120814] dark:border-surya-gold/25 bg-stone-100 dark:bg-[#25101A]">
                     <img src="{{ $blog->blog_image_url }}" alt="{{ $blog->image_alt ?: $blog->title }}"
-                         class="w-full h-full object-cover">
+                         class="block w-full h-full object-cover object-center">
                 </figure>
             @endif
 
@@ -156,7 +163,7 @@
                 </a>
                 <a href="https://twitter.com/intent/tweet?text={{ $encodedTitle }}&url={{ $encodedUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Share on X"
                    class="h-10 w-10 rounded-full border border-[#1a12081a] dark:border-white/20 bg-white dark:bg-white/5 text-[#1a1208] dark:text-amber-100 hover:border-[#1a1208] inline-flex items-center justify-center transition">
-                    <i class="fa-brands fa-x-twitter text-sm"></i>
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
                 </a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ $encodedUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn"
                    class="h-10 w-10 rounded-full border border-[#1a12081a] dark:border-white/20 bg-white dark:bg-white/5 text-[#1a1208] dark:text-amber-100 hover:border-blue-600 hover:text-blue-600 inline-flex items-center justify-center transition">
@@ -249,7 +256,7 @@
                 </a>
                 <a href="https://twitter.com/intent/tweet?text={{ $encodedTitle }}&url={{ $encodedUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Share on X"
                    class="h-10 w-10 rounded-full border border-[#1a12081a] dark:border-white/20 bg-white dark:bg-white/5 text-[#1a1208] dark:text-amber-100 hover:border-[#1a1208] inline-flex items-center justify-center transition">
-                    <i class="fa-brands fa-x-twitter text-sm"></i>
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
                 </a>
                 <button type="button" @click="copyLink()"
                         class="h-10 px-4 rounded-full border border-[#1a12081a] dark:border-white/20 bg-white dark:bg-white/5 text-[13px] font-semibold text-[#1a1208] dark:text-amber-100 hover:border-surya-gold inline-flex items-center gap-1.5 transition cursor-pointer">
@@ -300,13 +307,30 @@
             @endif
 
             @if(!empty($recentBlogs) && $recentBlogs->count())
-                <div class="hidden lg:block rounded-2xl border border-[#1a120814] dark:border-surya-gold/25 bg-white dark:bg-[#25101A]/90 p-5">
-                    <h3 class="text-[15px] font-semibold text-[#1a1208] dark:text-white mb-4">Recent Blogs</h3>
-                    <div class="space-y-3">
+                <div class="rounded-2xl border border-[#1a120814] dark:border-surya-gold/25 bg-white dark:bg-[#25101A]/90 p-5">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="h-9 w-9 rounded-xl bg-surya-gold text-[#1c1304] flex items-center justify-center shadow-sm shrink-0">
+                            <i class="fa-regular fa-clock text-[15px]"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-[17px] font-semibold leading-tight text-[#1a1208] dark:text-white m-0">Recent Blogs</h3>
+                            <p class="text-[12px] text-[#6b5a42] dark:text-amber-100/60 m-0">Latest published posts</p>
+                        </div>
+                    </div>
+                    <div class="space-y-3.5">
                         @foreach($recentBlogs as $rc)
-                            <a href="{{ url('/blog/' . ($rc->slug ?: $rc->id)) }}" class="group block pb-3 border-b border-stone-100 dark:border-white/10 last:border-0 last:pb-0">
-                                <div class="text-[13px] font-semibold leading-snug text-[#1a1208] dark:text-white line-clamp-2 group-hover:text-[#C46A0A] dark:group-hover:text-surya-gold transition">{{ $rc->title }}</div>
-                                <div class="text-[11px] text-[#6b5a42] dark:text-amber-100/60 mt-1">{{ optional($rc->published_at ?? $rc->created_at)->format('M j, Y') }}</div>
+                            <a href="{{ url('/blog/' . ($rc->slug ?: $rc->id)) }}" class="group flex items-start gap-3 pb-3 border-b border-stone-100 dark:border-white/10 last:border-0 last:pb-0">
+                                <div class="w-16 aspect-[16/10] rounded-lg overflow-hidden bg-stone-100 dark:bg-[#32121f] shrink-0">
+                                    @if($rc->blog_image)
+                                        <img src="{{ $rc->blog_image_url }}" alt="{{ $rc->image_alt ?: $rc->title }}" class="w-full h-full object-cover group-hover:scale-105 transition" loading="lazy">
+                                    @else
+                                        <div class="w-full h-full flex items-center justify-center text-surya-gold/70"><i class="fa-solid fa-sun text-sm"></i></div>
+                                    @endif
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-[13px] font-semibold leading-snug text-[#1a1208] dark:text-white line-clamp-2 group-hover:text-[#C46A0A] dark:group-hover:text-surya-gold transition">{{ $rc->title }}</div>
+                                    <div class="text-[11px] text-[#6b5a42] dark:text-amber-100/60 mt-1">{{ optional($rc->published_at ?? $rc->created_at)->format('M j, Y') }}</div>
+                                </div>
                             </a>
                         @endforeach
                     </div>
@@ -314,14 +338,25 @@
             @endif
 
             <div class="lg:sticky lg:top-[96px] space-y-6">
-                <!-- 2-Column Categories Grid -->
+                <!-- 2-Column Categories Grid (Matches User Reference Screenshot) -->
                 <div class="rounded-2xl border border-[#1a120814] dark:border-surya-gold/25 bg-white dark:bg-[#25101A]/90 p-5">
-                    <h3 class="text-[15px] font-semibold text-[#1a1208] dark:text-white mb-3.5">Categories</h3>
-                    <div class="grid grid-cols-2 gap-2">
-                        @foreach(array_slice($categories, 0, 12) as $cat)
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="h-9 w-9 rounded-xl bg-surya-gold text-[#1c1304] flex items-center justify-center shadow-sm shrink-0">
+                            <i class="fa-solid fa-table-cells-large text-[15px]"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-[17px] font-semibold leading-tight text-[#1a1208] dark:text-white m-0">Categories</h3>
+                            <p class="text-[12px] text-[#6b5a42] dark:text-amber-100/60 m-0">Browse by topic</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        @foreach($categories as $cat)
                             <a href="{{ url('/blog?category=' . $cat['slug']) }}"
-                               class="px-3 py-2 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10 text-[12px] font-medium text-[#1a1208] dark:text-amber-100 hover:border-surya-gold hover:text-[#C46A0A] dark:hover:text-surya-gold truncate transition">
-                                {{ $cat['label'] }}
+                               class="flex items-center gap-2.5 px-2.5 py-2.5 rounded-xl bg-[#f7f6f2] dark:bg-white/5 border border-[#1a120810] dark:border-white/10 text-[12.5px] font-semibold leading-tight text-[#1a1208] dark:text-amber-100 hover:border-surya-gold hover:bg-amber-50/70 dark:hover:bg-white/10 transition">
+                                <span class="w-7 h-7 rounded-lg bg-[#c46a0a1a] dark:bg-white/10 text-[#C46A0A] dark:text-surya-gold flex items-center justify-center text-[11px] shrink-0">
+                                    <i class="fa-solid {{ $cat['icon'] }}"></i>
+                                </span>
+                                <span class="leading-tight">{{ $cat['label'] }}</span>
                             </a>
                         @endforeach
                     </div>

@@ -186,6 +186,13 @@ class SeoPublicController extends Controller
             ->orderByDesc('created_at')
             ->take(4)
             ->get();
+        if ($recentBlogs->isEmpty()) {
+            $recentBlogs = \App\Models\Blog::where('is_active', true)
+                ->orderByDesc('published_at')
+                ->orderByDesc('created_at')
+                ->take(4)
+                ->get();
+        }
         $blogCategories = $blogService->getPublicCategoriesWithCounts();
         $sidebarAstrologers = collect();
         try {
