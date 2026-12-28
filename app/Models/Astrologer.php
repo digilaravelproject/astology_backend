@@ -279,6 +279,17 @@ class Astrologer extends Model
     }
 
     /**
+     * Get the most recently approved price increase request (used to resolve partner level).
+     */
+    public function latestApprovedPriceRequest(): HasOne
+    {
+        return $this->hasOne(PriceIncreaseRequest::class)
+            ->where('status', 'approved')
+            ->latest('approved_at')
+            ->latest('id');
+    }
+
+    /**
      * Get active promotional offers assigned to this astrologer.
      */
     public function offers(): BelongsToMany

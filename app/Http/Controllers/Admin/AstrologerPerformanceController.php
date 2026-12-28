@@ -28,8 +28,8 @@ class AstrologerPerformanceController extends Controller
                 default => null,
             };
 
-            // Query astrologers with user relation
-            $astrologersQuery = Astrologer::with(['user', 'level'])
+            // Query astrologers with user and latest approved partner level relation
+            $astrologersQuery = Astrologer::with(['user', 'latestApprovedPriceRequest.level'])
                 ->where('status', 'approved');
 
             if (!empty($search)) {
@@ -104,7 +104,7 @@ class AstrologerPerformanceController extends Controller
                         'email' => $astro->user?->email ?? '',
                         'phone' => $astro->user?->phone ?? '',
                         'profile_photo' => $astro->user?->profile_photo,
-                        'level_name' => $astro->level?->name ?? 'Level ' . ($astro->price_increase_level_id ?? 1) . ' Partner',
+                        'level_name' => $astro->latestApprovedPriceRequest?->level?->name ?? 'Level 1 Partner',
                         'total_sessions' => $totalSessions,
                         'completed_sessions' => $completedSessions,
                         'missed_sessions' => $missedSessions,

@@ -19,7 +19,7 @@ class LiveAstrologerMonitorController extends Controller
             $search = $request->query('search');
             $statusFilter = $request->query('status'); // 'busy', 'available', 'online', 'all'
 
-            $astrologersQuery = Astrologer::with(['user', 'level'])
+            $astrologersQuery = Astrologer::with(['user', 'latestApprovedPriceRequest.level'])
                 ->where('status', 'approved');
 
             if (!empty($search)) {
@@ -104,7 +104,7 @@ class LiveAstrologerMonitorController extends Controller
                         'email' => $astro->user?->email ?? '',
                         'phone' => $astro->user?->phone ?? '',
                         'profile_photo' => $astro->user?->profile_photo,
-                        'level_name' => $astro->level?->name ?? 'Level ' . ($astro->price_increase_level_id ?? 1) . ' Partner',
+                        'level_name' => $astro->latestApprovedPriceRequest?->level?->name ?? 'Level 1 Partner',
                         'is_online' => (bool) $astro->is_online,
                         'is_busy' => $isBusy,
                         'status' => $liveStatus,

@@ -8,6 +8,7 @@ use App\Models\WalletTransaction;
 use App\Services\RazorpayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -489,11 +490,18 @@ class WalletController extends Controller
     protected function autoReconcilePending(Wallet $wallet): void
     {
         try {
+            // Throttle inline reconciliation per wallet (at most once per 60s) to avoid Razorpay 429 rate limits
+            if (!Cache::add("wallet:reconcile:{$wallet->id}", 1, 60)) {
+                return;
+            }
+
             $pendingTx = WalletTransaction::where('wallet_id', $wallet->id)
                 ->where('status', 'pending')
                 ->where('payment_provider', 'razorpay')
                 ->whereNotNull('provider_order_id')
                 ->where('created_at', '>=', now()->subDays(2))
+                ->latest()
+                ->limit(3)
                 ->get();
 
             if ($pendingTx->isEmpty()) {
@@ -503,6 +511,14 @@ class WalletController extends Controller
             foreach ($pendingTx as $tx) {
                 $orderId = $tx->provider_order_id;
                 $orderResult = $this->razorpayService->getOrder($orderId);
+
+                if (($orderResult['status'] ?? '') !== 'success') {
+                    // Stop hitting Razorpay in this cycle when rate limited
+                    if (stripos((string) ($orderResult['message'] ?? ''), 'too many requests') !== false) {
+                        break;
+                    }
+                    continue;
+                }
 
                 if (($orderResult['status'] ?? '') === 'success') {
                     $orderData = $orderResult['data'];
