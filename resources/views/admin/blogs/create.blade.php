@@ -37,34 +37,57 @@
 @endphp
 
 <style>
+    .blog-editor-wrap,
+    .blog-editor-wrap > div {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
     .nicEdit-panelContain {
+        width: 100% !important;
+        box-sizing: border-box !important;
         border: 1px solid #d1d5db !important;
         border-bottom: none !important;
         border-radius: 12px 12px 0 0 !important;
         background: #f9fafb !important;
-        padding: 4px 6px !important;
+        padding: 6px 8px !important;
+    }
+    .nicEdit-panel {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 2px !important;
+        width: 100% !important;
+        margin: 0 !important;
     }
     .nicEdit-main {
+        width: 100% !important;
+        box-sizing: border-box !important;
         border: 1px solid #d1d5db !important;
         border-radius: 0 0 12px 12px !important;
         background: #ffffff !important;
         padding: 16px !important;
         min-height: 360px !important;
+        margin: 0 !important;
+        font-family: inherit !important;
         font-size: 14px !important;
         line-height: 1.7 !important;
         color: #1f2937 !important;
         outline: none !important;
+        overflow-wrap: anywhere !important;
     }
-    .nicEdit-main h2 { font-size: 1.35rem; font-weight: 700; margin: 1.1rem 0 0.5rem; color: #111827; }
-    .nicEdit-main h3 { font-size: 1.125rem; font-weight: 600; margin: 0.9rem 0 0.4rem; color: #1f2937; }
+    .nicEdit-main:focus {
+        border-color: #8B0D31 !important;
+        box-shadow: 0 0 0 3px rgba(139, 13, 49, 0.12) !important;
+    }
+    .nicEdit-main h2 { font-size: 1.35rem; font-weight: 700; margin: 1.1rem 0 0.5rem; color: #111827; line-height: 1.3; }
+    .nicEdit-main h3 { font-size: 1.125rem; font-weight: 600; margin: 0.9rem 0 0.4rem; color: #1f2937; line-height: 1.35; }
     .nicEdit-main p { margin-bottom: 0.75rem; }
     .nicEdit-main ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; }
     .nicEdit-main ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 0.75rem; }
     .nicEdit-main a { color: #8B0D31; text-decoration: underline; }
     .nicEdit-main figure { margin: 1rem 0; }
-    .nicEdit-main figure img { max-width: 100%; border-radius: 10px; }
-    .nicEdit-main figcaption { font-size: 12px; color: #6b7280; margin-top: 4px; text-align: center; }
-    .blog-editor-wrap > div { width: 100% !important; }
+    .nicEdit-main figure img { max-width: 100%; height: auto; border-radius: 10px; }
+    .nicEdit-main figcaption { font-size: 12px; color: #6b7280; margin-top: 6px; text-align: center; }
 </style>
 
 <script id="blog-editor-config" type="application/json">{!! json_encode($editorConfig, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>
@@ -72,25 +95,25 @@
 <div x-data="blogFormEditor()" x-init="init()" class="max-w-7xl mx-auto">
 
     <!-- Top Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-gray-200">
-        <div>
-            <a href="{{ route('admin.blogs.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline mb-2">
-                <i class="fas fa-arrow-left text-[11px]"></i> Back to All Blogs
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-200">
+        <div class="min-w-0">
+            <a href="{{ route('admin.blogs.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline mb-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded">
+                <i class="fas fa-arrow-left text-xs"></i> Back to All Blogs
             </a>
-            <h1 class="text-2xl font-bold text-gray-900">
+            <h1 class="text-2xl font-bold text-gray-900 leading-snug tracking-tight">
                 {{ $isEdit ? 'Edit SEO Blog Post' : 'Create SEO Blog Post' }}
             </h1>
-            <p class="text-sm text-gray-500 mt-0.5">SEO &amp; AEO ready editor with rich formatting, auto-slug, SEO images, keywords &amp; FAQ schema.</p>
+            <p class="text-sm text-gray-500 mt-1">SEO &amp; AEO ready editor with rich formatting, auto-slug, SEO images, keywords &amp; FAQ schema.</p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
             <button type="button" @click="submitWithStatus('0')"
-                class="px-4 py-2.5 bg-white border border-gray-300 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-50 transition cursor-pointer">
-                <i class="far fa-save mr-1.5"></i> Save Draft
+                class="h-10 px-4 inline-flex items-center gap-2 bg-white border border-gray-300 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition cursor-pointer">
+                <i class="far fa-save"></i> Save Draft
             </button>
             <button type="button" @click="submitWithStatus('1')"
-                class="px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:opacity-90 shadow-sm transition cursor-pointer">
-                <i class="fas fa-paper-plane mr-1.5"></i> {{ $isEdit ? 'Update & Publish' : 'Publish Blog' }}
+                class="h-10 px-5 inline-flex items-center gap-2 bg-primary text-white text-sm font-semibold rounded-xl hover:opacity-90 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition cursor-pointer">
+                <i class="fas fa-paper-plane"></i> {{ $isEdit ? 'Update & Publish' : 'Publish Blog' }}
             </button>
         </div>
     </div>
@@ -181,24 +204,24 @@
                                   class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition resize-y"></textarea>
                     </div>
 
-                    <!-- Custom Dropdowns: Type, Language + Author + Published Date -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Custom Dropdowns: Type, Language + Author + Published Date (spacious 2x2 grid) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <!-- Custom Type Dropdown -->
                         <div class="relative" @click.outside="openType = false">
                             <label class="block text-xs font-semibold text-gray-700 mb-1.5">Type <span class="text-red-500">*</span></label>
-                            <button type="button" @click="openType = !openType; openLang = false; openRobots = false"
-                                    class="w-full flex items-center justify-between rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 hover:border-primary transition cursor-pointer">
+                            <button type="button" aria-haspopup="listbox" :aria-expanded="openType" @click="openType = !openType; openLang = false; openRobots = false"
+                                    class="w-full h-10 flex items-center justify-between rounded-xl border border-gray-300 bg-white px-3.5 text-sm text-gray-800 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 transition cursor-pointer">
                                 <span x-text="labelFor(types, type, 'Select Type')"></span>
-                                <i class="fas fa-chevron-down text-[10px] text-gray-400 transition-transform" :class="openType ? 'rotate-180' : ''"></i>
+                                <i class="fas fa-chevron-down text-xs text-gray-400 transition-transform" :class="openType ? 'rotate-180' : ''"></i>
                             </button>
-                            <div x-show="openType" x-cloak x-transition
+                            <div x-show="openType" x-cloak x-transition role="listbox"
                                  class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl py-1.5">
                                 <template x-for="opt in types" :key="opt.value">
-                                    <button type="button" @click="type = opt.value; openType = false"
+                                    <button type="button" role="option" :aria-selected="type === opt.value" @click="type = opt.value; openType = false"
                                             :class="type === opt.value ? 'bg-primary/10 text-primary font-semibold' : 'text-gray-700 hover:bg-gray-50'"
-                                            class="w-full flex items-center justify-between px-3.5 py-2 text-xs text-left cursor-pointer">
+                                            class="w-full h-9 flex items-center justify-between px-3.5 text-sm text-left cursor-pointer">
                                         <span x-text="opt.label"></span>
-                                        <i x-show="type === opt.value" class="fas fa-check text-[10px]"></i>
+                                        <i x-show="type === opt.value" class="fas fa-check text-xs"></i>
                                     </button>
                                 </template>
                             </div>
@@ -207,19 +230,19 @@
                         <!-- Custom Language Dropdown -->
                         <div class="relative" @click.outside="openLang = false">
                             <label class="block text-xs font-semibold text-gray-700 mb-1.5">Language <span class="text-red-500">*</span></label>
-                            <button type="button" @click="openLang = !openLang; openType = false; openRobots = false"
-                                    class="w-full flex items-center justify-between rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 hover:border-primary transition cursor-pointer">
+                            <button type="button" aria-haspopup="listbox" :aria-expanded="openLang" @click="openLang = !openLang; openType = false; openRobots = false"
+                                    class="w-full h-10 flex items-center justify-between rounded-xl border border-gray-300 bg-white px-3.5 text-sm text-gray-800 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 transition cursor-pointer">
                                 <span class="truncate" x-text="labelFor(languages, languageId, 'Select Language')"></span>
-                                <i class="fas fa-chevron-down text-[10px] text-gray-400 transition-transform" :class="openLang ? 'rotate-180' : ''"></i>
+                                <i class="fas fa-chevron-down text-xs text-gray-400 transition-transform" :class="openLang ? 'rotate-180' : ''"></i>
                             </button>
-                            <div x-show="openLang" x-cloak x-transition
-                                 class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl py-1.5">
+                            <div x-show="openLang" x-cloak x-transition role="listbox"
+                                 class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl py-1.5 max-h-60 overflow-y-auto">
                                 <template x-for="opt in languages" :key="opt.value">
-                                    <button type="button" @click="languageId = opt.value; openLang = false"
+                                    <button type="button" role="option" :aria-selected="languageId === opt.value" @click="languageId = opt.value; openLang = false"
                                             :class="languageId === opt.value ? 'bg-primary/10 text-primary font-semibold' : 'text-gray-700 hover:bg-gray-50'"
-                                            class="w-full flex items-center justify-between px-3.5 py-2 text-xs text-left cursor-pointer">
+                                            class="w-full h-9 flex items-center justify-between px-3.5 text-sm text-left cursor-pointer">
                                         <span x-text="opt.label"></span>
-                                        <i x-show="languageId === opt.value" class="fas fa-check text-[10px]"></i>
+                                        <i x-show="languageId === opt.value" class="fas fa-check text-xs"></i>
                                     </button>
                                 </template>
                             </div>
@@ -230,7 +253,7 @@
                             <label for="blog-author" class="block text-xs font-semibold text-gray-700 mb-1.5">Author</label>
                             <input id="blog-author" type="text" name="author" value="{{ old('author', $blog->author ?? '') }}"
                                    placeholder="Acharya Prem"
-                                   class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+                                   class="w-full h-10 rounded-xl border border-gray-300 px-3.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
                         </div>
 
                         <!-- Published Date -->
@@ -238,7 +261,7 @@
                             <label for="blog-published-at" class="block text-xs font-semibold text-gray-700 mb-1.5">Publish Date</label>
                             <input id="blog-published-at" type="date" name="published_at"
                                    value="{{ old('published_at', optional($blog->published_at)->format('Y-m-d')) }}"
-                                   class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+                                   class="w-full h-10 rounded-xl border border-gray-300 px-3.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
                         </div>
                     </div>
                 </div>
@@ -251,7 +274,7 @@
                         </h2>
                         <div class="flex flex-wrap items-center gap-3">
                             <button type="button" @click="openImageModal()"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold hover:bg-amber-100 transition cursor-pointer">
+                                    class="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-primary/10 border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 transition cursor-pointer">
                                 <i class="fas fa-image"></i> Insert Image (SEO)
                             </button>
                             <div class="flex items-center gap-2 text-xs text-gray-500">
@@ -327,19 +350,19 @@
                         <!-- Custom Robots Dropdown -->
                         <div class="relative" @click.outside="openRobots = false">
                             <label class="block text-xs font-semibold text-gray-700 mb-1.5">Robots Directive</label>
-                            <button type="button" @click="openRobots = !openRobots; openType = false; openLang = false"
-                                    class="w-full flex items-center justify-between rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 hover:border-primary transition cursor-pointer">
+                            <button type="button" aria-haspopup="listbox" :aria-expanded="openRobots" @click="openRobots = !openRobots; openType = false; openLang = false"
+                                    class="w-full h-10 flex items-center justify-between rounded-xl border border-gray-300 bg-white px-3.5 text-sm text-gray-800 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 transition cursor-pointer">
                                 <span x-text="labelFor(robotsList, robots, 'Index, Follow')"></span>
-                                <i class="fas fa-chevron-down text-[10px] text-gray-400 transition-transform" :class="openRobots ? 'rotate-180' : ''"></i>
+                                <i class="fas fa-chevron-down text-xs text-gray-400 transition-transform" :class="openRobots ? 'rotate-180' : ''"></i>
                             </button>
-                            <div x-show="openRobots" x-cloak x-transition
+                            <div x-show="openRobots" x-cloak x-transition role="listbox"
                                  class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl py-1.5">
                                 <template x-for="opt in robotsList" :key="opt.value">
-                                    <button type="button" @click="robots = opt.value; openRobots = false"
+                                    <button type="button" role="option" :aria-selected="robots === opt.value" @click="robots = opt.value; openRobots = false"
                                             :class="robots === opt.value ? 'bg-primary/10 text-primary font-semibold' : 'text-gray-700 hover:bg-gray-50'"
-                                            class="w-full flex items-center justify-between px-3.5 py-2 text-xs text-left cursor-pointer">
+                                            class="w-full h-9 flex items-center justify-between px-3.5 text-sm text-left cursor-pointer">
                                         <span x-text="opt.label"></span>
-                                        <i x-show="robots === opt.value" class="fas fa-check text-[10px]"></i>
+                                        <i x-show="robots === opt.value" class="fas fa-check text-xs"></i>
                                     </button>
                                 </template>
                             </div>
@@ -351,10 +374,10 @@
                         <label class="block text-xs font-semibold text-gray-700 mb-1.5">SEO Keywords <span class="text-gray-400 font-normal">(type comma <code>,</code> or Enter to create chip)</span></label>
                         <div class="rounded-xl border border-gray-300 bg-white px-3 py-2 flex flex-wrap gap-1.5 items-center focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
                             <template x-for="(kw, idx) in metaKeywords" :key="idx">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-medium border border-indigo-200">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium border border-primary/20">
                                     <input type="hidden" name="meta_keywords[]" :value="kw">
                                     <span x-text="kw"></span>
-                                    <button type="button" @click="removeKeyword(idx)" class="hover:text-red-600 cursor-pointer"><i class="fas fa-times text-[9px]"></i></button>
+                                    <button type="button" aria-label="Remove keyword" @click="removeKeyword(idx)" class="hover:text-red-600 focus-visible:outline-none cursor-pointer"><i class="fas fa-times text-[10px]"></i></button>
                                 </span>
                             </template>
                             <input type="text" x-model="newKeyword"
@@ -412,8 +435,8 @@
                 </div>
             </div>
 
-            <!-- Right Sticky Sidebar (1/3) -->
-            <div class="lg:col-span-1 space-y-6 lg:sticky lg:top-6">
+            <!-- Right Sticky Sidebar (1/3) — docked below 70px fixed admin header -->
+            <div class="lg:col-span-1 space-y-6 lg:sticky lg:top-24">
 
                 <!-- Live SEO / AEO Score Card -->
                 <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-3">
