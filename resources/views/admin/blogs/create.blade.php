@@ -109,44 +109,68 @@
     .nicEdit-selectContain {
         margin: 0 2px !important;
         float: none !important;
+        position: relative !important;
         display: inline-flex !important;
         align-items: center !important;
         height: 26px !important;
-        min-width: 108px !important;
-        width: auto !important;
+        width: 112px !important;
+        min-width: 112px !important;
         border-radius: 6px !important;
         border: 1px solid #d1d5db !important;
         background: #ffffff !important;
-        padding: 0 6px !important;
+        padding: 0 !important;
         box-sizing: border-box !important;
         flex: 0 0 auto !important;
-        overflow: visible !important;
+        overflow: hidden !important;
+        vertical-align: middle !important;
     }
+    .nicEdit-selectContain > div,
     .nicEdit-selectControl {
-        display: inline-flex !important;
+        display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
-        height: 24px !important;
+        position: static !important;
         width: 100% !important;
+        height: 100% !important;
         border: none !important;
+        box-shadow: none !important;
         background: transparent !important;
         margin: 0 !important;
-        padding: 0 !important;
+        padding: 0 20px 0 8px !important;
+        box-sizing: border-box !important;
     }
     .nicEdit-selectTxt {
         font-size: 12px !important;
         font-weight: 500 !important;
         color: #1f2937 !important;
-        line-height: 1.2 !important;
-        margin: 0 4px 0 0 !important;
+        line-height: 24px !important;
+        height: 24px !important;
+        width: auto !important;
+        margin: 0 !important;
         padding: 0 !important;
         float: none !important;
+        position: static !important;
         white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        border: none !important;
+        background: transparent !important;
+    }
+    .nicEdit-selectContain::after {
+        content: "";
+        position: absolute;
+        right: 7px;
+        top: 50%;
+        width: 0;
+        height: 0;
+        margin-top: -2px;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 5px solid #6b7280;
+        pointer-events: none;
     }
     .nicEdit-selectArrow {
-        float: none !important;
-        margin: 0 !important;
-        position: static !important;
+        display: none !important;
     }
     .sp-tb-btn {
         display: inline-flex;
