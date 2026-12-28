@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Log;
@@ -93,11 +94,22 @@ class AstrologerSignupRequest extends FormRequest
      */
     public function messages(): array
     {
+        $phoneUniqueMessage = 'This phone number is already registered.';
+        $phone = $this->input('phone');
+        if (is_string($phone) && preg_match('/^[0-9]{10}$/', $phone)) {
+            $existingType = User::where('phone', $phone)->value('user_type');
+            if ($existingType === 'user') {
+                $phoneUniqueMessage = 'This phone number is already registered as a Customer account. Please use a different phone number to register as an Astrologer.';
+            } elseif ($existingType === 'astrologer') {
+                $phoneUniqueMessage = 'This phone number is already registered as an Astrologer. Please log in using OTP.';
+            }
+        }
+
         return [
             'full_name.required' => 'Full name is required.',
             'phone.required' => 'Phone number is required.',
             'phone.regex' => 'Phone number must be a valid 10-digit number.',
-            'phone.unique' => 'This phone number is already registered.',
+            'phone.unique' => $phoneUniqueMessage,
             'email.email' => 'Please provide a valid email address.',
             'email.unique' => 'This email is already registered.',
             'city.required' => 'City is required.',
