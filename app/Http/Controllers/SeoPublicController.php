@@ -390,17 +390,21 @@ class SeoPublicController extends Controller
             case 'blog_hub':
                 $blogService = app(\App\Services\BlogService::class);
                 $activeType = (string) $request->query('type', '');
+                $activeCategory = (string) $request->query('category', '');
                 $activeLang = (string) $request->query('lang', '');
                 $searchQuery = (string) $request->query('q', '');
                 $viewData['blogs'] = $blogService->getPublicPaginated([
                     'q' => $searchQuery,
                     'type' => $activeType,
+                    'category' => $activeCategory,
                     'lang' => $activeLang,
                 ], 12);
                 $viewData['activeType'] = $activeType;
+                $viewData['activeCategory'] = $activeCategory;
                 $viewData['activeLang'] = $activeLang;
                 $viewData['searchQuery'] = $searchQuery;
                 $viewData['blogCategories'] = $blogService->getPublicCategoriesWithCounts($activeLang ?: null);
+                $viewData['blogTotalCount'] = $blogService->getTotalPublishedCount($activeLang ?: null);
                 $viewData['blogLanguages'] = $blogService->getPublicLanguagesWithCounts();
                 break;
         }

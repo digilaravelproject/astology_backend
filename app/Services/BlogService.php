@@ -117,6 +117,18 @@ class BlogService
             $query->where('type', trim((string) $filters['type']));
         }
 
+        if (!empty($filters['category'])) {
+            $catSlug = strtolower(trim((string) $filters['category']));
+            $catMeta = collect(Blog::categories())->firstWhere('slug', $catSlug);
+            $catLabel = $catMeta['label'] ?? str_replace('-', ' ', $catSlug);
+            $query->where(function ($q) use ($catLabel, $catSlug) {
+                $q->where('type', $catSlug)
+                    ->orWhere('title', 'like', "%{$catLabel}%")
+                    ->orWhere('primary_keyword', 'like', "%{$catLabel}%")
+                    ->orWhere('blog_tags', 'like', "%{$catLabel}%");
+            });
+        }
+
         if (!empty($filters['lang'])) {
             $langCode = trim((string) $filters['lang']);
             $query->whereHas('language', fn ($lq) => $lq->where('code', $langCode));
@@ -129,9 +141,9 @@ class BlogService
     }
 
     /**
-     * Blog types with published counts for the public Categories sidebar.
+     * Exact 14 Astrotalk topic categories with live published counts.
      *
-     * @return list<array{key: string, label: string, count: int}>
+     * @return list<array{slug: string, label: string, icon: string, count: int}>
      */
     public function getPublicCategoriesWithCounts(?string $langCode = null): array
     {
@@ -139,20 +151,39 @@ class BlogService
         if ($langCode) {
             $base->whereHas('language', fn ($lq) => $lq->where('code', $langCode));
         }
-        $counts = $base->selectRaw('type, COUNT(*) as total')
-            ->groupBy('type')
-            ->pluck('total', 'type');
+        $allBlogs = $base->select(['id', 'type', 'title', 'primary_keyword', 'blog_tags'])->get();
 
         $out = [];
-        foreach (Blog::types() as $key => $label) {
+        foreach (Blog::categories() as $cat) {
+            $needle = mb_strtolower($cat['label']);
+            $count = $allBlogs->filter(function (Blog $b) use ($needle, $cat) {
+                $hay = mb_strtolower(
+                    ($b->type ?? '') . ' ' .
+                    ($b->title ?? '') . ' ' .
+                    ($b->primary_keyword ?? '') . ' ' .
+                    implode(' ', is_array($b->blog_tags) ? $b->blog_tags : [])
+                );
+                return str_contains($hay, $needle) || ($b->type ?? '') === $cat['slug'];
+            })->count();
+
             $out[] = [
-                'key' => $key,
-                'label' => $label,
-                'count' => (int) ($counts[$key] ?? 0),
+                'slug' => $cat['slug'],
+                'label' => $cat['label'],
+                'icon' => $cat['icon'],
+                'count' => $count,
             ];
         }
 
         return $out;
+    }
+
+    public function getTotalPublishedCount(?string $langCode = null): int
+    {
+        $q = Blog::where('is_active', true);
+        if ($langCode) {
+            $q->whereHas('language', fn ($lq) => $lq->where('code', $langCode));
+        }
+        return $q->count();
     }
 
     /**

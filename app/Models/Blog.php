@@ -33,6 +33,31 @@ class Blog extends Model
         ];
     }
 
+    /**
+     * Public editorial blog topic categories (matches Astrotalk parity).
+     *
+     * @return list<array{slug: string, label: string, icon: string}>
+     */
+    public static function categories(): array
+    {
+        return [
+            ['slug' => 'tarot',              'label' => 'Tarot',              'icon' => 'fa-wand-magic-sparkles'],
+            ['slug' => 'vastu',              'label' => 'Vastu',              'icon' => 'fa-house-chimney'],
+            ['slug' => 'vedic',              'label' => 'Vedic',              'icon' => 'fa-om'],
+            ['slug' => 'kundli',             'label' => 'Kundli',             'icon' => 'fa-scroll'],
+            ['slug' => 'transits',           'label' => 'Transits',           'icon' => 'fa-globe'],
+            ['slug' => 'festivals',          'label' => 'Festivals',          'icon' => 'fa-fire'],
+            ['slug' => 'business',           'label' => 'Business',           'icon' => 'fa-briefcase'],
+            ['slug' => 'gemstones',          'label' => 'Gemstones',          'icon' => 'fa-gem'],
+            ['slug' => 'numerology',         'label' => 'Numerology',         'icon' => 'fa-hashtag'],
+            ['slug' => 'zodiac-signs',       'label' => 'Zodiac Signs',       'icon' => 'fa-star'],
+            ['slug' => 'compatibility',      'label' => 'Compatibility',      'icon' => 'fa-heart'],
+            ['slug' => 'entertainment',      'label' => 'Entertainment',      'icon' => 'fa-clapperboard'],
+            ['slug' => 'current-affairs',    'label' => 'Current Affairs',    'icon' => 'fa-newspaper'],
+            ['slug' => 'mythological-tales', 'label' => 'Mythological Tales', 'icon' => 'fa-book-open'],
+        ];
+    }
+
     protected $fillable = [
         'language_id',
         'title',
