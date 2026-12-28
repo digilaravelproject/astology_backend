@@ -7,49 +7,7 @@
     $initialStatus = (string) old('is_active', $isEdit ? ($blog->is_active ? '1' : '0') : '1');
 @endphp
 
-<div x-data="{
-    tags: @json(array_values(old('blog_tags', $blog->blog_tags ?? []))),
-    newTag: '',
-    status: '{{ $initialStatus }}',
-    content: @json(old('content', $blog->content ?? '')),
-    previewUrl: @json($existingImageUrl),
-    fileName: '',
-    addTag() {
-        const val = this.newTag.trim();
-        if (val !== '' && !this.tags.includes(val)) {
-            this.tags.push(val);
-            this.newTag = '';
-        }
-    },
-    removeTag(index) {
-        this.tags.splice(index, 1);
-    },
-    wordCount() {
-        const txt = (this.content || '').trim();
-        return txt ? txt.split(/\s+/).length : 0;
-    },
-    readMinutes() {
-        const words = this.wordCount();
-        return words ? Math.max(1, Math.ceil(words / 200)) : 0;
-    },
-    handleFileChange(event) {
-        const file = event.target.files?.[0];
-        if (!file) return;
-        this.fileName = file.name;
-        const reader = new FileReader();
-        reader.onload = (e) => { this.previewUrl = e.target.result; };
-        reader.readAsDataURL(file);
-    },
-    clearSelectedFile() {
-        this.previewUrl = @json($existingImageUrl);
-        this.fileName = '';
-        if (this.$refs.imageInput) this.$refs.imageInput.value = '';
-    },
-    submitWithStatus(val) {
-        this.status = val;
-        this.$nextTick(() => this.$refs.blogForm.submit());
-    }
-}" class="max-w-7xl mx-auto">
+<div x-data="blogFormEditor()" class="max-w-7xl mx-auto">
 
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-gray-200">
@@ -303,4 +261,53 @@
         </div>
     </form>
 </div>
+
+<script>
+function blogFormEditor() {
+    const initialImage = @json($existingImageUrl);
+    return {
+        tags: @json(array_values(old('blog_tags', $blog->blog_tags ?? []))),
+        newTag: '',
+        status: @json($initialStatus),
+        content: @json(old('content', $blog->content ?? '')),
+        previewUrl: initialImage,
+        fileName: '',
+        addTag() {
+            const val = this.newTag.trim();
+            if (val !== '' && !this.tags.includes(val)) {
+                this.tags.push(val);
+                this.newTag = '';
+            }
+        },
+        removeTag(index) {
+            this.tags.splice(index, 1);
+        },
+        wordCount() {
+            const txt = (this.content || '').trim();
+            return txt ? txt.split(/\s+/).length : 0;
+        },
+        readMinutes() {
+            const words = this.wordCount();
+            return words ? Math.max(1, Math.ceil(words / 200)) : 0;
+        },
+        handleFileChange(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            this.fileName = file.name;
+            const reader = new FileReader();
+            reader.onload = (e) => { this.previewUrl = e.target.result; };
+            reader.readAsDataURL(file);
+        },
+        clearSelectedFile() {
+            this.previewUrl = initialImage;
+            this.fileName = '';
+            if (this.$refs.imageInput) this.$refs.imageInput.value = '';
+        },
+        submitWithStatus(val) {
+            this.status = val;
+            this.$nextTick(() => this.$refs.blogForm.submit());
+        }
+    };
+}
+</script>
 @endsection
