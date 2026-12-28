@@ -53,21 +53,85 @@
         border-radius: 12px 12px 0 0 !important;
     }
     .nicEdit-panelContain {
+        position: sticky !important;
+        top: 68px !important;
+        z-index: 20 !important;
         width: 100% !important;
         box-sizing: border-box !important;
         border: 1px solid #d1d5db !important;
-        border-bottom: none !important;
+        border-bottom: 1px solid #e5e7eb !important;
         border-radius: 12px 12px 0 0 !important;
         background: #f9fafb !important;
-        padding: 6px 8px !important;
+        padding: 8px 10px !important;
+        box-shadow: 0 2px 8px rgba(17, 24, 39, 0.05) !important;
     }
     .nicEdit-panel {
         display: flex !important;
         flex-wrap: wrap !important;
-        gap: 2px !important;
+        align-items: center !important;
+        gap: 4px !important;
         width: 100% !important;
         margin: 0 !important;
     }
+    .nicEdit-buttonContain {
+        margin: 0 !important;
+        padding: 0 !important;
+        float: none !important;
+        display: inline-flex !important;
+        align-items: center !important;
+    }
+    .nicEdit-buttonContain > div {
+        border-radius: 7px !important;
+        border: 1px solid #e5e7eb !important;
+        background: #ffffff !important;
+        padding: 3px !important;
+        transition: all 0.15s ease !important;
+    }
+    .nicEdit-buttonContain > div:hover {
+        border-color: #8B0D31 !important;
+        background: #fff5f7 !important;
+    }
+    .nicEdit-button {
+        transform: scale(1.12) !important;
+        margin: 1px !important;
+    }
+    .nicEdit-selectContain {
+        margin: 0 4px !important;
+        float: none !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        height: 30px !important;
+        border-radius: 7px !important;
+        border: 1px solid #d1d5db !important;
+        background: #ffffff !important;
+        padding: 0 6px !important;
+    }
+    .nicEdit-selectTxt {
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        color: #1f2937 !important;
+        line-height: 28px !important;
+    }
+    .sp-tb-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 30px;
+        padding: 0 11px;
+        margin-left: 4px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #1f2937;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .sp-tb-btn-img { border-color: rgba(139, 13, 49, 0.35); background: #fff5f7; color: #8B0D31; }
+    .sp-tb-btn-img:hover { background: #8B0D31; color: #ffffff; }
+    .sp-tb-btn-tbl { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
+    .sp-tb-btn-tbl:hover { background: #d97706; color: #ffffff; border-color: #d97706; }
     .nicEdit-main {
         width: 100% !important;
         box-sizing: border-box !important;
@@ -331,59 +395,53 @@
                         <h2 class="text-sm font-bold text-gray-800">
                             <i class="fas fa-align-left text-primary mr-2"></i> 2. Article Content
                         </h2>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" @mousedown.prevent="saveEditorRange()" @click="openImageModal()"
-                                    class="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-primary/10 border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 transition cursor-pointer">
-                                <i class="fas fa-image"></i> Insert Image
-                            </button>
-                            <button type="button" @mousedown.prevent="saveEditorRange()" @click="openTableModal()"
-                                    class="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition cursor-pointer">
-                                <i class="fas fa-table"></i> Insert Table
-                            </button>
-                            <div class="flex items-center gap-2 text-xs text-gray-500 pl-1">
-                                <span><strong class="text-gray-800" x-text="stats.words">0</strong> words</span>
-                                <span>•</span>
-                                <span><strong class="text-gray-800" x-text="stats.readMins">0</strong> min read</span>
-                                <span>•</span>
-                                <span><strong class="text-gray-800" x-text="stats.h2">0</strong> headings</span>
-                            </div>
+                        <div class="flex items-center gap-2 text-xs text-gray-500">
+                            <span><strong class="text-gray-800" x-text="stats.words">0</strong> words</span>
+                            <span>•</span>
+                            <span><strong class="text-gray-800" x-text="stats.readMins">0</strong> min read</span>
+                            <span>•</span>
+                            <span><strong class="text-gray-800" x-text="stats.h2">0</strong> headings</span>
                         </div>
                     </div>
 
-                    <!-- Selected Image Control Bar (Resize, Align, Move Up/Down, Remove) -->
-                    <div x-show="selectedImgNode" x-cloak x-transition
-                         class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2 text-xs">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="font-semibold text-primary mr-1"><i class="fas fa-image mr-1"></i>Image:</span>
-                            <template x-for="sz in [{k:'sm',l:'S'},{k:'md',l:'M'},{k:'lg',l:'L'},{k:'full',l:'XL'}]" :key="sz.k">
-                                <button type="button" @click="setSelectedImgSize(sz.k)"
-                                        class="px-2.5 py-1 rounded-lg font-semibold border transition cursor-pointer"
-                                        :class="selectedImgSize === sz.k ? 'bg-primary text-white border-primary' : 'bg-white text-gray-700 border-gray-200 hover:border-primary'"
-                                        x-text="sz.l"></button>
-                            </template>
-                            <span class="mx-1 text-gray-300">|</span>
-                            <template x-for="al in [{k:'left',i:'fa-align-left',t:'Align Left'},{k:'center',i:'fa-align-center',t:'Align Center'},{k:'right',i:'fa-align-right',t:'Align Right'}]" :key="al.k">
-                                <button type="button" @click="setSelectedImgAlign(al.k)" :title="al.t"
-                                        class="px-2.5 py-1 rounded-lg border transition cursor-pointer"
-                                        :class="selectedImgAlign === al.k ? 'bg-primary text-white border-primary' : 'bg-white text-gray-700 border-gray-200 hover:border-primary'">
-                                    <i class="fas" :class="al.i"></i>
-                                </button>
-                            </template>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" @click="moveSelectedImg(-1)" title="Move image up"
-                                    class="px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-700 font-semibold hover:border-primary cursor-pointer">
-                                <i class="fas fa-arrow-up"></i> Up
+                    <!-- Floating Selected Image Control Bar (appears right above the clicked image!) -->
+                    <div x-show="selectedImgNode" x-cloak x-transition.opacity.duration.120ms
+                         x-ref="imgFloatingBar"
+                         :style="'position:fixed; z-index:45; top:' + imgBarPos.top + 'px; left:' + imgBarPos.left + 'px; transform:translateX(-50%);'"
+                         @keydown.escape.window="clearSelectedImg()"
+                         class="flex flex-wrap items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white/95 backdrop-blur-md shadow-2xl px-2.5 py-2 text-xs max-w-[94vw]">
+                        <span class="font-semibold text-primary px-1 hidden sm:inline"><i class="fas fa-image"></i></span>
+                        <template x-for="sz in [{k:'sm',l:'S'},{k:'md',l:'M'},{k:'lg',l:'L'},{k:'full',l:'XL'}]" :key="sz.k">
+                            <button type="button" @click="setSelectedImgSize(sz.k)" :title="'Resize: ' + sz.l"
+                                    class="h-7 min-w-[28px] px-2 rounded-lg font-semibold border transition cursor-pointer"
+                                    :class="selectedImgSize === sz.k ? 'bg-primary text-white border-primary' : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-primary'"
+                                    x-text="sz.l"></button>
+                        </template>
+                        <span class="mx-0.5 text-gray-300">|</span>
+                        <template x-for="al in [{k:'left',i:'fa-align-left',t:'Align Left'},{k:'center',i:'fa-align-center',t:'Align Center'},{k:'right',i:'fa-align-right',t:'Align Right'}]" :key="al.k">
+                            <button type="button" @click="setSelectedImgAlign(al.k)" :title="al.t"
+                                    class="h-7 w-7 inline-flex items-center justify-center rounded-lg border transition cursor-pointer"
+                                    :class="selectedImgAlign === al.k ? 'bg-primary text-white border-primary' : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-primary'">
+                                <i class="fas text-[11px]" :class="al.i"></i>
                             </button>
-                            <button type="button" @click="moveSelectedImg(1)" title="Move image down"
-                                    class="px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-700 font-semibold hover:border-primary cursor-pointer">
-                                <i class="fas fa-arrow-down"></i> Down
-                            </button>
-                            <button type="button" @click="removeSelectedImg()" title="Remove image"
-                                    class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 font-semibold hover:bg-red-100 cursor-pointer">
-                                <i class="fas fa-trash-alt"></i>
-                            </button>
-                        </div>
+                        </template>
+                        <span class="mx-0.5 text-gray-300">|</span>
+                        <button type="button" @click="moveSelectedImg(-1)" title="Move image up"
+                                class="h-7 px-2 rounded-lg bg-gray-50 border border-gray-200 text-gray-700 font-semibold hover:border-primary cursor-pointer">
+                            <i class="fas fa-arrow-up text-[10px]"></i>
+                        </button>
+                        <button type="button" @click="moveSelectedImg(1)" title="Move image down"
+                                class="h-7 px-2 rounded-lg bg-gray-50 border border-gray-200 text-gray-700 font-semibold hover:border-primary cursor-pointer">
+                            <i class="fas fa-arrow-down text-[10px]"></i>
+                        </button>
+                        <button type="button" @click="removeSelectedImg()" title="Remove image"
+                                class="h-7 px-2 rounded-lg bg-red-50 border border-red-200 text-red-700 font-semibold hover:bg-red-100 cursor-pointer">
+                            <i class="fas fa-trash-alt text-[10px]"></i>
+                        </button>
+                        <button type="button" @click="clearSelectedImg()" title="Close"
+                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 cursor-pointer">
+                            <i class="fas fa-times text-[11px]"></i>
+                        </button>
                     </div>
 
                     <div class="relative min-h-[380px]">
@@ -827,6 +885,7 @@ function blogFormEditor() {
         selectedImgNode: null,
         selectedImgSize: 'lg',
         selectedImgAlign: 'center',
+        imgBarPos: { top: 80, left: 320 },
         lastEditorRange: null,
         isSubmitting: false,
         pendingStatus: '1',
@@ -877,9 +936,32 @@ function blogFormEditor() {
 
                     const self = this;
                     const getMain = () => document.querySelector('.blog-editor-wrap .nicEdit-main');
+                    const injectToolbarButtons = () => {
+                        const panel = document.querySelector('.blog-editor-wrap .nicEdit-panel');
+                        if (!panel || panel.querySelector('.sp-tb-btn-img')) return;
+                        const imgBtn = document.createElement('button');
+                        imgBtn.type = 'button';
+                        imgBtn.className = 'sp-tb-btn sp-tb-btn-img';
+                        imgBtn.innerHTML = '<i class="fas fa-image"></i><span>Image</span>';
+                        imgBtn.title = 'Insert Image at cursor';
+                        imgBtn.addEventListener('mousedown', (e) => { e.preventDefault(); self.saveEditorRange(); });
+                        imgBtn.addEventListener('click', () => self.openImageModal());
+
+                        const tblBtn = document.createElement('button');
+                        tblBtn.type = 'button';
+                        tblBtn.className = 'sp-tb-btn sp-tb-btn-tbl';
+                        tblBtn.innerHTML = '<i class="fas fa-table"></i><span>Table</span>';
+                        tblBtn.title = 'Insert Table at cursor';
+                        tblBtn.addEventListener('mousedown', (e) => { e.preventDefault(); self.saveEditorRange(); });
+                        tblBtn.addEventListener('click', () => self.openTableModal());
+
+                        panel.appendChild(imgBtn);
+                        panel.appendChild(tblBtn);
+                    };
                     const attachEditorEvents = () => {
                         const main = getMain();
                         if (!main) return;
+                        injectToolbarButtons();
                         ['mouseup', 'keyup', 'focus'].forEach(ev => {
                             main.addEventListener(ev, () => self.saveEditorRange());
                         });
@@ -896,9 +978,19 @@ function blogFormEditor() {
                                     : (target.classList.contains('sp-img-full') ? 'full' : 'lg'));
                                 self.selectedImgAlign = target.classList.contains('sp-align-left') ? 'left'
                                     : (target.classList.contains('sp-align-right') ? 'right' : 'center');
+                                self.$nextTick(() => self.positionImgBar());
                             } else {
                                 self.selectedImgNode = null;
                             }
+                        });
+                        window.addEventListener('scroll', () => { if (self.selectedImgNode) self.positionImgBar(); }, { passive: true });
+                        window.addEventListener('resize', () => { if (self.selectedImgNode) self.positionImgBar(); }, { passive: true });
+                        document.addEventListener('click', (e) => {
+                            if (!self.selectedImgNode) return;
+                            const bar = self.$refs.imgFloatingBar;
+                            if (bar && bar.contains(e.target)) return;
+                            if (main.contains(e.target)) return;
+                            self.clearSelectedImg();
                         });
                     };
                     setTimeout(attachEditorEvents, 120);
@@ -1078,12 +1170,34 @@ function blogFormEditor() {
             this.markDirty();
         },
 
+        positionImgBar() {
+            const node = this.selectedImgNode;
+            if (!node) return;
+            const rect = node.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const clampedX = Math.max(200, Math.min(window.innerWidth - 200, centerX));
+            let topY = rect.top - 52;
+            if (topY < 76) {
+                topY = Math.min(window.innerHeight - 60, Math.max(76, rect.top + 12));
+            }
+            this.imgBarPos = { top: Math.round(topY), left: Math.round(clampedX) };
+        },
+
+        clearSelectedImg() {
+            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
+            if (main) {
+                main.querySelectorAll('.sp-img-selected').forEach(el => el.classList.remove('sp-img-selected'));
+            }
+            this.selectedImgNode = null;
+        },
+
         setSelectedImgSize(size) {
             if (!this.selectedImgNode) return;
             this.selectedImgNode.classList.remove('sp-img-sm', 'sp-img-md', 'sp-img-lg', 'sp-img-full');
             this.selectedImgNode.classList.add('sp-img-' + size);
             this.selectedImgSize = size;
             this.syncEditorNow();
+            this.$nextTick(() => this.positionImgBar());
         },
 
         setSelectedImgAlign(align) {
@@ -1092,6 +1206,7 @@ function blogFormEditor() {
             this.selectedImgNode.classList.add('sp-align-' + align);
             this.selectedImgAlign = align;
             this.syncEditorNow();
+            this.$nextTick(() => this.positionImgBar());
         },
 
         moveSelectedImg(dir) {
@@ -1102,10 +1217,12 @@ function blogFormEditor() {
                 main.insertBefore(node, node.previousElementSibling);
                 node.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 this.syncEditorNow();
+                setTimeout(() => this.positionImgBar(), 250);
             } else if (dir > 0 && node.nextElementSibling) {
                 main.insertBefore(node.nextElementSibling, node);
                 node.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 this.syncEditorNow();
+                setTimeout(() => this.positionImgBar(), 250);
             }
         },
 
