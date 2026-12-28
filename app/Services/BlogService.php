@@ -158,6 +158,42 @@ class BlogService
     }
 
     /**
+     * Cached JSON payload for live debounced /blog search (invalidated via version bump in clearCache).
+     *
+     * @return array{total: int, items: list<array<string, mixed>>}
+     */
+    public function searchPublicJson(array $filters = [], int $perPage = 12): array
+    {
+        $ver = (int) Cache::get('blogs:public:version', 1);
+        $q = mb_strtolower(trim((string) ($filters['q'] ?? '')));
+        $cat = mb_strtolower(trim((string) ($filters['category'] ?? '')));
+        $lang = mb_strtolower(trim((string) ($filters['lang'] ?? '')));
+        $cacheKey = 'blogs:public:search:v' . $ver . ':' . md5("{$q}|{$cat}|{$lang}|{$perPage}");
+
+        return Cache::remember($cacheKey, 300, function () use ($filters, $perPage) {
+            $paginator = $this->getPublicPaginated($filters, $perPage);
+            $items = [];
+            foreach ($paginator->items() as $blog) {
+                $items[] = [
+                    'id' => $blog->id,
+                    'title' => $blog->title,
+                    'url' => url('/blog/' . ($blog->slug ?: $blog->id)),
+                    'author' => $blog->author ?: 'Surya Path Team',
+                    'image' => $blog->blog_image ? $blog->blog_image_url : null,
+                    'image_alt' => $blog->image_alt ?: $blog->title,
+                    'views' => $blog->formatted_views,
+                    'date' => optional($blog->published_at ?? $blog->created_at)->format('F j, Y'),
+                ];
+            }
+
+            return [
+                'total' => $paginator->total(),
+                'items' => $items,
+            ];
+        });
+    }
+
+    /**
      * Exact 14 Astrotalk topic categories with live published counts.
      *
      * @return list<array{slug: string, label: string, icon: string, count: int}>
@@ -472,6 +508,8 @@ class BlogService
     public function clearCache(int|string|null $blogId = null, ?int $languageId = null): void
     {
         Cache::forget('blogs:all_active');
+        $nextVer = ((int) Cache::get('blogs:public:version', 1)) + 1;
+        Cache::forever('blogs:public:version', $nextVer);
 
         if ($languageId !== null) {
             Cache::forget("blogs:lang:{$languageId}");

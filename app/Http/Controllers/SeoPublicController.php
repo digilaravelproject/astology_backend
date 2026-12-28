@@ -148,6 +148,21 @@ class SeoPublicController extends Controller
         ));
     }
 
+    public function searchBlogsJson(Request $request)
+    {
+        $blogService = app(\App\Services\BlogService::class);
+        $data = $blogService->searchPublicJson([
+            'q' => (string) $request->query('q', ''),
+            'category' => (string) $request->query('category', ''),
+            'lang' => (string) $request->query('lang', ''),
+        ], 12);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $data,
+        ])->header('Cache-Control', 'public, max-age=120');
+    }
+
     public function showBlogPost(string $slug)
     {
         $blogService = app(\App\Services\BlogService::class);

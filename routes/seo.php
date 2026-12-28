@@ -33,6 +33,7 @@ Route::redirect('/numerology/name-numerology-calculator', '/name-numerology-calc
 Route::redirect('/astrology-blog', '/blog', 301);
 Route::redirect('/blogs', '/blog', 301);
 Route::redirect('/blogs/{slug}', '/blog/{slug}', 301)->where('slug', '[A-Za-z0-9\-]+');
+Route::get('/blog/search-json', [SeoPublicController::class, 'searchBlogsJson'])->name('seo.blog.search-json');
 Route::get('/blog/{slug}', [SeoPublicController::class, 'showBlogPost'])
     ->where('slug', '[A-Za-z0-9\-]+')
     ->name('seo.blog.show');

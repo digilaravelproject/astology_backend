@@ -49,7 +49,15 @@
         .sp-skeleton { animation: none !important; }
     }
 </style>
-<div class="w-full max-w-full overflow-x-clip" x-data="{ isLoadingBlogs: false }" @pageshow.window="isLoadingBlogs = false" @click="const a = $event.target.closest('a[href*=\'/blog?\'], a[href$=\'/blog\']'); if (a && !$event.metaKey && !$event.ctrlKey) isLoadingBlogs = true;" @submit="if ($event.target.matches('form')) isLoadingBlogs = true;">
+<div class="w-full max-w-full overflow-x-clip"
+     x-data="blogHubSearch({
+         endpoint: @js(route('seo.blog.search-json')),
+         initialQuery: @js($currentQuery),
+         category: @js($currentCategory),
+         lang: @js($currentLang)
+     })"
+     @pageshow.window="isLoadingBlogs = false"
+     @click="const a = $event.target.closest('a[href*=\'/blog?\'], a[href$=\'/blog\']'); if (a && !$event.metaKey && !$event.ctrlKey) isLoadingBlogs = true;">
 <section class="mb-5 lg:mb-8 lg:grid lg:grid-cols-2 lg:items-end lg:gap-8">
     <div class="min-w-0">
         <h1 class="m-0 text-[26px] sm:text-[38px] lg:text-[48px] font-medium leading-[1.12] tracking-[-0.025em] text-slate-900 dark:text-white break-words">
@@ -64,13 +72,18 @@
         </p>
     </div>
 
-    <form method="GET" action="{{ url('/blog') }}" class="mt-4 lg:mb-1 lg:mt-0 w-full min-w-0">
+    <form method="GET" action="{{ url('/blog') }}" @submit.prevent="runSearch(true)" class="mt-4 lg:mb-1 lg:mt-0 w-full min-w-0">
         @if($currentCategory !== '')<input type="hidden" name="category" value="{{ $currentCategory }}">@endif
         @if($currentLang !== '')<input type="hidden" name="lang" value="{{ $currentLang }}">@endif
         <div class="flex items-center gap-2 sm:gap-3 rounded-full border border-[#1a12081a] dark:border-surya-gold/30 bg-white dark:bg-[#1C1217] pl-3.5 pr-1.5 py-1.5 sm:px-5 sm:py-3 shadow-[0_1px_2px_rgba(10,8,32,0.05),0_2px_6px_rgba(10,8,32,0.04)] focus-within:shadow-[0_0_0_3px_rgba(196,106,10,0.18)] transition">
-            <i class="fa-solid fa-magnifying-glass text-[#9a8a6e] dark:text-surya-gold text-xs sm:text-sm shrink-0"></i>
-            <input type="text" name="q" value="{{ $currentQuery }}" placeholder="Search articles, remedies…"
+            <i class="fa-solid text-[#9a8a6e] dark:text-surya-gold text-xs sm:text-sm shrink-0" :class="isLoadingBlogs ? 'fa-spinner fa-spin' : 'fa-magnifying-glass'"></i>
+            <input type="text" name="q" x-model="query" @input="onType()" autocomplete="off"
+                   placeholder="Search articles, remedies…"
                    class="flex-1 min-w-0 bg-transparent text-[14px] sm:text-[15px] leading-[1.5] text-[#1a1208] dark:text-white placeholder:text-[#9a8a6e] outline-none">
+            <button type="button" x-show="query.length > 0" x-cloak @click="clearSearch()" aria-label="Clear search"
+                    class="w-6 h-6 rounded-full text-[#6b5a42] hover:bg-stone-100 dark:hover:bg-white/10 inline-flex items-center justify-center cursor-pointer shrink-0">
+                <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
             <button type="submit"
                     class="rounded-full bg-surya-gold hover:bg-surya-gold-hover text-[#1c1304] px-4 sm:px-5 py-1.5 text-[12px] sm:text-[13px] font-semibold shadow-sm transition cursor-pointer shrink-0">
                 Search
@@ -185,7 +198,55 @@
             @endfor
         </div>
 
-        <div x-show="!isLoadingBlogs">
+        <!-- Live Debounced Search Results (replaces initial grid once user types) -->
+        <div x-show="hasLiveResult && !isLoadingBlogs" x-cloak>
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#5a4a2e] dark:text-amber-100/80">
+                <div>
+                    Showing <strong x-text="liveTotal">0</strong> article(s)
+                    <span x-show="query.trim() !== ''"> for "<strong x-text="query.trim()"></strong>"</span>
+                </div>
+                <button type="button" @click="clearSearch()" class="font-semibold text-[#C46A0A] dark:text-surya-gold hover:underline cursor-pointer">Clear search</button>
+            </div>
+
+            <template x-if="liveItems.length > 0">
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+                    <template x-for="item in liveItems" :key="item.id">
+                        <a :href="item.url"
+                           class="blog-card-motion group flex flex-col h-full rounded-2xl border border-[#1a120814] dark:border-surya-gold/25 bg-white dark:bg-[#25101A]/90 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surya-gold">
+                            <div class="relative aspect-[16/9] overflow-hidden bg-[#1a12081a] dark:bg-[#32121f]">
+                                <template x-if="item.image">
+                                    <img :src="item.image" :alt="item.image_alt" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy">
+                                </template>
+                                <template x-if="!item.image">
+                                    <div class="w-full h-full flex items-center justify-center text-surya-gold/70">
+                                        <i class="fa-solid fa-star-and-crescent text-3xl"></i>
+                                    </div>
+                                </template>
+                                <span class="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 dark:bg-[#120A0E]/85 backdrop-blur border border-[#1a120814] dark:border-white/15 px-2.5 py-1 text-[12px] font-semibold text-[#1a1208] dark:text-amber-100 leading-none">
+                                    <i class="fa-regular fa-eye text-[11px] opacity-75"></i> <span x-text="item.views"></span>
+                                </span>
+                            </div>
+                            <div class="flex flex-1 flex-col px-4 pb-3.5 pt-3.5">
+                                <span class="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#C46A0A] dark:text-surya-gold" x-text="item.author"></span>
+                                <h2 class="m-0 mb-2.5 line-clamp-2 text-[16px] font-semibold leading-[1.4] min-h-[45px] text-[#1a1208] dark:text-white group-hover:text-[#C46A0A] dark:group-hover:text-surya-gold transition-colors" x-text="item.title"></h2>
+                                <time class="mt-auto text-[12px] text-[#6b5a42] dark:text-amber-100/75" x-text="item.date"></time>
+                            </div>
+                        </a>
+                    </template>
+                </div>
+            </template>
+
+            <template x-if="liveItems.length === 0">
+                <div class="rounded-2xl border border-[#1a120814] dark:border-surya-gold/25 bg-white dark:bg-[#25101A]/85 p-10 text-center space-y-2.5">
+                    <i class="fa-regular fa-newspaper text-3xl text-surya-gold/70"></i>
+                    <h2 class="text-[16px] font-semibold text-[#1a1208] dark:text-white">No articles found for "<span x-text="query.trim()"></span>"</h2>
+                    <p class="text-[13px] text-[#5a4a2e] dark:text-amber-100/70">Try a different keyword or browse all articles.</p>
+                    <button type="button" @click="clearSearch()" class="inline-block mt-2 rounded-full bg-surya-gold text-[#1c1304] px-6 py-2 text-[13px] font-semibold cursor-pointer">Show All Blogs</button>
+                </div>
+            </template>
+        </div>
+
+        <div x-show="!isLoadingBlogs && !hasLiveResult">
         @if($blogs->count() > 0)
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
                 @foreach($blogs as $blog)
@@ -246,4 +307,86 @@
     </div>
 </div>
 </div>
+
+<script>
+function blogHubSearch(cfg) {
+    const cache = new Map();
+    let timer = null;
+    let controller = null;
+
+    return {
+        query: cfg.initialQuery || '',
+        category: cfg.category || '',
+        lang: cfg.lang || '',
+        isLoadingBlogs: false,
+        hasLiveResult: false,
+        liveItems: [],
+        liveTotal: 0,
+
+        onType() {
+            clearTimeout(timer);
+            timer = setTimeout(() => this.runSearch(false), 300);
+        },
+
+        clearSearch() {
+            this.query = '';
+            this.runSearch(true);
+        },
+
+        syncUrl(q) {
+            const url = new URL(window.location.href);
+            if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+            if (this.category) url.searchParams.set('category', this.category); else url.searchParams.delete('category');
+            if (this.lang) url.searchParams.set('lang', this.lang); else url.searchParams.delete('lang');
+            window.history.replaceState({}, '', url.toString());
+        },
+
+        async runSearch(immediate) {
+            clearTimeout(timer);
+            const q = this.query.trim();
+            const key = `${q.toLowerCase()}|${this.category}|${this.lang}`;
+            this.syncUrl(q);
+
+            if (cache.has(key)) {
+                const hit = cache.get(key);
+                this.liveItems = hit.items;
+                this.liveTotal = hit.total;
+                this.hasLiveResult = true;
+                this.isLoadingBlogs = false;
+                return;
+            }
+
+            if (controller) controller.abort();
+            controller = new AbortController();
+
+            this.isLoadingBlogs = true;
+            try {
+                const params = new URLSearchParams();
+                if (q) params.set('q', q);
+                if (this.category) params.set('category', this.category);
+                if (this.lang) params.set('lang', this.lang);
+                const res = await fetch(`${cfg.endpoint}?${params.toString()}`, {
+                    headers: { 'Accept': 'application/json' },
+                    signal: controller.signal,
+                });
+                const json = await res.json();
+                if (res.ok && json.status === 'success' && json.data) {
+                    cache.set(key, json.data);
+                    this.liveItems = json.data.items || [];
+                    this.liveTotal = json.data.total || 0;
+                    this.hasLiveResult = true;
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError' && immediate) {
+                    window.location.href = `/blog${q ? '?q=' + encodeURIComponent(q) : ''}`;
+                }
+            } finally {
+                if (!controller || !controller.signal.aborted) {
+                    this.isLoadingBlogs = false;
+                }
+            }
+        }
+    };
+}
+</script>
 @endsection
