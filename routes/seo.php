@@ -31,6 +31,11 @@ Route::redirect('/matchmaking', '/kundli-matching', 301);
 Route::redirect('/panchang/today-panchang', '/panchang/today', 301);
 Route::redirect('/numerology/name-numerology-calculator', '/name-numerology-calculator', 301);
 Route::redirect('/astrology-blog', '/blog', 301);
+Route::redirect('/blogs', '/blog', 301);
+Route::redirect('/blogs/{slug}', '/blog/{slug}', 301)->where('slug', '[A-Za-z0-9\-]+');
+Route::get('/blog/{slug}', [SeoPublicController::class, 'showBlogPost'])
+    ->where('slug', '[A-Za-z0-9\-]+')
+    ->name('seo.blog.show');
 // Legacy calculator URLs 301-redirect to exact Astrotalk canonical slugs
 Route::redirect('/atmakaraka-darakaraka-calculator', '/atmakaraka-and-darakaraka-calculator', 301);
 Route::redirect('/ascendant-calculator', '/rising-ascendant-sign-calculator', 301);

@@ -148,6 +148,85 @@ class SeoPublicController extends Controller
         ));
     }
 
+    public function showBlogPost(string $slug)
+    {
+        $blogService = app(\App\Services\BlogService::class);
+        $blog = $blogService->getActiveBlogBySlug($slug);
+        if (!$blog) {
+            abort(404);
+        }
+
+        $relatedBlogs = $blogService->getRelatedBlogs($blog, 3);
+        $sidebarAstrologers = collect();
+        try {
+            $sidebarAstrologers = Astrologer::with('user')
+                ->where('status', 'approved')
+                ->orderByDesc('is_online')
+                ->orderByDesc('created_at')
+                ->take(5)
+                ->get();
+        } catch (\Throwable) {
+        }
+
+        $baseUrl = rtrim((string) config('seo.canonical_url', config('app.url')), '/');
+        $canonical = $blog->canonical_url ?: ($baseUrl . '/blog/' . ($blog->slug ?: $blog->id));
+        $metaTitle = $blog->meta_title ?: $blog->title;
+        $metaDesc = $blog->meta_description ?: ($blog->subtitle ?: \Illuminate\Support\Str::limit(strip_tags((string) ($blog->tldr ?: $blog->content)), 155));
+
+        $schemas = [[
+            '@context' => 'https://schema.org',
+            '@type' => 'BlogPosting',
+            'headline' => $blog->title,
+            'description' => $metaDesc,
+            'image' => $blog->blog_image ? [$blog->blog_image_url] : [],
+            'author' => ['@type' => 'Person', 'name' => $blog->author ?: 'Surya Path Editorial Team'],
+            'datePublished' => optional($blog->published_at ?? $blog->created_at)->toAtomString(),
+            'dateModified' => optional($blog->updated_at ?? $blog->created_at)->toAtomString(),
+            'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $canonical],
+            'publisher' => ['@type' => 'Organization', 'name' => 'Surya Path Kundli', 'url' => $baseUrl],
+        ]];
+
+        if (!empty($blog->faqs) && is_array($blog->faqs)) {
+            $faqEntities = [];
+            foreach ($blog->faqs as $f) {
+                if (!empty($f['question']) && !empty($f['answer'])) {
+                    $faqEntities[] = [
+                        '@type' => 'Question',
+                        'name' => $f['question'],
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['answer']],
+                    ];
+                }
+            }
+            if (!empty($faqEntities)) {
+                $schemas[] = [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'FAQPage',
+                    'mainEntity' => $faqEntities,
+                ];
+            }
+        }
+
+        return view('seo.templates.blog_show', [
+            'blog' => $blog,
+            'relatedBlogs' => $relatedBlogs,
+            'sidebarAstrologers' => $sidebarAstrologers,
+            'meta' => [
+                'title' => $metaTitle . ' | Surya Path Kundli',
+                'description' => $metaDesc,
+                'canonical' => $canonical,
+                'robots' => $blog->robots ?: 'index,follow',
+                'og_image' => $blog->blog_image ? $blog->blog_image_url : null,
+                'site_name' => 'Surya Path Kundli',
+            ],
+            'schemas' => $schemas,
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => url('/')],
+                ['name' => 'Blog', 'url' => url('/blog')],
+                ['name' => $blog->title, 'url' => url()->current()],
+            ],
+        ]);
+    }
+
     public function show(Request $request, string $path)
     {
         $resolved = $this->resolver->resolve($path);
@@ -309,12 +388,17 @@ class SeoPublicController extends Controller
                 break;
 
             case 'blog_hub':
-                $viewData['blogs'] = Blog::where('is_active', true)->latest()->paginate(12);
+                $viewData['blogs'] = app(\App\Services\BlogService::class)->getPublicPaginated(
+                    $request->only(['q', 'type']),
+                    12
+                );
+                $viewData['activeType'] = (string) $request->query('type', '');
+                $viewData['searchQuery'] = (string) $request->query('q', '');
                 break;
         }
 
         $viewName = view()->exists($page->template_view) ? $page->template_view : 'seo.templates.page';
-        if (in_array($viewName, ['seo.templates.kundli', 'seo.templates.matchmaking', 'seo.templates.compatibility', 'seo.templates.tarot', 'seo.templates.calculator'], true) && empty($viewData['sidebarAstrologers'])) {
+        if (in_array($viewName, ['seo.templates.kundli', 'seo.templates.matchmaking', 'seo.templates.compatibility', 'seo.templates.tarot', 'seo.templates.calculator', 'seo.templates.blog'], true) && empty($viewData['sidebarAstrologers'])) {
             try {
                 $viewData['sidebarAstrologers'] = Astrologer::with('user')
                     ->where('status', 'approved')

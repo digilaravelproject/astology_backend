@@ -94,6 +94,62 @@ class BlogService
         });
     }
 
+    /**
+     * Public website paginated list with optional search & type filters.
+     */
+    public function getPublicPaginated(array $filters = [], int $perPage = 12): LengthAwarePaginator
+    {
+        $query = Blog::with('language')->where('is_active', true);
+
+        if (!empty($filters['q'])) {
+            $term = trim((string) $filters['q']);
+            $query->where(function ($q) use ($term) {
+                $q->where('title', 'like', "%{$term}%")
+                    ->orWhere('subtitle', 'like', "%{$term}%")
+                    ->orWhere('tldr', 'like', "%{$term}%")
+                    ->orWhere('primary_keyword', 'like', "%{$term}%")
+                    ->orWhere('author', 'like', "%{$term}%")
+                    ->orWhere('content', 'like', "%{$term}%");
+            });
+        }
+
+        if (!empty($filters['type'])) {
+            $query->where('type', trim((string) $filters['type']));
+        }
+
+        return $query->orderByDesc('published_at')
+            ->orderByDesc('created_at')
+            ->paginate($perPage)
+            ->withQueryString();
+    }
+
+    /**
+     * Find a single active blog by slug (or numeric ID fallback).
+     */
+    public function getActiveBlogBySlug(string $slug): ?Blog
+    {
+        $query = Blog::with('language')->where('is_active', true);
+        $blog = (clone $query)->where('slug', $slug)->first();
+        if (!$blog && ctype_digit($slug)) {
+            $blog = (clone $query)->where('id', (int) $slug)->first();
+        }
+        return $blog;
+    }
+
+    /**
+     * Related active blogs excluding the current post.
+     */
+    public function getRelatedBlogs(Blog $blog, int $limit = 3): Collection
+    {
+        return Blog::where('is_active', true)
+            ->where('id', '!=', $blog->id)
+            ->orderByRaw('CASE WHEN type = ? THEN 0 ELSE 1 END', [$blog->type])
+            ->orderByDesc('published_at')
+            ->orderByDesc('created_at')
+            ->take($limit)
+            ->get();
+    }
+
     public function searchActiveBlogs(
         int|string|null $langKey = null,
         ?string $search = null,
