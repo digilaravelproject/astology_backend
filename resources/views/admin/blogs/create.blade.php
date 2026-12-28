@@ -69,7 +69,7 @@
         display: flex !important;
         flex-wrap: wrap !important;
         align-items: center !important;
-        gap: 4px !important;
+        gap: 3px 3px !important;
         width: 100% !important;
         margin: 0 !important;
     }
@@ -77,14 +77,25 @@
         margin: 0 !important;
         padding: 0 !important;
         float: none !important;
+        width: 26px !important;
+        height: 26px !important;
         display: inline-flex !important;
         align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 auto !important;
     }
     .nicEdit-buttonContain > div {
-        border-radius: 7px !important;
+        width: 26px !important;
+        height: 26px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 6px !important;
         border: 1px solid #e5e7eb !important;
         background: #ffffff !important;
-        padding: 3px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
         transition: all 0.15s ease !important;
     }
     .nicEdit-buttonContain > div:hover {
@@ -92,46 +103,80 @@
         background: #fff5f7 !important;
     }
     .nicEdit-button {
-        transform: scale(1.12) !important;
-        margin: 1px !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
     .nicEdit-selectContain {
-        margin: 0 4px !important;
+        margin: 0 2px !important;
         float: none !important;
         display: inline-flex !important;
         align-items: center !important;
-        height: 30px !important;
-        border-radius: 7px !important;
+        height: 26px !important;
+        min-width: 108px !important;
+        width: auto !important;
+        border-radius: 6px !important;
         border: 1px solid #d1d5db !important;
         background: #ffffff !important;
         padding: 0 6px !important;
+        box-sizing: border-box !important;
+        flex: 0 0 auto !important;
+        overflow: visible !important;
+    }
+    .nicEdit-selectControl {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        height: 24px !important;
+        width: 100% !important;
+        border: none !important;
+        background: transparent !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
     .nicEdit-selectTxt {
-        font-size: 13px !important;
+        font-size: 12px !important;
         font-weight: 500 !important;
         color: #1f2937 !important;
-        line-height: 28px !important;
+        line-height: 1.2 !important;
+        margin: 0 4px 0 0 !important;
+        padding: 0 !important;
+        float: none !important;
+        white-space: nowrap !important;
+    }
+    .nicEdit-selectArrow {
+        float: none !important;
+        margin: 0 !important;
+        position: static !important;
     }
     .sp-tb-btn {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        height: 30px;
-        padding: 0 11px;
-        margin-left: 4px;
-        border-radius: 7px;
-        font-size: 12px;
+        justify-content: center;
+        gap: 4px;
+        height: 26px;
+        padding: 0 9px;
+        margin-left: 2px;
+        border-radius: 6px;
+        font-size: 11.5px;
         font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
         border: 1px solid #d1d5db;
         background: #ffffff;
         color: #1f2937;
         cursor: pointer;
+        flex: 0 0 auto;
         transition: all 0.15s ease;
     }
     .sp-tb-btn-img { border-color: rgba(139, 13, 49, 0.35); background: #fff5f7; color: #8B0D31; }
     .sp-tb-btn-img:hover { background: #8B0D31; color: #ffffff; }
     .sp-tb-btn-tbl { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
     .sp-tb-btn-tbl:hover { background: #d97706; color: #ffffff; border-color: #d97706; }
+    @media (max-width: 640px) {
+        .nicEdit-panelContain { top: 60px !important; padding: 6px !important; }
+        .nicEdit-panel { gap: 4px !important; }
+        .sp-tb-btn { padding: 0 8px; }
+    }
     .nicEdit-main {
         width: 100% !important;
         box-sizing: border-box !important;
