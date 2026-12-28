@@ -15,7 +15,7 @@
     }
 </style>
 
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" x-data="{ toast: false, toastMsg: '' }">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start min-w-0 overflow-x-clip" x-data="{ toast: false, toastMsg: '' }">
     <!-- Accessible Toast -->
     <div x-show="toast" x-cloak x-transition role="status" aria-live="polite"
          class="fixed bottom-5 right-5 z-50 rounded-xl bg-slate-900 text-white px-4 py-3 text-xs font-semibold shadow-xl flex items-center gap-2">
@@ -23,7 +23,7 @@
         <span x-text="toastMsg"></span>
     </div>
     <!-- Article Column -->
-    <article class="lg:col-span-8 space-y-6">
+    <article class="lg:col-span-8 space-y-6 min-w-0">
         <header class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/25 rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center gap-2.5 text-xs">
                 <a href="{{ url('/blog?type=' . $blog->type) }}"

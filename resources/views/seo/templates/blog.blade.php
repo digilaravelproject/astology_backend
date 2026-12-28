@@ -33,15 +33,38 @@
         background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.13) 50%, rgba(255,255,255,0.06) 75%);
         background-size: 200% 100%;
     }
+    .blog-pill-strip {
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+        padding-right: 16px;
+    }
+    @media (max-width: 1023px) {
+        .blog-pill-strip-wrap {
+            position: relative;
+        }
+        .blog-pill-strip-wrap::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 32px;
+            pointer-events: none;
+            background: linear-gradient(to left, #fffdf7 10%, transparent);
+        }
+        .dark .blog-pill-strip-wrap::after {
+            background: linear-gradient(to left, #120a0e 10%, transparent);
+        }
+    }
     @media (prefers-reduced-motion: reduce) {
         .blog-card-motion, .blog-card-motion img { transition: none !important; transform: none !important; }
         .sp-skeleton { animation: none !important; }
     }
 </style>
-<div x-data="{ isLoadingBlogs: false }" @pageshow.window="isLoadingBlogs = false" @click="const a = $event.target.closest('a[href*=\'/blog?\'], a[href$=\'/blog\']'); if (a && !$event.metaKey && !$event.ctrlKey) isLoadingBlogs = true;" @submit="if ($event.target.matches('form')) isLoadingBlogs = true;">
-<section class="mb-6 lg:mb-8 lg:grid lg:grid-cols-2 lg:items-end lg:gap-8">
-    <div>
-        <h1 class="m-0 text-[28px] sm:text-[38px] lg:text-[48px] font-medium leading-[1.1] tracking-[-0.025em] text-slate-900 dark:text-white">
+<div class="w-full max-w-full overflow-x-clip" x-data="{ isLoadingBlogs: false }" @pageshow.window="isLoadingBlogs = false" @click="const a = $event.target.closest('a[href*=\'/blog?\'], a[href$=\'/blog\']'); if (a && !$event.metaKey && !$event.ctrlKey) isLoadingBlogs = true;" @submit="if ($event.target.matches('form')) isLoadingBlogs = true;">
+<section class="mb-5 lg:mb-8 lg:grid lg:grid-cols-2 lg:items-end lg:gap-8">
+    <div class="min-w-0">
+        <h1 class="m-0 text-[26px] sm:text-[38px] lg:text-[48px] font-medium leading-[1.12] tracking-[-0.025em] text-slate-900 dark:text-white break-words">
             @if($activeCatMeta)
                 {{ $activeCatMeta['label'] }} <span class="text-[#C46A0A] dark:text-surya-gold font-medium">Blog</span>
             @else
@@ -53,15 +76,15 @@
         </p>
     </div>
 
-    <form method="GET" action="{{ url('/blog') }}" class="mt-5 lg:mb-1 lg:mt-0">
+    <form method="GET" action="{{ url('/blog') }}" class="mt-4 lg:mb-1 lg:mt-0 w-full min-w-0">
         @if($currentCategory !== '')<input type="hidden" name="category" value="{{ $currentCategory }}">@endif
         @if($currentLang !== '')<input type="hidden" name="lang" value="{{ $currentLang }}">@endif
-        <div class="flex items-center gap-3 rounded-full border border-[#1a12081a] dark:border-surya-gold/30 bg-white dark:bg-[#1C1217] px-5 py-3 shadow-[0_1px_2px_rgba(10,8,32,0.05),0_2px_6px_rgba(10,8,32,0.04)] focus-within:shadow-[0_0_0_3px_rgba(196,106,10,0.18)] transition">
-            <i class="fa-solid fa-magnifying-glass text-[#9a8a6e] dark:text-surya-gold text-sm shrink-0"></i>
-            <input type="text" name="q" value="{{ $currentQuery }}" placeholder="Search articles, horoscopes, remedies…"
-                   class="flex-1 min-w-0 bg-transparent text-[15px] leading-[1.5] text-[#1a1208] dark:text-white placeholder:text-[#9a8a6e] outline-none">
+        <div class="flex items-center gap-2 sm:gap-3 rounded-full border border-[#1a12081a] dark:border-surya-gold/30 bg-white dark:bg-[#1C1217] pl-3.5 pr-1.5 py-1.5 sm:px-5 sm:py-3 shadow-[0_1px_2px_rgba(10,8,32,0.05),0_2px_6px_rgba(10,8,32,0.04)] focus-within:shadow-[0_0_0_3px_rgba(196,106,10,0.18)] transition">
+            <i class="fa-solid fa-magnifying-glass text-[#9a8a6e] dark:text-surya-gold text-xs sm:text-sm shrink-0"></i>
+            <input type="text" name="q" value="{{ $currentQuery }}" placeholder="Search articles, remedies…"
+                   class="flex-1 min-w-0 bg-transparent text-[14px] sm:text-[15px] leading-[1.5] text-[#1a1208] dark:text-white placeholder:text-[#9a8a6e] outline-none">
             <button type="submit"
-                    class="rounded-full bg-surya-gold hover:bg-surya-gold-hover text-[#1c1304] px-5 py-1.5 text-[13px] font-semibold shadow-sm transition cursor-pointer shrink-0">
+                    class="rounded-full bg-surya-gold hover:bg-surya-gold-hover text-[#1c1304] px-4 sm:px-5 py-1.5 text-[12px] sm:text-[13px] font-semibold shadow-sm transition cursor-pointer shrink-0">
                 Search
             </button>
         </div>
@@ -69,13 +92,13 @@
 </section>
 
 <!-- Main 2-Column Layout: 250px Fixed Left Sidebar + 1fr Uniform 3-Col Grid -->
-<div class="grid gap-5 lg:grid-cols-[250px_1fr] lg:items-start lg:gap-8">
+<div class="grid grid-cols-1 gap-5 lg:grid-cols-[250px_1fr] lg:items-start lg:gap-8 w-full min-w-0">
 
     <!-- Left Sticky Sidebar (Categories + Languages) -->
-    <aside class="lg:sticky lg:top-[92px] lg:max-h-[calc(100dvh-108px)] lg:overflow-y-auto lg:overscroll-contain no-scrollbar space-y-3 lg:space-y-4">
+    <aside class="w-full min-w-0 max-w-full lg:sticky lg:top-[92px] lg:max-h-[calc(100dvh-108px)] lg:overflow-y-auto lg:overscroll-contain no-scrollbar space-y-2.5 lg:space-y-4">
 
         <!-- Categories Card -->
-        <div class="lg:rounded-2xl lg:border lg:border-[#1a120814] lg:dark:border-surya-gold/25 lg:bg-white lg:dark:bg-[#25101A]/90 lg:p-4">
+        <div class="w-full min-w-0 lg:rounded-2xl lg:border lg:border-[#1a120814] lg:dark:border-surya-gold/25 lg:bg-white lg:dark:bg-[#25101A]/90 lg:p-4">
             <div class="hidden lg:flex items-center gap-3 mb-4">
                 <div class="h-9 w-9 rounded-xl bg-surya-gold text-[#1c1304] flex items-center justify-center shadow-sm shrink-0">
                     <i class="fa-solid fa-table-cells-large text-[15px]"></i>
@@ -86,30 +109,32 @@
                 </div>
             </div>
 
-            <nav aria-label="Blog categories" class="flex gap-2 overflow-x-auto no-scrollbar lg:flex-col lg:gap-0.5 lg:overflow-visible">
-                <a href="{{ $buildUrl('', null, null) }}"
-                   class="inline-flex lg:flex items-center gap-2 lg:gap-2.5 whitespace-nowrap rounded-full lg:rounded-xl px-3.5 py-1.5 lg:px-2 lg:py-1 text-[14px] lg:text-[13.5px] font-semibold border lg:border-0 transition shrink-0 {{ $currentCategory === '' ? 'bg-surya-gold text-[#1c1304] border-transparent shadow-sm' : 'bg-white lg:bg-transparent dark:bg-white/5 lg:dark:bg-transparent text-[#1a1208] dark:text-amber-100/90 border-[#1a120814] dark:border-white/15 hover:bg-[#1a12080d] dark:hover:bg-white/10' }}">
-                    <span class="h-6 w-6 rounded-md flex items-center justify-center text-[12px] shrink-0 {{ $currentCategory === '' ? 'bg-white/60 text-[#1c1304]' : 'bg-[#c46a0a1a] dark:bg-white/10 text-[#C46A0A] dark:text-surya-gold' }}">
-                        <i class="fa-solid fa-layer-group"></i>
-                    </span>
-                    <span>All</span>
-                </a>
-                @foreach($categories as $cat)
-                    @php $isAct = $currentCategory === $cat['slug']; @endphp
-                    <a href="{{ $buildUrl($cat['slug'], null, null) }}"
-                       class="inline-flex lg:flex items-center gap-2 lg:gap-2.5 whitespace-nowrap rounded-full lg:rounded-xl px-3.5 py-1.5 lg:px-2 lg:py-1 text-[14px] lg:text-[13.5px] font-semibold border lg:border-0 transition shrink-0 {{ $isAct ? 'bg-surya-gold text-[#1c1304] border-transparent shadow-sm' : 'bg-white lg:bg-transparent dark:bg-white/5 lg:dark:bg-transparent text-[#1a1208] dark:text-amber-100/90 border-[#1a120814] dark:border-white/15 hover:bg-[#1a12080d] dark:hover:bg-white/10' }}">
-                        <span class="h-6 w-6 rounded-md flex items-center justify-center text-[12px] shrink-0 {{ $isAct ? 'bg-white/60 text-[#1c1304]' : 'bg-[#c46a0a1a] dark:bg-white/10 text-[#C46A0A] dark:text-surya-gold' }}">
-                            <i class="fa-solid {{ $cat['icon'] }}"></i>
+            <div class="blog-pill-strip-wrap w-full min-w-0">
+                <nav aria-label="Blog categories" class="blog-pill-strip flex gap-2 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0 lg:flex-col lg:gap-0.5 lg:overflow-visible">
+                    <a href="{{ $buildUrl('', null, null) }}"
+                       class="snap-start inline-flex lg:flex items-center gap-1.5 lg:gap-2.5 whitespace-nowrap rounded-full lg:rounded-xl px-3 py-1.5 lg:px-2 lg:py-1 text-[13px] lg:text-[13.5px] font-semibold border lg:border-0 transition shrink-0 {{ $currentCategory === '' ? 'bg-surya-gold text-[#1c1304] border-transparent shadow-sm' : 'bg-white lg:bg-transparent dark:bg-white/5 lg:dark:bg-transparent text-[#1a1208] dark:text-amber-100/90 border-[#1a120814] dark:border-white/15 hover:bg-[#1a12080d] dark:hover:bg-white/10' }}">
+                        <span class="h-6 w-6 rounded-md flex items-center justify-center text-[11px] lg:text-[12px] shrink-0 {{ $currentCategory === '' ? 'bg-white/60 text-[#1c1304]' : 'bg-[#c46a0a1a] dark:bg-white/10 text-[#C46A0A] dark:text-surya-gold' }}">
+                            <i class="fa-solid fa-layer-group"></i>
                         </span>
-                        <span>{{ $cat['label'] }}</span>
+                        <span>All</span>
                     </a>
-                @endforeach
-            </nav>
+                    @foreach($categories as $cat)
+                        @php $isAct = $currentCategory === $cat['slug']; @endphp
+                        <a href="{{ $buildUrl($cat['slug'], null, null) }}"
+                           class="snap-start inline-flex lg:flex items-center gap-1.5 lg:gap-2.5 whitespace-nowrap rounded-full lg:rounded-xl px-3 py-1.5 lg:px-2 lg:py-1 text-[13px] lg:text-[13.5px] font-semibold border lg:border-0 transition shrink-0 {{ $isAct ? 'bg-surya-gold text-[#1c1304] border-transparent shadow-sm' : 'bg-white lg:bg-transparent dark:bg-white/5 lg:dark:bg-transparent text-[#1a1208] dark:text-amber-100/90 border-[#1a120814] dark:border-white/15 hover:bg-[#1a12080d] dark:hover:bg-white/10' }}">
+                            <span class="h-6 w-6 rounded-md flex items-center justify-center text-[11px] lg:text-[12px] shrink-0 {{ $isAct ? 'bg-white/60 text-[#1c1304]' : 'bg-[#c46a0a1a] dark:bg-white/10 text-[#C46A0A] dark:text-surya-gold' }}">
+                                <i class="fa-solid {{ $cat['icon'] }}"></i>
+                            </span>
+                            <span>{{ $cat['label'] }}</span>
+                        </a>
+                    @endforeach
+                </nav>
+            </div>
         </div>
 
         <!-- Languages Card (Dynamic — only languages with published blogs) -->
         @if($languages->count() > 0)
-            <div class="lg:rounded-2xl lg:border lg:border-[#1a120814] lg:dark:border-surya-gold/25 lg:bg-white lg:dark:bg-[#25101A]/90 lg:p-4">
+            <div class="w-full min-w-0 lg:rounded-2xl lg:border lg:border-[#1a120814] lg:dark:border-surya-gold/25 lg:bg-white lg:dark:bg-[#25101A]/90 lg:p-4">
                 <div class="hidden lg:flex items-center gap-3 mb-4">
                     <div class="h-9 w-9 rounded-xl bg-surya-gold text-[#1c1304] flex items-center justify-center shadow-sm shrink-0">
                         <i class="fa-solid fa-globe text-[15px]"></i>
@@ -120,25 +145,27 @@
                     </div>
                 </div>
 
-                <nav aria-label="Blog languages" class="flex gap-2 overflow-x-auto no-scrollbar lg:flex-col lg:gap-0.5 lg:overflow-visible">
-                    <a href="{{ $buildUrl(null, '', null) }}"
-                       class="inline-flex lg:flex items-center gap-2 lg:gap-2.5 whitespace-nowrap rounded-full lg:rounded-xl px-3.5 py-1.5 lg:px-2 lg:py-1 text-[14px] lg:text-[13.5px] font-semibold border lg:border-0 transition shrink-0 {{ $currentLang === '' ? 'bg-surya-gold text-[#1c1304] border-transparent shadow-sm' : 'bg-white lg:bg-transparent dark:bg-white/5 lg:dark:bg-transparent text-[#1a1208] dark:text-amber-100/90 border-[#1a120814] dark:border-white/15 hover:bg-[#1a12080d] dark:hover:bg-white/10' }}">
-                        <span class="h-6 w-6 rounded-md flex items-center justify-center text-[12px] shrink-0 {{ $currentLang === '' ? 'bg-white/60 text-[#1c1304]' : 'bg-[#c46a0a1a] dark:bg-white/10 text-[#C46A0A] dark:text-surya-gold' }}">
-                            <i class="fa-solid fa-globe"></i>
-                        </span>
-                        <span>All</span>
-                    </a>
-                    @foreach($languages as $lang)
-                        @php $isLangAct = $currentLang === $lang->code; @endphp
-                        <a href="{{ $buildUrl(null, $lang->code, null) }}"
-                           class="inline-flex lg:flex items-center gap-2 lg:gap-2.5 whitespace-nowrap rounded-full lg:rounded-xl px-3.5 py-1.5 lg:px-2 lg:py-1 text-[14px] lg:text-[13.5px] font-semibold border lg:border-0 transition shrink-0 {{ $isLangAct ? 'bg-surya-gold text-[#1c1304] border-transparent shadow-sm' : 'bg-white lg:bg-transparent dark:bg-white/5 lg:dark:bg-transparent text-[#1a1208] dark:text-amber-100/90 border-[#1a120814] dark:border-white/15 hover:bg-[#1a12080d] dark:hover:bg-white/10' }}">
-                            <span class="h-6 w-6 rounded-md flex items-center justify-center text-[11px] font-bold uppercase shrink-0 {{ $isLangAct ? 'bg-white/60 text-[#1c1304]' : 'bg-[#c46a0a1a] dark:bg-white/10 text-[#1a1208] dark:text-surya-gold' }}">
-                                {{ $lang->code === 'hi' ? 'अ' : ($lang->code === 'mr' ? 'म' : strtoupper(substr($lang->code, 0, 1))) }}
+                <div class="blog-pill-strip-wrap w-full min-w-0">
+                    <nav aria-label="Blog languages" class="blog-pill-strip flex gap-2 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0 lg:flex-col lg:gap-0.5 lg:overflow-visible">
+                        <a href="{{ $buildUrl(null, '', null) }}"
+                           class="snap-start inline-flex lg:flex items-center gap-1.5 lg:gap-2.5 whitespace-nowrap rounded-full lg:rounded-xl px-3 py-1.5 lg:px-2 lg:py-1 text-[13px] lg:text-[13.5px] font-semibold border lg:border-0 transition shrink-0 {{ $currentLang === '' ? 'bg-surya-gold text-[#1c1304] border-transparent shadow-sm' : 'bg-white lg:bg-transparent dark:bg-white/5 lg:dark:bg-transparent text-[#1a1208] dark:text-amber-100/90 border-[#1a120814] dark:border-white/15 hover:bg-[#1a12080d] dark:hover:bg-white/10' }}">
+                            <span class="h-6 w-6 rounded-md flex items-center justify-center text-[11px] lg:text-[12px] shrink-0 {{ $currentLang === '' ? 'bg-white/60 text-[#1c1304]' : 'bg-[#c46a0a1a] dark:bg-white/10 text-[#C46A0A] dark:text-surya-gold' }}">
+                                <i class="fa-solid fa-globe"></i>
                             </span>
-                            <span>{{ $lang->name }}</span>
+                            <span>All</span>
                         </a>
-                    @endforeach
-                </nav>
+                        @foreach($languages as $lang)
+                            @php $isLangAct = $currentLang === $lang->code; @endphp
+                            <a href="{{ $buildUrl(null, $lang->code, null) }}"
+                               class="snap-start inline-flex lg:flex items-center gap-1.5 lg:gap-2.5 whitespace-nowrap rounded-full lg:rounded-xl px-3 py-1.5 lg:px-2 lg:py-1 text-[13px] lg:text-[13.5px] font-semibold border lg:border-0 transition shrink-0 {{ $isLangAct ? 'bg-surya-gold text-[#1c1304] border-transparent shadow-sm' : 'bg-white lg:bg-transparent dark:bg-white/5 lg:dark:bg-transparent text-[#1a1208] dark:text-amber-100/90 border-[#1a120814] dark:border-white/15 hover:bg-[#1a12080d] dark:hover:bg-white/10' }}">
+                                <span class="h-6 w-6 rounded-md flex items-center justify-center text-[11px] font-bold uppercase shrink-0 {{ $isLangAct ? 'bg-white/60 text-[#1c1304]' : 'bg-[#c46a0a1a] dark:bg-white/10 text-[#1a1208] dark:text-surya-gold' }}">
+                                    {{ $lang->code === 'hi' ? 'अ' : ($lang->code === 'mr' ? 'म' : strtoupper(substr($lang->code, 0, 1))) }}
+                                </span>
+                                <span>{{ $lang->name }}</span>
+                            </a>
+                        @endforeach
+                    </nav>
+                </div>
             </div>
         @endif
     </aside>
