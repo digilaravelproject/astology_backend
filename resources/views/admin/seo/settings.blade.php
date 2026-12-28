@@ -27,6 +27,11 @@
                         <option value="{{ $drv }}" @selected($s->value === $drv)>{{ $lbl }}</option>
                     @endforeach
                 </select>
+            @elseif($s->key === 'global_noindex')
+                <select name="settings[{{ $s->key }}]" class="w-full border rounded-lg px-3 py-2 text-sm font-semibold {{ $s->value === '1' ? 'border-rose-400 bg-rose-50 text-rose-800' : 'border-emerald-400 bg-emerald-50 text-emerald-800' }}">
+                    <option value="1" @selected($s->value === '1' || $s->value === 'true')>ON — Block Search Indexing (noindex, nofollow + Empty Sitemap)</option>
+                    <option value="0" @selected($s->value === '0' || $s->value === 'false')>OFF — Allow Normal Indexing (Use Per-Page Robots)</option>
+                </select>
             @else
                 <input type="text" name="settings[{{ $s->key }}]" value="{{ $s->value }}" class="w-full border rounded-lg px-3 py-2 text-sm">
             @endif

@@ -14,6 +14,9 @@
     <title>@yield('title', config('app.name', 'Surya Path') . ' - Trusted Guide for Astrology & Life Guidance')</title>
     <meta name="description"
         content="@yield('meta_description', 'Surya Path Kundli - Your Trusted Guide for Astrology & Life Guidance. Accurate Predictions, Panchang & Muhurat, Expert Astrologers, and Numerology Analysis.')">
+    @if(\App\Http\Middleware\ApplyNoIndexHeader::isGlobalNoIndex())
+        <meta name="robots" content="noindex,nofollow,noarchive">
+    @endif
     @stack('seo_head')
 
     <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpeg') }}">

@@ -1,7 +1,9 @@
 @section('title', $meta['title'] ?? 'Surya Path Kundli')
 @section('meta_description', $meta['description'] ?? '')
 @push('seo_head')
-    <meta name="robots" content="{{ $meta['robots'] ?? 'index,follow' }}">
+    @if(!\App\Http\Middleware\ApplyNoIndexHeader::isGlobalNoIndex())
+        <meta name="robots" content="{{ $meta['robots'] ?? 'index,follow' }}">
+    @endif
     <link rel="canonical" href="{{ $meta['canonical'] ?? url()->current() }}">
     @foreach($meta['hreflangs'] ?? [] as $hreflang => $hrefUrl)
         <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $hrefUrl }}">
