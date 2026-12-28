@@ -43,6 +43,15 @@
         max-width: 100% !important;
         box-sizing: border-box !important;
     }
+    /* Strip NicEdit's hardcoded sharp outer wrapper border that creates double corners */
+    .blog-editor-wrap > div {
+        border: none !important;
+        background: transparent !important;
+        border-radius: 0 0 12px 12px !important;
+    }
+    .blog-editor-wrap > div:has(.nicEdit-panelContain) {
+        border-radius: 12px 12px 0 0 !important;
+    }
     .nicEdit-panelContain {
         width: 100% !important;
         box-sizing: border-box !important;
@@ -63,6 +72,7 @@
         width: 100% !important;
         box-sizing: border-box !important;
         border: 1px solid #d1d5db !important;
+        border-top: none !important;
         border-radius: 0 0 12px 12px !important;
         background: #ffffff !important;
         padding: 16px !important;
