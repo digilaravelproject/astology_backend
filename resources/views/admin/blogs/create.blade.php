@@ -350,11 +350,13 @@
                             </span>
                         </div>
                         <textarea id="blog-subtitle" name="subtitle" rows="3" maxlength="255" x-model="subtitle"
+                                  x-init="$nextTick(() => { $el.style.height = 'auto'; $el.style.height = Math.max(88, $el.scrollHeight) + 'px'; })"
+                                  @input="$el.style.height = 'auto'; $el.style.height = Math.max(88, $el.scrollHeight) + 'px'; markDirty()"
                                   placeholder="Brief 1–2 sentence hook shown on blog cards..."
-                                  class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm leading-relaxed text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition resize-y"></textarea>
+                                  class="w-full min-h-[88px] overflow-hidden resize-none rounded-xl border border-gray-300 px-4 py-2.5 text-sm leading-relaxed text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition"></textarea>
                     </div>
 
-                    <!-- TL;DR Answer-First Block (taller textarea with word guide) -->
+                    <!-- TL;DR Answer-First Block (auto-growing textarea, zero scrollbar overflow) -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <label for="blog-tldr" class="text-xs font-semibold text-gray-700">Quick Summary / Key Answer <span class="text-gray-400 font-normal">(35–60 words recommended)</span></label>
@@ -363,8 +365,10 @@
                             </span>
                         </div>
                         <textarea id="blog-tldr" name="tldr" rows="4" x-model="tldr"
+                                  x-init="$nextTick(() => { $el.style.height = 'auto'; $el.style.height = Math.max(120, $el.scrollHeight) + 'px'; })"
+                                  @input="$el.style.height = 'auto'; $el.style.height = Math.max(120, $el.scrollHeight) + 'px'; markDirty()"
                                   placeholder="Direct answer to the reader's core question including your primary keyword naturally..."
-                                  class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm leading-relaxed text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition resize-y"></textarea>
+                                  class="w-full min-h-[120px] overflow-hidden resize-none rounded-xl border border-gray-300 px-4 py-2.5 text-sm leading-relaxed text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition"></textarea>
                     </div>
 
                     <!-- Custom Dropdowns: Type, Language + Author + Published Date (spacious 2x2 grid) -->
