@@ -106,72 +106,77 @@
         margin: 0 !important;
         padding: 0 !important;
     }
-    .nicEdit-selectContain {
-        margin: 0 2px !important;
-        float: none !important;
-        position: relative !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        height: 26px !important;
-        width: 112px !important;
-        min-width: 112px !important;
-        border-radius: 6px !important;
-        border: 1px solid #d1d5db !important;
-        background: #ffffff !important;
-        padding: 0 !important;
-        box-sizing: border-box !important;
-        flex: 0 0 auto !important;
-        overflow: hidden !important;
-        vertical-align: middle !important;
+    .sp-thin-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: #d1d5db transparent;
     }
-    .nicEdit-selectContain > div,
-    .nicEdit-selectControl {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        position: static !important;
-        width: 100% !important;
-        height: 100% !important;
-        border: none !important;
-        box-shadow: none !important;
-        background: transparent !important;
-        margin: 0 !important;
-        padding: 0 20px 0 8px !important;
-        box-sizing: border-box !important;
+    .sp-thin-scroll::-webkit-scrollbar {
+        width: 5px;
     }
-    .nicEdit-selectTxt {
-        font-size: 12px !important;
-        font-weight: 500 !important;
-        color: #1f2937 !important;
-        line-height: 24px !important;
-        height: 24px !important;
-        width: auto !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        float: none !important;
-        position: static !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-        border: none !important;
-        background: transparent !important;
+    .sp-thin-scroll::-webkit-scrollbar-track {
+        background: transparent;
+        margin: 8px 0;
     }
-    .nicEdit-selectContain::after {
-        content: "";
+    .sp-thin-scroll::-webkit-scrollbar-thumb {
+        background-color: #d1d5db;
+        border-radius: 999px;
+    }
+    .sp-thin-scroll::-webkit-scrollbar-thumb:hover {
+        background-color: #9ca3af;
+    }
+    .sp-fmt-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        margin-left: 2px;
+        flex: 0 0 auto;
+    }
+    .sp-fmt-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        height: 26px;
+        min-width: 96px;
+        padding: 0 9px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #1f2937;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .sp-fmt-btn:hover { border-color: #8B0D31; color: #8B0D31; }
+    .sp-fmt-menu {
         position: absolute;
-        right: 7px;
-        top: 50%;
-        width: 0;
-        height: 0;
-        margin-top: -2px;
-        border-left: 4px solid transparent;
-        border-right: 4px solid transparent;
-        border-top: 5px solid #6b7280;
-        pointer-events: none;
+        top: calc(100% + 4px);
+        left: 0;
+        min-width: 145px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        box-shadow: 0 12px 28px -8px rgba(17, 24, 39, 0.22);
+        padding: 4px;
+        z-index: 60;
+        display: none;
     }
-    .nicEdit-selectArrow {
-        display: none !important;
+    .sp-fmt-menu.open { display: block; }
+    .sp-fmt-menu button {
+        width: 100%;
+        text-align: left;
+        padding: 6px 10px;
+        border-radius: 7px;
+        border: none;
+        background: transparent;
+        color: #1f2937;
+        cursor: pointer;
+        display: block;
     }
+    .sp-fmt-menu button:hover { background: #fff5f7; color: #8B0D31; }
     .sp-tb-btn {
         display: inline-flex;
         align-items: center;
@@ -388,11 +393,11 @@
                                 <span x-text="wordCountOf(tldr)">0</span> words
                             </span>
                         </div>
-                        <textarea id="blog-tldr" name="tldr" rows="4" x-model="tldr"
-                                  x-init="$nextTick(() => { $el.style.height = 'auto'; $el.style.height = Math.max(120, $el.scrollHeight) + 'px'; })"
-                                  @input="$el.style.height = 'auto'; $el.style.height = Math.max(120, $el.scrollHeight) + 'px'; markDirty()"
-                                  placeholder="Direct answer to the reader's core question including your primary keyword naturally..."
-                                  class="w-full min-h-[120px] overflow-hidden resize-none rounded-xl border border-gray-300 px-4 py-2.5 text-sm leading-relaxed text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition"></textarea>
+                        <div class="rounded-xl border border-gray-300 bg-white overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition">
+                            <textarea id="blog-tldr" name="tldr" rows="4" x-model="tldr" @input="markDirty()"
+                                      placeholder="Direct answer to the reader's core question including your primary keyword naturally..."
+                                      class="sp-thin-scroll block w-full h-[120px] overflow-y-auto resize-none border-0 bg-transparent px-4 py-2.5 text-sm leading-relaxed text-gray-800 placeholder:text-gray-400 outline-none"></textarea>
+                        </div>
                     </div>
 
                     <!-- Custom Dropdowns: Type, Language + Author + Published Date (spacious 2x2 grid) -->
@@ -1001,7 +1006,7 @@ function blogFormEditor() {
                         buttonList: [
                             'bold', 'italic', 'underline', 'strikethrough',
                             'left', 'center', 'right', 'justify',
-                            'ol', 'ul', 'fontFormat', 'indent', 'outdent',
+                            'ol', 'ul', 'indent', 'outdent',
                             'link', 'unlink', 'removeformat', 'xhtml'
                         ]
                     }).panelInstance('blog-content');
@@ -1012,6 +1017,56 @@ function blogFormEditor() {
                     const injectToolbarButtons = () => {
                         const panel = document.querySelector('.blog-editor-wrap .nicEdit-panel');
                         if (!panel || panel.querySelector('.sp-tb-btn-img')) return;
+
+                        // Custom reliable Format dropdown (replaces NicEdit's broken fontFormat widget)
+                        const fmtWrap = document.createElement('div');
+                        fmtWrap.className = 'sp-fmt-wrap';
+                        const fmtBtn = document.createElement('button');
+                        fmtBtn.type = 'button';
+                        fmtBtn.className = 'sp-fmt-btn';
+                        fmtBtn.innerHTML = '<span>Format</span><i class="fas fa-chevron-down" style="font-size:9px;opacity:0.7;"></i>';
+                        fmtBtn.title = 'Text Format (Paragraph / Heading / Quote)';
+                        const fmtMenu = document.createElement('div');
+                        fmtMenu.className = 'sp-fmt-menu';
+                        const formats = [
+                            { tag: 'p', label: 'Paragraph', style: 'font-size:13px;font-weight:400;' },
+                            { tag: 'h2', label: 'Heading 2', style: 'font-size:16px;font-weight:700;' },
+                            { tag: 'h3', label: 'Heading 3', style: 'font-size:14.5px;font-weight:600;' },
+                            { tag: 'h4', label: 'Heading 4', style: 'font-size:13.5px;font-weight:600;' },
+                            { tag: 'blockquote', label: 'Quote', style: 'font-size:13px;font-style:italic;border-left:2px solid #D1A167;padding-left:8px;' },
+                        ];
+                        formats.forEach(f => {
+                            const item = document.createElement('button');
+                            item.type = 'button';
+                            item.textContent = f.label;
+                            item.setAttribute('style', f.style);
+                            item.addEventListener('mousedown', (e) => {
+                                e.preventDefault();
+                                const main = getMain();
+                                if (!main) return;
+                                main.focus();
+                                const sel = window.getSelection();
+                                if (self.lastEditorRange && main.contains(self.lastEditorRange.commonAncestorContainer)) {
+                                    sel.removeAllRanges();
+                                    sel.addRange(self.lastEditorRange);
+                                }
+                                document.execCommand('formatBlock', false, '<' + f.tag + '>');
+                                fmtMenu.classList.remove('open');
+                                self.syncEditorNow();
+                            });
+                            fmtMenu.appendChild(item);
+                        });
+                        fmtBtn.addEventListener('mousedown', (e) => { e.preventDefault(); self.saveEditorRange(); });
+                        fmtBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            fmtMenu.classList.toggle('open');
+                        });
+                        document.addEventListener('click', (e) => {
+                            if (!fmtWrap.contains(e.target)) fmtMenu.classList.remove('open');
+                        });
+                        fmtWrap.appendChild(fmtBtn);
+                        fmtWrap.appendChild(fmtMenu);
+
                         const imgBtn = document.createElement('button');
                         imgBtn.type = 'button';
                         imgBtn.className = 'sp-tb-btn sp-tb-btn-img';
@@ -1028,6 +1083,7 @@ function blogFormEditor() {
                         tblBtn.addEventListener('mousedown', (e) => { e.preventDefault(); self.saveEditorRange(); });
                         tblBtn.addEventListener('click', () => self.openTableModal());
 
+                        panel.appendChild(fmtWrap);
                         panel.appendChild(imgBtn);
                         panel.appendChild(tblBtn);
                     };
