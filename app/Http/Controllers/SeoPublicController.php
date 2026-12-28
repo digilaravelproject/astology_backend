@@ -52,9 +52,21 @@ class SeoPublicController extends Controller
 
     public function showPeriodSign(Request $request, string $periodSlug, string $sign)
     {
-        $period = str_replace('-horoscope', '', $periodSlug);
-        $label = ucfirst($period) . ' Horoscope';
-        return $this->renderDynamicHoroscopeSign($sign, $periodSlug, $period, null, $label, "/horoscope/{$periodSlug}/{$sign}");
+        $map = [
+            'tomorrow-horoscope'      => ['tomorrow',  'general', 'Tomorrow Horoscope'],
+            'yesterday-horoscope'     => ['yesterday', 'general', 'Yesterday Horoscope'],
+            'weekly-horoscope'        => ['weekly',    'general', 'Weekly Horoscope'],
+            'monthly-horoscope'       => ['monthly',   'general', 'Monthly Horoscope'],
+            'yearly-horoscope'        => ['yearly',    'general', 'Yearly Horoscope'],
+            'daily-love-horoscope'    => ['daily',     'love',    'Daily Love Horoscope'],
+            'daily-career-horoscope'  => ['daily',     'career',  'Daily Career Horoscope'],
+            'daily-finance-horoscope' => ['daily',     'finance', 'Daily Finance Horoscope'],
+            'daily-health-horoscope'  => ['daily',     'health',  'Daily Health Horoscope'],
+        ];
+
+        [$period, $category, $label] = $map[$periodSlug] ?? [str_replace('-horoscope', '', $periodSlug), 'general', ucfirst(str_replace('-horoscope', '', $periodSlug)) . ' Horoscope'];
+
+        return $this->renderDynamicHoroscopeSign($sign, $periodSlug, $period, null, $label, "/horoscope/{$periodSlug}/{$sign}", $category);
     }
 
     public function showCompatibility(Request $request, string $sign1, ?string $sign2 = null)
@@ -105,7 +117,7 @@ class SeoPublicController extends Controller
         ));
     }
 
-    protected function renderDynamicHoroscopeSign(string $sign, string $hubSlug, string $period, ?string $periodKey, string $label, string $canonicalPath)
+    protected function renderDynamicHoroscopeSign(string $sign, string $hubSlug, string $period, ?string $periodKey, string $label, string $canonicalPath, string $category = 'general')
     {
         $sign = strtolower($sign);
         $resolved = $this->resolver->resolve("horoscope/{$hubSlug}");
@@ -116,7 +128,9 @@ class SeoPublicController extends Controller
         $signTitle = ucfirst($sign);
         $translation->h1 = "{$signTitle} {$label}";
         $translation->title = "{$signTitle} {$label}";
-        $translation->subtitle = "Detailed Vedic {$period} predictions for {$signTitle} across love, career, finance, and health.";
+        $translation->subtitle = $category === 'general'
+            ? "Detailed Vedic {$period} predictions for {$signTitle} across love, career, finance, and health."
+            : "Detailed Vedic {$period} {$category} predictions for {$signTitle} with guidance for today.";
 
         $locale = $resolved['locale'];
         $localeCode = strtolower($locale?->code ?? 'en');
@@ -129,7 +143,7 @@ class SeoPublicController extends Controller
         $menus = $this->navService->getMenusForLocale($localeCode);
 
         $singleSign = $sign;
-        $horoscope = $this->horoscopeService->getEntry($sign, $period, 'general', $localeCode, $periodKey);
+        $horoscope = $this->horoscopeService->getEntry($sign, $period, $category, $localeCode, $periodKey);
 
         try {
             $sidebarAstrologers = Astrologer::with('user')

@@ -56,7 +56,17 @@ Route::get('/horoscope/yearly-horoscope-2027/{sign}-horoscope-2027', [SeoPublicC
 Route::redirect('/horoscope/yearly-horoscope-2027/{sign}', '/horoscope/yearly-horoscope-2027/{sign}-horoscope-2027', 301)
     ->whereIn('sign', ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces']);
 Route::get('/horoscope/{periodSlug}/{sign}', [SeoPublicController::class, 'showPeriodSign'])
-    ->whereIn('periodSlug', ['weekly-horoscope', 'monthly-horoscope', 'yearly-horoscope'])
+    ->whereIn('periodSlug', [
+        'tomorrow-horoscope',
+        'yesterday-horoscope',
+        'weekly-horoscope',
+        'monthly-horoscope',
+        'yearly-horoscope',
+        'daily-love-horoscope',
+        'daily-career-horoscope',
+        'daily-finance-horoscope',
+        'daily-health-horoscope',
+    ])
     ->whereIn('sign', ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'])
     ->name('seo.horoscope.period.sign');
 
