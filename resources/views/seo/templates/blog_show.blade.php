@@ -101,12 +101,23 @@
         background: rgba(209, 161, 103, 0.08);
         border-radius: 0 12px 12px 0;
     }
+    @keyframes spArticleShimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    .sp-skeleton {
+        background: linear-gradient(90deg, rgba(229,221,206,0.55) 25%, rgba(247,242,232,0.92) 50%, rgba(229,221,206,0.55) 75%);
+        background-size: 200% 100%;
+        animation: spArticleShimmer 1.3s ease-in-out infinite;
+    }
+    .dark .sp-skeleton {
+        background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.14) 50%, rgba(255,255,255,0.06) 75%);
+        background-size: 200% 100%;
+    }
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+        .sp-skeleton { animation: none !important; }
     }
 </style>
 
-<div class="mx-auto max-w-[1240px] w-full min-w-0 overflow-x-clip" x-data="{ toast: false, toastMsg: '', copyLink() { if (navigator.clipboard) { navigator.clipboard.writeText(@js($shareUrl)); this.toastMsg = 'Link copied to clipboard!'; this.toast = true; setTimeout(() => this.toast = false, 2400); } } }">
+<div class="mx-auto max-w-[1240px] w-full min-w-0 overflow-x-clip" x-data="{ toast: false, toastMsg: '', navLoading: false, coverLoaded: false, copyLink() { if (navigator.clipboard) { navigator.clipboard.writeText(@js($shareUrl)); this.toastMsg = 'Link copied to clipboard!'; this.toast = true; setTimeout(() => this.toast = false, 2400); } } }" @pageshow.window="navLoading = false" @click="const a = $event.target.closest('a[href*=\'/blog\']'); if (a && !a.target && !$event.metaKey && !$event.ctrlKey && !a.getAttribute('href').startsWith('#')) navLoading = true;">
 
     <!-- Accessible Toast -->
     <div x-show="toast" x-cloak x-transition role="status" aria-live="polite"
@@ -115,8 +126,27 @@
         <span x-text="toastMsg"></span>
     </div>
 
+    <!-- Navigation Skeleton Loader (shown smoothly when jumping to another article/category) -->
+    <div x-show="navLoading" x-cloak aria-busy="true" aria-label="Loading article" class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12">
+        <div class="space-y-4">
+            <div class="h-10 w-5/6 rounded-xl sp-skeleton"></div>
+            <div class="h-10 w-2/3 rounded-xl sp-skeleton"></div>
+            <div class="h-4 w-1/2 rounded sp-skeleton"></div>
+            <div class="aspect-[16/9] w-full rounded-2xl sp-skeleton mt-4"></div>
+            <div class="space-y-2.5 pt-4">
+                <div class="h-4 w-full rounded sp-skeleton"></div>
+                <div class="h-4 w-11/12 rounded sp-skeleton"></div>
+                <div class="h-4 w-4/5 rounded sp-skeleton"></div>
+            </div>
+        </div>
+        <div class="hidden lg:block space-y-4">
+            <div class="h-48 w-full rounded-2xl sp-skeleton"></div>
+            <div class="h-64 w-full rounded-2xl sp-skeleton"></div>
+        </div>
+    </div>
+
     <!-- Main 2-Column Editorial Grid (Open Canvas + Fixed 340px Sidebar) -->
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:items-start">
+    <div x-show="!navLoading" class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:items-start">
 
         <!-- Reading Column (Open Airy Canvas — NO heavy nested white boxes) -->
         <article class="min-w-0">
@@ -148,12 +178,16 @@
                 </div>
             </header>
 
-            <!-- Featured Cover Image (Fixed 16:9, crisp centered crop, prevents CLS) -->
+            <!-- Featured Cover Image (Fixed 16:9 + Shimmer Skeleton while loading) -->
             @if($blog->blog_image)
-                <figure class="m-0 aspect-[16/9] w-full rounded-2xl overflow-hidden border border-[#1a120814] dark:border-surya-gold/25 bg-stone-100 dark:bg-[#25101A]">
+                <figure class="relative m-0 aspect-[16/9] w-full rounded-2xl overflow-hidden border border-[#1a120814] dark:border-surya-gold/25 bg-stone-100 dark:bg-[#25101A]">
+                    <div x-show="!coverLoaded" class="absolute inset-0 sp-skeleton" aria-hidden="true"></div>
                     <img src="{{ $blog->blog_image_url }}" alt="{{ $blog->image_alt ?: $blog->title }}"
+                         x-init="if ($el.complete) coverLoaded = true"
+                         @load="coverLoaded = true"
                          onerror="this.onerror=null;this.closest('figure').style.display='none';"
-                         class="block w-full h-full object-cover object-center">
+                         class="relative z-10 block w-full h-full object-cover object-center transition-opacity duration-300"
+                         :class="coverLoaded ? 'opacity-100' : 'opacity-0'">
                 </figure>
             @endif
 
@@ -302,7 +336,9 @@
                             <a href="{{ url('/blog/' . ($tr->slug ?: $tr->id)) }}" class="group flex items-start gap-3">
                                 <div class="w-16 aspect-[16/10] rounded-lg overflow-hidden bg-stone-100 dark:bg-[#32121f] shrink-0">
                                     @if($tr->blog_image)
-                                        <img src="{{ $tr->blog_image_url }}" alt="{{ $tr->image_alt ?: $tr->title }}" class="w-full h-full object-cover group-hover:scale-105 transition" loading="lazy">
+                                        <img src="{{ $tr->blog_image_url }}" alt="{{ $tr->image_alt ?: $tr->title }}" loading="lazy"
+                                             onerror="this.onerror=null;this.style.display='none';"
+                                             class="w-full h-full object-cover group-hover:scale-105 transition">
                                     @else
                                         <div class="w-full h-full flex items-center justify-center text-surya-gold/70"><i class="fa-solid fa-sun text-sm"></i></div>
                                     @endif
@@ -333,7 +369,9 @@
                             <a href="{{ url('/blog/' . ($rc->slug ?: $rc->id)) }}" class="group flex items-start gap-3 pb-3 border-b border-stone-100 dark:border-white/10 last:border-0 last:pb-0">
                                 <div class="w-16 aspect-[16/10] rounded-lg overflow-hidden bg-stone-100 dark:bg-[#32121f] shrink-0">
                                     @if($rc->blog_image)
-                                        <img src="{{ $rc->blog_image_url }}" alt="{{ $rc->image_alt ?: $rc->title }}" class="w-full h-full object-cover group-hover:scale-105 transition" loading="lazy">
+                                        <img src="{{ $rc->blog_image_url }}" alt="{{ $rc->image_alt ?: $rc->title }}" loading="lazy"
+                                             onerror="this.onerror=null;this.style.display='none';"
+                                             class="w-full h-full object-cover group-hover:scale-105 transition">
                                     @else
                                         <div class="w-full h-full flex items-center justify-center text-surya-gold/70"><i class="fa-solid fa-sun text-sm"></i></div>
                                     @endif
@@ -386,7 +424,9 @@
                                 @endphp
                                 <div class="flex items-center gap-3">
                                     @if($expPhoto)
-                                        <img src="{{ $expPhoto }}" alt="{{ $expName }}" class="w-10 h-10 rounded-full object-cover border-2 border-emerald-500/80 shrink-0" loading="lazy">
+                                        <img src="{{ $expPhoto }}" alt="{{ $expName }}" loading="lazy"
+                                             onerror="this.onerror=null;this.style.display='none';"
+                                             class="w-10 h-10 rounded-full object-cover border-2 border-emerald-500/80 shrink-0">
                                     @else
                                         <div class="w-10 h-10 rounded-full bg-surya-red text-surya-gold flex items-center justify-center text-xs font-bold shrink-0">{{ strtoupper(substr($expName, 0, 1)) }}</div>
                                     @endif
@@ -417,7 +457,9 @@
                        class="group flex flex-col h-full rounded-2xl border border-[#1a120814] dark:border-surya-gold/20 bg-white dark:bg-[#1C1217] overflow-hidden hover:-translate-y-1 hover:shadow-md transition">
                         <div class="aspect-[16/9] bg-stone-100 dark:bg-[#32121f] overflow-hidden">
                             @if($rel->blog_image)
-                                <img src="{{ $rel->blog_image_url }}" alt="{{ $rel->image_alt ?: $rel->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy">
+                                <img src="{{ $rel->blog_image_url }}" alt="{{ $rel->image_alt ?: $rel->title }}" loading="lazy"
+                                     onerror="this.onerror=null;this.style.display='none';"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             @else
                                 <div class="w-full h-full flex items-center justify-center text-surya-gold/70"><i class="fa-solid fa-sun text-2xl"></i></div>
                             @endif
