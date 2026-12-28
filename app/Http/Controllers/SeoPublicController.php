@@ -173,7 +173,20 @@ class SeoPublicController extends Controller
 
         $blogService->recordView($blog, request()->ip());
 
-        $relatedBlogs = $blogService->getRelatedBlogs($blog, 3);
+        $relatedBlogs = $blogService->getRelatedBlogs($blog, 4);
+        $trendingBlogs = \App\Models\Blog::where('is_active', true)
+            ->where('id', '!=', $blog->id)
+            ->orderByDesc('views_count')
+            ->orderByDesc('published_at')
+            ->take(4)
+            ->get();
+        $recentBlogs = \App\Models\Blog::where('is_active', true)
+            ->where('id', '!=', $blog->id)
+            ->orderByDesc('published_at')
+            ->orderByDesc('created_at')
+            ->take(4)
+            ->get();
+        $blogCategories = $blogService->getPublicCategoriesWithCounts();
         $sidebarAstrologers = collect();
         try {
             $sidebarAstrologers = Astrologer::with('user')
@@ -226,6 +239,9 @@ class SeoPublicController extends Controller
         return view('seo.templates.blog_show', [
             'blog' => $blog,
             'relatedBlogs' => $relatedBlogs,
+            'trendingBlogs' => $trendingBlogs,
+            'recentBlogs' => $recentBlogs,
+            'blogCategories' => $blogCategories,
             'sidebarAstrologers' => $sidebarAstrologers,
             'meta' => [
                 'title' => $metaTitle . ' | Surya Path Kundli',
