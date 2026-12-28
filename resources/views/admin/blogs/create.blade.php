@@ -95,9 +95,23 @@
     .nicEdit-main ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; }
     .nicEdit-main ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 0.75rem; }
     .nicEdit-main a { color: #8B0D31; text-decoration: underline; }
-    .nicEdit-main figure { margin: 1rem 0; }
-    .nicEdit-main figure img { max-width: 100%; height: auto; border-radius: 10px; }
+    .nicEdit-main figure { margin: 1rem auto; position: relative; transition: box-shadow 0.15s ease; border-radius: 10px; }
+    .nicEdit-main figure.sp-img-selected,
+    .nicEdit-main img.sp-img-selected { outline: 2.5px solid #8B0D31; outline-offset: 3px; cursor: pointer; }
+    .nicEdit-main figure img { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 10px; cursor: pointer; }
     .nicEdit-main figcaption { font-size: 12px; color: #4b5563; margin-top: 6px; text-align: center; }
+    .nicEdit-main .sp-img-sm { width: 35%; max-width: 100%; }
+    .nicEdit-main .sp-img-md { width: 55%; max-width: 100%; }
+    .nicEdit-main .sp-img-lg { width: 80%; max-width: 100%; }
+    .nicEdit-main .sp-img-full { width: 100%; }
+    .nicEdit-main .sp-align-left { margin-left: 0; margin-right: auto; }
+    .nicEdit-main .sp-align-center { margin-left: auto; margin-right: auto; }
+    .nicEdit-main .sp-align-right { margin-left: auto; margin-right: 0; }
+    .nicEdit-main table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 13.5px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+    .nicEdit-main th { background: #fdf6ec; color: #1f2937; font-weight: 600; text-align: left; padding: 10px 12px; border: 1px solid #e5e7eb; }
+    .nicEdit-main td { padding: 9px 12px; border: 1px solid #e5e7eb; vertical-align: top; color: #374151; }
+    .nicEdit-main tbody tr:nth-child(even) td { background: #fafafa; }
+    .nicEdit-main blockquote { margin: 1rem 0; padding: 0.75rem 1rem; border-left: 3px solid #D1A167; background: #fffbf2; border-radius: 0 8px 8px 0; }
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
@@ -317,18 +331,58 @@
                         <h2 class="text-sm font-bold text-gray-800">
                             <i class="fas fa-align-left text-primary mr-2"></i> 2. Article Content
                         </h2>
-                        <div class="flex flex-wrap items-center gap-3">
-                            <button type="button" @click="openImageModal()"
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" @mousedown.prevent="saveEditorRange()" @click="openImageModal()"
                                     class="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-primary/10 border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 transition cursor-pointer">
                                 <i class="fas fa-image"></i> Insert Image
                             </button>
-                            <div class="flex items-center gap-2 text-xs text-gray-500">
+                            <button type="button" @mousedown.prevent="saveEditorRange()" @click="openTableModal()"
+                                    class="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition cursor-pointer">
+                                <i class="fas fa-table"></i> Insert Table
+                            </button>
+                            <div class="flex items-center gap-2 text-xs text-gray-500 pl-1">
                                 <span><strong class="text-gray-800" x-text="stats.words">0</strong> words</span>
                                 <span>•</span>
                                 <span><strong class="text-gray-800" x-text="stats.readMins">0</strong> min read</span>
                                 <span>•</span>
                                 <span><strong class="text-gray-800" x-text="stats.h2">0</strong> headings</span>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Selected Image Control Bar (Resize, Align, Move Up/Down, Remove) -->
+                    <div x-show="selectedImgNode" x-cloak x-transition
+                         class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2 text-xs">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="font-semibold text-primary mr-1"><i class="fas fa-image mr-1"></i>Image:</span>
+                            <template x-for="sz in [{k:'sm',l:'S'},{k:'md',l:'M'},{k:'lg',l:'L'},{k:'full',l:'XL'}]" :key="sz.k">
+                                <button type="button" @click="setSelectedImgSize(sz.k)"
+                                        class="px-2.5 py-1 rounded-lg font-semibold border transition cursor-pointer"
+                                        :class="selectedImgSize === sz.k ? 'bg-primary text-white border-primary' : 'bg-white text-gray-700 border-gray-200 hover:border-primary'"
+                                        x-text="sz.l"></button>
+                            </template>
+                            <span class="mx-1 text-gray-300">|</span>
+                            <template x-for="al in [{k:'left',i:'fa-align-left',t:'Align Left'},{k:'center',i:'fa-align-center',t:'Align Center'},{k:'right',i:'fa-align-right',t:'Align Right'}]" :key="al.k">
+                                <button type="button" @click="setSelectedImgAlign(al.k)" :title="al.t"
+                                        class="px-2.5 py-1 rounded-lg border transition cursor-pointer"
+                                        :class="selectedImgAlign === al.k ? 'bg-primary text-white border-primary' : 'bg-white text-gray-700 border-gray-200 hover:border-primary'">
+                                    <i class="fas" :class="al.i"></i>
+                                </button>
+                            </template>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" @click="moveSelectedImg(-1)" title="Move image up"
+                                    class="px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-700 font-semibold hover:border-primary cursor-pointer">
+                                <i class="fas fa-arrow-up"></i> Up
+                            </button>
+                            <button type="button" @click="moveSelectedImg(1)" title="Move image down"
+                                    class="px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-700 font-semibold hover:border-primary cursor-pointer">
+                                <i class="fas fa-arrow-down"></i> Down
+                            </button>
+                            <button type="button" @click="removeSelectedImg()" title="Remove image"
+                                    class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 font-semibold hover:bg-red-100 cursor-pointer">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
                         </div>
                     </div>
 
@@ -345,7 +399,7 @@
                         </div>
                     </div>
                     <p class="text-[11px] text-gray-400">
-                        Tip: Use headings, short 2–4 sentence paragraphs, bullet points, and helpful links for easy reading.
+                        Tip: Click where you want an image or table, then use <strong>Insert Image</strong> / <strong>Insert Table</strong>. Click any inserted image to resize (S/M/L/XL), align, or move it up/down.
                     </p>
                 </div>
 
@@ -639,6 +693,31 @@
                 <label class="block text-xs font-semibold text-gray-700 mb-1">Caption (optional)</label>
                 <input type="text" x-model="inlineCaption" placeholder="Short caption under image..." class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-primary">
             </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1.5">Image Size</label>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <template x-for="sz in [{k:'sm',l:'Small'},{k:'md',l:'Medium'},{k:'lg',l:'Large'},{k:'full',l:'Full'}]" :key="sz.k">
+                            <button type="button" @click="inlineSize = sz.k"
+                                    class="py-1.5 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
+                                    :class="inlineSize === sz.k ? 'bg-primary text-white border-primary' : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-primary'"
+                                    x-text="sz.l"></button>
+                        </template>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1.5">Alignment</label>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <template x-for="al in [{k:'left',i:'fa-align-left'},{k:'center',i:'fa-align-center'},{k:'right',i:'fa-align-right'}]" :key="al.k">
+                            <button type="button" @click="inlineAlign = al.k"
+                                    class="py-1.5 rounded-lg border text-xs transition cursor-pointer"
+                                    :class="inlineAlign === al.k ? 'bg-primary text-white border-primary' : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-primary'">
+                                <i class="fas" :class="al.i"></i>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+            </div>
             <div x-show="inlineError" class="flex items-center justify-between gap-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">
                 <span x-text="inlineError"></span>
                 <button type="button" @click="uploadInlineImage()" class="font-semibold underline shrink-0 cursor-pointer">Retry</button>
@@ -648,6 +727,41 @@
                 <button type="button" @click="uploadInlineImage()" :disabled="inlineUploading"
                         class="px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer">
                     <span x-text="inlineUploading ? 'Uploading...' : 'Upload & Insert'"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Insert Table Modal -->
+    <div x-show="showTableModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @keydown.escape.window="showTableModal = false">
+        <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-md p-6 space-y-4" @click.outside="showTableModal = false">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                <h3 class="text-sm font-bold text-gray-900"><i class="fas fa-table text-amber-700 mr-2"></i> Insert Table</h3>
+                <button type="button" @click="showTableModal = false" class="text-gray-400 hover:text-gray-700 cursor-pointer"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Rows</label>
+                    <input type="number" min="2" max="20" x-model.number="tableRows" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-primary">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Columns</label>
+                    <input type="number" min="2" max="8" x-model.number="tableCols" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-primary">
+                </div>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
+                <input type="checkbox" x-model="tableHasHeader" class="rounded border-gray-300 text-primary focus:ring-primary">
+                <span>Use first row as header</span>
+            </label>
+            <div class="pt-1 border-t border-gray-100">
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Or paste table text <span class="font-normal text-gray-400">(optional, copied from Word / Excel / Docs)</span></label>
+                <textarea x-model="tablePasteRaw" rows="4" placeholder="Festival&#9;Date&#10;Makar Sankranti&#9;15 Jan 2027"
+                          class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs font-mono outline-none focus:border-primary resize-y"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" @click="showTableModal = false" class="px-4 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 cursor-pointer">Cancel</button>
+                <button type="button" @click="insertTable()" class="px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:opacity-90 cursor-pointer">
+                    Insert Table
                 </button>
             </div>
         </div>
@@ -698,11 +812,22 @@ function blogFormEditor() {
         openLang: false,
         openRobots: false,
         showImgModal: false,
+        showTableModal: false,
+        tableRows: 4,
+        tableCols: 3,
+        tableHasHeader: true,
+        tablePasteRaw: '',
         inlineSeoName: '',
         inlineAlt: '',
         inlineCaption: '',
+        inlineSize: 'lg',
+        inlineAlign: 'center',
         inlineUploading: false,
         inlineError: '',
+        selectedImgNode: null,
+        selectedImgSize: 'lg',
+        selectedImgAlign: 'center',
+        lastEditorRange: null,
         isSubmitting: false,
         pendingStatus: '1',
         isDirty: false,
@@ -751,6 +876,32 @@ function blogFormEditor() {
                     this.editorReady = true;
 
                     const self = this;
+                    const getMain = () => document.querySelector('.blog-editor-wrap .nicEdit-main');
+                    const attachEditorEvents = () => {
+                        const main = getMain();
+                        if (!main) return;
+                        ['mouseup', 'keyup', 'focus'].forEach(ev => {
+                            main.addEventListener(ev, () => self.saveEditorRange());
+                        });
+                        main.addEventListener('click', (e) => {
+                            const fig = e.target.closest('figure');
+                            const img = e.target.closest('img');
+                            main.querySelectorAll('.sp-img-selected').forEach(el => el.classList.remove('sp-img-selected'));
+                            if (fig || img) {
+                                const target = fig || img;
+                                target.classList.add('sp-img-selected');
+                                self.selectedImgNode = target;
+                                self.selectedImgSize = target.classList.contains('sp-img-sm') ? 'sm'
+                                    : (target.classList.contains('sp-img-md') ? 'md'
+                                    : (target.classList.contains('sp-img-full') ? 'full' : 'lg'));
+                                self.selectedImgAlign = target.classList.contains('sp-align-left') ? 'left'
+                                    : (target.classList.contains('sp-align-right') ? 'right' : 'center');
+                            } else {
+                                self.selectedImgNode = null;
+                            }
+                        });
+                    };
+                    setTimeout(attachEditorEvents, 120);
                     const sync = () => {
                         const ed = typeof nicEditors !== 'undefined' ? nicEditors.findEditor('blog-content') : null;
                         if (ed) {
@@ -879,11 +1030,148 @@ function blogFormEditor() {
             if (this.$refs.imageInput) this.$refs.imageInput.value = '';
         },
 
+        saveEditorRange() {
+            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
+            const sel = window.getSelection();
+            if (!main || !sel || !sel.rangeCount) return;
+            const range = sel.getRangeAt(0);
+            if (main.contains(range.commonAncestorContainer)) {
+                this.lastEditorRange = range.cloneRange();
+            }
+        },
+
+        insertHtmlAtCursor(html) {
+            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
+            const ed = typeof nicEditors !== 'undefined' ? nicEditors.findEditor('blog-content') : null;
+            if (!main || !ed) return;
+            main.focus();
+            const sel = window.getSelection();
+            if (this.lastEditorRange && main.contains(this.lastEditorRange.commonAncestorContainer)) {
+                sel.removeAllRanges();
+                sel.addRange(this.lastEditorRange);
+            }
+            const range = (sel && sel.rangeCount && main.contains(sel.getRangeAt(0).commonAncestorContainer))
+                ? sel.getRangeAt(0)
+                : null;
+            if (range) {
+                range.deleteContents();
+                const temp = document.createElement('div');
+                temp.innerHTML = html;
+                const frag = document.createDocumentFragment();
+                let lastNode = null;
+                while (temp.firstChild) {
+                    lastNode = frag.appendChild(temp.firstChild);
+                }
+                range.insertNode(frag);
+                if (lastNode) {
+                    range.setStartAfter(lastNode);
+                    range.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                    this.lastEditorRange = range.cloneRange();
+                }
+            } else {
+                ed.setContent(ed.getContent() + html);
+            }
+            this.content = ed.getContent();
+            this.recalcStats(this.content);
+            this.markDirty();
+        },
+
+        setSelectedImgSize(size) {
+            if (!this.selectedImgNode) return;
+            this.selectedImgNode.classList.remove('sp-img-sm', 'sp-img-md', 'sp-img-lg', 'sp-img-full');
+            this.selectedImgNode.classList.add('sp-img-' + size);
+            this.selectedImgSize = size;
+            this.syncEditorNow();
+        },
+
+        setSelectedImgAlign(align) {
+            if (!this.selectedImgNode) return;
+            this.selectedImgNode.classList.remove('sp-align-left', 'sp-align-center', 'sp-align-right');
+            this.selectedImgNode.classList.add('sp-align-' + align);
+            this.selectedImgAlign = align;
+            this.syncEditorNow();
+        },
+
+        moveSelectedImg(dir) {
+            const node = this.selectedImgNode;
+            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
+            if (!node || !main) return;
+            if (dir < 0 && node.previousElementSibling) {
+                main.insertBefore(node, node.previousElementSibling);
+                node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                this.syncEditorNow();
+            } else if (dir > 0 && node.nextElementSibling) {
+                main.insertBefore(node.nextElementSibling, node);
+                node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                this.syncEditorNow();
+            }
+        },
+
+        removeSelectedImg() {
+            if (!this.selectedImgNode) return;
+            this.selectedImgNode.remove();
+            this.selectedImgNode = null;
+            this.syncEditorNow();
+        },
+
+        syncEditorNow() {
+            const ed = typeof nicEditors !== 'undefined' ? nicEditors.findEditor('blog-content') : null;
+            if (ed) {
+                this.content = ed.getContent();
+                this.recalcStats(this.content);
+                this.markDirty();
+            }
+        },
+
+        openTableModal() {
+            this.tablePasteRaw = '';
+            this.showTableModal = true;
+        },
+
+        insertTable() {
+            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            let rows = [];
+            const raw = (this.tablePasteRaw || '').trim();
+            if (raw) {
+                rows = raw.split(/\r?\n/).filter(l => l.trim() !== '').map(line =>
+                    line.includes('\t') ? line.split('\t') : line.split('|').map(c => c.trim()).filter((c, i, arr) => !(i === 0 && c === '') && !(i === arr.length - 1 && c === ''))
+                );
+            } else {
+                const rCount = Math.min(20, Math.max(2, Number(this.tableRows) || 3));
+                const cCount = Math.min(8, Math.max(2, Number(this.tableCols) || 3));
+                for (let r = 0; r < rCount; r++) {
+                    const row = [];
+                    for (let c = 0; c < cCount; c++) {
+                        row.push(this.tableHasHeader && r === 0 ? `Header ${c + 1}` : `Cell ${r + 1}.${c + 1}`);
+                    }
+                    rows.push(row);
+                }
+            }
+            if (!rows.length) return;
+            let html = '<div class="sp-table-scroll"><table>';
+            rows.forEach((cells, rIdx) => {
+                if (this.tableHasHeader && rIdx === 0) {
+                    html += '<thead><tr>' + cells.map(c => `<th>${esc(c.trim())}</th>`).join('') + '</tr></thead><tbody>';
+                } else {
+                    if (rIdx === 0) html += '<tbody>';
+                    html += '<tr>' + cells.map(c => `<td>${esc(c.trim())}</td>`).join('') + '</tr>';
+                }
+            });
+            html += '</tbody></table></div><p><br></p>';
+            this.insertHtmlAtCursor(html);
+            this.showTableModal = false;
+            this.showToast('Table inserted at cursor position.');
+        },
+
         openImageModal() {
             this.inlineError = '';
             this.inlineSeoName = this.primaryKeyword || this.slug || this.title || '';
             this.inlineAlt = this.primaryKeyword || this.title || '';
             this.inlineCaption = '';
+            this.inlineSize = 'lg';
+            this.inlineAlign = 'center';
             this.showImgModal = true;
         },
 
@@ -913,17 +1201,11 @@ function blogFormEditor() {
                 }
                 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 const cap = this.inlineCaption.trim();
-                const fig = `<figure><img src="${esc(json.url)}" alt="${esc(json.alt || this.inlineAlt)}" loading="lazy" />${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure><p><br></p>`;
-                const ed = typeof nicEditors !== 'undefined' ? nicEditors.findEditor('blog-content') : null;
-                if (ed) {
-                    ed.setContent(ed.getContent() + fig);
-                    this.content = ed.getContent();
-                    this.recalcStats(this.content);
-                }
+                const fig = `<figure class="sp-img-${this.inlineSize} sp-align-${this.inlineAlign}"><img src="${esc(json.url)}" alt="${esc(json.alt || this.inlineAlt)}" loading="lazy" />${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure><p><br></p>`;
+                this.insertHtmlAtCursor(fig);
                 fileInput.value = '';
                 this.showImgModal = false;
-                this.markDirty();
-                this.showToast('Image uploaded and inserted into content.');
+                this.showToast('Image inserted at cursor position.');
             } catch (err) {
                 this.inlineError = 'Network error while uploading image.';
                 this.showToast('Image upload failed. Please retry.', 'error');
@@ -961,6 +1243,10 @@ function blogFormEditor() {
             if (this.isSubmitting) return;
             this.commitTags();
             this.commitKeywords();
+            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
+            if (main) {
+                main.querySelectorAll('.sp-img-selected').forEach(el => el.classList.remove('sp-img-selected'));
+            }
             const ed = typeof nicEditors !== 'undefined' ? nicEditors.findEditor('blog-content') : null;
             if (ed) {
                 ed.saveContent();

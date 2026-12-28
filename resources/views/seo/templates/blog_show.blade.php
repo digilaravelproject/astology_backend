@@ -34,6 +34,31 @@
         }
         return "<{$tag}{$attrs}>{$inner}</{$tag}>";
     }, $rawHtml) ?? $rawHtml;
+
+    // Wrap raw <table> elements in a horizontal scroll container for mobile safety
+    $processedHtml = preg_replace('/(?<!sp-table-scroll">)\s*(<table\b[^>]*>.*?<\/table>)/is', '<div class="sp-table-scroll">$1</div>', $processedHtml) ?? $processedHtml;
+
+    // Auto-link plain http(s) URLs in text nodes (skipping existing <a> tags and HTML attributes)
+    $parts = preg_split('/(<a\b[^>]*>.*?<\/a>|<[^>]+>)/is', $processedHtml, -1, PREG_SPLIT_DELIM_CAPTURE);
+    if (is_array($parts)) {
+        foreach ($parts as $idx => $part) {
+            if ($idx % 2 === 0 && str_contains($part, 'http')) {
+                $parts[$idx] = preg_replace(
+                    '/(https?:\/\/[^\s<>"\'\)]+)/i',
+                    '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>',
+                    $part
+                ) ?? $part;
+            }
+        }
+        $processedHtml = implode('', $parts);
+    }
+
+    // Highlight standalone "Quick Answer" heading/label inside prose
+    $processedHtml = preg_replace(
+        '/<(p|div|h[34])([^>]*)>\s*(?:<(?:strong|b)>)?\s*Quick Answer\s*:?\s*(?:<\/(?:strong|b)>)?\s*<\/\1>/i',
+        '<div class="sp-quick-answer-label">Quick Answer</div>',
+        $processedHtml
+    ) ?? $processedHtml;
 @endphp
 
 <style>
@@ -91,9 +116,85 @@
         border-radius: 14px;
         border: 1px solid rgba(26,18,8,0.08);
     }
-    .sp-article-prose figure { margin: 1.75rem auto; text-align: center; }
+    .sp-article-prose figure { margin: 1.5rem auto; text-align: center; }
     .sp-article-prose figure img { margin: 0 auto; width: 100%; }
     .sp-article-prose figcaption { font-size: 13px; color: #6b5a42; text-align: center; margin-top: 8px; }
+    .sp-article-prose .sp-img-sm { width: 35%; max-width: 100%; }
+    .sp-article-prose .sp-img-md { width: 55%; max-width: 100%; }
+    .sp-article-prose .sp-img-lg { width: 80%; max-width: 100%; }
+    .sp-article-prose .sp-img-full { width: 100%; }
+    .sp-article-prose .sp-align-left { margin: 1.25rem auto 1.25rem 0; }
+    .sp-article-prose .sp-align-center { margin: 1.5rem auto; }
+    .sp-article-prose .sp-align-right { margin: 1.25rem 0 1.25rem auto; }
+    @media (max-width: 639px) {
+        .sp-article-prose .sp-img-sm,
+        .sp-article-prose .sp-img-md,
+        .sp-article-prose .sp-img-lg,
+        .sp-article-prose .sp-img-full { width: 100% !important; margin-left: auto !important; margin-right: auto !important; }
+    }
+    /* Responsive Table Styling */
+    .sp-table-scroll {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 1.5rem 0;
+        border-radius: 14px;
+        border: 1px solid rgba(26, 18, 8, 0.12);
+        background: #ffffff;
+    }
+    .dark .sp-table-scroll {
+        border-color: rgba(209, 161, 103, 0.25);
+        background: #220f18;
+    }
+    .sp-article-prose table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 420px;
+        font-size: 14.5px;
+        line-height: 1.5;
+        margin: 0;
+    }
+    .sp-article-prose thead th,
+    .sp-article-prose th {
+        background: #fdf6ec;
+        color: #1a1208;
+        font-weight: 600;
+        text-align: left;
+        padding: 12px 16px;
+        border-bottom: 1px solid rgba(26, 18, 8, 0.12);
+        border-right: 1px solid rgba(26, 18, 8, 0.08);
+    }
+    .sp-article-prose td {
+        padding: 11px 16px;
+        border-bottom: 1px solid rgba(26, 18, 8, 0.08);
+        border-right: 1px solid rgba(26, 18, 8, 0.06);
+        vertical-align: top;
+        color: #2b2113;
+    }
+    .sp-article-prose th:last-child,
+    .sp-article-prose td:last-child { border-right: none; }
+    .sp-article-prose tbody tr:last-child td { border-bottom: none; }
+    .sp-article-prose tbody tr:nth-child(even) td { background: rgba(253, 246, 236, 0.45); }
+    .dark .sp-article-prose th { background: rgba(209, 161, 103, 0.15); color: #fef3c7; border-color: rgba(209, 161, 103, 0.2); }
+    .dark .sp-article-prose td { color: rgba(254, 243, 199, 0.9); border-color: rgba(255, 255, 255, 0.08); }
+    .dark .sp-article-prose tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.03); }
+    /* Quick Answer Highlight */
+    .sp-quick-answer-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0.75rem 0 0.4rem;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(196, 106, 10, 0.12);
+        color: #9a4f04;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+    .dark .sp-quick-answer-label { background: rgba(209, 161, 103, 0.2); color: #fde68a; }
+    html { scroll-behavior: smooth; }
     .sp-article-prose blockquote {
         margin: 1.5rem 0;
         padding: 1rem 1.25rem;
@@ -226,17 +327,36 @@
                 </section>
             @endif
 
-            <!-- Auto-Generated Table of Contents (shown when article has H2/H3 headings) -->
+            <!-- Auto-Generated Table of Contents (numbered H2s, indented H3s, collapsible when > 8 items) -->
             @if(count($tocItems) >= 2)
-                <nav aria-label="In this article" class="mt-7 rounded-2xl border border-[#1a120814] dark:border-surya-gold/25 bg-white/80 dark:bg-[#25101A]/70 p-5">
-                    <div class="text-[12px] font-bold uppercase tracking-[0.12em] text-[#6b5a42] dark:text-surya-gold mb-3">
-                        In this article
+                @php $tocH2Index = 0; $tocCollapse = count($tocItems) > 8; @endphp
+                <nav aria-label="In this article" x-data="{ expanded: {{ $tocCollapse ? 'false' : 'true' }} }"
+                     class="mt-7 rounded-2xl border border-[#1a120814] dark:border-surya-gold/25 bg-white/85 dark:bg-[#25101A]/75 p-5 shadow-xs">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="text-[12px] font-bold uppercase tracking-[0.12em] text-[#6b5a42] dark:text-surya-gold flex items-center gap-2">
+                            <i class="fa-solid fa-list-ul text-[#C46A0A] dark:text-surya-gold"></i>
+                            In this article
+                            <span class="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-white/10 text-[10px] font-semibold text-[#6b5a42] dark:text-amber-200">{{ count($tocItems) }}</span>
+                        </div>
+                        @if($tocCollapse)
+                            <button type="button" @click="expanded = !expanded"
+                                    class="text-[12px] font-semibold text-[#C46A0A] dark:text-surya-gold hover:underline cursor-pointer"
+                                    x-text="expanded ? 'Show less' : 'Show all'"></button>
+                        @endif
                     </div>
-                    <ol class="space-y-1.5 text-[15px] leading-snug list-none pl-0 m-0">
-                        @foreach($tocItems as $tItem)
-                            <li class="{{ $tItem['level'] === 'h3' ? 'pl-5 text-[14px]' : 'font-medium' }}">
-                                <a href="#{{ $tItem['id'] }}" class="text-[#1a1208] dark:text-amber-100/90 hover:text-[#C46A0A] dark:hover:text-surya-gold transition">
-                                    {{ $tItem['label'] }}
+                    <ol class="space-y-1 text-[14.5px] leading-snug list-none pl-0 m-0">
+                        @foreach($tocItems as $tIdx => $tItem)
+                            @php if ($tItem['level'] === 'h2') { $tocH2Index++; } @endphp
+                            <li @if($tIdx >= 8) x-show="expanded" x-cloak @endif
+                                class="{{ $tItem['level'] === 'h3' ? 'pl-6 text-[13.5px] border-l border-amber-200/80 dark:border-surya-gold/25 ml-2' : 'font-medium' }}">
+                                <a href="#{{ $tItem['id'] }}"
+                                   class="flex items-start gap-2 px-2 py-1 rounded-lg text-[#1a1208] dark:text-amber-100/90 hover:bg-amber-50/80 dark:hover:bg-white/5 hover:text-[#C46A0A] dark:hover:text-surya-gold transition">
+                                    @if($tItem['level'] === 'h2')
+                                        <span class="text-[#C46A0A] dark:text-surya-gold font-semibold text-[13px] shrink-0">{{ $tocH2Index }}.</span>
+                                    @else
+                                        <span class="text-[#C46A0A]/60 dark:text-surya-gold/60 text-[11px] mt-0.5 shrink-0">•</span>
+                                    @endif
+                                    <span>{{ $tItem['label'] }}</span>
                                 </a>
                             </li>
                         @endforeach
