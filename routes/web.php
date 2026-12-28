@@ -341,6 +341,7 @@ Route::prefix('admin')->group(function () {
         Route::post('languages/{id}/toggle-status', [LanguageController::class, 'toggleStatus'])->name('admin.languages.toggle-status');
 
         // Content: Blogs
+        Route::post('blogs/upload-image', [AdminBlogController::class, 'uploadContentImage'])->name('admin.blogs.upload-image');
         Route::resource('blogs', AdminBlogController::class)->names('admin.blogs');
 
         // Content: Matrimony Profiles

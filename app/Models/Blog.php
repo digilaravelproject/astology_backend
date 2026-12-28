@@ -9,18 +9,20 @@ class Blog extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     public const TYPE_ARTICLE = 'article';
     public const TYPE_NEWS = 'news';
     public const TYPE_UPDATE = 'update';
     public const TYPE_EDUCATION = 'education';
     public const TYPE_ANNOUNCEMENT = 'announcement';
 
-    public static function types()
+    public const ROBOTS_OPTIONS = [
+        'index,follow' => 'Index, Follow (Recommended)',
+        'noindex,follow' => 'Noindex, Follow',
+        'index,nofollow' => 'Index, Nofollow',
+        'noindex,nofollow' => 'Noindex, Nofollow',
+    ];
+
+    public static function types(): array
     {
         return [
             self::TYPE_ARTICLE => 'Article',
@@ -32,25 +34,36 @@ class Blog extends Model
     }
 
     protected $fillable = [
+        'language_id',
         'title',
+        'slug',
         'subtitle',
+        'tldr',
         'content',
         'author',
         'type',
         'blog_image',
+        'image_alt',
         'blog_tags',
+        'meta_title',
+        'meta_description',
+        'primary_keyword',
+        'meta_keywords',
+        'robots',
+        'canonical_url',
+        'faqs',
+        'reading_time_minutes',
         'is_active',
-        'language_id',
+        'published_at',
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
     protected $casts = [
         'is_active' => 'boolean',
         'blog_tags' => 'array',
+        'meta_keywords' => 'array',
+        'faqs' => 'array',
+        'reading_time_minutes' => 'integer',
+        'published_at' => 'datetime',
     ];
 
     protected $appends = ['blog_image_url'];

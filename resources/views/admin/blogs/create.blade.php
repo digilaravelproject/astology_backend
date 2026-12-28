@@ -4,21 +4,83 @@
 @php
     $isEdit = isset($blog) && $blog->id;
     $existingImageUrl = $isEdit && $blog->blog_image ? $blog->blog_image_url : '';
-    $initialStatus = (string) old('is_active', $isEdit ? ($blog->is_active ? '1' : '0') : '1');
+    $typeOptions = collect(\App\Models\Blog::types())->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values()->all();
+    $languageOptions = $languages->map(fn ($l) => ['value' => (string) $l->id, 'label' => "{$l->name} (" . strtoupper($l->code) . ')'])->values()->all();
+    $robotsOptions = collect(\App\Models\Blog::ROBOTS_OPTIONS)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values()->all();
+
+    $editorConfig = [
+        'isEdit' => $isEdit,
+        'title' => (string) old('title', $blog->title ?? ''),
+        'slug' => (string) old('slug', $blog->slug ?? ''),
+        'subtitle' => (string) old('subtitle', $blog->subtitle ?? ''),
+        'tldr' => (string) old('tldr', $blog->tldr ?? ''),
+        'content' => (string) old('content', $blog->content ?? ''),
+        'type' => (string) old('type', $blog->type ?? 'article'),
+        'languageId' => (string) old('language_id', $blog->language_id ?? ''),
+        'robots' => (string) old('robots', $blog->robots ?? 'index,follow'),
+        'primaryKeyword' => (string) old('primary_keyword', $blog->primary_keyword ?? ''),
+        'metaTitle' => (string) old('meta_title', $blog->meta_title ?? ''),
+        'metaDescription' => (string) old('meta_description', $blog->meta_description ?? ''),
+        'canonicalUrl' => (string) old('canonical_url', $blog->canonical_url ?? ''),
+        'imageAlt' => (string) old('image_alt', $blog->image_alt ?? ''),
+        'existingImageUrl' => $existingImageUrl,
+        'tags' => array_values(old('blog_tags', $blog->blog_tags ?? [])),
+        'metaKeywords' => array_values(old('meta_keywords', $blog->meta_keywords ?? [])),
+        'faqs' => array_values(old('faqs', $blog->faqs ?? [])),
+        'status' => (string) old('is_active', $isEdit ? ($blog->is_active ? '1' : '0') : '1'),
+        'uploadUrl' => route('admin.blogs.upload-image'),
+        'csrfToken' => csrf_token(),
+        'types' => $typeOptions,
+        'languages' => $languageOptions,
+        'robotsList' => $robotsOptions,
+    ];
 @endphp
 
-<div x-data="blogFormEditor()" class="max-w-7xl mx-auto">
+<style>
+    .nicEdit-panelContain {
+        border: 1px solid #d1d5db !important;
+        border-bottom: none !important;
+        border-radius: 12px 12px 0 0 !important;
+        background: #f9fafb !important;
+        padding: 4px 6px !important;
+    }
+    .nicEdit-main {
+        border: 1px solid #d1d5db !important;
+        border-radius: 0 0 12px 12px !important;
+        background: #ffffff !important;
+        padding: 16px !important;
+        min-height: 360px !important;
+        font-size: 14px !important;
+        line-height: 1.7 !important;
+        color: #1f2937 !important;
+        outline: none !important;
+    }
+    .nicEdit-main h2 { font-size: 1.35rem; font-weight: 700; margin: 1.1rem 0 0.5rem; color: #111827; }
+    .nicEdit-main h3 { font-size: 1.125rem; font-weight: 600; margin: 0.9rem 0 0.4rem; color: #1f2937; }
+    .nicEdit-main p { margin-bottom: 0.75rem; }
+    .nicEdit-main ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; }
+    .nicEdit-main ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 0.75rem; }
+    .nicEdit-main a { color: #8B0D31; text-decoration: underline; }
+    .nicEdit-main figure { margin: 1rem 0; }
+    .nicEdit-main figure img { max-width: 100%; border-radius: 10px; }
+    .nicEdit-main figcaption { font-size: 12px; color: #6b7280; margin-top: 4px; text-align: center; }
+    .blog-editor-wrap > div { width: 100% !important; }
+</style>
 
-    <!-- Header -->
+<script id="blog-editor-config" type="application/json">{!! json_encode($editorConfig, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>
+
+<div x-data="blogFormEditor()" x-init="init()" class="max-w-7xl mx-auto">
+
+    <!-- Top Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-gray-200">
         <div>
             <a href="{{ route('admin.blogs.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline mb-2">
                 <i class="fas fa-arrow-left text-[11px]"></i> Back to All Blogs
             </a>
             <h1 class="text-2xl font-bold text-gray-900">
-                {{ $isEdit ? 'Edit Blog Post' : 'Create New Blog Post' }}
+                {{ $isEdit ? 'Edit SEO Blog Post' : 'Create SEO Blog Post' }}
             </h1>
-            <p class="text-sm text-gray-500 mt-0.5">Write and publish articles shared across the mobile app API and website.</p>
+            <p class="text-sm text-gray-500 mt-0.5">SEO &amp; AEO ready editor with rich formatting, auto-slug, SEO images, keywords &amp; FAQ schema.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -44,7 +106,6 @@
         </div>
     @endif
 
-    <!-- Main Form -->
     <form x-ref="blogForm" id="blogForm"
           action="{{ $isEdit ? route('admin.blogs.update', $blog->id) : route('admin.blogs.store') }}"
           method="POST" enctype="multipart/form-data">
@@ -53,112 +114,337 @@
             @method('PUT')
         @endif
         <input type="hidden" name="is_active" :value="status">
+        <input type="hidden" name="type" :value="type">
+        <input type="hidden" name="language_id" :value="languageId">
+        <input type="hidden" name="robots" :value="robots">
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
             <!-- Left Main Column (2/3) -->
             <div class="lg:col-span-2 space-y-6">
 
-                <!-- Article Details Card -->
+                <!-- 1. Article Identity -->
                 <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-5">
                     <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                         <h2 class="text-sm font-bold text-gray-800">
-                            <i class="fas fa-heading text-primary mr-2"></i> Article Details
+                            <i class="fas fa-heading text-primary mr-2"></i> 1. Title, URL Slug &amp; Summary
                         </h2>
-                        <span class="text-[11px] text-gray-400">Fields marked <span class="text-red-500">*</span> are required</span>
+                        <span class="text-[11px] text-gray-400"><span class="text-red-500">*</span> Required</span>
                     </div>
 
+                    <!-- Title H1 -->
                     <div>
-                        <label for="blog-title" class="block text-xs font-semibold text-gray-700 mb-1.5">
-                            Title <span class="text-red-500">*</span>
-                        </label>
-                        <input id="blog-title" type="text" name="title" value="{{ old('title', $blog->title ?? '') }}" required
-                               placeholder="e.g. Mercury Retrograde Explained: Myths vs Vedic Truth"
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="blog-title" class="text-xs font-semibold text-gray-700">Title (H1) <span class="text-red-500">*</span></label>
+                            <span class="text-[11px] font-semibold" :class="title.length >= 45 && title.length <= 60 ? 'text-emerald-600' : (title.length > 60 ? 'text-rose-600' : 'text-gray-400')">
+                                <span x-text="title.length">0</span> / 60 chars
+                            </span>
+                        </div>
+                        <input id="blog-title" type="text" name="title" x-model="title" @input="onTitleInput()" required
+                               placeholder="e.g. Mangal Dosha Remedies: 7 Simple Vedic Steps"
                                class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
-                        @error('title') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
+                    <!-- Auto Slug -->
                     <div>
-                        <label for="blog-subtitle" class="block text-xs font-semibold text-gray-700 mb-1.5">
-                            Subtitle / Short Summary
-                        </label>
-                        <input id="blog-subtitle" type="text" name="subtitle" value="{{ old('subtitle', $blog->subtitle ?? '') }}"
-                               placeholder="A short one-line summary shown on blog cards..."
-                               class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
-                        @error('subtitle') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="blog-slug" class="text-xs font-semibold text-gray-700">SEO URL Slug <span class="text-gray-400 font-normal">(auto-generated, 3–5 words best)</span></label>
+                            <button type="button" @click="regenerateSlug()" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">
+                                <i class="fas fa-sync-alt mr-0.5"></i> Regenerate
+                            </button>
+                        </div>
+                        <div class="flex items-center rounded-xl border border-gray-300 bg-gray-50 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                            <span class="hidden sm:inline-block px-3 py-2.5 text-xs text-gray-500 bg-gray-100 border-r border-gray-200 whitespace-nowrap">suryapathkundli.com/blogs/</span>
+                            <input id="blog-slug" type="text" name="slug" x-model="slug" @input="slugTouched = true"
+                                   placeholder="mangal-dosha-remedies"
+                                   class="flex-1 min-w-0 bg-white px-3 py-2.5 text-xs font-semibold text-gray-800 outline-none">
+                            <span class="px-2.5 text-[10px] font-bold whitespace-nowrap" :class="slugWordCount() >= 2 && slugWordCount() <= 6 ? 'text-emerald-600' : 'text-amber-600'" x-text="slugWordCount() + ' words'"></span>
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <div>
-                            <label for="blog-type" class="block text-xs font-semibold text-gray-700 mb-1.5">
-                                Type <span class="text-red-500">*</span>
-                            </label>
-                            <select id="blog-type" name="type" required
-                                    class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
-                                @foreach(\App\Models\Blog::types() as $value => $label)
-                                    <option value="{{ $value }}" @selected(old('type', $blog->type ?? 'article') === $value)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                            @error('type') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    <!-- Subtitle -->
+                    <div>
+                        <label for="blog-subtitle" class="block text-xs font-semibold text-gray-700 mb-1.5">Short Summary / Subtitle</label>
+                        <input id="blog-subtitle" type="text" name="subtitle" x-model="subtitle"
+                               placeholder="Brief one-line hook shown on blog cards..."
+                               class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
+                    </div>
+
+                    <!-- TL;DR Answer-First Block -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="blog-tldr" class="text-xs font-semibold text-gray-700">Answer-First Intro / TL;DR <span class="text-gray-400 font-normal">(2–3 sentences for Google &amp; AI answers)</span></label>
+                            <span class="text-[11px] text-gray-400" x-text="wordCountOf(tldr) + ' words'"></span>
+                        </div>
+                        <textarea id="blog-tldr" name="tldr" rows="2" x-model="tldr"
+                                  placeholder="Direct answer to the reader's core question including your primary keyword naturally..."
+                                  class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition resize-y"></textarea>
+                    </div>
+
+                    <!-- Custom Dropdowns: Type, Language + Author + Published Date -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Custom Type Dropdown -->
+                        <div class="relative" @click.outside="openType = false">
+                            <label class="block text-xs font-semibold text-gray-700 mb-1.5">Type <span class="text-red-500">*</span></label>
+                            <button type="button" @click="openType = !openType; openLang = false; openRobots = false"
+                                    class="w-full flex items-center justify-between rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 hover:border-primary transition cursor-pointer">
+                                <span x-text="labelFor(types, type, 'Select Type')"></span>
+                                <i class="fas fa-chevron-down text-[10px] text-gray-400 transition-transform" :class="openType ? 'rotate-180' : ''"></i>
+                            </button>
+                            <div x-show="openType" x-cloak x-transition
+                                 class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl py-1.5">
+                                <template x-for="opt in types" :key="opt.value">
+                                    <button type="button" @click="type = opt.value; openType = false"
+                                            :class="type === opt.value ? 'bg-primary/10 text-primary font-semibold' : 'text-gray-700 hover:bg-gray-50'"
+                                            class="w-full flex items-center justify-between px-3.5 py-2 text-xs text-left cursor-pointer">
+                                        <span x-text="opt.label"></span>
+                                        <i x-show="type === opt.value" class="fas fa-check text-[10px]"></i>
+                                    </button>
+                                </template>
+                            </div>
                         </div>
 
-                        <div>
-                            <label for="blog-language" class="block text-xs font-semibold text-gray-700 mb-1.5">
-                                Language <span class="text-red-500">*</span>
-                            </label>
-                            <select id="blog-language" name="language_id" required
-                                    class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
-                                <option value="">Select Language</option>
-                                @foreach($languages as $language)
-                                    <option value="{{ $language->id }}" @selected(old('language_id', $blog->language_id ?? '') == $language->id)>
-                                        {{ $language->name }} ({{ strtoupper($language->code) }})
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('language_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        <!-- Custom Language Dropdown -->
+                        <div class="relative" @click.outside="openLang = false">
+                            <label class="block text-xs font-semibold text-gray-700 mb-1.5">Language <span class="text-red-500">*</span></label>
+                            <button type="button" @click="openLang = !openLang; openType = false; openRobots = false"
+                                    class="w-full flex items-center justify-between rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 hover:border-primary transition cursor-pointer">
+                                <span class="truncate" x-text="labelFor(languages, languageId, 'Select Language')"></span>
+                                <i class="fas fa-chevron-down text-[10px] text-gray-400 transition-transform" :class="openLang ? 'rotate-180' : ''"></i>
+                            </button>
+                            <div x-show="openLang" x-cloak x-transition
+                                 class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl py-1.5">
+                                <template x-for="opt in languages" :key="opt.value">
+                                    <button type="button" @click="languageId = opt.value; openLang = false"
+                                            :class="languageId === opt.value ? 'bg-primary/10 text-primary font-semibold' : 'text-gray-700 hover:bg-gray-50'"
+                                            class="w-full flex items-center justify-between px-3.5 py-2 text-xs text-left cursor-pointer">
+                                        <span x-text="opt.label"></span>
+                                        <i x-show="languageId === opt.value" class="fas fa-check text-[10px]"></i>
+                                    </button>
+                                </template>
+                            </div>
                         </div>
 
-                        <div class="sm:col-span-2 lg:col-span-1">
-                            <label for="blog-author" class="block text-xs font-semibold text-gray-700 mb-1.5">
-                                Author
-                            </label>
+                        <!-- Author -->
+                        <div>
+                            <label for="blog-author" class="block text-xs font-semibold text-gray-700 mb-1.5">Author</label>
                             <input id="blog-author" type="text" name="author" value="{{ old('author', $blog->author ?? '') }}"
-                                   placeholder="e.g. Acharya Prem"
-                                   class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
-                            @error('author') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                                   placeholder="Acharya Prem"
+                                   class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+                        </div>
+
+                        <!-- Published Date -->
+                        <div>
+                            <label for="blog-published-at" class="block text-xs font-semibold text-gray-700 mb-1.5">Publish Date</label>
+                            <input id="blog-published-at" type="date" name="published_at"
+                                   value="{{ old('published_at', optional($blog->published_at)->format('Y-m-d')) }}"
+                                   class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
                         </div>
                     </div>
                 </div>
 
-                <!-- Content Card -->
+                <!-- 2. Rich Text Content Editor (nicEdit.js) -->
                 <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3">
                         <h2 class="text-sm font-bold text-gray-800">
-                            <i class="fas fa-align-left text-primary mr-2"></i> Article Content
+                            <i class="fas fa-align-left text-primary mr-2"></i> 2. Article Content <span class="text-xs font-normal text-gray-400">(nicEdit Rich Text)</span>
                         </h2>
-                        <div class="flex items-center gap-3 text-xs text-gray-500">
-                            <span><strong class="text-gray-800" x-text="wordCount()">0</strong> words</span>
-                            <span>•</span>
-                            <span><strong class="text-gray-800" x-text="readMinutes()">0</strong> min read</span>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button type="button" @click="openImageModal()"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold hover:bg-amber-100 transition cursor-pointer">
+                                <i class="fas fa-image"></i> Insert Image (SEO)
+                            </button>
+                            <div class="flex items-center gap-2 text-xs text-gray-500">
+                                <span><strong class="text-gray-800" x-text="stats.words">0</strong> words</span>
+                                <span>•</span>
+                                <span><strong class="text-gray-800" x-text="stats.readMins">0</strong> min</span>
+                                <span>•</span>
+                                <span><strong class="text-gray-800" x-text="stats.h2">0</strong> H2</span>
+                            </div>
                         </div>
                     </div>
 
-                    <textarea id="blog-content" name="content" rows="16" x-model="content"
-                              placeholder="Write your full article content here..."
-                              class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm leading-relaxed text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition resize-y">{{ old('content', $blog->content ?? '') }}</textarea>
-                    @error('content') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    <div class="blog-editor-wrap w-full">
+                        <textarea id="blog-content" name="content" rows="16" class="w-full rounded-xl border border-gray-300 p-4 text-sm">{{ old('content', $blog->content ?? '') }}</textarea>
+                    </div>
+                    <p class="text-[11px] text-gray-400">
+                        Tip: Use <strong>H2 / H3</strong> for logical headings (never skip to H1 inside body), short 2–4 sentence paragraphs, bullet lists, and 2–8 internal links.
+                    </p>
+                </div>
+
+                <!-- 3. Structured AEO FAQ Builder -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+                        <div>
+                            <h2 class="text-sm font-bold text-gray-800">
+                                <i class="fas fa-question-circle text-primary mr-2"></i> 3. Structured FAQs <span class="text-xs font-normal text-gray-400">(Target: 5 FAQs, ≤ 50 words each for AI/AEO)</span>
+                            </h2>
+                        </div>
+                        <button type="button" @click="addFaq()"
+                                class="px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/20 transition cursor-pointer">
+                            <i class="fas fa-plus mr-1"></i> Add FAQ
+                        </button>
+                    </div>
+
+                    <div class="space-y-3" x-show="faqs.length > 0">
+                        <template x-for="(faq, idx) in faqs" :key="idx">
+                            <div class="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold text-gray-500" x-text="'FAQ #' + (idx + 1)"></span>
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-[11px] font-semibold" :class="wordCountOf(faq.answer) <= 50 ? 'text-emerald-600' : 'text-amber-600'" x-text="wordCountOf(faq.answer) + ' / 50 words'"></span>
+                                        <button type="button" @click="removeFaq(idx)" class="text-xs text-red-500 hover:text-red-700 cursor-pointer"><i class="fas fa-trash-alt"></i></button>
+                                    </div>
+                                </div>
+                                <input type="text" :name="'faqs[' + idx + '][question]'" x-model="faq.question"
+                                       placeholder="Question (e.g. Can a Manglik marry a non-Manglik?)"
+                                       class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-primary outline-none">
+                                <textarea :name="'faqs[' + idx + '][answer]'" x-model="faq.answer" rows="2"
+                                          placeholder="Self-contained direct answer under 50 words..."
+                                          class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-700 focus:border-primary outline-none resize-y"></textarea>
+                            </div>
+                        </template>
+                    </div>
+                    <p x-show="faqs.length === 0" class="text-xs text-gray-400">No FAQs added yet. Click <strong>+ Add FAQ</strong> to build AEO-ready Q&amp;As.</p>
+                </div>
+
+                <!-- 4. SEO & Visibility Metadata -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-5">
+                    <div class="border-b border-gray-100 pb-3">
+                        <h2 class="text-sm font-bold text-gray-800">
+                            <i class="fas fa-search text-primary mr-2"></i> 4. SEO Metadata &amp; Google Preview
+                        </h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="blog-primary-kw" class="block text-xs font-semibold text-gray-700 mb-1.5">Primary Focus Keyword</label>
+                            <input id="blog-primary-kw" type="text" name="primary_keyword" x-model="primaryKeyword"
+                                   placeholder="e.g. mangal dosha remedies"
+                                   class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+                        </div>
+
+                        <!-- Custom Robots Dropdown -->
+                        <div class="relative" @click.outside="openRobots = false">
+                            <label class="block text-xs font-semibold text-gray-700 mb-1.5">Robots Directive</label>
+                            <button type="button" @click="openRobots = !openRobots; openType = false; openLang = false"
+                                    class="w-full flex items-center justify-between rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 hover:border-primary transition cursor-pointer">
+                                <span x-text="labelFor(robotsList, robots, 'Index, Follow')"></span>
+                                <i class="fas fa-chevron-down text-[10px] text-gray-400 transition-transform" :class="openRobots ? 'rotate-180' : ''"></i>
+                            </button>
+                            <div x-show="openRobots" x-cloak x-transition
+                                 class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl py-1.5">
+                                <template x-for="opt in robotsList" :key="opt.value">
+                                    <button type="button" @click="robots = opt.value; openRobots = false"
+                                            :class="robots === opt.value ? 'bg-primary/10 text-primary font-semibold' : 'text-gray-700 hover:bg-gray-50'"
+                                            class="w-full flex items-center justify-between px-3.5 py-2 text-xs text-left cursor-pointer">
+                                        <span x-text="opt.label"></span>
+                                        <i x-show="robots === opt.value" class="fas fa-check text-[10px]"></i>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Secondary Keywords (Comma Chips) -->
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1.5">SEO Keywords <span class="text-gray-400 font-normal">(type comma <code>,</code> or Enter to create chip)</span></label>
+                        <div class="rounded-xl border border-gray-300 bg-white px-3 py-2 flex flex-wrap gap-1.5 items-center focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                            <template x-for="(kw, idx) in metaKeywords" :key="idx">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-medium border border-indigo-200">
+                                    <input type="hidden" name="meta_keywords[]" :value="kw">
+                                    <span x-text="kw"></span>
+                                    <button type="button" @click="removeKeyword(idx)" class="hover:text-red-600 cursor-pointer"><i class="fas fa-times text-[9px]"></i></button>
+                                </span>
+                            </template>
+                            <input type="text" x-model="newKeyword"
+                                   @keydown.enter.prevent="commitKeywords()"
+                                   @keydown.,.prevent="commitKeywords()"
+                                   @input="if (newKeyword.includes(',')) commitKeywords()"
+                                   @paste.prevent="pasteKeywords($event)"
+                                   @blur="commitKeywords()"
+                                   placeholder="Type keyword & press comma..."
+                                   class="flex-1 min-w-[160px] text-xs py-1 outline-none bg-transparent">
+                        </div>
+                    </div>
+
+                    <!-- Meta Title -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="blog-meta-title" class="text-xs font-semibold text-gray-700">Meta Title</label>
+                            <span class="text-[11px] font-semibold" :class="(metaTitle || title).length >= 45 && (metaTitle || title).length <= 60 ? 'text-emerald-600' : ((metaTitle || title).length > 60 ? 'text-rose-600' : 'text-gray-400')">
+                                <span x-text="(metaTitle || title).length">0</span> / 60 chars
+                            </span>
+                        </div>
+                        <input id="blog-meta-title" type="text" name="meta_title" x-model="metaTitle" maxlength="70"
+                               placeholder="Defaults to Title (H1) if left blank"
+                               class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+                    </div>
+
+                    <!-- Meta Description -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="blog-meta-desc" class="text-xs font-semibold text-gray-700">Meta Description <span class="text-gray-400 font-normal">(150–160 chars ideal)</span></label>
+                            <span class="text-[11px] font-semibold" :class="metaDescription.length >= 140 && metaDescription.length <= 160 ? 'text-emerald-600' : (metaDescription.length > 160 ? 'text-rose-600' : 'text-gray-400')">
+                                <span x-text="metaDescription.length">0</span> / 160 chars
+                            </span>
+                        </div>
+                        <textarea id="blog-meta-desc" name="meta_description" rows="2" x-model="metaDescription" maxlength="170"
+                                  placeholder="Compelling 150–160 character summary with primary keyword and reason to click..."
+                                  class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none"></textarea>
+                    </div>
+
+                    <!-- Canonical URL -->
+                    <div>
+                        <label for="blog-canonical" class="block text-xs font-semibold text-gray-700 mb-1.5">Canonical URL <span class="text-gray-400 font-normal">(optional override)</span></label>
+                        <input id="blog-canonical" type="url" name="canonical_url" x-model="canonicalUrl"
+                               placeholder="https://suryapathkundli.com/blogs/..."
+                               class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-xs text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+                    </div>
+
+                    <!-- Google Search Snippet Preview -->
+                    <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-1">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">Live Google Snippet Preview</div>
+                        <div class="text-[12px] text-emerald-700 truncate" x-text="'https://suryapathkundli.com/blogs/' + (slug || 'your-slug')"></div>
+                        <div class="text-[16px] font-semibold text-blue-700 leading-snug line-clamp-1" x-text="metaTitle || title || 'Your SEO Blog Title Appears Here'"></div>
+                        <div class="text-[12px] text-gray-600 leading-relaxed line-clamp-2" x-text="metaDescription || subtitle || tldr || 'Write a 150–160 character meta description with your primary keyword to preview how this article appears in search results.'"></div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Right Sidebar Column (1/3) -->
+            <!-- Right Sticky Sidebar (1/3) -->
             <div class="lg:col-span-1 space-y-6 lg:sticky lg:top-6">
 
-                <!-- Status Card -->
+                <!-- Live SEO / AEO Score Card -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-3">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                        <h2 class="text-sm font-bold text-gray-800">
+                            <i class="fas fa-chart-line text-primary mr-2"></i> SEO &amp; AEO Score
+                        </h2>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold"
+                              :class="seoScore() >= 80 ? 'bg-emerald-100 text-emerald-700' : (seoScore() >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700')"
+                              x-text="seoScore() + '%'"></span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-gray-100 overflow-hidden">
+                        <div class="h-full transition-all duration-300"
+                             :class="seoScore() >= 80 ? 'bg-emerald-500' : (seoScore() >= 50 ? 'bg-amber-500' : 'bg-rose-500')"
+                             :style="'width:' + seoScore() + '%'"></div>
+                    </div>
+                    <ul class="space-y-1.5 text-xs">
+                        <template x-for="item in seoChecks()" :key="item.label">
+                            <li class="flex items-center gap-2">
+                                <i class="fas text-[11px]" :class="item.ok ? 'fa-check-circle text-emerald-500' : 'fa-circle text-gray-300'"></i>
+                                <span :class="item.ok ? 'text-gray-800 font-medium' : 'text-gray-500'" x-text="item.label"></span>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+
+                <!-- Publication Status -->
                 <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
                     <h2 class="text-sm font-bold text-gray-800 border-b border-gray-100 pb-3">
                         <i class="fas fa-toggle-on text-primary mr-2"></i> Publication Status
                     </h2>
-
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" @click="status = '1'"
                                 :class="status === '1' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'"
@@ -171,31 +457,16 @@
                             <i class="far fa-file-alt mr-1"></i> Draft
                         </button>
                     </div>
-
-                    @if($isEdit)
-                        <div class="pt-2 border-t border-gray-100 text-xs text-gray-500 space-y-1">
-                            <div class="flex justify-between">
-                                <span>Created</span>
-                                <span class="font-medium text-gray-700">{{ optional($blog->created_at)->format('d M Y, h:i A') }}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span>Last Updated</span>
-                                <span class="font-medium text-gray-700">{{ optional($blog->updated_at)->format('d M Y, h:i A') }}</span>
-                            </div>
-                        </div>
-                    @endif
                 </div>
 
-                <!-- Featured Image Card -->
-                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
+                <!-- Featured Image + Auto SEO Name & Alt Text -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-3.5">
                     <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                         <h2 class="text-sm font-bold text-gray-800">
                             <i class="far fa-image text-primary mr-2"></i> Featured Image
                         </h2>
                         <button type="button" x-show="fileName" @click="clearSelectedFile()"
-                                class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">
-                            Remove
-                        </button>
+                                class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">Remove</button>
                     </div>
 
                     <input x-ref="imageInput" id="blog-image" type="file" name="blog_image"
@@ -205,91 +476,260 @@
                            class="block relative rounded-xl border-2 border-dashed border-gray-300 hover:border-primary bg-gray-50/70 overflow-hidden cursor-pointer transition group">
                         <template x-if="previewUrl">
                             <div class="relative aspect-[16/10] w-full bg-gray-100">
-                                <img :src="previewUrl" alt="Blog preview" class="w-full h-full object-cover">
+                                <img :src="previewUrl" :alt="imageAlt || title || 'Blog preview'" class="w-full h-full object-cover">
                                 <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
-                                    <span class="px-3 py-1.5 bg-white text-gray-900 rounded-lg text-xs font-semibold shadow">
-                                        <i class="fas fa-sync-alt mr-1"></i> Change Image
-                                    </span>
+                                    <span class="px-3 py-1.5 bg-white text-gray-900 rounded-lg text-xs font-semibold shadow">Change Image</span>
                                 </div>
                             </div>
                         </template>
                         <template x-if="!previewUrl">
                             <div class="aspect-[16/10] flex flex-col items-center justify-center p-4 text-center">
-                                <div class="w-11 h-11 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-primary mb-2.5 shadow-sm">
-                                    <i class="fas fa-cloud-upload-alt text-lg"></i>
+                                <div class="w-10 h-10 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-primary mb-2 shadow-sm">
+                                    <i class="fas fa-cloud-upload-alt"></i>
                                 </div>
                                 <span class="text-xs font-semibold text-gray-800">Click to upload image</span>
-                                <span class="text-[11px] text-gray-400 mt-1">JPG, PNG or WebP (max 10 MB)</span>
+                                <span class="text-[11px] text-gray-400 mt-0.5">Auto-converted to SEO WebP</span>
                             </div>
                         </template>
                     </label>
 
-                    <p x-show="fileName" class="text-[11px] text-gray-500 truncate" x-text="'Selected: ' + fileName"></p>
-                    @error('blog_image') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                    <div class="text-[11px] text-gray-500 bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 truncate">
+                        <span class="font-semibold text-gray-700">Auto filename:</span>
+                        <span x-text="(slugify(primaryKeyword || slug || title || 'surya-path-blog')) + '.webp'"></span>
+                    </div>
+
+                    <div>
+                        <label for="blog-image-alt" class="block text-xs font-semibold text-gray-700 mb-1">Image Alt Text</label>
+                        <input id="blog-image-alt" type="text" name="image_alt" x-model="imageAlt"
+                               :placeholder="primaryKeyword || title || 'Describe image honestly...'"
+                               class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs text-gray-800 focus:border-primary outline-none">
+                    </div>
                 </div>
 
-                <!-- Tags Card -->
-                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
+                <!-- Tags (Comma Chips) -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-3">
                     <h2 class="text-sm font-bold text-gray-800 border-b border-gray-100 pb-3">
-                        <i class="fas fa-tags text-primary mr-2"></i> Tags
+                        <i class="fas fa-tags text-primary mr-2"></i> Tags <span class="text-[11px] font-normal text-gray-400">(comma <code>,</code> or Enter)</span>
                     </h2>
-
-                    <div class="flex gap-2">
-                        <input type="text" x-model="newTag" @keydown.enter.prevent="addTag()"
-                               placeholder="Add tag & press Enter..."
-                               class="flex-1 min-w-0 rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
-                        <button type="button" @click="addTag()"
-                                class="px-3.5 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold hover:bg-primary transition shrink-0 cursor-pointer">
-                            Add
-                        </button>
-                    </div>
-
-                    <div class="flex flex-wrap gap-1.5" x-show="tags.length > 0">
-                        <template x-for="(tag, index) in tags" :key="index">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium border border-primary/20">
+                    <div class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 flex flex-wrap gap-1.5 items-center focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                        <template x-for="(tag, idx) in tags" :key="idx">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium border border-primary/20">
                                 <input type="hidden" name="blog_tags[]" :value="tag">
                                 <span x-text="tag"></span>
-                                <button type="button" @click="removeTag(index)" class="text-primary/70 hover:text-red-600 cursor-pointer" aria-label="Remove tag">
-                                    <i class="fas fa-times text-[10px]"></i>
-                                </button>
+                                <button type="button" @click="removeTag(idx)" class="hover:text-red-600 cursor-pointer"><i class="fas fa-times text-[9px]"></i></button>
                             </span>
                         </template>
+                        <input type="text" x-model="newTag"
+                               @keydown.enter.prevent="commitTags()"
+                               @keydown.,.prevent="commitTags()"
+                               @input="if (newTag.includes(',')) commitTags()"
+                               @paste.prevent="pasteTags($event)"
+                               @blur="commitTags()"
+                               placeholder="Add tag & press comma..."
+                               class="flex-1 min-w-[130px] text-xs py-1 outline-none bg-transparent">
                     </div>
-                    <p x-show="tags.length === 0" class="text-[11px] text-gray-400">No tags added yet.</p>
                 </div>
             </div>
         </div>
     </form>
+
+    <!-- Inline Content Image Upload Modal -->
+    <div x-show="showImgModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @keydown.escape.window="showImgModal = false">
+        <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-md p-6 space-y-4" @click.outside="showImgModal = false">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                <h3 class="text-sm font-bold text-gray-900"><i class="fas fa-image text-primary mr-2"></i> Insert SEO Image into Content</h3>
+                <button type="button" @click="showImgModal = false" class="text-gray-400 hover:text-gray-700 cursor-pointer"><i class="fas fa-times"></i></button>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Choose Image (JPG/PNG/WebP)</label>
+                <input x-ref="inlineImgFile" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs border border-gray-300 rounded-lg p-2 bg-gray-50">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">SEO Filename Hint</label>
+                <input type="text" x-model="inlineSeoName" placeholder="e.g. mangal-dosha-chart" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-primary">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Alt Text (for Google Image SEO)</label>
+                <input type="text" x-model="inlineAlt" placeholder="Describe the image honestly..." class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-primary">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Caption (optional)</label>
+                <input type="text" x-model="inlineCaption" placeholder="Short caption under image..." class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-primary">
+            </div>
+            <p x-show="inlineError" class="text-xs text-red-600" x-text="inlineError"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" @click="showImgModal = false" class="px-4 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 cursor-pointer">Cancel</button>
+                <button type="button" @click="uploadInlineImage()" :disabled="inlineUploading"
+                        class="px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer">
+                    <span x-text="inlineUploading ? 'Uploading...' : 'Upload & Insert'"></span>
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
+<script src="https://js.nicedit.com/nicEdit-latest.js"></script>
 <script>
 function blogFormEditor() {
-    const initialImage = @json($existingImageUrl);
+    const cfg = JSON.parse(document.getElementById('blog-editor-config').textContent);
+    let editorInstance = null;
+
     return {
-        tags: @json(array_values(old('blog_tags', $blog->blog_tags ?? []))),
-        newTag: '',
-        status: @json($initialStatus),
-        content: @json(old('content', $blog->content ?? '')),
-        previewUrl: initialImage,
+        isEdit: cfg.isEdit,
+        title: cfg.title,
+        slug: cfg.slug,
+        slugTouched: cfg.isEdit && cfg.slug !== '',
+        subtitle: cfg.subtitle,
+        tldr: cfg.tldr,
+        content: cfg.content,
+        type: cfg.type,
+        languageId: cfg.languageId,
+        robots: cfg.robots,
+        primaryKeyword: cfg.primaryKeyword,
+        metaTitle: cfg.metaTitle,
+        metaDescription: cfg.metaDescription,
+        canonicalUrl: cfg.canonicalUrl,
+        imageAlt: cfg.imageAlt,
+        previewUrl: cfg.existingImageUrl,
         fileName: '',
-        addTag() {
-            const val = this.newTag.trim();
-            if (val !== '' && !this.tags.includes(val)) {
-                this.tags.push(val);
+        tags: Array.isArray(cfg.tags) ? cfg.tags : [],
+        newTag: '',
+        metaKeywords: Array.isArray(cfg.metaKeywords) ? cfg.metaKeywords : [],
+        newKeyword: '',
+        faqs: Array.isArray(cfg.faqs) ? cfg.faqs : [],
+        status: cfg.status,
+        types: cfg.types,
+        languages: cfg.languages,
+        robotsList: cfg.robotsList,
+        openType: false,
+        openLang: false,
+        openRobots: false,
+        showImgModal: false,
+        inlineSeoName: '',
+        inlineAlt: '',
+        inlineCaption: '',
+        inlineUploading: false,
+        inlineError: '',
+        stats: { words: 0, readMins: 0, h2: 0 },
+
+        init() {
+            this.recalcStats(this.content);
+            if (typeof bkLib !== 'undefined' && document.getElementById('blog-content')) {
+                bkLib.onDomLoaded(() => {
+                    editorInstance = new nicEditor({
+                        buttonList: [
+                            'bold', 'italic', 'underline', 'strikethrough',
+                            'left', 'center', 'right', 'justify',
+                            'ol', 'ul', 'fontFormat', 'indent', 'outdent',
+                            'link', 'unlink', 'removeformat', 'xhtml'
+                        ]
+                    }).panelInstance('blog-content');
+
+                    const self = this;
+                    const sync = () => {
+                        const ed = typeof nicEditors !== 'undefined' ? nicEditors.findEditor('blog-content') : null;
+                        if (ed) {
+                            const html = ed.getContent();
+                            self.content = html;
+                            self.recalcStats(html);
+                        }
+                    };
+                    setInterval(sync, 1200);
+                });
+            }
+        },
+
+        slugify(text) {
+            return String(text || '')
+                .toLowerCase()
+                .replace(/[^a-z0-9\s-]/g, '')
+                .trim()
+                .replace(/\s+/g, '-')
+                .replace(/-+/g, '-')
+                .slice(0, 70);
+        },
+
+        onTitleInput() {
+            if (!this.slugTouched) {
+                this.slug = this.slugify(this.title);
+            }
+        },
+
+        regenerateSlug() {
+            this.slugTouched = false;
+            this.slug = this.slugify(this.primaryKeyword || this.title);
+        },
+
+        slugWordCount() {
+            const s = (this.slug || '').trim();
+            return s ? s.split('-').filter(Boolean).length : 0;
+        },
+
+        labelFor(list, val, fallback) {
+            const found = list.find(i => String(i.value) === String(val));
+            return found ? found.label : fallback;
+        },
+
+        wordCountOf(str) {
+            const plain = String(str || '').replace(/<[^>]*>/g, ' ').trim();
+            return plain ? plain.split(/\s+/).filter(Boolean).length : 0;
+        },
+
+        recalcStats(html) {
+            const raw = String(html || '');
+            const words = this.wordCountOf(raw);
+            const h2Matches = raw.match(/<h2[\s>]/gi);
+            this.stats = {
+                words,
+                readMins: words ? Math.max(1, Math.ceil(words / 200)) : 0,
+                h2: h2Matches ? h2Matches.length : 0,
+            };
+        },
+
+        addChipsFromString(targetArr, raw) {
+            String(raw || '').split(',').forEach(part => {
+                const v = part.trim();
+                if (v && !targetArr.some(x => x.toLowerCase() === v.toLowerCase())) {
+                    targetArr.push(v.slice(0, 50));
+                }
+            });
+        },
+
+        commitTags() {
+            if (this.newTag.trim() !== '') {
+                this.addChipsFromString(this.tags, this.newTag);
                 this.newTag = '';
             }
         },
-        removeTag(index) {
-            this.tags.splice(index, 1);
+        pasteTags(e) {
+            const txt = (e.clipboardData || window.clipboardData).getData('text');
+            this.addChipsFromString(this.tags, txt);
         },
-        wordCount() {
-            const txt = (this.content || '').trim();
-            return txt ? txt.split(/\s+/).length : 0;
+        removeTag(idx) {
+            this.tags.splice(idx, 1);
         },
-        readMinutes() {
-            const words = this.wordCount();
-            return words ? Math.max(1, Math.ceil(words / 200)) : 0;
+
+        commitKeywords() {
+            if (this.newKeyword.trim() !== '') {
+                this.addChipsFromString(this.metaKeywords, this.newKeyword);
+                this.newKeyword = '';
+            }
         },
+        pasteKeywords(e) {
+            const txt = (e.clipboardData || window.clipboardData).getData('text');
+            this.addChipsFromString(this.metaKeywords, txt);
+        },
+        removeKeyword(idx) {
+            this.metaKeywords.splice(idx, 1);
+        },
+
+        addFaq() {
+            this.faqs.push({ question: '', answer: '' });
+        },
+        removeFaq(idx) {
+            this.faqs.splice(idx, 1);
+        },
+
         handleFileChange(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
@@ -297,13 +737,99 @@ function blogFormEditor() {
             const reader = new FileReader();
             reader.onload = (e) => { this.previewUrl = e.target.result; };
             reader.readAsDataURL(file);
+            if (!this.imageAlt) {
+                this.imageAlt = this.primaryKeyword || this.title || '';
+            }
         },
         clearSelectedFile() {
-            this.previewUrl = initialImage;
+            this.previewUrl = cfg.existingImageUrl;
             this.fileName = '';
             if (this.$refs.imageInput) this.$refs.imageInput.value = '';
         },
+
+        openImageModal() {
+            this.inlineError = '';
+            this.inlineSeoName = this.primaryKeyword || this.slug || this.title || '';
+            this.inlineAlt = this.primaryKeyword || this.title || '';
+            this.inlineCaption = '';
+            this.showImgModal = true;
+        },
+
+        async uploadInlineImage() {
+            const fileInput = this.$refs.inlineImgFile;
+            const file = fileInput && fileInput.files && fileInput.files[0];
+            if (!file) {
+                this.inlineError = 'Please select an image file first.';
+                return;
+            }
+            this.inlineUploading = true;
+            this.inlineError = '';
+            try {
+                const fd = new FormData();
+                fd.append('image', file);
+                fd.append('seo_name', this.inlineSeoName);
+                fd.append('alt', this.inlineAlt);
+                const res = await fetch(cfg.uploadUrl, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': cfg.csrfToken, 'Accept': 'application/json' },
+                    body: fd
+                });
+                const json = await res.json();
+                if (!res.ok || json.status !== 'success') {
+                    this.inlineError = json.message || 'Upload failed. Please check image type/size.';
+                    return;
+                }
+                const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const cap = this.inlineCaption.trim();
+                const fig = `<figure><img src="${esc(json.url)}" alt="${esc(json.alt || this.inlineAlt)}" loading="lazy" />${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure><p><br></p>`;
+                const ed = typeof nicEditors !== 'undefined' ? nicEditors.findEditor('blog-content') : null;
+                if (ed) {
+                    ed.setContent(ed.getContent() + fig);
+                    this.content = ed.getContent();
+                    this.recalcStats(this.content);
+                }
+                fileInput.value = '';
+                this.showImgModal = false;
+            } catch (err) {
+                this.inlineError = 'Network error while uploading image.';
+            } finally {
+                this.inlineUploading = false;
+            }
+        },
+
+        seoChecks() {
+            const kw = (this.primaryKeyword || '').trim().toLowerCase();
+            const mt = this.metaTitle || this.title;
+            const first100 = (this.tldr + ' ' + String(this.content || '').replace(/<[^>]*>/g, ' ')).trim().split(/\s+/).slice(0, 100).join(' ').toLowerCase();
+            const validFaqs = this.faqs.filter(f => (f.question || '').trim() && (f.answer || '').trim()).length;
+            return [
+                { label: 'Title (45–60 chars)', ok: this.title.length >= 45 && this.title.length <= 60 },
+                { label: 'Clean URL slug (2–6 words)', ok: this.slugWordCount() >= 2 && this.slugWordCount() <= 6 },
+                { label: 'Primary keyword set', ok: kw.length >= 3 },
+                { label: 'Keyword in Title & first 100 words', ok: kw !== '' && this.title.toLowerCase().includes(kw) && first100.includes(kw) },
+                { label: 'Meta description (140–160 chars)', ok: this.metaDescription.length >= 140 && this.metaDescription.length <= 160 },
+                { label: 'Answer-first TL;DR written', ok: this.wordCountOf(this.tldr) >= 12 },
+                { label: 'H2 headings used in content', ok: this.stats.h2 >= 1 },
+                { label: 'Content depth (≥ 800 words)', ok: this.stats.words >= 800 },
+                { label: 'Featured image + Alt text', ok: Boolean(this.previewUrl) && (this.imageAlt || '').trim().length >= 5 },
+                { label: 'AEO FAQs added (≥ 5)', ok: validFaqs >= 5 },
+            ];
+        },
+
+        seoScore() {
+            const checks = this.seoChecks();
+            const passed = checks.filter(c => c.ok).length;
+            return Math.round((passed / checks.length) * 100);
+        },
+
         submitWithStatus(val) {
+            this.commitTags();
+            this.commitKeywords();
+            const ed = typeof nicEditors !== 'undefined' ? nicEditors.findEditor('blog-content') : null;
+            if (ed) {
+                ed.saveContent();
+                this.content = ed.getContent();
+            }
             this.status = val;
             this.$nextTick(() => this.$refs.blogForm.submit());
         }

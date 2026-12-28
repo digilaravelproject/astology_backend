@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BlogRequest;
 use App\Models\Blog;
 use App\Services\BlogService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class BlogController extends Controller
@@ -64,5 +65,27 @@ class BlogController extends Controller
         $this->blogService->deleteBlog($blog);
 
         return redirect()->route('admin.blogs.index')->with('success', 'Blog post deleted successfully.');
+    }
+
+    /**
+     * AJAX endpoint for uploading inline SEO-named images inside the blog editor.
+     */
+    public function uploadContentImage(Request $request): JsonResponse
+    {
+        $request->validate([
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'seo_name' => ['nullable', 'string', 'max:120'],
+            'alt' => ['nullable', 'string', 'max:200'],
+        ]);
+
+        $seoName = trim((string) ($request->input('seo_name') ?: $request->input('alt') ?: 'surya-path-blog'));
+        $uploaded = $this->blogService->storeInlineImage($request->file('image'), $seoName);
+
+        return response()->json([
+            'status' => 'success',
+            'url' => $uploaded['url'],
+            'filename' => $uploaded['filename'],
+            'alt' => trim((string) ($request->input('alt') ?: $seoName)),
+        ]);
     }
 }

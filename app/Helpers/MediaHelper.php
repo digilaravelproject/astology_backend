@@ -292,4 +292,63 @@ class MediaHelper
         $filename = "{$prefix}{$timePart}.{$ext}";
         return \Illuminate\Support\Facades\Storage::disk('public')->putFileAs(trim($directory, '/'), $file, $filename);
     }
+
+    /**
+     * Store an uploaded image with a clean SEO-friendly slug filename (WebP when GD supports it).
+     */
+    public static function optimizeAndStoreSeoImage($file, string $directory, string $seoName, int $maxDim = 1400, int $quality = 82): string
+    {
+        $slug = \Illuminate\Support\Str::slug($seoName);
+        if ($slug === '') {
+            $orig = pathinfo((string) $file->getClientOriginalName(), PATHINFO_FILENAME);
+            $slug = \Illuminate\Support\Str::slug($orig) ?: 'surya-path-blog';
+        }
+        $slug = substr($slug, 0, 60);
+        $slug = rtrim($slug, '-');
+        $suffix = substr((string) time(), -4) . random_int(10, 99);
+        $baseName = "{$slug}-{$suffix}";
+
+        if (function_exists('imagecreatefromstring') && function_exists('imagewebp')) {
+            try {
+                $raw = file_get_contents($file->getRealPath());
+                if (!empty($raw)) {
+                    $img = @imagecreatefromstring($raw);
+                    if ($img !== false) {
+                        $w = imagesx($img);
+                        $h = imagesy($img);
+                        if ($w > $maxDim || $h > $maxDim) {
+                            if ($w >= $h) {
+                                $newW = $maxDim;
+                                $newH = (int) round(($h / $w) * $maxDim);
+                            } else {
+                                $newH = $maxDim;
+                                $newW = (int) round(($w / $h) * $maxDim);
+                            }
+                            $resized = imagecreatetruecolor($newW, $newH);
+                            imagealphablending($resized, false);
+                            imagesavealpha($resized, true);
+                            imagecopyresampled($resized, $img, 0, 0, 0, 0, $newW, $newH, $w, $h);
+                            imagedestroy($img);
+                            $img = $resized;
+                        }
+                        ob_start();
+                        imagewebp($img, null, $quality);
+                        $webpBuffer = ob_get_clean();
+                        imagedestroy($img);
+
+                        if (!empty($webpBuffer)) {
+                            $targetPath = trim($directory, '/') . '/' . $baseName . '.webp';
+                            \Illuminate\Support\Facades\Storage::disk('public')->put($targetPath, $webpBuffer);
+                            return $targetPath;
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('[MediaHelper] SEO optimize fallback: ' . $e->getMessage());
+            }
+        }
+
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        return \Illuminate\Support\Facades\Storage::disk('public')->putFileAs(trim($directory, '/'), $file, "{$baseName}.{$ext}");
+    }
 }

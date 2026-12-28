@@ -14,6 +14,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class BlogService
 {
@@ -21,9 +22,6 @@ class BlogService
     public const DETAIL_CACHE_TTL = 3600;
     public const LANGUAGE_CACHE_TTL = 86400;
 
-    /**
-     * Resolve a language by code or ID, falling back to the active default language.
-     */
     public function resolveLanguage(int|string|null $langKey = null): ?Language
     {
         $language = null;
@@ -44,17 +42,11 @@ class BlogService
         return $language;
     }
 
-    /**
-     * Active languages list for forms/filters.
-     */
     public function getActiveLanguages(): Collection
     {
         return Language::where('is_active', true)->orderBy('name')->get();
     }
 
-    /**
-     * Get active blogs for API and Website reuse.
-     */
     public function getActiveBlogs(int|string|null $langKey = null, ?int $limit = null): Collection
     {
         $language = $this->resolveLanguage($langKey);
@@ -70,14 +62,21 @@ class BlogService
                 'id',
                 'language_id',
                 'title',
+                'slug',
                 'subtitle',
+                'tldr',
                 'author',
                 'blog_image',
+                'image_alt',
                 'blog_tags',
+                'primary_keyword',
+                'reading_time_minutes',
                 'type',
                 'is_active',
+                'published_at',
                 'created_at',
             ])
+                ->orderByDesc('published_at')
                 ->orderByDesc('created_at')
                 ->get()
                 ->map(fn (Blog $blog) => $this->formatSummary($blog));
@@ -86,9 +85,6 @@ class BlogService
         return $limit !== null ? $blogs->take($limit)->values() : $blogs;
     }
 
-    /**
-     * Get a single active blog by ID (cached).
-     */
     public function getActiveBlogById(int|string $id): ?Blog
     {
         return CacheHelper::remember("blog:detail:{$id}", self::DETAIL_CACHE_TTL, function () use ($id) {
@@ -98,9 +94,6 @@ class BlogService
         });
     }
 
-    /**
-     * Search active blogs by keyword, type, and tags.
-     */
     public function searchActiveBlogs(
         int|string|null $langKey = null,
         ?string $search = null,
@@ -118,7 +111,9 @@ class BlogService
             $term = trim($search);
             $query->where(function ($q) use ($term) {
                 $q->where('title', 'like', "%{$term}%")
+                    ->orWhere('slug', 'like', "%{$term}%")
                     ->orWhere('subtitle', 'like', "%{$term}%")
+                    ->orWhere('primary_keyword', 'like', "%{$term}%")
                     ->orWhere('author', 'like', "%{$term}%")
                     ->orWhere('content', 'like', "%{$term}%");
             });
@@ -138,14 +133,12 @@ class BlogService
             }
         }
 
-        return $query->orderByDesc('created_at')
+        return $query->orderByDesc('published_at')
+            ->orderByDesc('created_at')
             ->get()
             ->map(fn (Blog $blog) => $this->formatSummary($blog));
     }
 
-    /**
-     * Paginated list for Admin panel with filters.
-     */
     public function getAdminPaginated(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
         $query = Blog::with('language');
@@ -154,7 +147,9 @@ class BlogService
             $search = trim((string) $filters['search']);
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('slug', 'like', "%{$search}%")
                     ->orWhere('subtitle', 'like', "%{$search}%")
+                    ->orWhere('primary_keyword', 'like', "%{$search}%")
                     ->orWhere('author', 'like', "%{$search}%");
             });
         }
@@ -175,8 +170,6 @@ class BlogService
     }
 
     /**
-     * Aggregate counts for Admin dashboard cards.
-     *
      * @return array{total: int, active: int, drafts: int}
      */
     public function getAdminStats(): array
@@ -188,62 +181,123 @@ class BlogService
         ];
     }
 
-    /**
-     * Find any blog by ID (Admin use).
-     */
     public function findById(int|string $id): Blog
     {
         return Blog::findOrFail($id);
     }
 
-    /**
-     * Create a new blog post, store optional image, and clear caches.
-     */
-    public function createBlog(array $data, ?UploadedFile $image = null): Blog
+    public function generateUniqueSlug(string $titleOrSlug, int $languageId, ?int $ignoreId = null): string
     {
-        if ($image) {
-            $data['blog_image'] = MediaHelper::optimizeAndStoreImage($image, 'blogs/images', 'blog');
+        $base = Str::slug($titleOrSlug);
+        if ($base === '') {
+            $base = 'blog-post';
+        }
+        $base = rtrim(substr($base, 0, 180), '-');
+        $slug = $base;
+        $counter = 2;
+
+        while (
+            Blog::where('language_id', $languageId)
+                ->where('slug', $slug)
+                ->when($ignoreId !== null, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = "{$base}-{$counter}";
+            $counter++;
         }
 
+        return $slug;
+    }
+
+    public function calculateReadingTime(?string $html): int
+    {
+        $plain = trim(strip_tags((string) $html));
+        if ($plain === '') {
+            return 1;
+        }
+        $words = preg_split('/\s+/u', $plain, -1, PREG_SPLIT_NO_EMPTY);
+        return max(1, (int) ceil(count($words ?: []) / 200));
+    }
+
+    /**
+     * Store an inline content image with SEO filename and return its public URL.
+     *
+     * @return array{url: string, path: string, filename: string}
+     */
+    public function storeInlineImage(UploadedFile $file, string $seoName): array
+    {
+        $path = MediaHelper::optimizeAndStoreSeoImage($file, 'blogs/content', $seoName);
+
+        return [
+            'url' => MediaHelper::getFullUrl($path) ?? Storage::url($path),
+            'path' => $path,
+            'filename' => basename($path),
+        ];
+    }
+
+    public function createBlog(array $data, ?UploadedFile $image = null): Blog
+    {
+        $langId = (int) $data['language_id'];
+        $data['slug'] = $this->generateUniqueSlug((string) ($data['slug'] ?? $data['title']), $langId);
+        $data['reading_time_minutes'] = $this->calculateReadingTime($data['content'] ?? '');
         $data['blog_tags'] = array_values($data['blog_tags'] ?? []);
+        $data['meta_keywords'] = array_values($data['meta_keywords'] ?? []);
+        $data['faqs'] = array_values($data['faqs'] ?? []);
         $data['is_active'] = (bool) ($data['is_active'] ?? false);
 
+        if (empty($data['image_alt'])) {
+            $data['image_alt'] = trim((string) ($data['primary_keyword'] ?: $data['title']));
+        }
+        if ($data['is_active'] && empty($data['published_at'])) {
+            $data['published_at'] = now();
+        }
+        if ($image) {
+            $seoName = (string) ($data['primary_keyword'] ?: $data['slug']);
+            $data['blog_image'] = MediaHelper::optimizeAndStoreSeoImage($image, 'blogs/images', $seoName);
+        }
+
         $blog = Blog::create($data);
-        $this->clearCache($blog->id, (int) $blog->language_id);
+        $this->clearCache($blog->id, $langId);
 
         return $blog;
     }
 
-    /**
-     * Update an existing blog post, replace image if provided, and clear caches.
-     */
     public function updateBlog(Blog $blog, array $data, ?UploadedFile $image = null): Blog
     {
         $oldLangId = (int) $blog->language_id;
+        $newLangId = (int) $data['language_id'];
 
+        $data['slug'] = $this->generateUniqueSlug((string) ($data['slug'] ?? $data['title']), $newLangId, (int) $blog->id);
+        $data['reading_time_minutes'] = $this->calculateReadingTime($data['content'] ?? '');
+        $data['blog_tags'] = array_values($data['blog_tags'] ?? []);
+        $data['meta_keywords'] = array_values($data['meta_keywords'] ?? []);
+        $data['faqs'] = array_values($data['faqs'] ?? []);
+        $data['is_active'] = (bool) ($data['is_active'] ?? false);
+
+        if (empty($data['image_alt'])) {
+            $data['image_alt'] = trim((string) ($data['primary_keyword'] ?: $data['title']));
+        }
+        if ($data['is_active'] && empty($data['published_at']) && !$blog->published_at) {
+            $data['published_at'] = now();
+        }
         if ($image) {
             if ($blog->blog_image && Storage::disk('public')->exists($blog->blog_image)) {
                 Storage::disk('public')->delete($blog->blog_image);
             }
-            $data['blog_image'] = MediaHelper::optimizeAndStoreImage($image, 'blogs/images', 'blog');
+            $seoName = (string) ($data['primary_keyword'] ?: $data['slug']);
+            $data['blog_image'] = MediaHelper::optimizeAndStoreSeoImage($image, 'blogs/images', $seoName);
         }
-
-        $data['blog_tags'] = array_values($data['blog_tags'] ?? []);
-        $data['is_active'] = (bool) ($data['is_active'] ?? false);
 
         $blog->update($data);
 
         $this->clearCache($blog->id, $oldLangId);
-        if ((int) $blog->language_id !== $oldLangId) {
-            $this->clearCache($blog->id, (int) $blog->language_id);
+        if ($newLangId !== $oldLangId) {
+            $this->clearCache($blog->id, $newLangId);
         }
 
         return $blog;
     }
 
-    /**
-     * Delete a blog post, remove its stored image, and clear caches.
-     */
     public function deleteBlog(Blog $blog): void
     {
         $blogId = $blog->id;
@@ -257,17 +311,11 @@ class BlogService
         $this->clearCache($blogId, $langId);
     }
 
-    /**
-     * Consistent summary payload delegated to BlogResource (zero duplication).
-     */
     public function formatSummary(Blog $blog): array
     {
         return BlogResource::summary($blog);
     }
 
-    /**
-     * Invalidate blog caches after Admin create / update / delete.
-     */
     public function clearCache(int|string|null $blogId = null, ?int $languageId = null): void
     {
         Cache::forget('blogs:all_active');
