@@ -1,236 +1,303 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div x-data="{ 
-    tags: @json(old('blog_tags', $blog->blog_tags ?? [])), 
+@php
+    $isEdit = isset($blog) && $blog->id;
+    $existingImageUrl = $isEdit && $blog->blog_image ? $blog->blog_image_url : '';
+    $initialStatus = (string) old('is_active', $isEdit ? ($blog->is_active ? '1' : '0') : '1');
+@endphp
+
+<div x-data="{
+    tags: @json(array_values(old('blog_tags', $blog->blog_tags ?? []))),
     newTag: '',
+    status: '{{ $initialStatus }}',
+    content: @json(old('content', $blog->content ?? '')),
+    previewUrl: @json($existingImageUrl),
+    fileName: '',
     addTag() {
-        if (this.newTag.trim() !== '' && !this.tags.includes(this.newTag.trim())) {
-            this.tags.push(this.newTag.trim());
+        const val = this.newTag.trim();
+        if (val !== '' && !this.tags.includes(val)) {
+            this.tags.push(val);
             this.newTag = '';
         }
     },
     removeTag(index) {
         this.tags.splice(index, 1);
+    },
+    wordCount() {
+        const txt = (this.content || '').trim();
+        return txt ? txt.split(/\s+/).length : 0;
+    },
+    readMinutes() {
+        const words = this.wordCount();
+        return words ? Math.max(1, Math.ceil(words / 200)) : 0;
+    },
+    handleFileChange(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        this.fileName = file.name;
+        const reader = new FileReader();
+        reader.onload = (e) => { this.previewUrl = e.target.result; };
+        reader.readAsDataURL(file);
+    },
+    clearSelectedFile() {
+        this.previewUrl = @json($existingImageUrl);
+        this.fileName = '';
+        if (this.$refs.imageInput) this.$refs.imageInput.value = '';
+    },
+    submitWithStatus(val) {
+        this.status = val;
+        this.$nextTick(() => this.$refs.blogForm.submit());
     }
-}">
-    <!-- Page Header -->
-    <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-gray-lighter pb-8">
+}" class="max-w-7xl mx-auto">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-gray-200">
         <div>
-            <a href="{{ route('admin.blogs.index') }}" class="inline-flex items-center gap-2 text-[10px] font-black text-primary uppercase tracking-widest mb-4 hover:gap-4 transition-all group">
-                <i class="fas fa-arrow-left"></i> Registry Overview
+            <a href="{{ route('admin.blogs.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline mb-2">
+                <i class="fas fa-arrow-left text-[11px]"></i> Back to All Blogs
             </a>
-            <h1 class="text-3xl md:text-4xl font-black text-dark tracking-tighter uppercase">Editorial Suite</h1>
-            <p class="text-sm text-gray font-medium mt-2 italic">Crafting educational experiences for the global spiritual community.</p>
+            <h1 class="text-2xl font-bold text-gray-900">
+                {{ $isEdit ? 'Edit Blog Post' : 'Create New Blog Post' }}
+            </h1>
+            <p class="text-sm text-gray-500 mt-0.5">Write and publish articles shared across the mobile app API and website.</p>
         </div>
-        <div class="flex gap-4">
-            <button form="blogForm" type="submit" class="px-8 py-4 bg-white border-2 border-gray-lighter text-dark text-[11px] font-black uppercase rounded-2xl hover:bg-light transition-all">Save Draft</button>
-            <button form="blogForm" type="submit" class="px-10 py-4 bg-dark text-white text-[11px] font-black uppercase rounded-2xl hover:bg-primary transition-all shadow-xl shadow-dark/20 flex items-center gap-3">
-                <i class="fas fa-paper-plane"></i> Publish
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" @click="submitWithStatus('0')"
+                class="px-4 py-2.5 bg-white border border-gray-300 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-50 transition cursor-pointer">
+                <i class="far fa-save mr-1.5"></i> Save Draft
+            </button>
+            <button type="button" @click="submitWithStatus('1')"
+                class="px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:opacity-90 shadow-sm transition cursor-pointer">
+                <i class="fas fa-paper-plane mr-1.5"></i> {{ $isEdit ? 'Update & Publish' : 'Publish Blog' }}
             </button>
         </div>
     </div>
 
-    <!-- Blog Form -->
-    <form id="blogForm" action="{{ isset($blog) && $blog->id ? route('admin.blogs.update', $blog->id) : route('admin.blogs.store') }}" method="POST" enctype="multipart/form-data" class="max-w-[1200px]">
+    @if ($errors->any())
+        <div class="mb-6 rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-700">
+            <div class="font-semibold mb-1">Please fix the following errors:</div>
+            <ul class="list-disc pl-5 space-y-0.5 text-xs">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <!-- Main Form -->
+    <form x-ref="blogForm" id="blogForm"
+          action="{{ $isEdit ? route('admin.blogs.update', $blog->id) : route('admin.blogs.store') }}"
+          method="POST" enctype="multipart/form-data">
         @csrf
-        @if(isset($blog) && $blog->id)
+        @if($isEdit)
             @method('PUT')
         @endif
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-10">
-            
-            <!-- Mid Column: Article & SEO -->
-            <div class="lg:col-span-3 space-y-10">
-                
-                <!-- Section 1: Core Identity -->
-                <div class="bg-white p-10 rounded-[48px] border border-gray-lighter shadow-sm relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-[100px]"></div>
-                    <h2 class="text-[10px] font-black text-primary uppercase tracking-[0.3em] mb-8 flex items-center gap-3">
-                        <span class="w-8 h-px bg-primary/30"></span> 01. Article Identity
-                    </h2>
-                    
-                    <div class="space-y-8">
-                        <div class="group">
-                            <label class="block text-[10px] font-black text-gray uppercase tracking-widest mb-3 group-focus-within:text-dark transition-colors">Manifesto Title</label>
-                            <input type="text" name="title" value="{{ old('title', $blog->title ?? '') }}" placeholder="e.g. The Quantum Mechanics of Mercury Retrograde..." class="w-full bg-light/30 border-2 border-transparent px-6 py-5 rounded-[24px] text-lg font-black text-dark placeholder:text-gray-light focus:bg-white focus:border-primary/20 focus:ring-0 transition-all">
-                            @error('title') <span class="text-xs text-danger">{{ $message }}</span> @enderror
-                        </div>
+        <input type="hidden" name="is_active" :value="status">
 
-                        <div class="group">
-                            <label class="block text-[10px] font-black text-gray uppercase tracking-widest mb-3">Type</label>
-                            <select name="type" class="w-full bg-light/30 border-2 border-transparent px-6 py-5 rounded-[24px] text-xs font-black text-dark focus:bg-white focus:border-primary/20 focus:ring-0 transition-all">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+            <!-- Left Main Column (2/3) -->
+            <div class="lg:col-span-2 space-y-6">
+
+                <!-- Article Details Card -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-5">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                        <h2 class="text-sm font-bold text-gray-800">
+                            <i class="fas fa-heading text-primary mr-2"></i> Article Details
+                        </h2>
+                        <span class="text-[11px] text-gray-400">Fields marked <span class="text-red-500">*</span> are required</span>
+                    </div>
+
+                    <div>
+                        <label for="blog-title" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                            Title <span class="text-red-500">*</span>
+                        </label>
+                        <input id="blog-title" type="text" name="title" value="{{ old('title', $blog->title ?? '') }}" required
+                               placeholder="e.g. Mercury Retrograde Explained: Myths vs Vedic Truth"
+                               class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
+                        @error('title') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="blog-subtitle" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                            Subtitle / Short Summary
+                        </label>
+                        <input id="blog-subtitle" type="text" name="subtitle" value="{{ old('subtitle', $blog->subtitle ?? '') }}"
+                               placeholder="A short one-line summary shown on blog cards..."
+                               class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
+                        @error('subtitle') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label for="blog-type" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                                Type <span class="text-red-500">*</span>
+                            </label>
+                            <select id="blog-type" name="type" required
+                                    class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
                                 @foreach(\App\Models\Blog::types() as $value => $label)
-                                    <option value="{{ $value }}" {{ old('type', $blog->type ?? 'article') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    <option value="{{ $value }}" @selected(old('type', $blog->type ?? 'article') === $value)>{{ $label }}</option>
                                 @endforeach
                             </select>
-                            @error('type') <span class="text-xs text-danger">{{ $message }}</span> @enderror
+                            @error('type') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
 
-                        <div class="group">
-                            <label class="block text-[10px] font-black text-gray uppercase tracking-widest mb-3">Language</label>
-                            <select name="language_id" class="w-full bg-light/30 border-2 border-transparent px-6 py-5 rounded-[24px] text-xs font-black text-dark focus:bg-white focus:border-primary/20 focus:ring-0 transition-all" required>
+                        <div>
+                            <label for="blog-language" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                                Language <span class="text-red-500">*</span>
+                            </label>
+                            <select id="blog-language" name="language_id" required
+                                    class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
                                 <option value="">Select Language</option>
                                 @foreach($languages as $language)
-                                    <option value="{{ $language->id }}" {{ old('language_id', $blog->language_id ?? '') == $language->id ? 'selected' : '' }}>{{ $language->name }} ({{ $language->code }})</option>
+                                    <option value="{{ $language->id }}" @selected(old('language_id', $blog->language_id ?? '') == $language->id)>
+                                        {{ $language->name }} ({{ strtoupper($language->code) }})
+                                    </option>
                                 @endforeach
                             </select>
-                            @error('language_id') <span class="text-xs text-danger">{{ $message }}</span> @enderror
+                            @error('language_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            <div class="group">
-                                <label class="block text-[10px] font-black text-gray uppercase tracking-widest mb-3">Subtitle</label>
-                                <input type="text" name="subtitle" value="{{ old('subtitle', $blog->subtitle ?? '') }}" placeholder="Add a subtitle or summary..." class="w-full bg-light/30 border-2 border-transparent px-6 py-5 rounded-[24px] text-xs font-black text-dark placeholder:text-gray-light focus:bg-white focus:border-primary/20 focus:ring-0 transition-all">
-                                @error('subtitle') <span class="text-xs text-danger">{{ $message }}</span> @enderror
-                            </div>
-                            <div class="group">
-                                <label class="block text-[10px] font-black text-gray uppercase tracking-widest mb-3">Author</label>
-                                <input type="text" name="author" value="{{ old('author', $blog->author ?? '') }}" placeholder="e.g. Dr. Vinay Bajrangi" class="w-full bg-light/30 border-2 border-transparent px-6 py-5 rounded-[24px] text-xs font-black text-dark placeholder:text-gray-light focus:bg-white focus:border-primary/20 focus:ring-0 transition-all">
-                                @error('author') <span class="text-xs text-danger">{{ $message }}</span> @enderror
-                            </div>
+                        <div class="sm:col-span-2 lg:col-span-1">
+                            <label for="blog-author" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                                Author
+                            </label>
+                            <input id="blog-author" type="text" name="author" value="{{ old('author', $blog->author ?? '') }}"
+                                   placeholder="e.g. Acharya Prem"
+                                   class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
+                            @error('author') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
                 </div>
 
-                <!-- Section 2: Narrative Flow -->
-                <div class="bg-white p-10 rounded-[48px] border border-gray-lighter shadow-sm">
-                    <h2 class="text-[10px] font-black text-info uppercase tracking-[0.3em] mb-8 flex items-center gap-3">
-                        <span class="w-8 h-px bg-info/30"></span> 02. Narrative Body
-                    </h2>
-                    
-                    <div>
-                        <label class="block text-[10px] font-black text-gray uppercase tracking-widest mb-3">Article Content</label>
-                        <textarea name="content" rows="16" class="w-full bg-light/30 border-2 border-transparent px-6 py-5 rounded-[24px] text-sm font-medium text-dark placeholder:text-gray-light focus:bg-white focus:border-primary/20 focus:ring-0 transition-all">{{ old('content', $blog->content ?? '') }}</textarea>
-                        @error('content') <span class="text-xs text-danger">{{ $message }}</span> @enderror
-                    </div>
-                </div>
-
-                <!-- Section 3: Metadata Strength (SEO) -->
-                <div class="bg-white p-10 rounded-[48px] border border-gray-lighter shadow-sm">
-                    <div class="flex justify-between items-center mb-10">
-                        <h2 class="text-[10px] font-black text-success uppercase tracking-[0.3em] flex items-center gap-3">
-                            <span class="w-8 h-px bg-success/30"></span> 03. Visibility Logic (SEO)
+                <!-- Content Card -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+                        <h2 class="text-sm font-bold text-gray-800">
+                            <i class="fas fa-align-left text-primary mr-2"></i> Article Content
                         </h2>
-                        <div class="px-4 py-2 bg-success/10 text-success text-[10px] font-black uppercase rounded-full border border-success/20">Strength: 92%</div>
-                    </div>
-                    
-                    <div class="space-y-8">
-                        <div>
-                            <div class="flex justify-between mb-3">
-                                <label class="text-[10px] font-black text-gray uppercase tracking-widest">Meta Descriptor</label>
-                                <span class="text-[9px] font-bold text-gray uppercase">142 / 160 Characters</span>
-                            </div>
-                            <textarea rows="3" placeholder="How will this appear in cosmic search results?..." class="w-full bg-light/30 border-none px-6 py-5 rounded-[24px] text-xs font-bold text-dark focus:bg-white transition-all resize-none"></textarea>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            <div>
-                                <label class="block text-[10px] font-black text-gray uppercase tracking-widest mb-3">SEO Permalink</label>
-                                <div class="bg-light/30 px-6 py-5 rounded-[24px] text-xs font-bold text-gray flex items-center gap-2 border-2 border-transparent focus-within:border-primary/10 transition-all">
-                                    <span>.../journal/</span>
-                                    <input type="text" value="jupiter-transit-impact-2024" class="bg-transparent border-none p-0 focus:ring-0 text-dark font-black w-full">
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-black text-gray uppercase tracking-widest mb-3">Robots Directive</label>
-                                <div class="flex gap-4">
-                                    <button type="button" class="flex-1 py-4 bg-dark text-white rounded-2xl text-[10px] font-black uppercase tracking-widest">Index</button>
-                                    <button type="button" class="flex-1 py-4 bg-light text-gray rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-gray-lighter transition-all">No-Follow</button>
-                                </div>
-                            </div>
+                        <div class="flex items-center gap-3 text-xs text-gray-500">
+                            <span><strong class="text-gray-800" x-text="wordCount()">0</strong> words</span>
+                            <span>•</span>
+                            <span><strong class="text-gray-800" x-text="readMinutes()">0</strong> min read</span>
                         </div>
                     </div>
+
+                    <textarea id="blog-content" name="content" rows="16" x-model="content"
+                              placeholder="Write your full article content here..."
+                              class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm leading-relaxed text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition resize-y">{{ old('content', $blog->content ?? '') }}</textarea>
+                    @error('content') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
 
-            <!-- Right Column: Media & Social -->
-            <div class="space-y-10">
-                <!-- Media Assets -->
-                <div class="bg-white p-8 rounded-[48px] border border-gray-lighter shadow-sm">
-                    <h2 class="text-[10px] font-black text-dark uppercase tracking-[0.3em] mb-6">Visual Core</h2>
-                    <div class="group relative aspect-3/4 bg-light rounded-[32px] overflow-hidden border-2 border-dashed border-gray-lighter hover:border-primary transition-all cursor-pointer">
-                        <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10">
-                            <div class="w-16 h-16 bg-white shadow-lg rounded-2xl flex items-center justify-center text-primary text-xl mb-4 group-hover:scale-110 transition-all">
-                                <i class="fas fa-cloud-upload-alt"></i>
+            <!-- Right Sidebar Column (1/3) -->
+            <div class="lg:col-span-1 space-y-6 lg:sticky lg:top-6">
+
+                <!-- Status Card -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
+                    <h2 class="text-sm font-bold text-gray-800 border-b border-gray-100 pb-3">
+                        <i class="fas fa-toggle-on text-primary mr-2"></i> Publication Status
+                    </h2>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" @click="status = '1'"
+                                :class="status === '1' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'"
+                                class="py-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer">
+                            <i class="fas fa-check-circle mr-1"></i> Active
+                        </button>
+                        <button type="button" @click="status = '0'"
+                                :class="status === '0' ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'"
+                                class="py-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer">
+                            <i class="far fa-file-alt mr-1"></i> Draft
+                        </button>
+                    </div>
+
+                    @if($isEdit)
+                        <div class="pt-2 border-t border-gray-100 text-xs text-gray-500 space-y-1">
+                            <div class="flex justify-between">
+                                <span>Created</span>
+                                <span class="font-medium text-gray-700">{{ optional($blog->created_at)->format('d M Y, h:i A') }}</span>
                             </div>
-                            <span class="text-[10px] font-black text-dark uppercase tracking-widest">Drop Canvas</span>
-                            <span class="text-[9px] text-gray mt-2 italic font-medium">Portrait (3:4) recommended for max impact</span>
+                            <div class="flex justify-between">
+                                <span>Last Updated</span>
+                                <span class="font-medium text-gray-700">{{ optional($blog->updated_at)->format('d M Y, h:i A') }}</span>
+                            </div>
                         </div>
-                        <div class="absolute inset-0 bg-dark/5 opacity-0 group-hover:opacity-100 transition-all"></div>
-                    </div>
-                    <div class="mt-4 space-y-2">
-                        <label class="block text-[10px] font-black text-gray uppercase tracking-widest">Feature Image</label>
-                        <input type="file" name="blog_image" accept="image/*" class="w-full rounded-2xl border border-gray-lighter p-2 bg-white text-xs" />
-                        @if(isset($blog->blog_image) && $blog->blog_image)
-                            <div class="mt-3">
-                                <img src="{{ Storage::url($blog->blog_image) }}" alt="Blog image" class="w-full rounded-2xl object-cover" />
-                            </div>
-                        @endif
-                        @error('blog_image') <span class="text-xs text-danger">{{ $message }}</span> @enderror
-                    </div>
+                    @endif
                 </div>
 
-                <!-- Intelligent Tags -->
-                <div class="bg-white p-8 rounded-[48px] border border-gray-lighter shadow-sm">
-                    <h2 class="text-[10px] font-black text-dark uppercase tracking-[0.3em] mb-6">Taxonomy</h2>
-                    <div class="space-y-4">
-                        <div class="flex flex-wrap gap-2">
-                            <template x-for="(tag, index) in tags" :key="index">
-                                <span class="px-3 py-1.5 bg-primary/10 text-primary text-[9px] font-black uppercase rounded-full border border-primary/20 flex items-center gap-2 group hover:bg-primary hover:text-white transition-all cursor-default">
-                                    <input type="hidden" name="blog_tags[]" :value="tag">
-                                    <span x-text="tag"></span>
-                                    <i @click="removeTag(index)" class="fas fa-times cursor-pointer opacity-50 hover:opacity-100"></i>
-                                </span>
-                            </template>
-                        </div>
-                        <div class="relative mt-4">
-                            <input type="text" x-model="newTag" @keydown.enter.prevent="addTag" placeholder="Add custom tag..." class="w-full bg-light/30 border-none px-5 py-4 rounded-2xl text-[10px] font-black text-dark focus:bg-white transition-all uppercase tracking-widest placeholder:text-gray-light">
-                            <button @click.prevent="addTag" class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-dark text-white rounded-xl flex items-center justify-center hover:bg-primary transition-all">
-                                <i class="fas fa-plus text-[10px]"></i>
-                            </button>
-                        </div>
+                <!-- Featured Image Card -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                        <h2 class="text-sm font-bold text-gray-800">
+                            <i class="far fa-image text-primary mr-2"></i> Featured Image
+                        </h2>
+                        <button type="button" x-show="fileName" @click="clearSelectedFile()"
+                                class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">
+                            Remove
+                        </button>
                     </div>
+
+                    <input x-ref="imageInput" id="blog-image" type="file" name="blog_image"
+                           accept="image/jpeg,image/png,image/webp" class="hidden" @change="handleFileChange($event)">
+
+                    <label for="blog-image"
+                           class="block relative rounded-xl border-2 border-dashed border-gray-300 hover:border-primary bg-gray-50/70 overflow-hidden cursor-pointer transition group">
+                        <template x-if="previewUrl">
+                            <div class="relative aspect-[16/10] w-full bg-gray-100">
+                                <img :src="previewUrl" alt="Blog preview" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                                    <span class="px-3 py-1.5 bg-white text-gray-900 rounded-lg text-xs font-semibold shadow">
+                                        <i class="fas fa-sync-alt mr-1"></i> Change Image
+                                    </span>
+                                </div>
+                            </div>
+                        </template>
+                        <template x-if="!previewUrl">
+                            <div class="aspect-[16/10] flex flex-col items-center justify-center p-4 text-center">
+                                <div class="w-11 h-11 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-primary mb-2.5 shadow-sm">
+                                    <i class="fas fa-cloud-upload-alt text-lg"></i>
+                                </div>
+                                <span class="text-xs font-semibold text-gray-800">Click to upload image</span>
+                                <span class="text-[11px] text-gray-400 mt-1">JPG, PNG or WebP (max 10 MB)</span>
+                            </div>
+                        </template>
+                    </label>
+
+                    <p x-show="fileName" class="text-[11px] text-gray-500 truncate" x-text="'Selected: ' + fileName"></p>
+                    @error('blog_image') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
-                <!-- Publish Settings -->
-                <div class="bg-white p-8 rounded-[48px] border border-gray-lighter shadow-sm">
-                    <h2 class="text-[10px] font-black text-dark uppercase tracking-[0.3em] mb-6">Publication Settings</h2>
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <div class="text-xs font-black text-gray uppercase tracking-widest mb-2">Status</div>
-                            <div class="flex items-center gap-3">
-                                <label class="flex items-center gap-2 cursor-pointer">
-                                    <input type="radio" name="is_active" value="1" {{ old('is_active', $blog->is_active ?? false) == 1 ? 'checked' : '' }} class="form-radio h-4 w-4 text-primary" />
-                                    <span class="text-xs font-bold text-dark">Active</span>
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer">
-                                    <input type="radio" name="is_active" value="0" {{ old('is_active', $blog->is_active ?? false) == 0 ? 'checked' : '' }} class="form-radio h-4 w-4 text-gray" />
-                                    <span class="text-xs font-bold text-dark">Inactive</span>
-                                </label>
-                            </div>
-                        </div>
-                        <div class="text-xs font-black text-gray uppercase tracking-widest">Created: {{ optional($blog->created_at)->format('d M Y') ?? 'N/A' }}</div>
-                    </div>
-                </div>
+                <!-- Tags Card -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
+                    <h2 class="text-sm font-bold text-gray-800 border-b border-gray-100 pb-3">
+                        <i class="fas fa-tags text-primary mr-2"></i> Tags
+                    </h2>
 
-                <!-- Engagement Tuning -->
-                <div class="bg-white p-8 rounded-[48px] border border-gray-lighter shadow-sm">
-                    <h2 class="text-[10px] font-black text-dark uppercase tracking-[0.3em] mb-6">Audience Logic</h2>
-                    <div class="space-y-6">
-                        <div>
-                            <div class="flex justify-between mb-3">
-                                <label class="text-[9px] font-black text-gray uppercase">Intimacy Level</label>
-                                <span class="text-[9px] font-black text-primary uppercase">Expert</span>
-                            </div>
-                            <input type="range" class="w-full accent-primary h-1 bg-light rounded-lg appearance-none cursor-pointer">
-                        </div>
-                        <div class="flex items-center justify-between p-4 bg-light/30 rounded-2xl">
-                            <span class="text-[10px] font-black text-dark uppercase">Push Alert</span>
-                            <div class="relative inline-block w-10 h-6">
-                                <input type="checkbox" checked class="peer opacity-0 w-0 h-0">
-                                <span class="absolute cursor-pointer top-0 left-0 right-0 bottom-0 bg-gray-lighter transition-all rounded-full before:absolute before:h-4 before:w-4 before:left-1 before:bottom-1 before:bg-white before:transition-all before:rounded-full peer-checked:bg-success peer-checked:before:translate-x-4"></span>
-                            </div>
-                        </div>
+                    <div class="flex gap-2">
+                        <input type="text" x-model="newTag" @keydown.enter.prevent="addTag()"
+                               placeholder="Add tag & press Enter..."
+                               class="flex-1 min-w-0 rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+                        <button type="button" @click="addTag()"
+                                class="px-3.5 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold hover:bg-primary transition shrink-0 cursor-pointer">
+                            Add
+                        </button>
                     </div>
+
+                    <div class="flex flex-wrap gap-1.5" x-show="tags.length > 0">
+                        <template x-for="(tag, index) in tags" :key="index">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium border border-primary/20">
+                                <input type="hidden" name="blog_tags[]" :value="tag">
+                                <span x-text="tag"></span>
+                                <button type="button" @click="removeTag(index)" class="text-primary/70 hover:text-red-600 cursor-pointer" aria-label="Remove tag">
+                                    <i class="fas fa-times text-[10px]"></i>
+                                </button>
+                            </span>
+                        </template>
+                    </div>
+                    <p x-show="tags.length === 0" class="text-[11px] text-gray-400">No tags added yet.</p>
                 </div>
             </div>
         </div>
