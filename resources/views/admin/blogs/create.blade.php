@@ -958,10 +958,68 @@ function blogFormEditor() {
                         panel.appendChild(imgBtn);
                         panel.appendChild(tblBtn);
                     };
+                    const autoLinkTextNode = (textNode) => {
+                        const val = textNode.nodeValue;
+                        if (!val || !/https?:\/\//i.test(val)) return false;
+                        const parent = textNode.parentNode;
+                        if (!parent || parent.closest('a, code, pre, script, style')) return false;
+                        const urlRe = /(https?:\/\/[^\s<>"'\)]+)/gi;
+                        const parts = val.split(urlRe);
+                        if (parts.length <= 1) return false;
+                        const frag = document.createDocumentFragment();
+                        parts.forEach((part, idx) => {
+                            if (idx % 2 === 1) {
+                                const a = document.createElement('a');
+                                a.href = part;
+                                a.target = '_blank';
+                                a.rel = 'noopener noreferrer';
+                                a.textContent = part;
+                                frag.appendChild(a);
+                            } else if (part) {
+                                frag.appendChild(document.createTextNode(part));
+                            }
+                        });
+                        parent.replaceChild(frag, textNode);
+                        return true;
+                    };
+                    const autoLinkUrlsInEditor = (root) => {
+                        if (!root) return false;
+                        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+                        const nodes = [];
+                        let n;
+                        while ((n = walker.nextNode())) {
+                            if (n.nodeValue && /https?:\/\//i.test(n.nodeValue) && n.parentNode && !n.parentNode.closest('a, code, pre, script, style')) {
+                                nodes.push(n);
+                            }
+                        }
+                        let changed = false;
+                        nodes.forEach(tn => { if (autoLinkTextNode(tn)) changed = true; });
+                        if (changed) self.syncEditorNow();
+                        return changed;
+                    };
                     const attachEditorEvents = () => {
                         const main = getMain();
                         if (!main) return;
                         injectToolbarButtons();
+                        // Auto-link any plain URLs already inside saved content once on load
+                        autoLinkUrlsInEditor(main);
+                        // Auto-link plain URLs immediately after pasting
+                        main.addEventListener('paste', () => {
+                            setTimeout(() => autoLinkUrlsInEditor(main), 40);
+                        });
+                        // Auto-link only the current text node when Space or Enter is pressed (won't re-link after Unlink)
+                        main.addEventListener('keyup', (e) => {
+                            if (e.key === ' ' || e.key === 'Enter') {
+                                const sel = window.getSelection();
+                                if (sel && sel.rangeCount) {
+                                    const node = sel.getRangeAt(0).startContainer;
+                                    if (node && node.nodeType === 3 && /https?:\/\//i.test(node.nodeValue || '')) {
+                                        autoLinkTextNode(node);
+                                        self.syncEditorNow();
+                                    }
+                                }
+                            }
+                        });
                         ['mouseup', 'keyup', 'focus'].forEach(ev => {
                             main.addEventListener(ev, () => self.saveEditorRange());
                         });
