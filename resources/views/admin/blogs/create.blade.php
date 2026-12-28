@@ -113,7 +113,7 @@
             <h1 class="text-2xl font-bold text-gray-900 leading-snug tracking-tight">
                 {{ $isEdit ? 'Edit SEO Blog Post' : 'Create SEO Blog Post' }}
             </h1>
-            <p class="text-sm text-gray-500 mt-1">SEO &amp; AEO ready editor with rich formatting, auto-slug, SEO images, keywords &amp; FAQ schema.</p>
+            <p class="text-sm text-gray-500 mt-1">Write, format, and publish your blog post.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3 shrink-0">
@@ -168,7 +168,7 @@
                     <!-- Title H1 -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label for="blog-title" class="text-xs font-semibold text-gray-700">Title (H1) <span class="text-red-500">*</span></label>
+                            <label for="blog-title" class="text-xs font-semibold text-gray-700">Blog Title <span class="text-red-500">*</span></label>
                             <span class="text-[11px] font-semibold" :class="title.length >= 45 && title.length <= 60 ? 'text-emerald-600' : (title.length > 60 ? 'text-rose-600' : 'text-gray-400')">
                                 <span x-text="title.length">0</span> / 60 chars
                             </span>
@@ -181,7 +181,7 @@
                     <!-- Auto Slug (smart 5-word limit + full visibility) -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label for="blog-slug" class="text-xs font-semibold text-gray-700">SEO URL Slug <span class="text-gray-400 font-normal">(auto 3–5 words, guaranteed unique on save)</span></label>
+                            <label for="blog-slug" class="text-xs font-semibold text-gray-700">Page Link (Slug) <span class="text-gray-400 font-normal">(3–5 words recommended)</span></label>
                             <button type="button" @click="regenerateSlug()" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">
                                 <i class="fas fa-sync-alt mr-0.5"></i> Regenerate
                             </button>
@@ -212,7 +212,7 @@
                     <!-- TL;DR Answer-First Block (taller textarea with word guide) -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label for="blog-tldr" class="text-xs font-semibold text-gray-700">Answer-First Intro / TL;DR <span class="text-gray-400 font-normal">(recommended: 35–60 words for Google &amp; AI answers)</span></label>
+                            <label for="blog-tldr" class="text-xs font-semibold text-gray-700">Quick Summary / Key Answer <span class="text-gray-400 font-normal">(35–60 words recommended)</span></label>
                             <span class="text-xs font-medium" :class="wordCountOf(tldr) >= 25 && wordCountOf(tldr) <= 70 ? 'text-emerald-600' : 'text-gray-400'">
                                 <span x-text="wordCountOf(tldr)">0</span> words
                             </span>
@@ -292,19 +292,19 @@
                 <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3">
                         <h2 class="text-sm font-bold text-gray-800">
-                            <i class="fas fa-align-left text-primary mr-2"></i> 2. Article Content <span class="text-xs font-normal text-gray-400">(nicEdit Rich Text)</span>
+                            <i class="fas fa-align-left text-primary mr-2"></i> 2. Article Content
                         </h2>
                         <div class="flex flex-wrap items-center gap-3">
                             <button type="button" @click="openImageModal()"
                                     class="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-primary/10 border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 transition cursor-pointer">
-                                <i class="fas fa-image"></i> Insert Image (SEO)
+                                <i class="fas fa-image"></i> Insert Image
                             </button>
                             <div class="flex items-center gap-2 text-xs text-gray-500">
                                 <span><strong class="text-gray-800" x-text="stats.words">0</strong> words</span>
                                 <span>•</span>
-                                <span><strong class="text-gray-800" x-text="stats.readMins">0</strong> min</span>
+                                <span><strong class="text-gray-800" x-text="stats.readMins">0</strong> min read</span>
                                 <span>•</span>
-                                <span><strong class="text-gray-800" x-text="stats.h2">0</strong> H2</span>
+                                <span><strong class="text-gray-800" x-text="stats.h2">0</strong> headings</span>
                             </div>
                         </div>
                     </div>
@@ -313,7 +313,7 @@
                         <textarea id="blog-content" name="content" rows="16" class="w-full rounded-xl border border-gray-300 p-4 text-sm">{{ old('content', $blog->content ?? '') }}</textarea>
                     </div>
                     <p class="text-[11px] text-gray-400">
-                        Tip: Use <strong>H2 / H3</strong> for logical headings (never skip to H1 inside body), short 2–4 sentence paragraphs, bullet lists, and 2–8 internal links.
+                        Tip: Use headings, short 2–4 sentence paragraphs, bullet points, and helpful links for easy reading.
                     </p>
                 </div>
 
@@ -322,7 +322,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
                         <div>
                             <h2 class="text-sm font-bold text-gray-800">
-                                <i class="fas fa-question-circle text-primary mr-2"></i> 3. Structured FAQs <span class="text-xs font-normal text-gray-400">(Target: 5 FAQs, ≤ 50 words each for AI/AEO)</span>
+                                <i class="fas fa-question-circle text-primary mr-2"></i> 3. Frequently Asked Questions <span class="text-xs font-normal text-gray-400">(5 short Q&amp;As recommended)</span>
                             </h2>
                         </div>
                         <button type="button" @click="addFaq()"
@@ -350,14 +350,14 @@
                             </div>
                         </template>
                     </div>
-                    <p x-show="faqs.length === 0" class="text-xs text-gray-400">No FAQs added yet. Click <strong>+ Add FAQ</strong> to build AEO-ready Q&amp;As.</p>
+                    <p x-show="faqs.length === 0" class="text-xs text-gray-400">No FAQs added yet. Click <strong>+ Add FAQ</strong> to answer common reader questions.</p>
                 </div>
 
                 <!-- 4. SEO & Visibility Metadata -->
                 <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-5">
                     <div class="border-b border-gray-100 pb-3">
                         <h2 class="text-sm font-bold text-gray-800">
-                            <i class="fas fa-search text-primary mr-2"></i> 4. SEO Metadata &amp; Google Preview
+                            <i class="fas fa-search text-primary mr-2"></i> 4. Search Engine Settings &amp; Preview
                         </h2>
                     </div>
 
@@ -371,7 +371,7 @@
 
                         <!-- Custom Robots Dropdown -->
                         <div class="relative" @click.outside="openRobots = false">
-                            <label class="block text-xs font-semibold text-gray-700 mb-1.5">Robots Directive</label>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1.5">Search Visibility</label>
                             <button type="button" aria-haspopup="listbox" :aria-expanded="openRobots" @click="openRobots = !openRobots; openType = false; openLang = false"
                                     class="w-full h-10 flex items-center justify-between rounded-xl border border-gray-300 bg-white px-3.5 text-sm text-gray-800 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 transition cursor-pointer">
                                 <span x-text="labelFor(robotsList, robots, 'Index, Follow')"></span>
@@ -422,7 +422,7 @@
                             </span>
                         </div>
                         <input id="blog-meta-title" type="text" name="meta_title" x-model="metaTitle" maxlength="70"
-                               placeholder="Defaults to Title (H1) if left blank"
+                               placeholder="Defaults to your blog title if left blank"
                                class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
                     </div>
 
@@ -441,7 +441,7 @@
 
                     <!-- Canonical URL -->
                     <div>
-                        <label for="blog-canonical" class="block text-xs font-semibold text-gray-700 mb-1.5">Canonical URL <span class="text-gray-400 font-normal">(optional override)</span></label>
+                        <label for="blog-canonical" class="block text-xs font-semibold text-gray-700 mb-1.5">Original Page URL <span class="text-gray-400 font-normal">(optional — leave blank for new posts)</span></label>
                         <input id="blog-canonical" type="url" name="canonical_url" x-model="canonicalUrl"
                                placeholder="https://suryapathkundli.com/blogs/..."
                                class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-xs text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
@@ -464,7 +464,7 @@
                 <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-3">
                     <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                         <h2 class="text-sm font-bold text-gray-800">
-                            <i class="fas fa-chart-line text-primary mr-2"></i> SEO &amp; AEO Score
+                            <i class="fas fa-chart-line text-primary mr-2"></i> Readiness Score
                         </h2>
                         <span class="px-2.5 py-1 rounded-full text-xs font-bold"
                               :class="seoScore() >= 80 ? 'bg-emerald-100 text-emerald-700' : (seoScore() >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700')"
@@ -533,13 +533,13 @@
                                     <i class="fas fa-cloud-upload-alt"></i>
                                 </div>
                                 <span class="text-xs font-semibold text-gray-800">Click to upload image</span>
-                                <span class="text-[11px] text-gray-400 mt-0.5">Auto-converted to SEO WebP</span>
+                                <span class="text-[11px] text-gray-400 mt-0.5">JPG, PNG or WebP (max 10 MB)</span>
                             </div>
                         </template>
                     </label>
 
                     <div class="text-[11px] text-gray-500 bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 truncate">
-                        <span class="font-semibold text-gray-700">Auto filename:</span>
+                        <span class="font-semibold text-gray-700">Saved as:</span>
                         <span x-text="(slugify(primaryKeyword || slug || title || 'surya-path-blog')) + '.webp'"></span>
                     </div>
 
@@ -582,19 +582,19 @@
     <div x-show="showImgModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @keydown.escape.window="showImgModal = false">
         <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-md p-6 space-y-4" @click.outside="showImgModal = false">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                <h3 class="text-sm font-bold text-gray-900"><i class="fas fa-image text-primary mr-2"></i> Insert SEO Image into Content</h3>
+                <h3 class="text-sm font-bold text-gray-900"><i class="fas fa-image text-primary mr-2"></i> Insert Image</h3>
                 <button type="button" @click="showImgModal = false" class="text-gray-400 hover:text-gray-700 cursor-pointer"><i class="fas fa-times"></i></button>
             </div>
             <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">Choose Image (JPG/PNG/WebP)</label>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Choose Image (JPG, PNG or WebP)</label>
                 <input x-ref="inlineImgFile" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs border border-gray-300 rounded-lg p-2 bg-gray-50">
             </div>
             <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">SEO Filename Hint</label>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Image Name</label>
                 <input type="text" x-model="inlineSeoName" placeholder="e.g. mangal-dosha-chart" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-primary">
             </div>
             <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">Alt Text (for Google Image SEO)</label>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Image Description (Alt Text)</label>
                 <input type="text" x-model="inlineAlt" placeholder="Describe the image honestly..." class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-primary">
             </div>
             <div>
@@ -876,11 +876,11 @@ function blogFormEditor() {
                 { label: 'Primary keyword set', ok: kw.length >= 3 },
                 { label: 'Keyword in Title & first 100 words', ok: kw !== '' && this.title.toLowerCase().includes(kw) && first100.includes(kw) },
                 { label: 'Meta description (140–160 chars)', ok: this.metaDescription.length >= 140 && this.metaDescription.length <= 160 },
-                { label: 'Answer-first TL;DR written', ok: this.wordCountOf(this.tldr) >= 12 },
-                { label: 'H2 headings used in content', ok: this.stats.h2 >= 1 },
-                { label: 'Content depth (≥ 800 words)', ok: this.stats.words >= 800 },
-                { label: 'Featured image + Alt text', ok: Boolean(this.previewUrl) && (this.imageAlt || '').trim().length >= 5 },
-                { label: 'AEO FAQs added (≥ 5)', ok: validFaqs >= 5 },
+                { label: 'Quick summary written', ok: this.wordCountOf(this.tldr) >= 12 },
+                { label: 'Headings added in content', ok: this.stats.h2 >= 1 },
+                { label: 'Content length (800+ words)', ok: this.stats.words >= 800 },
+                { label: 'Featured image + description', ok: Boolean(this.previewUrl) && (this.imageAlt || '').trim().length >= 5 },
+                { label: 'FAQs added (5+ recommended)', ok: validFaqs >= 5 },
             ];
         },
 
