@@ -320,10 +320,10 @@
             <!-- Answer-First Quick Summary Callout -->
             @if(!empty($blog->tldr))
                 <section class="mt-7 rounded-2xl border border-surya-gold/40 bg-amber-50/70 dark:bg-[#2e101c] p-5">
-                    <div class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#C46A0A] dark:text-surya-gold mb-1.5">
-                        Key Takeaway
+                    <div class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#C46A0A] dark:text-surya-gold mb-2">
+                        Quick Answer
                     </div>
-                    <p class="m-0 text-[15px] leading-[1.7] text-[#2b2113] dark:text-amber-100/90">{{ $blog->tldr }}</p>
+                    <p class="m-0 text-[15px] leading-[1.7] text-[#2b2113] dark:text-amber-100/90 whitespace-pre-line">{{ trim($blog->tldr) }}</p>
                 </section>
             @endif
 
