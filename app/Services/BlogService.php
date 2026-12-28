@@ -95,7 +95,7 @@ class BlogService
     }
 
     /**
-     * Public website paginated list with optional search & type filters.
+     * Public website paginated list with optional search, type & language filters.
      */
     public function getPublicPaginated(array $filters = [], int $perPage = 12): LengthAwarePaginator
     {
@@ -117,10 +117,54 @@ class BlogService
             $query->where('type', trim((string) $filters['type']));
         }
 
+        if (!empty($filters['lang'])) {
+            $langCode = trim((string) $filters['lang']);
+            $query->whereHas('language', fn ($lq) => $lq->where('code', $langCode));
+        }
+
         return $query->orderByDesc('published_at')
             ->orderByDesc('created_at')
             ->paginate($perPage)
             ->withQueryString();
+    }
+
+    /**
+     * Blog types with published counts for the public Categories sidebar.
+     *
+     * @return list<array{key: string, label: string, count: int}>
+     */
+    public function getPublicCategoriesWithCounts(?string $langCode = null): array
+    {
+        $base = Blog::where('is_active', true);
+        if ($langCode) {
+            $base->whereHas('language', fn ($lq) => $lq->where('code', $langCode));
+        }
+        $counts = $base->selectRaw('type, COUNT(*) as total')
+            ->groupBy('type')
+            ->pluck('total', 'type');
+
+        $out = [];
+        foreach (Blog::types() as $key => $label) {
+            $out[] = [
+                'key' => $key,
+                'label' => $label,
+                'count' => (int) ($counts[$key] ?? 0),
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Languages that currently have at least one published blog (dynamic, no empty languages).
+     */
+    public function getPublicLanguagesWithCounts(): Collection
+    {
+        return Language::where('is_active', true)
+            ->whereHas('blogs', fn ($q) => $q->where('is_active', true))
+            ->withCount(['blogs as active_blogs_count' => fn ($q) => $q->where('is_active', true)])
+            ->orderBy('name')
+            ->get();
     }
 
     /**
