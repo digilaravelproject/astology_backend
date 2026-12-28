@@ -36,44 +36,44 @@
 
 <style>
     .sp-article-prose {
-        font-size: 16px;
-        line-height: 1.85;
+        font-size: 15.5px;
+        line-height: 1.6;
         color: #2b2113;
         overflow-wrap: anywhere;
     }
     .dark .sp-article-prose { color: rgba(254, 243, 199, 0.9); }
     @media (min-width: 640px) {
-        .sp-article-prose { font-size: 17px; }
+        .sp-article-prose { font-size: 16px; }
     }
     .sp-article-prose h2 {
-        font-size: 24px;
+        font-size: 22px;
         font-weight: 600;
         line-height: 1.25;
         letter-spacing: -0.01em;
-        margin: 2.5rem 0 1rem;
+        margin: 1.75rem 0 0.65rem;
         color: #1a1208;
         scroll-margin-top: 100px;
     }
     .dark .sp-article-prose h2 { color: #ffffff; }
     @media (min-width: 640px) {
-        .sp-article-prose h2 { font-size: 30px; }
+        .sp-article-prose h2 { font-size: 26px; }
     }
     .sp-article-prose h3 {
-        font-size: 19px;
+        font-size: 18px;
         font-weight: 600;
-        line-height: 1.35;
-        margin: 2rem 0 0.75rem;
+        line-height: 1.3;
+        margin: 1.35rem 0 0.5rem;
         color: #1a1208;
         scroll-margin-top: 100px;
     }
     .dark .sp-article-prose h3 { color: #fef3c7; }
     @media (min-width: 640px) {
-        .sp-article-prose h3 { font-size: 22px; }
+        .sp-article-prose h3 { font-size: 20px; }
     }
-    .sp-article-prose p { margin: 0 0 1.25rem; }
-    /* Preserve exact spacing/formatting saved from Admin editor */
-    .sp-article-prose div { margin: 0 0 0.85rem; }
-    .sp-article-prose div:empty { min-height: 0.75rem; margin-bottom: 0; }
+    .sp-article-prose p { margin: 0 0 0.75rem; }
+    /* Preserve clean, compact spacing saved from Admin editor */
+    .sp-article-prose div { margin: 0 0 0.35rem; }
+    .sp-article-prose div:empty { min-height: 0.35rem; margin-bottom: 0; }
     .sp-article-prose ul, .sp-article-prose ol { margin: 0 0 1.25rem; padding-left: 1.5rem; }
     .sp-article-prose ul { list-style: disc; }
     .sp-article-prose ol { list-style: decimal; }
