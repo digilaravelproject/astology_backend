@@ -4,7 +4,14 @@
 @php
     $isEdit = isset($blog) && $blog->id;
     $existingImageUrl = $isEdit && $blog->blog_image ? $blog->blog_image_url : '';
-    $typeOptions = collect(\App\Models\Blog::types())->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values()->all();
+    $typeOptions = collect(\App\Models\Blog::categories())
+        ->map(fn ($c) => ['value' => $c['slug'], 'label' => $c['label'], 'icon' => $c['icon']])
+        ->values()
+        ->all();
+    $currentTypeValue = (string) old('type', $blog->type ?? 'vedic');
+    if ($isEdit && !collect($typeOptions)->contains('value', $currentTypeValue) && array_key_exists($currentTypeValue, \App\Models\Blog::types())) {
+        array_unshift($typeOptions, ['value' => $currentTypeValue, 'label' => \App\Models\Blog::types()[$currentTypeValue], 'icon' => 'fa-file-lines']);
+    }
     $languageOptions = $languages->map(fn ($l) => ['value' => (string) $l->id, 'label' => "{$l->name} (" . strtoupper($l->code) . ')'])->values()->all();
     $robotsOptions = collect(\App\Models\Blog::ROBOTS_OPTIONS)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values()->all();
 
@@ -15,7 +22,7 @@
         'subtitle' => (string) old('subtitle', $blog->subtitle ?? ''),
         'tldr' => (string) old('tldr', $blog->tldr ?? ''),
         'content' => (string) old('content', $blog->content ?? ''),
-        'type' => (string) old('type', $blog->type ?? 'article'),
+        'type' => $currentTypeValue,
         'languageId' => (string) old('language_id', $blog->language_id ?? ''),
         'robots' => (string) old('robots', $blog->robots ?? 'index,follow'),
         'primaryKeyword' => (string) old('primary_keyword', $blog->primary_keyword ?? ''),
@@ -402,21 +409,24 @@
 
                     <!-- Custom Dropdowns: Type, Language + Author + Published Date (spacious 2x2 grid) -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Custom Type Dropdown -->
+                        <!-- Custom Category Dropdown -->
                         <div class="relative" @click.outside="openType = false">
-                            <label class="block text-xs font-semibold text-gray-700 mb-1.5">Type <span class="text-red-500">*</span></label>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1.5">Category <span class="text-red-500">*</span></label>
                             <button type="button" aria-haspopup="listbox" :aria-expanded="openType" @click="openType = !openType; openLang = false; openRobots = false"
                                     class="w-full h-10 flex items-center justify-between rounded-xl border border-gray-300 bg-white px-3.5 text-sm text-gray-800 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 transition cursor-pointer">
-                                <span x-text="labelFor(types, type, 'Select Type')"></span>
+                                <span x-text="labelFor(types, type, 'Select Category')"></span>
                                 <i class="fas fa-chevron-down text-xs text-gray-400 transition-transform" :class="openType ? 'rotate-180' : ''"></i>
                             </button>
                             <div x-show="openType" x-cloak x-transition role="listbox"
-                                 class="absolute z-40 mt-1.5 w-full rounded-xl border border-gray-200 bg-white shadow-xl p-1.5 space-y-0.5 overflow-hidden">
+                                 class="sp-thin-scroll absolute z-40 mt-1.5 w-full max-h-64 overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-xl p-1.5 space-y-0.5">
                                 <template x-for="opt in types" :key="opt.value">
-                                    <button type="button" role="option" :aria-selected="type === opt.value" @click="type = opt.value; openType = false"
+                                    <button type="button" role="option" :aria-selected="type === opt.value" @click="type = opt.value; openType = false; markDirty()"
                                             :class="type === opt.value ? 'bg-primary/10 text-primary font-semibold' : 'text-gray-700 hover:bg-gray-50'"
                                             class="w-full h-9 rounded-lg flex items-center justify-between px-3 text-sm text-left transition cursor-pointer">
-                                        <span class="truncate" x-text="opt.label"></span>
+                                        <span class="flex items-center gap-2 truncate">
+                                            <i x-show="opt.icon" class="fas text-xs opacity-75 w-4 text-center" :class="opt.icon"></i>
+                                            <span class="truncate" x-text="opt.label"></span>
+                                        </span>
                                         <i x-show="type === opt.value" class="fas fa-check text-xs shrink-0"></i>
                                     </button>
                                 </template>

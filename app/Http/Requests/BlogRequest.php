@@ -96,7 +96,7 @@ class BlogRequest extends FormRequest
             'tldr' => ['nullable', 'string', 'max:1000'],
             'content' => ['nullable', 'string'],
             'author' => ['nullable', 'string', 'max:255'],
-            'type' => ['required', Rule::in(array_keys(Blog::types()))],
+            'type' => ['required', Rule::in(array_unique(array_merge(array_keys(Blog::types()), array_column(Blog::categories(), 'slug'))))],
             'blog_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'image_alt' => ['nullable', 'string', 'max:200'],
             'blog_tags' => ['nullable', 'array'],
