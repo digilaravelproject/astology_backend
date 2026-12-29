@@ -995,11 +995,71 @@ HTML,
                 ],
             ],
             'lucky-name-numerology-calculator' => [
-                'h1' => 'Lucky Name Numerology Calculator',
-                'subtitle' => 'Check whether your name spelling carries a lucky numerology vibration for confidence, growth, and success.',
-                'html' => '<section class="space-y-5"><h2>Finding Your Lucky Name Vibration</h2><p>By checking your name’s compound number and root vibration under the Chaldean or Pythagorean chart, you can see how well your spelling harmonizes with your birth date and ambitions. For personal spelling corrections, <a href="/chat-with-astrologer">consult a certified numerologist</a>.</p></section>',
+                'h1' => 'Lucky Name Numerology Calculator: Find Your Perfect Name',
+                'subtitle' => 'Check how harmoniously your full name aligns with your birth date across Cheiro, Chaldean, and Pythagorean numerology—complete with 5 core numbers and compatibility score.',
+                'html' => '<section class="space-y-6">
+<h2>What Is Name Numerology?</h2>
+<p>Name numerology is the ancient practice of translating every letter of your name into a vibrational number (1–9). Used across Chaldean, Cheiro, and Pythagorean traditions, it highlights how your spoken name interacts with your personality, ambitions, and birth date energy. Explore plain letter totals anytime with our <a href="/name-numerology-calculator">Name Numerology Calculator</a>.</p>
+
+<h2>How to find your Lucky Name?</h2>
+<p>A truly lucky name harmonizes smoothly with your core birth numbers—your <strong>Life Path Number</strong> (full date of birth) and <strong>Radical Number / Mulank</strong> (day of birth). You can also cross-check alignment across everyday vibrations like our <a href="/mobile-number-numerology-calculator">Mobile Number Numerology Calculator</a>.</p>
+
+<h2>What is a Lucky Name Number Numerology Calculator?</h2>
+<p>A <strong>Lucky Name Number Numerology Calculator</strong> automatically computes five key numerology pillars—Life Path, Radical (see our <a href="/mulank-calculator">Mulank Calculator</a>), Personality, Destiny, and Heart Desire—and evaluates how well they synchronize into a clear compatibility percentage.</p>
+
+<h2>How Does the Lucky Name Numerology Calculator Work?</h2>
+<ul>
+<li>Enter your full name in English exactly as commonly used.</li>
+<li>Select your birth day, month, and year from the dropdown menus.</li>
+<li>Choose your preferred system: <strong>Cheiro</strong>, <strong>Chaldean</strong>, or <strong>Pythagorean</strong>.</li>
+<li>Every letter maps to its system’s numeric value (ignoring spaces and punctuation).</li>
+<li><strong>Life Path Number:</strong> Sum of all digits of your full date of birth reduced to 1–9.</li>
+<li><strong>Radical Number (Mulank):</strong> Sum of the digits of your birth day reduced to 1–9.</li>
+<li><strong>Destiny Number:</strong> Sum of every letter in your full name reduced to 1–9.</li>
+<li><strong>Heart Desire Number:</strong> Sum of all vowels (A, E, I, O, U) in your name reduced to 1–9.</li>
+<li><strong>Personality Number:</strong> Sum of all consonants in your name reduced to 1–9.</li>
+<li>Pairwise harmony is checked across friendly, neutral, and contrasting planetary vibrations.</li>
+<li>The result produces a clear compatibility percentage (0–100%).</li>
+<li>Compatibility tiers label your alignment as Strong, Moderate, or Weak.</li>
+<li>For comparing two people’s names, try our <a href="/name-compatibility-calculator">Name Compatibility Calculator</a>.</li>
+</ul>
+
+<h2>How to Change your Name According to Numerology?</h2>
+<ul>
+<li>Never change your legal name hastily based on a single quick score.</li>
+<li>Check compatibility against both your Mulank and Life Path numbers first.</li>
+<li>Keep changes subtle—many practitioners test adding or removing a single vowel.</li>
+<li>Verify that the new spelling feels natural to pronounce and write daily.</li>
+<li>Test the revised spelling under the same system (Cheiro, Chaldean, or Pythagorean).</li>
+<li>Check how the updated Destiny, Personality, and Heart Desire numbers interact.</li>
+<li>Avoid chasing one “universal lucky number”—harmony with your birth date matters most.</li>
+<li>Use a new spelling consistently in signatures, email, or brand handles before legal paperwork.</li>
+<li>Pay attention to personal confidence and feedback over several months.</li>
+<li>Pair numerology adjustments with your full Vedic birth chart when possible.</li>
+<li>Consult an experienced numerologist before making formal name changes.</li>
+</ul>
+
+<h2>What are the Benefits of Using a Lucky Name Calculator?</h2>
+<ul>
+<li><strong>Clarity Through Name:</strong> See how your name’s energy mirrors your natural strengths and habits.</li>
+<li><strong>Instant Core Breakdown:</strong> Get all 5 major numerology numbers in one clean view.</li>
+<li><strong>System Flexibility:</strong> Compare results effortlessly across Cheiro, Chaldean, and Pythagorean charts.</li>
+<li><strong>Career Boost:</strong> Helpful for professionals, creators, and entrepreneurs evaluating personal or brand names.</li>
+<li><strong>Baby Naming Support:</strong> Parents can test candidate spellings against a child’s birth date quickly.</li>
+<li><strong>Relationship Awareness:</strong> Understand how your inner desires (vowels) align with your outer image (consonants).</li>
+<li><strong>Zero Manual Errors:</strong> Eliminates arithmetic slips when totaling long multi-word names.</li>
+<li><strong>Free &amp; Shareable:</strong> Run unlimited checks and share your report link anytime.</li>
+</ul>
+
+<h2>Conclusion</h2>
+<p>Your name carries both personal memory and symbolic vibration. Whether you are checking your own name, choosing a brand title, or exploring baby-name spellings, understanding how your core numbers align offers grounded clarity. For a complete view of your chart, generate your <a href="/birth-natal-chart-calculator">Birth / Natal Chart</a> on Surya Path Kundli.</p>
+</section>',
                 'faqs' => [
-                    ['Can small spelling changes improve name vibration?', 'Numerologists often adjust a single vowel or letter only after matching both your Mulank and Destiny Number carefully.'],
+                    ['How do I find my lucky name?', 'Enter your full name, date of birth, and preferred system (Cheiro, Chaldean, or Pythagorean) above to instantly see your 5 core numbers and name-birth compatibility percentage.'],
+                    ['Which numerology is luckiest?', 'Chaldean and Cheiro are widely favored in India for name vibration analysis, while Pythagorean is popular globally—no single system is universally luckier, so consistency matters most.'],
+                    ['How to convert name to numerology?', 'Assign each letter its numeric value under your chosen chart (e.g., Chaldean 1–8 or Pythagorean 1–9), add all values together, and reduce the sum to a single digit from 1 to 9.'],
+                    ['What is the numerology of 1 2 3 4 5 6 7 8 9?', '1=Sun (leadership), 2=Moon (harmony), 3=Jupiter (creativity), 4=Rahu (structure), 5=Mercury (adaptability), 6=Venus (care), 7=Ketu (wisdom), 8=Saturn (discipline), and 9=Mars (compassion).'],
+                    ['Can name changes improve family relationships?', 'A name adjustment cannot replace empathy and communication, though many families enjoy choosing harmonious spellings as a positive, mindful intention.'],
                 ],
             ],
         ];
@@ -1065,6 +1125,11 @@ HTML,
             if ($slug === 'age-calculator') {
                 SeoPageFaq::where('page_key', $slug)
                     ->where('question', 'Does this Age Calculator account for leap years?')
+                    ->delete();
+            }
+            if ($slug === 'lucky-name-numerology-calculator') {
+                SeoPageFaq::where('page_key', $slug)
+                    ->where('question', 'Can small spelling changes improve name vibration?')
                     ->delete();
             }
         }

@@ -17,7 +17,7 @@ final class CalculatorRegistry
         'destiny-number' => [LifePathNumerologyService::class, 'calculateDestinyNumber'],
         'mobile-number' => [LuckyNumberNumerologyService::class, 'calculateMobileNumber'],
         'vehicle-number' => [LuckyNumberNumerologyService::class, 'calculateVehicleNumber'],
-        'lucky-name' => [NameNumerologyService::class, 'calculate'],
+        'lucky-name' => [NameNumerologyService::class, 'calculateLuckyName'],
         'business-name' => [LuckyNumberNumerologyService::class, 'calculateBusinessName'],
         'baby-name' => [LuckyNumberNumerologyService::class, 'calculateBabyName'],
         'lo-shu-grid' => [LoShuGridService::class, 'calculate'],

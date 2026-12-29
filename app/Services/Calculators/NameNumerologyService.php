@@ -76,7 +76,7 @@ final class NameNumerologyService implements CalculatorInterface
     {
         return [
             'name' => ['required', 'string', 'min:1', 'max:120'],
-            'system' => ['nullable', 'string', 'in:chaldean,pythagorean,sepharial,modern'],
+            'system' => ['nullable', 'string', 'in:cheiro,chaldean,pythagorean,sepharial,modern'],
         ];
     }
 
@@ -86,6 +86,140 @@ final class NameNumerologyService implements CalculatorInterface
         $system = $this->normalizeSystem((string) ($input['system'] ?? 'chaldean'));
 
         return $this->analyze($name, $system);
+    }
+
+    /**
+     * Calculate Lucky Name Numerology compatibility between full name and birth date.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    public function calculateLuckyName(array $input): array
+    {
+        $name = trim((string) ($input['name'] ?? ''));
+        $rawSystem = strtolower(trim((string) ($input['system'] ?? 'cheiro')));
+        $systemLabel = match ($rawSystem) {
+            'chaldean' => 'Chaldean',
+            'pythagorean' => 'Pythagorean',
+            default => 'Cheiro',
+        };
+        $tableKey = $rawSystem === 'pythagorean' ? 'pythagorean' : 'chaldean';
+        $table = self::MAPPINGS[$tableKey];
+
+        // Resolve DOB from dob or day/month/year
+        $dobRaw = trim((string) ($input['dob'] ?? ''));
+        if ($dobRaw === '' && !empty($input['day']) && !empty($input['month']) && !empty($input['year'])) {
+            $dobRaw = sprintf('%04d-%02d-%02d', (int) $input['year'], (int) $input['month'], (int) $input['day']);
+        }
+        $date = $dobRaw !== '' ? new \DateTimeImmutable($dobRaw) : new \DateTimeImmutable('today');
+
+        $reduceSingle = static function (int $n): int {
+            $n = abs($n);
+            while ($n > 9) {
+                $n = array_sum(array_map('intval', str_split((string) $n)));
+            }
+            return $n > 0 ? $n : 1;
+        };
+
+        $day = (int) $date->format('j');
+        $radical = $reduceSingle($day);
+        $lifePath = $reduceSingle(array_sum(array_map('intval', str_split($date->format('dmY')))));
+
+        $upper = strtoupper($name);
+        $vowelsSum = 0;
+        $consonantsSum = 0;
+        $totalSum = 0;
+        foreach (str_split($upper) as $ch) {
+            if (!isset($table[$ch])) {
+                continue;
+            }
+            $val = $table[$ch];
+            $totalSum += $val;
+            if (str_contains('AEIOU', $ch)) {
+                $vowelsSum += $val;
+            } else {
+                $consonantsSum += $val;
+            }
+        }
+
+        $destiny = $reduceSingle($totalSum);
+        $heartDesire = $reduceSingle($vowelsSum);
+        $personality = $reduceSingle($consonantsSum);
+
+        // Planetary friendship harmony matrix (1–9)
+        $friends = [
+            1 => [1, 2, 3, 5, 9],
+            2 => [1, 2, 3, 5],
+            3 => [1, 2, 3, 6, 9],
+            4 => [4, 5, 6, 7, 8],
+            5 => [1, 2, 4, 5, 6],
+            6 => [3, 4, 5, 6, 8, 9],
+            7 => [2, 4, 6, 7],
+            8 => [4, 5, 6, 7, 8],
+            9 => [1, 3, 6, 9],
+        ];
+        $pairs = [
+            [$destiny, $lifePath],
+            [$destiny, $radical],
+            [$heartDesire, $lifePath],
+            [$personality, $radical],
+            [$heartDesire, $personality],
+        ];
+        $scoreSum = 0;
+        foreach ($pairs as [$a, $b]) {
+            if ($a === $b) {
+                $scoreSum += 100;
+            } elseif (in_array($b, $friends[$a] ?? [], true)) {
+                $scoreSum += 80;
+            } else {
+                $scoreSum += 35;
+            }
+        }
+        $score = (int) round($scoreSum / count($pairs));
+
+        [$statusLabel, $tone, $summary] = match (true) {
+            $score >= 75 => [
+                'Strong Compatibility',
+                'strong',
+                'Your name resonates smoothly with your birth date numbers. This alignment supports clarity, confidence, and steady momentum across key life areas.',
+            ],
+            $score >= 55 => [
+                'Moderate Compatibility',
+                'moderate',
+                'Your core numbers show balanced potential with a few contrasting vibrations. Minor mindful adjustments can sharpen harmony and focus.',
+            ],
+            default => [
+                'Weak Compatibility',
+                'weak',
+                'Your name shows some compatibility, but your core numbers are not well synchronized. It may lead to mixed results in key life areas.',
+            ],
+        };
+
+        return [
+            'success' => true,
+            'calculator' => 'lucky-name',
+            'name' => $name,
+            'system' => $systemLabel,
+            'score' => $score,
+            'status' => $statusLabel,
+            'lucky_name_report' => [
+                'name' => $name,
+                'dob_label' => $date->format('d M Y'),
+                'system_label' => $systemLabel,
+                'score' => $score,
+                'status_label' => $statusLabel,
+                'tone' => $tone,
+                'summary' => $summary,
+                'numbers' => [
+                    ['label' => 'Life Path Number', 'value' => $lifePath],
+                    ['label' => 'Radical Number', 'value' => $radical],
+                    ['label' => 'Personality Number', 'value' => $personality],
+                    ['label' => 'Destiny Number', 'value' => $destiny],
+                    ['label' => 'Heart Desire Number', 'value' => $heartDesire],
+                ],
+            ],
+            'disclaimer' => 'Numerology interpretations are for cultural, reflective, and informational purposes only.',
+        ];
     }
 
     /**

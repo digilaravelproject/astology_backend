@@ -40,6 +40,7 @@
     $isTransit = ($calculatorKey ?? '') === 'transit-chart';
     $isMulank = ($calculatorKey ?? '') === 'mulank';
     $isAge = ($calculatorKey ?? '') === 'age';
+    $isLuckyName = ($calculatorKey ?? '') === 'lucky-name';
     $usesCityAutocomplete = $isMoonPhase || $isIshta || $isTransit;
     $isFlames = ($calculatorKey ?? '') === 'flames';
     $isFriendship = ($calculatorKey ?? '') === 'friendship';
@@ -50,6 +51,7 @@
     $isTransitReport = $isTransit && !empty($isReportPage) && !empty($calcResult['transit_report']);
     $isMulankReport = $isMulank && !empty($isReportPage) && !empty($calcResult['mulank_report']);
     $isAgeReport = $isAge && !empty($isReportPage) && !empty($calcResult['age_report']);
+    $isLuckyNameReport = $isLuckyName && !empty($isReportPage) && !empty($calcResult['lucky_name_report']);
     $isLoveReport = $isLove && !empty($isReportPage) && !empty($calcResult['love_report']);
 
     $isNameCalc = in_array($calculatorKey ?? '', ['name-numerology', 'chaldean-numerology', 'lucky-name', 'business-name', 'baby-name'], true);
@@ -94,7 +96,7 @@
 @endphp
 
 <!-- Compact Astrotalk-Parity Hero Banner -->
-@if(!$isFlamesReport && !$isFriendshipReport && !$isIshtaReport && !$isTransitReport && !$isMulankReport && !$isAgeReport && !$isLoveReport)
+@if(!$isFlamesReport && !$isFriendshipReport && !$isIshtaReport && !$isTransitReport && !$isMulankReport && !$isAgeReport && !$isLuckyNameReport && !$isLoveReport)
 <section class="relative mb-6 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-rose-50/50 dark:from-[#25101A]/95 dark:via-[#1E0C15]/95 dark:to-[#2B111C]/90 border border-amber-200/70 dark:border-surya-gold/25 px-5 py-4 sm:px-6 sm:py-5 shadow-sm overflow-hidden">
     <svg class="hidden md:block absolute -right-12 -top-12 w-56 h-56 text-surya-gold/20 animate-spin-slow pointer-events-none select-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.9">
         <circle cx="100" cy="100" r="95" /><circle cx="100" cy="100" r="70" /><circle cx="100" cy="100" r="32" />
@@ -321,7 +323,50 @@
                         </div>
                     </div>
                 @endif
-                @if($isNameCalc)
+                @if($isLuckyName)
+                    @php
+                        $todayIst = now('Asia/Kolkata');
+                        $lnMonths = [1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December'];
+                    @endphp
+                    <div class="space-y-4">
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Calculate your Lucky Name Numerology here</h2>
+                        <div>
+                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Full Name <span class="text-rose-500">*</span></label>
+                            <input type="text" name="name" value="{{ old('name', request('name')) }}" required placeholder="Enter your full name" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                        </div>
+                        <div>
+                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Date of Birth <span class="text-rose-500">*</span></label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <select name="day" aria-label="Birth Day" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                                    <option value="">Select Day</option>
+                                    @for($d = 1; $d <= 31; $d++)
+                                        <option value="{{ $d }}" @selected((int) old('day', request('day')) === $d)>{{ $d }}</option>
+                                    @endfor
+                                </select>
+                                <select name="month" aria-label="Birth Month" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                                    <option value="">Select Month</option>
+                                    @foreach($lnMonths as $mNum => $mName)
+                                        <option value="{{ $mNum }}" @selected((int) old('month', request('month')) === $mNum)>{{ $mName }}</option>
+                                    @endforeach
+                                </select>
+                                <select name="year" aria-label="Birth Year" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                                    <option value="">Select Year</option>
+                                    @for($y = (int) $todayIst->year; $y >= 1927; $y--)
+                                        <option value="{{ $y }}" @selected((int) old('year', request('year')) === $y)>{{ $y }}</option>
+                                    @endfor
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Numerology Type <span class="text-rose-500">*</span></label>
+                            <select name="system" aria-label="Numerology Type" required class="w-full h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                                <option value="cheiro" @selected(old('system', request('system', 'cheiro')) === 'cheiro')>Cheiro</option>
+                                <option value="chaldean" @selected(old('system', request('system')) === 'chaldean')>Chaldean</option>
+                                <option value="pythagorean" @selected(old('system', request('system')) === 'pythagorean')>Pythagorean</option>
+                            </select>
+                        </div>
+                    </div>
+                @elseif($isNameCalc)
                     <div class="space-y-4" x-data="{ sys: '{{ old('system', request('system', 'chaldean')) }}' }">
                         <div>
                             <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Full Name <span class="text-rose-500">*</span></label>
@@ -720,9 +765,9 @@
                     </script>
                 @endif
 
-                @if($isFlames || $isFriendship || $isMulank || $isAge)
+                @if($isFlames || $isFriendship || $isMulank || $isAge || $isLuckyName)
                     <div class="pt-1">
-                        <button type="submit" class="w-full py-3.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-sm font-bold shadow-md border border-surya-gold/40 transition cursor-pointer">{{ $isAge ? 'Calculate my Age' : ($isMulank ? 'SUBMIT' : ($isFriendship ? 'Calculate our friendship' : 'Calculate FLAMES')) }}</button>
+                        <button type="submit" class="w-full py-3.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-sm font-bold shadow-md border border-surya-gold/40 transition cursor-pointer">{{ $isLuckyName ? 'Calculate your Lucky Name Numerology' : ($isAge ? 'Calculate my Age' : ($isMulank ? 'SUBMIT' : ($isFriendship ? 'Calculate our friendship' : 'Calculate FLAMES'))) }}</button>
                     </div>
                 @else
                     <div class="flex flex-wrap gap-3 pt-1">
@@ -756,7 +801,52 @@
                         'relationship' => 'Relationship',
                     ];
                 @endphp
-                @if(!empty($calcResult['age_report']) && is_array($calcResult['age_report']))
+                @if(!empty($calcResult['lucky_name_report']) && is_array($calcResult['lucky_name_report']))
+                    @php
+                        $lnr = $calcResult['lucky_name_report'];
+                        $lnrTitle = $lnr['name'] . "'s Lucky Name Numerology Report";
+                        $lnrIcon = ($lnr['tone'] ?? 'weak') === 'strong' ? 'fa-circle-check text-emerald-600' : (($lnr['tone'] ?? 'weak') === 'moderate' ? 'fa-circle-info text-amber-600' : 'fa-triangle-exclamation text-amber-600');
+                    @endphp
+                    <div class="space-y-5">
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white text-center">{{ $lnrTitle }}</h1>
+
+                        <div class="bg-white dark:bg-[#25101A]/95 border border-stone-200/80 dark:border-surya-gold/40 rounded-3xl p-6 sm:p-8 shadow-sm text-center space-y-6">
+                            <div class="space-y-2">
+                                <div class="text-5xl font-extrabold type-numeric text-surya-red dark:text-surya-gold leading-none">{{ $lnr['score'] }}%</div>
+                                <h2 class="text-xl font-extrabold text-slate-900 dark:text-white inline-flex items-center justify-center gap-2">
+                                    <i class="fa-solid {{ $lnrIcon }} text-lg"></i>
+                                    <span>{{ $lnr['status_label'] }}</span>
+                                </h2>
+                                <p class="text-xs sm:text-sm text-slate-600 dark:text-amber-100/80 max-w-xl mx-auto leading-relaxed">{{ $lnr['summary'] }}</p>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                                @foreach($lnr['numbers'] as $nb)
+                                    <div class="rounded-2xl bg-amber-50/90 dark:bg-surya-gold/15 border border-amber-200/80 dark:border-surya-gold/40 px-3 py-4 flex flex-col justify-between gap-2">
+                                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-amber-200/80 leading-tight">{{ $nb['label'] }}</div>
+                                        <div class="text-2xl font-extrabold type-numeric text-surya-red dark:text-surya-gold">{{ $nb['value'] }}</div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <div class="pt-4 border-t border-stone-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                                <span class="px-3.5 py-1 rounded-full bg-surya-red/10 dark:bg-surya-gold/20 border border-surya-gold/40 text-surya-red dark:text-amber-100 text-xs font-bold">{{ $lnr['system_label'] }}</span>
+                                <span class="text-xs font-semibold text-slate-600 dark:text-amber-100/80 inline-flex items-center gap-1.5">
+                                    <i class="fa-solid {{ $lnrIcon }}"></i> Compatibility Assessment
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col items-center gap-3" x-data="{ copied: false }">
+                            <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = @js($lnrTitle . ' — ' . $lnr['score'] . '% ' . $lnr['status_label'] . ' (' . $lnr['system_label'] . ') ') + shareUrl; if (navigator.share) { navigator.share({ title: @js($lnrTitle), text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="min-w-[200px] px-7 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
+                                <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
+                            </button>
+                            <a href="{{ $baseCalcPath }}" class="min-w-[160px] text-center px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
+                                Calculate Again
+                            </a>
+                        </div>
+                    </div>
+                @elseif(!empty($calcResult['age_report']) && is_array($calcResult['age_report']))
                     @php $agr = $calcResult['age_report']; @endphp
                     <div class="space-y-5">
                         <div class="bg-white dark:bg-[#25101A]/95 border border-stone-200/80 dark:border-surya-gold/40 rounded-3xl p-6 sm:p-9 shadow-sm">
