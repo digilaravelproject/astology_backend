@@ -222,7 +222,7 @@
                             <div class="min-w-0">
                                 <div class="text-sm font-bold text-slate-900 dark:text-white truncate">{{ $expName }}</div>
                                 <div class="text-[11px] text-slate-500 dark:text-amber-100/60 truncate">{{ $expSkills }}</div>
-                                <div class="text-[11px] text-amber-600 dark:text-amber-300 font-semibold mt-0.5"><i class="fa-solid fa-star text-[9px]"></i> {{ $expRating }} @if($expRate)<span class="text-slate-400">·</span> ₹{{ (int) $expRate }}/min@endif</div>
+                                <div class="text-[11px] text-amber-600 dark:text-amber-300 font-semibold mt-0.5"><i class="fa-solid fa-star text-[9px]"></i> {{ $expRating }} @if($expRate)<span class="text-slate-400">·</span> ₹{{ (int) $expRate }}/min @endif</div>
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
