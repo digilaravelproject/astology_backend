@@ -151,8 +151,6 @@ class AstrologerAuthController extends Controller
                 'po_at_5_rate_per_minute'    => Setting::get('default_po_at_5_rate_per_minute', 5.00),
             ]);
 
-            $plainToken = $user->createToken('auth_token', ['role:astrologer'])->plainTextToken;
-
             DB::commit();
 
             $user->load('astrologer');
@@ -166,9 +164,9 @@ class AstrologerAuthController extends Controller
 
             return response()->json([
                 'status'     => 'success',
-                'message'    => 'Astrologer signup successful. Your profile is under review.',
-                'token'      => $plainToken,
-                'token_type' => 'Bearer',
+                'message'    => 'Astrologer signup successful. Your account is pending admin approval.',
+                'token'      => null,
+                'token_type' => null,
                 'data'       => [
                     'user'       => $user,
                     'astrologer' => $astrologer,
@@ -235,6 +233,11 @@ class AstrologerAuthController extends Controller
             $astrologer = Astrologer::where('id', $user->astrologer->id)
                 ->lockForUpdate()
                 ->first();
+
+            if ($statusBlock = $this->checkAstrologerStatusResponse($astrologer)) {
+                DB::rollBack();
+                return $statusBlock;
+            }
 
             $otp = $otpService->generateOtp($phone);
             
@@ -324,6 +327,11 @@ class AstrologerAuthController extends Controller
                 ->lockForUpdate()
                 ->first();
 
+            if ($statusBlock = $this->checkAstrologerStatusResponse($astrologer)) {
+                DB::rollBack();
+                return $statusBlock;
+            }
+
             if (!$otpService->isOtpValid($astrologer->otp, $astrologer->otp_expires_at, $otp, $phone)) {
                 // If not generated or expired (and not test user)
                 if (!$otpService->isTestPhone($phone) && (!$astrologer->otp || !$astrologer->otp_expires_at || Carbon::now()->gt($astrologer->otp_expires_at))) {
@@ -388,6 +396,46 @@ class AstrologerAuthController extends Controller
             Log::error('Astrologer verifyOtp error: ' . $e->getMessage());
             return response()->json(['status' => 'error', 'message' => 'Failed to verify OTP.'], 500);
         }
+    }
+
+    /**
+     * Block OTP login for astrologers whose status is not 'approved'.
+     */
+    private function checkAstrologerStatusResponse(Astrologer $astrologer): ?JsonResponse
+    {
+        if ($astrologer->status === Astrologer::STATUS_APPROVED) {
+            return null;
+        }
+
+        if ($astrologer->status === Astrologer::STATUS_PENDING) {
+            return response()->json([
+                'status'     => 'error',
+                'error_code' => 'ACCOUNT_PENDING_APPROVAL',
+                'message'    => 'Your account is pending admin approval. Please wait until it is approved.',
+            ], 403);
+        }
+
+        if ($astrologer->status === Astrologer::STATUS_REJECTED) {
+            return response()->json([
+                'status'     => 'error',
+                'error_code' => 'ACCOUNT_REJECTED',
+                'message'    => 'Your astrologer application has been rejected. Please contact support.',
+            ], 403);
+        }
+
+        if ($astrologer->status === Astrologer::STATUS_SUSPENDED) {
+            return response()->json([
+                'status'     => 'error',
+                'error_code' => 'ACCOUNT_SUSPENDED',
+                'message'    => 'Your astrologer account has been suspended. Please contact support.',
+            ], 403);
+        }
+
+        return response()->json([
+            'status'     => 'error',
+            'error_code' => 'ACCOUNT_NOT_APPROVED',
+            'message'    => 'Your account is not approved yet. Please wait for admin approval.',
+        ], 403);
     }
 
     /**

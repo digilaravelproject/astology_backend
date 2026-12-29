@@ -324,8 +324,23 @@ class AstrologerController extends Controller
     {
         $rules = [
             'name'                          => 'required|string|max:255',
-            'email'                         => ['nullable', 'string', 'email', 'max:255', Rule::unique('users')->ignore($ignoreUserId)],
-            'phone'                         => ['nullable', 'string', 'max:20', Rule::unique('users')->ignore($ignoreUserId)],
+            'email'                         => [
+                'nullable',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')
+                    ->where(fn ($query) => $query->where('user_type', 'astrologer'))
+                    ->ignore($ignoreUserId),
+            ],
+            'phone'                         => [
+                'nullable',
+                'string',
+                'max:20',
+                Rule::unique('users', 'phone')
+                    ->where(fn ($query) => $query->where('user_type', 'astrologer'))
+                    ->ignore($ignoreUserId),
+            ],
             'city'                          => 'nullable|string|max:255',
             'country'                       => 'nullable|string|max:255',
             'password'                      => $ignoreUserId ? 'nullable|string|min:8' : 'required|string|min:8',

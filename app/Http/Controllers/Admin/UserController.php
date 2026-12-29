@@ -64,10 +64,23 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
+        $userType = $request->input('user_type', 'user');
+
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'nullable|string|email|max:255|unique:users',
-            'phone' => 'nullable|string|max:20|unique:users',
+            'email' => [
+                'nullable',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->where(fn ($query) => $query->where('user_type', $userType)),
+            ],
+            'phone' => [
+                'nullable',
+                'string',
+                'max:20',
+                Rule::unique('users', 'phone')->where(fn ($query) => $query->where('user_type', $userType)),
+            ],
             'password' => 'required|string|min:8',
             'user_type' => 'required|in:user,astrologer',
             'city' => 'nullable|string|max:255',
@@ -122,10 +135,27 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
+        $userType = $request->input('user_type', $user->user_type);
+
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => ['nullable', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'max:20', Rule::unique('users')->ignore($user->id)],
+            'email' => [
+                'nullable',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')
+                    ->where(fn ($query) => $query->where('user_type', $userType))
+                    ->ignore($user->id),
+            ],
+            'phone' => [
+                'nullable',
+                'string',
+                'max:20',
+                Rule::unique('users', 'phone')
+                    ->where(fn ($query) => $query->where('user_type', $userType))
+                    ->ignore($user->id),
+            ],
             'user_type' => 'required|in:user,astrologer',
             'city' => 'nullable|string|max:255',
             'country' => 'nullable|string|max:255',

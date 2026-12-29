@@ -42,6 +42,39 @@ class AstrologerMiddleware
             ], 403);
         }
 
+        if ($user->astrologer->status !== \App\Models\Astrologer::STATUS_APPROVED) {
+            $token = $user->currentAccessToken();
+            if ($token instanceof \Laravel\Sanctum\PersonalAccessToken) {
+                $token->delete();
+            }
+
+            $status = $user->astrologer->status;
+            [$errorCode, $message] = match ($status) {
+                \App\Models\Astrologer::STATUS_PENDING => [
+                    'ACCOUNT_PENDING_APPROVAL',
+                    'Your account is pending admin approval. Please wait until it is approved.',
+                ],
+                \App\Models\Astrologer::STATUS_REJECTED => [
+                    'ACCOUNT_REJECTED',
+                    'Your astrologer application has been rejected. Please contact support.',
+                ],
+                \App\Models\Astrologer::STATUS_SUSPENDED => [
+                    'ACCOUNT_SUSPENDED',
+                    'Your astrologer account has been suspended. Please contact support.',
+                ],
+                default => [
+                    'ACCOUNT_NOT_APPROVED',
+                    'Your account is not approved yet. Please wait for admin approval.',
+                ],
+            };
+
+            return response()->json([
+                'status' => 'error',
+                'error_code' => $errorCode,
+                'message' => $message,
+            ], 403);
+        }
+
         return $next($request);
     }
 }
