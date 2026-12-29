@@ -57,9 +57,9 @@ class UserAuthController extends Controller
 
             $phone = $request->input('phone');
 
-            // 1. Cooldown & Rate Limit Check via OtpService (SMS limits remain global per phone)
+            // 1. Cooldown & Rate Limit Check via OtpService (cooldown scoped to 'user', SMS window global per phone)
             $otpService = app(\App\Services\OtpService::class);
-            if ($cooldownResponse = $otpService->checkSendRateLimit($phone)) {
+            if ($cooldownResponse = $otpService->checkSendRateLimit($phone, 'user')) {
                 DB::rollBack();
                 return response()->json($cooldownResponse, 429);
             }

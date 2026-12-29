@@ -18,13 +18,21 @@ class OtpService
     }
 
     /**
+     * Build cache key for resend cooldown (scoped by role when provided).
+     */
+    private function getCooldownKey(string $phone, ?string $role = null): string
+    {
+        return $role ? "otp_cooldown:{$role}:{$phone}" : "otp_cooldown:{$phone}";
+    }
+
+    /**
      * Check if OTP generation is rate-limited (cooldown or window overflow).
      * Returns null if allowed, or structured array with 429 error if blocked.
      */
-    public function checkSendRateLimit(string $phone): ?array
+    public function checkSendRateLimit(string $phone, ?string $role = null): ?array
     {
-        // 1. Check strict per-request cooldown
-        $cooldownKey = "otp_cooldown:{$phone}";
+        // 1. Check strict per-request cooldown (role-scoped when provided)
+        $cooldownKey = $this->getCooldownKey($phone, $role);
         $cooldownLimit = (int) config('otp.cooldown_seconds', 30);
 
         if (Cache::has($cooldownKey)) {
@@ -98,8 +106,8 @@ class OtpService
         $cooldown = (int) config('otp.cooldown_seconds', 30);
         $windowMinutes = (int) config('otp.window_minutes', 10);
 
-        // 1. Set cooldown (global per phone for SMS abuse protection)
-        Cache::put("otp_cooldown:{$phone}", time(), $cooldown);
+        // 1. Set cooldown (role-scoped when provided so dual-role apps don't block each other)
+        Cache::put($this->getCooldownKey($phone, $role), time(), $cooldown);
 
         // 2. Increment window count (global per phone for SMS abuse protection)
         $windowKey = "otp_count:{$phone}";
@@ -200,6 +208,6 @@ class OtpService
     public function clearState(string $phone, ?string $role = null): void
     {
         Cache::forget($this->getAttemptsKey($phone, $role));
-        Cache::forget("otp_cooldown:{$phone}");
+        Cache::forget($this->getCooldownKey($phone, $role));
     }
 }
