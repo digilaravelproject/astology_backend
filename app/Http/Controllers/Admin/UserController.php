@@ -7,7 +7,10 @@ use App\Models\Astrologer;
 use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -193,19 +196,72 @@ class UserController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove only the regular user account and its associated records.
+     * Any separate astrologer account sharing the same phone/email is untouched.
      */
     public function destroy($id)
     {
-        $user = User::findOrFail($id);
-        
-        if ($user->astrologer) {
-            $user->astrologer->delete();
-        }
-        
-        $user->delete();
+        $user = User::where('user_type', 'user')->findOrFail($id);
 
-        return redirect()->route('admin.users.index')->with('success', 'User deleted successfully.');
+        try {
+            DB::transaction(function () use ($user) {
+                $userId = $user->id;
+
+                // Clean up user media folder (best effort)
+                try {
+                    Storage::disk('public')->deleteDirectory('users/' . $userId);
+                    if ($user->profile_photo && Storage::disk('public')->exists($user->profile_photo)) {
+                        Storage::disk('public')->delete($user->profile_photo);
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning("Failed to delete user storage files for ID {$userId}: " . $e->getMessage());
+                }
+
+                // Wallet & transactions
+                if (Schema::hasTable('wallets')) {
+                    $walletIds = DB::table('wallets')->where('user_id', $userId)->pluck('id')->all();
+                    if (!empty($walletIds) && Schema::hasTable('wallet_transactions')) {
+                        DB::table('wallet_transactions')->whereIn('wallet_id', $walletIds)->delete();
+                    }
+                    DB::table('wallets')->where('user_id', $userId)->delete();
+                }
+
+                // Sessions linked to this user row only
+                foreach (['chat_sessions', 'call_sessions'] as $tbl) {
+                    if (Schema::hasTable($tbl)) {
+                        DB::table($tbl)
+                            ->where('consumer_id', $userId)
+                            ->orWhere('provider_id', $userId)
+                            ->delete();
+                    }
+                }
+
+                // Other user-owned records
+                foreach ([
+                    'kundlis',
+                    'matrimony_profiles',
+                    'app_notifications',
+                    'user_devices',
+                    'astrologer_reviews',
+                    'astrologer_communities',
+                ] as $tbl) {
+                    if (Schema::hasTable($tbl) && Schema::hasColumn($tbl, 'user_id')) {
+                        DB::table($tbl)->where('user_id', $userId)->delete();
+                    }
+                }
+
+                // Revoke Sanctum tokens and delete ONLY this user row
+                $user->tokens()->delete();
+                $user->delete();
+            });
+
+            return redirect()->route('admin.users.index')
+                ->with('success', 'User deleted successfully. Any linked astrologer account with the same number remains untouched.');
+        } catch (\Throwable $e) {
+            Log::error("Admin delete user failed for ID {$id}: " . $e->getMessage());
+            return redirect()->route('admin.users.index')
+                ->with('error', 'Failed to delete user. Please check server logs for details.');
+        }
     }
 
     protected function prepareUserData(Request $request): array
