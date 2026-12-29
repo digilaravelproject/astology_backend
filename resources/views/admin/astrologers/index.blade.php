@@ -93,7 +93,7 @@
                             <td class="px-4 sm:px-6 py-4 whitespace-nowrap">
                                 <form method="POST" action="{{ route('admin.astrologers.status', $astro->id) }}" class="inline-block">
                                     @csrf
-                                    <select name="status" onchange="if(confirm('Change status of {{ addslashes($astro->name) }} to ' + this.options[this.selectedIndex].text + '?')) { this.form.submit(); } else { this.value = '{{ $status }}'; }" class="text-[11px] font-black px-2.5 py-1 rounded-lg border appearance-none cursor-pointer focus:outline-none transition-all shadow-2xs font-sans
+                                    <select name="status" data-prev-value="{{ $status }}" data-confirm-select="Change status of {{ $astro->name }} to :value?" class="text-[11px] font-black px-2.5 py-1 rounded-lg border appearance-none cursor-pointer focus:outline-none transition-all shadow-2xs font-sans
                                         {{ $status === 'approved' ? 'bg-success/10 text-success border-success/30 hover:bg-success/20' : '' }}
                                         {{ $status === 'pending' ? 'bg-accent/10 text-accent border-accent/30 hover:bg-accent/20' : '' }}
                                         {{ $status === 'rejected' ? 'bg-danger/10 text-danger border-danger/30 hover:bg-danger/20' : '' }}">

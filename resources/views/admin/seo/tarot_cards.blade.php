@@ -90,7 +90,7 @@
             <input name="image" type="file" accept="image/*" class="text-xs max-w-[210px]">
             <div class="flex items-center gap-2">
                 <button type="submit" class="px-3.5 py-1.5 bg-primary text-white rounded-lg text-xs font-semibold hover:opacity-90">Save</button>
-                <button type="button" onclick="if(confirm('Delete this card?')) document.getElementById('del-tarot-{{ $card->id }}').submit();" class="px-3 py-1.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold">Delete</button>
+                <button type="button" data-confirm-form="del-tarot-{{ $card->id }}" data-confirm-message="Delete this tarot card permanently?" class="px-3 py-1.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold cursor-pointer">Delete</button>
             </div>
         </div>
     </form>

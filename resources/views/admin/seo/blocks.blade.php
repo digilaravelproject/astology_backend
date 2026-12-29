@@ -62,7 +62,7 @@
         <textarea name="answer" rows="2" class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white">{{ $faq->answer }}</textarea>
         <div class="flex justify-end gap-2">
             <button type="submit" class="px-3 py-1 bg-primary text-white rounded-lg text-xs font-semibold">Save</button>
-            <button type="button" onclick="if(confirm('Delete FAQ?')) document.getElementById('del-faq-{{ $faq->id }}').submit();" class="px-3 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold">Delete</button>
+            <button type="button" data-confirm-form="del-faq-{{ $faq->id }}" data-confirm-message="Delete this FAQ permanently?" class="px-3 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold cursor-pointer">Delete</button>
         </div>
     </form>
     <form id="del-faq-{{ $faq->id }}" method="POST" action="{{ route('admin.seo.faqs.destroy', $faq) }}" class="hidden">@csrf @method('DELETE')</form>

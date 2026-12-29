@@ -813,34 +813,6 @@
         <main class="admin-main flex-1 md:ml-[250px] transition-all duration-300">
             <div class="admin-main-inner p-4 md:p-8 max-w-[1600px] mx-auto min-h-screen">
 
-                <!-- Success Alert -->
-                @if(session('success'))
-                <div x-data="{ show: true }"
-                     x-show="show"
-                     x-init="setTimeout(() => show = false, 5000)"
-                     x-transition:leave="transition ease-in duration-300"
-                     x-transition:leave-start="opacity-100"
-                     x-transition:leave-end="opacity-0"
-                     class="mb-5 p-4 bg-success/10 text-success-dark border-l-4 border-success rounded-lg flex items-center justify-between">
-                    <span class="text-sm font-medium">{{ session('success') }}</span>
-                    <button @click="show = false" class="text-lg opacity-70 hover:opacity-100">&times;</button>
-                </div>
-                @endif
-
-                <!-- Error Alert -->
-                @if(session('error'))
-                <div x-data="{ show: true }"
-                     x-show="show"
-                     x-init="setTimeout(() => show = false, 5000)"
-                     x-transition:leave="transition ease-in duration-300"
-                     x-transition:leave-start="opacity-100"
-                     x-transition:leave-end="opacity-0"
-                     class="mb-5 p-4 bg-danger/10 text-danger-dark border-l-4 border-danger rounded-lg flex items-center justify-between">
-                    <span class="text-sm font-medium">{{ session('error') }}</span>
-                    <button @click="show = false" class="text-lg opacity-70 hover:opacity-100">&times;</button>
-                </div>
-                @endif
-
                 <div class="admin-content">
                     @yield('content')
                 </div>
@@ -848,6 +820,7 @@
         </main>
     </div>
 
+    @include('admin.layouts.partials.dialogs')
     @yield('scripts')
 </body>
 </html>
