@@ -877,11 +877,69 @@ HTML,
                 ],
             ],
             'mulank-calculator' => [
-                'h1' => 'Mulank Calculator',
-                'subtitle' => 'Calculate your Mulank (Birth / Psychic Number) from your birth day to uncover core personality, ruling planet, and strengths.',
-                'html' => '<section class="space-y-5"><h2>What Is Mulank (Psychic Number)?</h2><p>Your <strong>Mulank</strong> (also called Driver or Birth Number) is derived solely from the calendar <strong>day</strong> you were born (1–31), reduced to a single digit from 1 to 9. For example, born on the 15th → 1 + 5 = <strong>6</strong> (Venus).</p><p>Explore your year ahead in <a href="/numerology/numerology-2027">Numerology 2027</a>.</p></section>',
+                'h1' => 'Mulank Calculator – Find Your Mulank by Date of Birth',
+                'subtitle' => 'Calculate your Mulank (Birth / Psychic Number) from your birth day to uncover core personality, strengths, and life direction instantly.',
+                'html' => '<section class="space-y-6">
+<h2>What is Mulank?</h2>
+<p>In Vedic numerology, your <strong>Mulank</strong> (also called Birth Number or Psychic Number) is derived solely from the calendar <strong>day</strong> you were born (1–31), reduced to a single digit from 1 to 9. For example, if you were born on the 15th, then 1 + 5 = <strong>6</strong>.</p>
+
+<h2>What is the Difference Between Mulank and Bhagyank?</h2>
+<p><strong>Mulank</strong> reflects your core personality, instincts, and daily nature using only the birth day. <strong>Bhagyank (Destiny Number)</strong> sums every digit of your complete date of birth (DD + MM + YYYY) to illuminate your broader life purpose and long-term path.</p>
+
+<h2>How to Calculate Your Mulank?</h2>
+<p>Take the day of the month you were born and add its digits until a single number between 1 and 9 remains. Birth dates 1–9 already give their Mulank directly; 10 reduces to 1, 14 reduces to 5, 29 reduces to 2 + 9 = 11 → 1 + 1 = 2.</p>
+
+<h2>What is a Mulank Calculator?</h2>
+<p>A <strong>Mulank Calculator</strong> automates this reduction and presents your core archetype and personality snapshot instantly—helping you reflect on strengths, relationships, and career preferences without manual math.</p>
+
+<h2>How to Use the Mulank Calculator?</h2>
+<p>Enter your name in English, choose your birth day, month, and year from the dropdowns above, and click <strong>SUBMIT</strong>. Your clean, shareable Mulank Report opens immediately.</p>
+
+<h2>What is the Meaning of Each Mulank? (1 to 9)</h2>
+<h3>🔢 Mulank 1 – The Born Leader</h3>
+<p>Ruled by the Sun, Mulank 1 natives are ambitious, independent, and confident trailblazers who thrive when leading initiatives.</p>
+<h3>🤝 Mulank 2 – The Peace Maker</h3>
+<p>Ruled by the Moon, Mulank 2 brings empathy, diplomacy, creativity, and a calm gift for building harmonious partnerships.</p>
+<h3>🎨 Mulank 3 – The Creative Soul</h3>
+<p>Ruled by Jupiter, Mulank 3 natives shine in communication, wisdom, teaching, and expressive storytelling.</p>
+<h3>🧱 Mulank 4 – The Builder</h3>
+<p>Ruled by Rahu, Mulank 4 values discipline, practical strategy, originality, and rock-solid foundations.</p>
+<h3>🌍 Mulank 5 – The Explorer</h3>
+<p>Ruled by Mercury, Mulank 5 loves curiosity, travel, fast learning, and versatile communication.</p>
+<h3>💗 Mulank 6 – The Caregiver</h3>
+<p>Ruled by Venus, Mulank 6 radiates warmth, beauty, responsibility, and devotion to family and harmonious living.</p>
+<h3>🔍 Mulank 7 – The Thinker</h3>
+<p>Ruled by Ketu, Mulank 7 is reflective, intuitive, and naturally drawn to research, philosophy, and spiritual insight.</p>
+<h3>💼 Mulank 8 – The Power Player</h3>
+<p>Ruled by Saturn, Mulank 8 embodies endurance, accountability, strategic leadership, and long-term achievement.</p>
+<h3>💖 Mulank 9 – The Giver</h3>
+<p>Ruled by Mars, Mulank 9 combines courage with deep compassion, inspiring service, generosity, and purposeful action.</p>
+
+<h2>What are the Benefits of Mulank in Daily Life?</h2>
+<h3>💼 Career Guidance</h3>
+<p>Spot work environments and leadership styles that match your natural temperament.</p>
+<h3>❤️ Relationship Understanding</h3>
+<p>Appreciate differing emotional pacing and communication habits with loved ones.</p>
+<h3>🤔 Decision Making</h3>
+<p>Recognize your instinctive strengths—and where extra patience balances impulsive choices.</p>
+<h3>🌱 Personal Growth</h3>
+<p>Turn core personality patterns into mindful habits and clearer priorities.</p>
+<h3>📅 Timing Decisions</h3>
+<p>Many numerology followers pair Mulank with friendly dates and personal year cycles for planning.</p>
+<h3>🧘 Health and Wellness</h3>
+<p>Notice whether rest, creative outlets, or structured routines restore your energy best.</p>
+<h3>🔮 How Astrologers Use Mulank</h3>
+<p>Vedic numerologists combine Mulank with Bhagyank, name vibration, and your full birth chart for deeper harmony insights.</p>
+
+<h2>Conclusion</h2>
+<p>Your Mulank is a simple, timeless mirror of your core energy—easy to remember and rewarding to explore. Pair it with your full <a href="/kundli">Free Janam Kundli</a> or explore your year ahead in <a href="/numerology/numerology-2027">Numerology 2027</a> on Surya Path Kundli.</p>
+</section>',
                 'faqs' => [
-                    ['What is the difference between Mulank and Bhagyank?', 'Mulank comes only from your birth day (personality), whereas Bhagyank (Destiny Number) sums your entire date of birth (life path).'],
+                    ['How do you calculate your mulank?', 'Add the digits of your birth day (1–31) until you reach a single number from 1 to 9. For example, born on the 24th → 2 + 4 = 6.'],
+                    ['Which mulank is lucky?', 'No single Mulank is universally luckier—every number from 1 to 9 holds its own strengths, planetary ruler, and unique path to success.'],
+                    ['Can mulank help in choosing a life partner?', 'Mulank offers a playful snapshot of temperament compatibility, though serious marriage decisions are best paired with 36 Guna Kundli Matching.'],
+                    ['Does mulank affect career success?', 'It reflects natural strengths like leadership (1, 8), creativity (3, 6), research (7), or adaptability (5) that help you choose fulfilling roles.'],
+                    ['Can I change my mulank number?', 'No—your Mulank is fixed by your date of birth, though you can intentionally balance name vibrations or cultivate supportive daily habits.'],
                 ],
             ],
             'destiny-number-calculator' => [
@@ -969,6 +1027,11 @@ HTML,
             if ($slug === 'transit-chart-calculator') {
                 SeoPageFaq::where('page_key', $slug)
                     ->where('question', 'Which planetary transits matter most?')
+                    ->delete();
+            }
+            if ($slug === 'mulank-calculator') {
+                SeoPageFaq::where('page_key', $slug)
+                    ->where('question', 'What is the difference between Mulank and Bhagyank?')
                     ->delete();
             }
         }

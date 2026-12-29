@@ -297,6 +297,15 @@ class SeoPublicController extends Controller
                 ->filter(fn ($value) => $value !== null && $value !== '' && $value !== [])
                 ->all();
 
+            if (empty($params['dob']) && !empty($params['day']) && !empty($params['month']) && !empty($params['year'])) {
+                $d = (int) $params['day'];
+                $m = (int) $params['month'];
+                $y = (int) $params['year'];
+                if (checkdate($m, $d, $y)) {
+                    $params['dob'] = sprintf('%04d-%02d-%02d', $y, $m, $d);
+                }
+            }
+
             if (empty($params)) {
                 return redirect('/' . $slug);
             }
