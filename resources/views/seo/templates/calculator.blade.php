@@ -579,13 +579,26 @@
                         </p>
                         @endif
                     </div>
-                    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
                     <style>
-                        .flatpickr-calendar { background: #ffffff !important; opacity: 1 !important; z-index: 9999 !important; border-radius: 16px; border: 1px solid rgba(201,154,91,0.35); box-shadow: 0 18px 40px -12px rgba(28,19,4,0.22); }
+                        .flatpickr-calendar { background: #ffffff !important; background-color: #ffffff !important; opacity: 1 !important; z-index: 9999 !important; border-radius: 16px; border: 1px solid rgba(201,154,91,0.35); box-shadow: 0 18px 40px -12px rgba(28,19,4,0.22); overflow: hidden; }
                         .flatpickr-calendar.open { opacity: 1 !important; visibility: visible !important; }
-                        .flatpickr-day.selected, .flatpickr-day.selected:hover { background: #8B0D31; border-color: #8B0D31; color: #ffffff; }
-                        .dark .flatpickr-calendar { background: #1e0c15 !important; color: #fef3c7; border-color: rgba(201,154,91,0.45); }
-                        .dark .flatpickr-months, .dark .flatpickr-weekdays, .dark .flatpickr-weekday { color: #fde68a; }
+                        .flatpickr-calendar .flatpickr-innerContainer,
+                        .flatpickr-calendar .flatpickr-rContainer,
+                        .flatpickr-calendar .flatpickr-days,
+                        .flatpickr-calendar .dayContainer,
+                        .flatpickr-calendar .flatpickr-weekdays { background: #ffffff !important; opacity: 1 !important; }
+                        .flatpickr-calendar .flatpickr-months { background: #8B0D31 !important; }
+                        .flatpickr-calendar .flatpickr-months .flatpickr-month,
+                        .flatpickr-calendar .flatpickr-months .flatpickr-prev-month,
+                        .flatpickr-calendar .flatpickr-months .flatpickr-next-month { color: #ffffff !important; fill: #ffffff !important; }
+                        .flatpickr-day.selected, .flatpickr-day.selected:hover { background: #8B0D31 !important; border-color: #8B0D31 !important; color: #ffffff !important; }
+                        .dark .flatpickr-calendar,
+                        .dark .flatpickr-calendar .flatpickr-innerContainer,
+                        .dark .flatpickr-calendar .flatpickr-rContainer,
+                        .dark .flatpickr-calendar .flatpickr-days,
+                        .dark .flatpickr-calendar .dayContainer,
+                        .dark .flatpickr-calendar .flatpickr-weekdays { background: #1e0c15 !important; color: #fef3c7; border-color: rgba(201,154,91,0.45); }
+                        .dark .flatpickr-calendar .flatpickr-weekday { color: #fde68a !important; }
                         .dark .flatpickr-day { color: #fef3c7; }
                         .dark .flatpickr-day:hover { background: rgba(201,154,91,0.2); }
                     </style>
