@@ -57,28 +57,14 @@ class UserAuthController extends Controller
 
             $phone = $request->input('phone');
 
-            // 1. Strict Role Boundary Check: Disallow Astrologers from logging in via Consumer App
-            $existingAstrologer = User::where('phone', $phone)
-                ->where('user_type', 'astrologer')
-                ->first();
-
-            if ($existingAstrologer) {
-                DB::rollBack();
-                return response()->json([
-                    'status'     => 'error',
-                    'message'    => 'This phone number is registered as an Astrologer. Please log in using the Astrologer App.',
-                    'error_code' => 'ROLE_MISMATCH_ASTROLOGER'
-                ], 403);
-            }
-
-            // 2. Cooldown & Rate Limit Check via OtpService
+            // 1. Cooldown & Rate Limit Check via OtpService (SMS limits remain global per phone)
             $otpService = app(\App\Services\OtpService::class);
             if ($cooldownResponse = $otpService->checkSendRateLimit($phone)) {
                 DB::rollBack();
                 return response()->json($cooldownResponse, 429);
             }
 
-            // 3. Check if consumer user exists (pessimistic lock for atomic safety)
+            // 2. Check if consumer user exists (pessimistic lock for atomic safety)
             $user = User::where('phone', $phone)
                 ->where('user_type', 'user')
                 ->lockForUpdate()
@@ -103,8 +89,8 @@ class UserAuthController extends Controller
 
             DB::commit();
 
-            // Set cooldown & window counters, reset failed verify attempts
-            $otpService->recordOtpSent($phone);
+            // Set cooldown & window counters, reset failed verify attempts for 'user' role
+            $otpService->recordOtpSent($phone, 'user');
 
             // Asynchronously dispatch SMS OTP (automatically skips test phones)
             $otpService->dispatchSms($phone, $otp);
@@ -160,23 +146,9 @@ class UserAuthController extends Controller
             $phone = $request->input('phone');
             $otp = $request->input('otp');
 
-            // 1. Strict Role Boundary Check
-            $existingAstrologer = User::where('phone', $phone)
-                ->where('user_type', 'astrologer')
-                ->first();
-
-            if ($existingAstrologer) {
-                DB::rollBack();
-                return response()->json([
-                    'status'     => 'error',
-                    'message'    => 'This phone number is registered as an Astrologer. Please log in using the Astrologer App.',
-                    'error_code' => 'ROLE_MISMATCH_ASTROLOGER'
-                ], 403);
-            }
-
-            // 2. Max 5 Wrong Attempts Check via OtpService
+            // 1. Max 5 Wrong Attempts Check via OtpService (scoped to 'user' role)
             $otpService = app(\App\Services\OtpService::class);
-            if ($attemptLockout = $otpService->checkVerifyAttempts($phone)) {
+            if ($attemptLockout = $otpService->checkVerifyAttempts($phone, 'user')) {
                 DB::rollBack();
                 return response()->json($attemptLockout, 429);
             }
@@ -198,7 +170,7 @@ class UserAuthController extends Controller
                     return response()->json(['status' => 'error', 'message' => 'OTP expired or not generated.'], 422);
                 }
 
-                $failedAttempt = $otpService->recordFailedAttempt($phone);
+                $failedAttempt = $otpService->recordFailedAttempt($phone, 'user');
                 DB::rollBack();
                 return response()->json($failedAttempt, 422);
             }
@@ -210,7 +182,7 @@ class UserAuthController extends Controller
             $user->save();
 
             // Clear cooldown and attempts cache on successful verification
-            $otpService->clearState($phone);
+            $otpService->clearState($phone, 'user');
 
             // Revoke all existing tokens and old devices for single active session constraint
             $user->tokens()->delete();

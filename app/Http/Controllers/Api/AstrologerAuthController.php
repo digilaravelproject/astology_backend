@@ -151,7 +151,7 @@ class AstrologerAuthController extends Controller
                 'po_at_5_rate_per_minute'    => Setting::get('default_po_at_5_rate_per_minute', 5.00),
             ]);
 
-            $plainToken = $user->createToken('auth_token')->plainTextToken;
+            $plainToken = $user->createToken('auth_token', ['role:astrologer'])->plainTextToken;
 
             DB::commit();
 
@@ -212,22 +212,7 @@ class AstrologerAuthController extends Controller
 
             $phone = $request->input('phone');
 
-            // 1. Strict Role Boundary Check: Disallow Consumers from logging in via Astrologer Portal
-            $existingConsumer = User::where('phone', $phone)
-                ->where('user_type', 'user')
-                ->first();
-
-            if ($existingConsumer) {
-                DB::rollBack();
-                return response()->json([
-                    'status'     => 'error',
-                    'message'    => 'This phone number is registered as a User account. Please log in using the Astology User App.',
-                    'error_code' => 'ROLE_MISMATCH_USER'
-                ], 403);
-            }
-
-            // 2. 30-Second Resend Cooldown Check
-            // 2. Cooldown & Rate Limit Check via OtpService
+            // 1. Cooldown & Rate Limit Check via OtpService (SMS limits remain global per phone)
             $otpService = app(\App\Services\OtpService::class);
             if ($cooldownResponse = $otpService->checkSendRateLimit($phone)) {
                 DB::rollBack();
@@ -260,8 +245,8 @@ class AstrologerAuthController extends Controller
 
             DB::commit();
 
-            // Set cooldown & window counters, reset failed verify attempts
-            $otpService->recordOtpSent($phone);
+            // Set cooldown & window counters, reset failed verify attempts for 'astrologer' role
+            $otpService->recordOtpSent($phone, 'astrologer');
 
             // Asynchronously dispatch SMS OTP (automatically skips test phones)
             $otpService->dispatchSms($phone, $otp);
@@ -315,23 +300,9 @@ class AstrologerAuthController extends Controller
             $phone = $request->input('phone');
             $otp = $request->input('otp');
 
-            // 1. Strict Role Boundary Check
-            $existingConsumer = User::where('phone', $phone)
-                ->where('user_type', 'user')
-                ->first();
-
-            if ($existingConsumer) {
-                DB::rollBack();
-                return response()->json([
-                    'status'     => 'error',
-                    'message'    => 'This phone number is registered as a User account. Please log in using the Astology User App.',
-                    'error_code' => 'ROLE_MISMATCH_USER'
-                ], 403);
-            }
-
-            // 2. Max 5 Wrong Attempts Check via OtpService
+            // 1. Max 5 Wrong Attempts Check via OtpService (scoped to 'astrologer' role)
             $otpService = app(\App\Services\OtpService::class);
-            if ($attemptLockout = $otpService->checkVerifyAttempts($phone)) {
+            if ($attemptLockout = $otpService->checkVerifyAttempts($phone, 'astrologer')) {
                 DB::rollBack();
                 return response()->json($attemptLockout, 429);
             }
@@ -360,7 +331,7 @@ class AstrologerAuthController extends Controller
                     return response()->json(['status' => 'error', 'message' => 'OTP expired or not generated.'], 422);
                 }
 
-                $failedAttempt = $otpService->recordFailedAttempt($phone);
+                $failedAttempt = $otpService->recordFailedAttempt($phone, 'astrologer');
                 DB::rollBack();
                 return response()->json($failedAttempt, 422);
             }
@@ -372,7 +343,7 @@ class AstrologerAuthController extends Controller
             $astrologer->save();
 
             // Clear cooldown and attempts cache on successful verification
-            $otpService->clearState($phone);
+            $otpService->clearState($phone, 'astrologer');
 
             // Revoke all existing tokens and delete old devices for single device constraint
             $user->tokens()->delete();

@@ -83,17 +83,25 @@ class OtpService
     }
 
     /**
+     * Build cache key for failed verify attempts (scoped by role when provided).
+     */
+    private function getAttemptsKey(string $phone, ?string $role = null): string
+    {
+        return $role ? "otp_attempts:{$role}:{$phone}" : "otp_attempts:{$phone}";
+    }
+
+    /**
      * Record OTP dispatch: sets cooldown, increments window counter, and clears prior failed verify attempts.
      */
-    public function recordOtpSent(string $phone): void
+    public function recordOtpSent(string $phone, ?string $role = null): void
     {
         $cooldown = (int) config('otp.cooldown_seconds', 30);
         $windowMinutes = (int) config('otp.window_minutes', 10);
 
-        // 1. Set cooldown
+        // 1. Set cooldown (global per phone for SMS abuse protection)
         Cache::put("otp_cooldown:{$phone}", time(), $cooldown);
 
-        // 2. Increment window count
+        // 2. Increment window count (global per phone for SMS abuse protection)
         $windowKey = "otp_count:{$phone}";
         $count = (int) Cache::get($windowKey, 0);
         if ($count === 0) {
@@ -102,8 +110,8 @@ class OtpService
             Cache::increment($windowKey);
         }
 
-        // 3. Reset failed attempts cache for new OTP cycle
-        Cache::forget("otp_attempts:{$phone}");
+        // 3. Reset failed attempts cache for new OTP cycle (role-scoped when provided)
+        Cache::forget($this->getAttemptsKey($phone, $role));
     }
 
     /**
@@ -122,10 +130,10 @@ class OtpService
     /**
      * Check if user is locked out due to too many failed verify attempts.
      */
-    public function checkVerifyAttempts(string $phone): ?array
+    public function checkVerifyAttempts(string $phone, ?string $role = null): ?array
     {
         $maxAttempts = (int) config('otp.max_verify_attempts', 5);
-        $attempts = (int) Cache::get("otp_attempts:{$phone}", 0);
+        $attempts = (int) Cache::get($this->getAttemptsKey($phone, $role), 0);
 
         if ($attempts >= $maxAttempts) {
             $lockoutSeconds = ((int) config('otp.lockout_minutes', 10)) * 60;
@@ -165,9 +173,9 @@ class OtpService
     /**
      * Record a failed verification attempt.
      */
-    public function recordFailedAttempt(string $phone): array
+    public function recordFailedAttempt(string $phone, ?string $role = null): array
     {
-        $attemptKey = "otp_attempts:{$phone}";
+        $attemptKey = $this->getAttemptsKey($phone, $role);
         $lockoutMinutes = (int) config('otp.lockout_minutes', 10);
         $maxAttempts = (int) config('otp.max_verify_attempts', 5);
 
@@ -189,9 +197,9 @@ class OtpService
     /**
      * Clear OTP state after successful verification.
      */
-    public function clearState(string $phone): void
+    public function clearState(string $phone, ?string $role = null): void
     {
-        Cache::forget("otp_attempts:{$phone}");
+        Cache::forget($this->getAttemptsKey($phone, $role));
         Cache::forget("otp_cooldown:{$phone}");
     }
 }

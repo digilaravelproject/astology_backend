@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class AstrologerSignupRequest extends FormRequest
 {
@@ -63,8 +64,17 @@ class AstrologerSignupRequest extends FormRequest
         return [
             // Step 1: Basic Details
             'full_name' => 'required|string|max:255',
-            'phone' => 'required|string|regex:/^[0-9]{10}$/|unique:users,phone',
-            'email' => 'nullable|email|unique:users,email',
+            'phone' => [
+                'required',
+                'string',
+                'regex:/^[0-9]{10}$/',
+                Rule::unique('users', 'phone')->where(fn ($query) => $query->where('user_type', 'astrologer')),
+            ],
+            'email' => [
+                'nullable',
+                'email',
+                Rule::unique('users', 'email')->where(fn ($query) => $query->where('user_type', 'astrologer')),
+            ],
             'city' => 'required|string|max:100',
             'country' => 'required|string|max:100',
 
@@ -94,16 +104,7 @@ class AstrologerSignupRequest extends FormRequest
      */
     public function messages(): array
     {
-        $phoneUniqueMessage = 'This phone number is already registered.';
-        $phone = $this->input('phone');
-        if (is_string($phone) && preg_match('/^[0-9]{10}$/', $phone)) {
-            $existingType = User::where('phone', $phone)->value('user_type');
-            if ($existingType === 'user') {
-                $phoneUniqueMessage = 'This phone number is already registered as a Customer account. Please use a different phone number to register as an Astrologer.';
-            } elseif ($existingType === 'astrologer') {
-                $phoneUniqueMessage = 'This phone number is already registered as an Astrologer. Please log in using OTP.';
-            }
-        }
+        $phoneUniqueMessage = 'This phone number is already registered as an Astrologer. Please log in using OTP.';
 
         return [
             'full_name.required' => 'Full name is required.',

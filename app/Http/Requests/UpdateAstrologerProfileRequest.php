@@ -85,14 +85,18 @@ class UpdateAstrologerProfileRequest extends FormRequest
                 'sometimes',
                 'nullable',
                 'regex:/^[0-9]{10}$/',
-                Rule::unique('users', 'phone')->ignore($userId),
+                Rule::unique('users', 'phone')
+                    ->where(fn ($query) => $query->where('user_type', 'astrologer'))
+                    ->ignore($userId),
             ],
             'email'                => [
                 'sometimes',
                 'nullable',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore($userId),
+                Rule::unique('users', 'email')
+                    ->where(fn ($query) => $query->where('user_type', 'astrologer'))
+                    ->ignore($userId),
             ],
 
             // ── Demographics, Location & Bio ─────────────────────────────────
