@@ -227,7 +227,7 @@ class AstrologerAuthController extends Controller
                 DB::rollBack();
                 return response()->json([
                     'status'     => 'error',
-                    'message'    => 'Astrologer account with this phone number not found. Please complete signup first.',
+                    'message'    => 'This phone number is not registered as an Astrologer. Please register first.',
                     'error_code' => 'ASTROLOGER_NOT_FOUND'
                 ], 404);
             }
@@ -315,7 +315,7 @@ class AstrologerAuthController extends Controller
                 DB::rollBack();
                 return response()->json([
                     'status'     => 'error',
-                    'message'    => 'Astrologer with this phone not found.',
+                    'message'    => 'This phone number is not registered as an Astrologer. Please register first.',
                     'error_code' => 'ASTROLOGER_NOT_FOUND'
                 ], 404);
             }

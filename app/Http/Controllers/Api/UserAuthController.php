@@ -160,7 +160,11 @@ class UserAuthController extends Controller
 
             if (!$user) {
                 DB::rollBack();
-                return response()->json(['status' => 'error', 'message' => 'User not found.'], 404);
+                return response()->json([
+                    'status'     => 'error',
+                    'message'    => 'This phone number is not registered as a User. Please register first.',
+                    'error_code' => 'USER_NOT_FOUND',
+                ], 404);
             }
 
             if (!$otpService->isOtpValid($user->otp, $user->otp_expires_at, $otp, $phone)) {
