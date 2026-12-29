@@ -189,12 +189,38 @@ final class LoveCompatibilityService implements CalculatorInterface
         [$first, $second] = $this->extractNames($input);
         $score = $this->deterministicScore($first, $second, 'friendship', 50, 99);
 
+        $tier = match (true) {
+            $score >= 88 => [
+                'label' => 'Soulmate Friends',
+                'analysis' => 'Effortless loyalty and deep understanding! You naturally lift each other up and create memories that last a lifetime.',
+            ],
+            $score >= 75 => [
+                'label' => 'Strong Bond',
+                'analysis' => 'Warm trust, great humor, and steady mutual support. Your friendship grows even stronger through shared goals.',
+            ],
+            $score >= 60 => [
+                'label' => 'Mild Bond',
+                'analysis' => 'Slightly above average. You can get along well, especially when you share common interests and stay open with each other.',
+            ],
+            default => [
+                'label' => 'Growing Bond',
+                'analysis' => 'Contrasting styles can spark fresh perspectives. A little patience and regular check-ins help this connection blossom.',
+            ],
+        };
+
         return [
             'success' => true,
             'calculator' => 'friendship',
             'input' => ['first_name' => $first, 'second_name' => $second],
             'score' => $score,
-            'label' => $score >= 85 ? 'Best Friends Energy' : ($score >= 70 ? 'Solid Friendship' : 'Easygoing Companions'),
+            'label' => $tier['label'],
+            'friendship_report' => [
+                'first_name' => $first,
+                'second_name' => $second,
+                'score' => $score,
+                'tier' => $tier['label'],
+                'analysis' => $tier['analysis'],
+            ],
             'disclaimer' => 'For entertainment purposes only.',
         ];
     }

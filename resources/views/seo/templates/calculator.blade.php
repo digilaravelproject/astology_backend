@@ -22,8 +22,10 @@
     ], true);
     $isMoonPhase = ($calculatorKey ?? '') === 'moon-phase';
     $isFlames = ($calculatorKey ?? '') === 'flames';
+    $isFriendship = ($calculatorKey ?? '') === 'friendship';
     $isLove = ($calculatorKey ?? '') === 'love';
     $isFlamesReport = $isFlames && !empty($isReportPage) && !empty($calcResult['flames_report']);
+    $isFriendshipReport = $isFriendship && !empty($isReportPage) && !empty($calcResult['friendship_report']);
     $isLoveReport = $isLove && !empty($isReportPage) && !empty($calcResult['love_report']);
 
     $isNameCalc = in_array($calculatorKey ?? '', ['name-numerology', 'chaldean-numerology', 'lucky-name', 'business-name', 'baby-name'], true);
@@ -68,7 +70,7 @@
 @endphp
 
 <!-- Compact Astrotalk-Parity Hero Banner -->
-@if(!$isFlamesReport && !$isLoveReport)
+@if(!$isFlamesReport && !$isFriendshipReport && !$isLoveReport)
 <section class="relative mb-6 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-rose-50/50 dark:from-[#25101A]/95 dark:via-[#1E0C15]/95 dark:to-[#2B111C]/90 border border-amber-200/70 dark:border-surya-gold/25 px-5 py-4 sm:px-6 sm:py-5 shadow-sm overflow-hidden">
     <svg class="hidden md:block absolute -right-12 -top-12 w-56 h-56 text-surya-gold/20 animate-spin-slow pointer-events-none select-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.9">
         <circle cx="100" cy="100" r="95" /><circle cx="100" cy="100" r="70" /><circle cx="100" cy="100" r="32" />
@@ -330,6 +332,20 @@
                         </label>
                         <input type="text" name="value" value="{{ old('value', request('value')) }}" required placeholder="{{ $calculatorKey === 'mobile-number' ? '9876543210' : 'MH12AB1234' }}" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
                     </div>
+                @elseif($isFriendship)
+                    <div class="space-y-4">
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Calculate your Friendship Compatibility here</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Your Name <span class="text-rose-500">*</span></label>
+                                <input type="text" name="first_name" value="{{ old('first_name', request('first_name')) }}" required placeholder="Enter your name" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                            </div>
+                            <div>
+                                <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Your Partner's Name <span class="text-rose-500">*</span></label>
+                                <input type="text" name="second_name" value="{{ old('second_name', request('second_name')) }}" required placeholder="Enter your partner's name" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                            </div>
+                        </div>
+                    </div>
                 @elseif($isFlames)
                     <div class="space-y-4">
                         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Calculate your FLAMES here</h2>
@@ -576,9 +592,9 @@
                     </script>
                 @endif
 
-                @if($isFlames)
+                @if($isFlames || $isFriendship)
                     <div class="pt-1">
-                        <button type="submit" class="w-full py-3.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-sm font-bold shadow-md border border-surya-gold/40 transition cursor-pointer">Calculate FLAMES</button>
+                        <button type="submit" class="w-full py-3.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-sm font-bold shadow-md border border-surya-gold/40 transition cursor-pointer">{{ $isFriendship ? 'Calculate our friendship' : 'Calculate FLAMES' }}</button>
                     </div>
                 @else
                     <div class="flex flex-wrap gap-3 pt-1">
@@ -612,7 +628,70 @@
                         'relationship' => 'Relationship',
                     ];
                 @endphp
-                @if(!empty($calcResult['flames_report']) && is_array($calcResult['flames_report']))
+                @if(!empty($calcResult['friendship_report']) && is_array($calcResult['friendship_report']))
+                    @php
+                        $frep = $calcResult['friendship_report'];
+                        $fScore = (int) $frep['score'];
+                        $fCircumference = 339.29;
+                        $fOffset = round($fCircumference * (1 - ($fScore / 100)), 2);
+                    @endphp
+                    <div class="space-y-5">
+                        <div class="text-center space-y-1">
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Friendship Compatibility</h1>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-amber-100/70">Your connection results</p>
+                        </div>
+
+                        <div class="bg-white dark:bg-[#25101A]/95 border border-stone-200/80 dark:border-surya-gold/40 rounded-3xl p-6 sm:p-9 shadow-sm text-center space-y-6">
+                            <!-- Names Divider -->
+                            <div class="flex items-center justify-center gap-4 flex-wrap">
+                                <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{{ $frep['first_name'] }}</h3>
+                                <span class="w-10 h-0.5 bg-surya-gold rounded-full" aria-hidden="true"></span>
+                                <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">{{ $frep['second_name'] }}</h3>
+                            </div>
+
+                            <!-- Circular Progress Ring -->
+                            <div class="flex flex-col items-center">
+                                <div class="relative w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center">
+                                    <svg viewBox="0 0 128 128" class="w-full h-full -rotate-90">
+                                        <defs>
+                                            <linearGradient id="friendshipRingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                <stop offset="0%" stop-color="#8B0D31"/>
+                                                <stop offset="100%" stop-color="#C99A5B"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <circle cx="64" cy="64" r="54" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="11"/>
+                                        <circle cx="64" cy="64" r="54" fill="none" stroke="url(#friendshipRingGrad)" stroke-width="11" stroke-linecap="round"
+                                                stroke-dasharray="{{ $fCircumference }}" stroke-dashoffset="{{ $fOffset }}"/>
+                                    </svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                        <span class="text-3xl font-extrabold type-numeric text-surya-red dark:text-surya-gold leading-none">{{ $fScore }}%</span>
+                                        <span class="text-[11px] font-semibold text-slate-500 dark:text-amber-100/70 mt-1">Match</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tier Pill -->
+                            <div>
+                                <span class="inline-block px-5 py-1.5 rounded-full bg-amber-100 dark:bg-surya-gold/20 border border-amber-300/70 dark:border-surya-gold/40 text-amber-950 dark:text-amber-100 text-xs font-extrabold">{{ $frep['tier'] }}</span>
+                            </div>
+
+                            <!-- Inner Analysis Box -->
+                            <div class="rounded-2xl bg-amber-50/70 dark:bg-white/5 border border-amber-200/70 dark:border-surya-gold/25 p-5 max-w-lg mx-auto space-y-1.5">
+                                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Your Friendship Analysis</h4>
+                                <p class="text-xs sm:text-sm text-slate-600 dark:text-amber-100/80 leading-relaxed">{{ $frep['analysis'] }}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col items-center gap-3" x-data="{ copied: false }">
+                            <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = @js($frep['first_name'] . ' & ' . $frep['second_name'] . ' — Friendship Score: ' . $fScore . '% (' . $frep['tier'] . ')! ') + shareUrl; if (navigator.share) { navigator.share({ title: 'Friendship Compatibility', text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="min-w-[200px] px-7 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
+                                <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
+                            </button>
+                            <a href="{{ $baseCalcPath }}" class="min-w-[160px] text-center px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
+                                Calculate Again
+                            </a>
+                        </div>
+                    </div>
+                @elseif(!empty($calcResult['flames_report']) && is_array($calcResult['flames_report']))
                     @php $fr = $calcResult['flames_report']; @endphp
                     <div class="space-y-5">
                         <div class="bg-white dark:bg-[#25101A]/95 border border-stone-200/80 dark:border-surya-gold/40 rounded-3xl p-6 sm:p-8 shadow-sm text-center space-y-5">

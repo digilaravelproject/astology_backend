@@ -685,11 +685,63 @@ HTML,
                 ],
             ],
             'friendship-calculator' => [
-                'h1' => 'Friendship Calculator',
-                'subtitle' => 'Measure your friendship bond, trust score, and communication harmony instantly using both names.',
-                'html' => '<section class="space-y-5"><h2>Celebrate Your Friendship Vibration</h2><p>Enter two names to reveal your instant friendship compatibility percentage and bond strengths. Great for best friends, roommates, teammates, and business partners!</p></section>',
+                'h1' => 'Friendship Compatibility Calculator',
+                'subtitle' => 'Ever wondered if your bond with someone is built to last? Measure your friendship compatibility, trust harmony, and communication style instantly using both names.',
+                'html' => '<section class="space-y-6">
+<h2>Friendship Compatibility Calculator: Understanding True Bonds</h2>
+<p>True friendships bring comfort, laughter, and steady support through every season of life. Whether you are checking a childhood bond, a college buddy, or a new workplace connection, the <strong>Surya Path Kundli Friendship Compatibility Calculator</strong> offers a fun, reflective look at how your names vibrate together.</p>
+
+<h2>What Is Friendship?</h2>
+<p>Friendship is a voluntary bond built on mutual respect, emotional safety, loyalty, and shared experiences. Healthy friendships encourage honest communication and allow both people to grow without fear of judgment.</p>
+
+<h2>What is a Friendship Compatibility Calculator?</h2>
+<p>A <strong>Friendship Compatibility Calculator</strong> compares the letter vibrations of two names and converts them into an instant percentage match. Alongside a clear bond tier, it highlights communication style, trust potential, and simple ways to nurture harmony.</p>
+
+<h2>How does this Friendship Compatibility Calculator work?</h2>
+<p>Simply enter your name and your friend’s name, then click <strong>Calculate our friendship</strong>. Our tool analyzes the combined name frequencies deterministically to generate your percentage score, bond tier, and short analysis on a clean shareable report page.</p>
+
+<h2>What are the Types of friendship?</h2>
+<p><strong>Casual Friendships:</strong> Light, enjoyable connections formed through daily routines, classes, or neighborhoods.</p>
+<p><strong>Close Friendships:</strong> Trusted confidants with whom you share real thoughts, milestones, and honest feedback.</p>
+<p><strong>Best Friendships:</strong> Rare, deeply loyal bonds where silence feels comfortable and support comes without hesitation.</p>
+<p><strong>Karmic Friendships:</strong> Intense connections that arrive to teach vital lessons about boundaries, forgiveness, and growth.</p>
+<p><strong>Spiritual Friendships:</strong> Soul-nourishing companions who inspire inner peace, wisdom, and shared purpose.</p>
+
+<h2>How is a Friendship Compatibility Calculator Based On Name Numerology?</h2>
+<p>In numerology, every letter carries a subtle vibrational number. Blending the patterns of both names reveals where energies flow easily and where extra patience creates stronger balance—offering a lighthearted companion to full birth-chart insights.</p>
+
+<h2>Which Planets Affect Friendships?</h2>
+<h3>Planet Sun</h3>
+<p>The Sun reflects confidence, warmth, and leadership—helping groups rally around a shared vision while reminding friends to balance ego with humility.</p>
+<h3>Planet Mars</h3>
+<p>Mars fuels enthusiasm, protectiveness, and adventurous energy, though unmanaged Mars energy can spark quick arguments that cool down just as fast.</p>
+<h3>Planet Saturn</h3>
+<p>Saturn represents loyalty, endurance, and responsibility—often marking lifelong friendships that survive distance, change, and hard times.</p>
+<h3>Planet Rahu</h3>
+<p>Rahu draws unconventional, exciting, and cross-cultural friendships that expand your worldview while encouraging clear discernment.</p>
+<h3>Planet Ketu</h3>
+<p>Ketu deepens intuitive, quiet, and spiritually inclined friendships that value authenticity over surface-level socializing.</p>
+
+<h2>Which Is The House Of Friendship In Astrology?</h2>
+<p>In Vedic astrology, the <strong>11th house (Labha Bhava)</strong> governs friendships, social circles, community networks, and shared hopes. Strong, well-supported placements in the 11th house often bring supportive mentors, loyal peers, and uplifting collaborations.</p>
+
+<h2>What are the Benefits of Using a Friendship Compatibility Calculator?</h2>
+<ul>
+<li><strong>Self-awareness:</strong> Reflect on how you communicate and show up for the people you care about.</li>
+<li><strong>Compatibility assessment:</strong> Enjoy an instant snapshot of harmony with new or longtime friends.</li>
+<li><strong>Conflict resolution:</strong> Spot differing pacing styles early so patience replaces frustration.</li>
+<li><strong>Better communication:</strong> Spark fun, honest conversations about expectations and shared values.</li>
+</ul>
+
+<h2>Conclusion</h2>
+<p>Every friendship is unique—and numbers are simply a playful starting point to appreciate the bonds around you. For deeper relationship insight based on exact birth charts, explore your <a href="/kundli">Free Janam Kundli</a> or talk to a verified astrologer via <a href="/chat-with-astrologer">Chat with Astrologer</a>.</p>
+</section>',
                 'faqs' => [
-                    ['Can I check compatibility with business partners too?', 'Yes! Name vibration works for friendships, study partners, and creative collaborations alike.'],
+                    ['How can Friendship Compatibility Calculators help resolve conflicts in relationships?', 'They encourage honest reflection on communication styles and expectations, sparking lighthearted conversations that make resolving misunderstandings easier.'],
+                    ['Can astrological friendship analysis improve family relationships and professional networking?', 'Yes! Understanding planetary strengths and communication styles supports harmony not only with friends, but also with siblings, colleagues, and collaborators.'],
+                    ['Which planets indicate natural leadership abilities in friendships and group situations?', 'The Sun and Mars are traditionally linked with initiative, confidence, and leadership, while Jupiter supports wise, inclusive group guidance.'],
+                    ['How do Friendship Compatibility Calculators account for different life stages and changing priorities?', 'While name vibration remains constant, real friendships evolve over time—pairing name insights with your current Dasha or transit chart reflects shifting priorities.'],
+                    ['Can using friendship insights help attract more compatible companions and social opportunities?', 'Yes—knowing what traits you value most helps you invest energy in supportive, uplifting circles with clearer boundaries.'],
                 ],
             ],
             'kaal-sarp-dosh-calculator' => [
@@ -810,6 +862,11 @@ HTML,
             if ($slug === 'flames-calculator') {
                 SeoPageFaq::where('page_key', $slug)
                     ->where('question', 'Is FLAMES scientifically accurate?')
+                    ->delete();
+            }
+            if ($slug === 'friendship-calculator') {
+                SeoPageFaq::where('page_key', $slug)
+                    ->where('question', 'Can I check compatibility with business partners too?')
                     ->delete();
             }
         }
