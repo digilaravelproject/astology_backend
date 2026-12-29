@@ -432,7 +432,7 @@
                                 </div>
                             </div>
                             @if($needsTime)
-                            <div class="relative" x-data="{
+                            <div class="relative" :class="open ? 'z-50' : 'z-10'" x-data="{
                                 open: false, hour: '12', minute: '00', ampm: 'PM',
                                 hasValue: {{ old('time', request('time')) ? 'true' : 'false' }},
                                 displayText() { return this.hasValue ? `${this.hour}:${this.minute} ${this.ampm}` : ''; },
@@ -466,7 +466,7 @@
                                     </button>
                                     <i class="fa-regular fa-clock text-surya-gold pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"></i>
                                 </div>
-                                <div x-show="open" x-cloak x-transition style="background-color: #ffffff;" class="dark:!bg-[#1e0c15] absolute left-0 right-0 sm:right-auto sm:w-72 mt-2 rounded-2xl border border-amber-200 dark:border-surya-gold/40 shadow-2xl p-4 z-50">
+                                <div x-show="open" x-cloak style="background-color: #ffffff; opacity: 1; z-index: 90;" class="dark:!bg-[#1e0c15] absolute left-0 right-0 sm:right-auto sm:w-72 mt-2 rounded-2xl border border-amber-200 dark:border-surya-gold/40 shadow-2xl p-4">
                                     <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-stone-100 dark:border-white/10">
                                         <span class="text-xs font-semibold uppercase text-slate-500">Select Time</span>
                                         <span class="text-sm font-bold type-numeric text-surya-red dark:text-surya-gold" x-text="`${hour}:${minute} ${ampm}`"></span>
@@ -508,7 +508,7 @@
                         @if($needsTime)
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                             @if($usesCityAutocomplete)
-                            <div class="relative" x-data="{
+                            <div class="relative" :class="open ? 'z-50' : 'z-10'" x-data="{
                                 query: @js(old('place', request('place', ''))),
                                 items: [],
                                 open: false,
@@ -581,9 +581,11 @@
                     </div>
                     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
                     <style>
-                        .flatpickr-calendar { border-radius: 16px; border: 1px solid rgba(201,154,91,0.35); box-shadow: 0 18px 40px -12px rgba(28,19,4,0.22); }
-                        .flatpickr-day.selected, .flatpickr-day.selected:hover { background: #8B0D31; border-color: #8B0D31; }
-                        .dark .flatpickr-calendar { background: #1e0c15; color: #fef3c7; }
+                        .flatpickr-calendar { background: #ffffff !important; opacity: 1 !important; z-index: 9999 !important; border-radius: 16px; border: 1px solid rgba(201,154,91,0.35); box-shadow: 0 18px 40px -12px rgba(28,19,4,0.22); }
+                        .flatpickr-calendar.open { opacity: 1 !important; visibility: visible !important; }
+                        .flatpickr-day.selected, .flatpickr-day.selected:hover { background: #8B0D31; border-color: #8B0D31; color: #ffffff; }
+                        .dark .flatpickr-calendar { background: #1e0c15 !important; color: #fef3c7; border-color: rgba(201,154,91,0.45); }
+                        .dark .flatpickr-months, .dark .flatpickr-weekdays, .dark .flatpickr-weekday { color: #fde68a; }
                         .dark .flatpickr-day { color: #fef3c7; }
                         .dark .flatpickr-day:hover { background: rgba(201,154,91,0.2); }
                     </style>
