@@ -38,6 +38,10 @@ Route::get('/blog/{slug}', [SeoPublicController::class, 'showBlogPost'])
     ->where('slug', '[A-Za-z0-9\-]+')
     ->name('seo.blog.show');
 // Legacy calculator URLs 301-redirect to exact Astrotalk canonical slugs
+// Generic report page for ALL existing & future *-calculator tools
+Route::match(['get', 'post'], '/{slug}/report', [SeoPublicController::class, 'showCalculatorReport'])
+    ->where('slug', '[a-z0-9\-]+-calculator')
+    ->name('seo.calculator.report');
 Route::redirect('/atmakaraka-darakaraka-calculator', '/atmakaraka-and-darakaraka-calculator', 301);
 Route::redirect('/ascendant-calculator', '/rising-ascendant-sign-calculator', 301);
 Route::redirect('/rashi-calculator', '/rashi-moon-sign-calculator', 301);

@@ -6,6 +6,7 @@
 @php
     $todayLabel = now('Asia/Kolkata')->format('d F, Y');
     $currentPath = '/' . ltrim(request()->path(), '/');
+    $baseCalcPath = '/' . ltrim($translation->slug ?: preg_replace('#/report$#', '', ltrim(request()->path(), '/')), '/');
     $heading = trim((string) str_replace('{date}', $todayLabel, $translation->h1 ?: $translation->title));
     $heroSubtitle = trim((string) str_replace('{date}', $todayLabel, $translation->subtitle ?: strip_tags((string) $translation->intro_html)));
 
@@ -102,8 +103,20 @@
                 </div>
             @endif
 
+            @if(!empty($errors) && $errors->any())
+                <div class="rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 p-4 type-caption-12-400 text-rose-800 dark:text-rose-200">
+                    <div class="font-semibold mb-1">Please check your input:</div>
+                    <ul class="list-disc pl-4 space-y-0.5">
+                        @foreach($errors->all() as $err)
+                            <li>{{ $err }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <!-- Calculator Input Card -->
-            <form id="calc-tool" method="POST" class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
+            @if(!(!empty($isReportPage) && !empty($calcResult)))
+            <form id="calc-tool" method="POST" action="{{ $baseCalcPath }}/report" class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
                 @csrf
                 @if($isMoonPhase)
                     <div class="flex items-center gap-2.5 pb-1">
@@ -383,9 +396,10 @@
 
                 <div class="flex flex-wrap gap-3 pt-1">
                     <button type="submit" class="px-7 py-3 rounded-full bg-surya-red hover:bg-surya-red-dark text-white type-button-13 font-semibold shadow-md border border-surya-gold/40 transition cursor-pointer">{{ $isMoonPhase ? 'Calculate my Moon Phase' : 'Calculate Now' }} &rarr;</button>
-                    <a href="{{ url()->current() }}" class="px-5 py-3 rounded-full bg-stone-50 dark:bg-white/5 border border-stone-200 dark:border-white/15 text-slate-700 dark:text-amber-100 type-button-13 hover:border-surya-gold transition">Reset</a>
+                    <a href="{{ $baseCalcPath }}" class="px-5 py-3 rounded-full bg-stone-50 dark:bg-white/5 border border-stone-200 dark:border-white/15 text-slate-700 dark:text-amber-100 type-button-13 hover:border-surya-gold transition">Reset</a>
                 </div>
             </form>
+            @endif
 
             @if(!empty($calcResult))
                 @php
@@ -601,7 +615,7 @@
                                 <button type="button" @click="const txt = @js($mprTitle . ' — ' . $mpr['phase_name'] . ' (' . $mpr['archetype'] . ') · ' . $mpr['illumination_pct'] . '% Lit. ') + window.location.href; if (navigator.share) { navigator.share({ title: @js($mprTitle), text: txt }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="px-6 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
                                     <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
                                 </button>
-                                <a href="{{ url()->current() }}" class="px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
+                                <a href="{{ $baseCalcPath }}" class="px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
                                     Calculate Again
                                 </a>
                             </div>
@@ -671,7 +685,7 @@
                                 <button type="button" @click="const txt = '{{ addslashes($mrTitle . ' — ' . $mr['status_label'] . '. ' . $mr['summary_text']) }} ' + window.location.href; if (navigator.share) { navigator.share({ title: '{{ addslashes($mrTitle) }}', text: txt }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="px-5 py-2.5 rounded-full bg-surya-gold text-slate-950 text-xs font-bold hover:bg-surya-gold-hover transition cursor-pointer">
                                     <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share Result'"></span>
                                 </button>
-                                <a href="{{ url()->current() }}" class="px-5 py-2.5 rounded-full border border-stone-300 dark:border-white/20 text-slate-700 dark:text-amber-100 text-xs font-semibold hover:border-surya-gold transition">Calculate Again</a>
+                                <a href="{{ $baseCalcPath }}" class="px-5 py-2.5 rounded-full border border-stone-300 dark:border-white/20 text-slate-700 dark:text-amber-100 text-xs font-semibold hover:border-surya-gold transition">Calculate Again</a>
                                 <a href="/kundli-matching" class="px-5 py-2.5 rounded-full bg-surya-red text-white text-xs font-semibold hover:bg-surya-red-dark transition">Check Kundli Matching &rarr;</a>
                             </div>
                         </div>
@@ -723,6 +737,17 @@
                     @endif
 
                     <p class="type-small-11-400 text-slate-500 dark:text-amber-100/60">{{ $calcResult['disclaimer'] ?? 'Traditional belief-based / informational calculation.' }}</p>
+
+                    @if(!empty($isReportPage) && empty($calcResult['moon_phase_report']) && empty($calcResult['mangal_report']))
+                        <div class="flex flex-wrap items-center gap-3 pt-1" x-data="{ copied: false }">
+                            <button type="button" @click="const txt = document.title + ' — ' + window.location.href; if (navigator.share) { navigator.share({ title: document.title, text: txt, url: window.location.href }); } else if (navigator.clipboard) { navigator.clipboard.writeText(window.location.href); copied = true; setTimeout(() => copied = false, 2000); }" class="px-6 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
+                                <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Link Copied!' : 'Share Result'"></span>
+                            </button>
+                            <a href="{{ $baseCalcPath }}" class="px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
+                                Calculate Again
+                            </a>
+                        </div>
+                    @endif
                 </div>
             @endif
         @else
@@ -789,7 +814,7 @@
             <h3 class="type-small-11 uppercase text-slate-400 dark:text-amber-200/60 mb-3">All 25 Calculators</h3>
             <ul class="space-y-1 type-link-14 max-h-80 overflow-y-auto pr-1">
                 @foreach($allCalculators as [$cUrl, $cLbl])
-                    @php $isAct = $currentPath === $cUrl; @endphp
+                    @php $isAct = $baseCalcPath === $cUrl; @endphp
                     <li>
                         <a href="{{ $cUrl }}" class="flex items-center justify-between px-4 py-2 rounded-xl transition {{ $isAct ? 'bg-amber-50 dark:bg-surya-gold/15 border border-surya-gold/50 text-surya-red dark:text-surya-gold font-semibold' : 'text-slate-700 dark:text-amber-100/90 hover:bg-stone-50 dark:hover:bg-white/5' }}">
                             <span>{{ $cLbl }}</span>
@@ -802,7 +827,6 @@
     </aside>
 </div>
 
-@if($isMoonPhase)
 @php
     $discoverCalculators = [
         ['/kundli', 'Free Kundli', 'fa-scroll', 'Generate your free online Janam Kundli with birth chart, planetary houses, Dashas, and Vedic insights.'],
@@ -840,7 +864,7 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         @foreach($discoverCalculators as [$dUrl, $dTitle, $dIcon, $dDesc])
-            <a href="{{ $dUrl }}" class="group rounded-2xl bg-white dark:bg-[#25101A]/90 border {{ $currentPath === $dUrl ? 'border-surya-gold ring-1 ring-surya-gold/40' : 'border-stone-200/80 dark:border-surya-gold/25 hover:border-surya-gold/70' }} p-5 shadow-sm hover:shadow-md transition flex flex-col gap-2.5">
+            <a href="{{ $dUrl }}" class="group rounded-2xl bg-white dark:bg-[#25101A]/90 border {{ $baseCalcPath === $dUrl ? 'border-surya-gold ring-1 ring-surya-gold/40' : 'border-stone-200/80 dark:border-surya-gold/25 hover:border-surya-gold/70' }} p-5 shadow-sm hover:shadow-md transition flex flex-col gap-2.5">
                 <div class="w-10 h-10 rounded-xl bg-amber-100/80 dark:bg-surya-gold/15 border border-amber-300/60 dark:border-surya-gold/30 text-surya-red dark:text-surya-gold flex items-center justify-center text-base group-hover:scale-105 transition">
                     <i class="fa-solid {{ $dIcon === 'fa-rings-wedding' ? 'fa-ring' : $dIcon }}"></i>
                 </div>
@@ -850,5 +874,4 @@
         @endforeach
     </div>
 </section>
-@endif
 @endsection

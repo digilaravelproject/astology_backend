@@ -286,6 +286,37 @@ class SeoPublicController extends Controller
         ]);
     }
 
+    public function showCalculatorReport(Request $request, string $slug)
+    {
+        $slug = ltrim($slug, '/');
+
+        if ($request->isMethod('post')) {
+            $params = collect($request->except(['_token', '_method']))
+                ->map(function ($value) {
+                    if (is_string($value)) {
+                        return trim($value);
+                    }
+                    return $value;
+                })
+                ->filter(fn ($value) => $value !== null && $value !== '' && $value !== [])
+                ->all();
+
+            if (empty($params)) {
+                return redirect('/' . $slug);
+            }
+
+            return redirect('/' . $slug . '/report?' . http_build_query($params));
+        }
+
+        if (empty($request->query())) {
+            return redirect('/' . $slug);
+        }
+
+        $request->attributes->set('calculator_report_page', true);
+
+        return $this->show($request, $slug);
+    }
+
     public function show(Request $request, string $path)
     {
         $resolved = $this->resolver->resolve($path);
@@ -356,12 +387,16 @@ class SeoPublicController extends Controller
                 $viewData['calculatorKey'] = $handlerKey;
                 $viewData['calcSupported'] = $handlerKey && $this->calculatorRegistry->has($handlerKey);
                 $viewData['calcResult'] = null;
-                if ($viewData['calcSupported'] && $request->isMethod('post')) {
+                $viewData['isReportPage'] = (bool) $request->attributes->get('calculator_report_page', false);
+                if ($viewData['calcSupported'] && ($request->isMethod('post') || $viewData['isReportPage'])) {
                     $target = $this->calculatorRegistry->resolve($handlerKey);
                     $calcInstance = app($target['class']);
                     $rules = method_exists($calcInstance, 'getValidationRules') ? $calcInstance->getValidationRules() : [];
                     $validator = Validator::make($request->all(), $rules);
                     if ($validator->fails()) {
+                        if ($viewData['isReportPage']) {
+                            return redirect('/' . ltrim($path, '/'))->withErrors($validator)->withInput();
+                        }
                         $viewData['calcErrors'] = $validator->errors();
                     } else {
                         $viewData['calcResult'] = $this->calculatorRegistry->dispatch($handlerKey, $request->all());
