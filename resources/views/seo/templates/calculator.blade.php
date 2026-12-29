@@ -658,18 +658,18 @@
                         $trTitle = !empty($tr['has_name']) ? ($tr['name'] . "'s Transit Chart Analysis") : 'Your Transit Chart Analysis';
                         $trH = $tr['houses'];
                         $chartCoords = [
-                            1 => ['sx' => 200, 'sy' => 168, 'px' => 200, 'py' => 104],
-                            2 => ['sx' => 118, 'sy' => 86,  'px' => 100, 'py' => 42],
-                            3 => ['sx' => 82,  'sy' => 118, 'px' => 38,  'py' => 104],
-                            4 => ['sx' => 168, 'sy' => 200, 'px' => 102, 'py' => 200],
-                            5 => ['sx' => 82,  'sy' => 282, 'px' => 38,  'py' => 296],
-                            6 => ['sx' => 118, 'sy' => 314, 'px' => 100, 'py' => 358],
-                            7 => ['sx' => 200, 'sy' => 232, 'px' => 200, 'py' => 296],
-                            8 => ['sx' => 282, 'sy' => 314, 'px' => 300, 'py' => 358],
-                            9 => ['sx' => 318, 'sy' => 282, 'px' => 362, 'py' => 296],
-                            10 => ['sx' => 232, 'sy' => 200, 'px' => 298, 'py' => 200],
-                            11 => ['sx' => 318, 'sy' => 118, 'px' => 362, 'py' => 104],
-                            12 => ['sx' => 282, 'sy' => 86,  'px' => 300, 'py' => 42],
+                            1  => ['sx' => 200, 'sy' => 168, 'px' => 200, 'py' => 104],
+                            2  => ['sx' => 100, 'sy' => 76,  'px' => 100, 'py' => 38],
+                            3  => ['sx' => 76,  'sy' => 100, 'px' => 36,  'py' => 104],
+                            4  => ['sx' => 152, 'sy' => 200, 'px' => 96,  'py' => 200],
+                            5  => ['sx' => 76,  'sy' => 300, 'px' => 36,  'py' => 296],
+                            6  => ['sx' => 100, 'sy' => 324, 'px' => 100, 'py' => 362],
+                            7  => ['sx' => 200, 'sy' => 232, 'px' => 200, 'py' => 296],
+                            8  => ['sx' => 300, 'sy' => 324, 'px' => 300, 'py' => 362],
+                            9  => ['sx' => 324, 'sy' => 300, 'px' => 364, 'py' => 296],
+                            10 => ['sx' => 248, 'sy' => 200, 'px' => 304, 'py' => 200],
+                            11 => ['sx' => 324, 'sy' => 100, 'px' => 364, 'py' => 104],
+                            12 => ['sx' => 300, 'sy' => 76,  'px' => 300, 'py' => 38],
                         ];
                     @endphp
                     <div class="space-y-6">
@@ -689,7 +689,7 @@
                                 <!-- Inner Diamond -->
                                 <polygon points="200,4 396,200 200,396 4,200" fill="none" stroke="#8B0D31" stroke-width="2"/>
                                 <!-- Watermark -->
-                                <text x="200" y="204" text-anchor="middle" fill="#8B0D31" fill-opacity="0.12" font-size="11" font-weight="700" letter-spacing="1.2">suryapathkundli.com</text>
+                                <text x="200" y="203" text-anchor="middle" fill="#8B0D31" fill-opacity="0.14" font-size="8.5" font-weight="700" letter-spacing="0.8">suryapathkundli.com</text>
 
                                 @foreach($chartCoords as $hNum => $c)
                                     @php
