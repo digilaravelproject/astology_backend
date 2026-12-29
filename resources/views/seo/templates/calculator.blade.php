@@ -689,7 +689,7 @@
                                 <!-- Inner Diamond -->
                                 <polygon points="200,4 396,200 200,396 4,200" fill="none" stroke="#8B0D31" stroke-width="2"/>
                                 <!-- Watermark -->
-                                <text x="200" y="203" text-anchor="middle" fill="#8B0D31" fill-opacity="0.14" font-size="8.5" font-weight="700" letter-spacing="0.8">suryapathkundli.com</text>
+                                <text x="200" y="391" text-anchor="middle" fill="#8B0D31" fill-opacity="0.28" font-size="8" font-weight="700" letter-spacing="0.8">suryapathkundli.com</text>
 
                                 @foreach($chartCoords as $hNum => $c)
                                     @php
