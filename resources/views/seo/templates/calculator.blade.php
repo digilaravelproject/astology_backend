@@ -349,19 +349,19 @@
                         <div>
                             <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Date (DD/MM/YYYY) <span class="text-rose-500">*</span></label>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <select name="day" aria-label="Day" required class="h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-3 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                                <select name="day" aria-label="Day" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
                                     <option value="">Enter your birth date</option>
                                     @for($d = 1; $d <= 31; $d++)
                                         <option value="{{ $d }}" @selected((int) old('day', request('day')) === $d)>{{ $d }}</option>
                                     @endfor
                                 </select>
-                                <select name="month" aria-label="Month" required class="h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-3 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                                <select name="month" aria-label="Month" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
                                     <option value="">Enter your birth month</option>
                                     @foreach([1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December'] as $mNum => $mName)
                                         <option value="{{ $mNum }}" @selected((int) old('month', request('month')) === $mNum)>{{ $mName }}</option>
                                     @endforeach
                                 </select>
-                                <select name="year" aria-label="Year" required class="h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-3 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                                <select name="year" aria-label="Year" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
                                     <option value="">Enter your birth year</option>
                                     @for($y = (int) date('Y'); $y >= 1900; $y--)
                                         <option value="{{ $y }}" @selected((int) old('year', request('year')) === $y)>{{ $y }}</option>
