@@ -21,6 +21,10 @@
         'atmakaraka', 'ishta-devata', 'transit-chart', 'moon-phase',
     ], true);
     $isMoonPhase = ($calculatorKey ?? '') === 'moon-phase';
+    $isFlames = ($calculatorKey ?? '') === 'flames';
+    $isLove = ($calculatorKey ?? '') === 'love';
+    $isFlamesReport = $isFlames && !empty($isReportPage) && !empty($calcResult['flames_report']);
+    $isLoveReport = $isLove && !empty($isReportPage) && !empty($calcResult['love_report']);
 
     $isNameCalc = in_array($calculatorKey ?? '', ['name-numerology', 'chaldean-numerology', 'lucky-name', 'business-name', 'baby-name'], true);
     $isNumberCalc = in_array($calculatorKey ?? '', ['mobile-number', 'vehicle-number'], true);
@@ -64,6 +68,7 @@
 @endphp
 
 <!-- Compact Astrotalk-Parity Hero Banner -->
+@if(!$isFlamesReport && !$isLoveReport)
 <section class="relative mb-6 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-rose-50/50 dark:from-[#25101A]/95 dark:via-[#1E0C15]/95 dark:to-[#2B111C]/90 border border-amber-200/70 dark:border-surya-gold/25 px-5 py-4 sm:px-6 sm:py-5 shadow-sm overflow-hidden">
     <svg class="hidden md:block absolute -right-12 -top-12 w-56 h-56 text-surya-gold/20 animate-spin-slow pointer-events-none select-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.9">
         <circle cx="100" cy="100" r="95" /><circle cx="100" cy="100" r="70" /><circle cx="100" cy="100" r="32" />
@@ -87,7 +92,150 @@
         @endif
     </div>
 </section>
+@endif
 
+@if($isLoveReport)
+    @php
+        $lr = $calcResult['love_report'];
+        $lrScore = (int) $lr['score'];
+        $lrDashOffset = round(251.2 * (1 - ($lrScore / 100)), 1);
+        $lrNeedleDeg = round(-90 + ($lrScore * 1.8), 1);
+        $lrTierClass = match($lr['tone'] ?? 'growing') {
+            'soulmate' => 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-900/40 dark:text-rose-200 dark:border-rose-700/60',
+            'promising' => 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/40 dark:text-amber-200 dark:border-amber-700/60',
+            'growing' => 'bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-900/40 dark:text-sky-200 dark:border-sky-700/60',
+            default => 'bg-stone-100 text-slate-700 border-stone-200 dark:bg-white/10 dark:text-amber-100 dark:border-white/20',
+        };
+    @endphp
+    <div class="max-w-5xl mx-auto space-y-6">
+        <div>
+            <a href="{{ $baseCalcPath }}" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-amber-100/80 hover:text-surya-red dark:hover:text-surya-gold transition">
+                <i class="fa-solid fa-arrow-left text-[11px]"></i> Back to Calculator
+            </a>
+        </div>
+
+        <!-- Score Gauge Card -->
+        <div class="bg-white dark:bg-[#25101A]/95 border border-stone-200/80 dark:border-surya-gold/35 rounded-3xl p-6 sm:p-10 shadow-sm">
+            <div class="grid grid-cols-1 md:grid-cols-11 gap-6 items-center">
+                <!-- Person 1 -->
+                <div class="md:col-span-3 flex flex-col items-center gap-2.5">
+                    <div class="w-20 h-20 rounded-full bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-200 dark:border-rose-700/60 flex items-center justify-center text-3xl text-surya-red dark:text-rose-300 shadow-xs">
+                        <i class="fa-solid {{ ($lr['g1'] ?? 'male') === 'female' ? 'fa-person-dress' : 'fa-person' }}"></i>
+                    </div>
+                    <span class="px-4 py-1 rounded-full bg-rose-50 dark:bg-white/10 border border-rose-200/80 dark:border-white/15 text-sm font-bold text-slate-900 dark:text-white">{{ $lr['first_name'] }}</span>
+                </div>
+
+                <!-- Center Semi-Circular Gauge -->
+                <div class="md:col-span-5 flex flex-col items-center">
+                    <div class="relative w-64 h-36">
+                        <svg viewBox="0 0 200 112" class="w-full h-full overflow-visible">
+                            <defs>
+                                <linearGradient id="loveReportGauge" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#E11D48"/>
+                                    <stop offset="55%" stop-color="#EC4899"/>
+                                    <stop offset="100%" stop-color="#C99A5B"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(225,29,72,0.12)" stroke-width="18" stroke-linecap="round"/>
+                            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#loveReportGauge)" stroke-width="18" stroke-linecap="round"
+                                  stroke-dasharray="251.2" stroke-dashoffset="{{ $lrDashOffset }}"/>
+                            <g transform="translate(100,100) rotate({{ $lrNeedleDeg }})">
+                                <line x1="0" y1="0" x2="0" y2="-62" stroke="#8B0D31" stroke-width="3.5" stroke-linecap="round"/>
+                                <circle cx="0" cy="0" r="6" fill="#8B0D31" stroke="#fff" stroke-width="2"/>
+                            </g>
+                        </svg>
+                        <div class="flex items-center justify-between text-[10px] font-semibold text-slate-400 px-2 -mt-2">
+                            <span>0%</span><span>100%</span>
+                        </div>
+                    </div>
+                    <div class="text-4xl font-extrabold type-numeric text-surya-red dark:text-surya-gold mt-1">{{ $lrScore }}%</div>
+                    <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-amber-200/70 mt-0.5">Love Score</div>
+                </div>
+
+                <!-- Person 2 -->
+                <div class="md:col-span-3 flex flex-col items-center gap-2.5">
+                    <div class="w-20 h-20 rounded-full bg-amber-50 dark:bg-surya-gold/15 border-2 border-amber-200 dark:border-surya-gold/50 flex items-center justify-center text-3xl text-surya-gold shadow-xs">
+                        <i class="fa-solid {{ ($lr['g2'] ?? 'female') === 'male' ? 'fa-person' : 'fa-person-dress' }}"></i>
+                    </div>
+                    <span class="px-4 py-1 rounded-full bg-amber-50 dark:bg-white/10 border border-amber-200/80 dark:border-white/15 text-sm font-bold text-slate-900 dark:text-white">{{ $lr['second_name'] }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tier & Interpretation Card -->
+        <div class="bg-white dark:bg-[#25101A]/95 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-6 sm:p-7 shadow-sm text-center space-y-3">
+            <span class="inline-block px-4 py-1.5 rounded-full border text-xs font-extrabold {{ $lrTierClass }}">{{ $lrScore }}% — {{ $lr['tier'] }}</span>
+            <p class="text-sm sm:text-[15px] text-slate-700 dark:text-amber-100/85 max-w-2xl mx-auto leading-relaxed">{{ $lr['message'] }}</p>
+            <p class="text-[11px] text-slate-400 dark:text-amber-100/50">{{ $calcResult['disclaimer'] ?? 'For entertainment purposes only.' }}</p>
+        </div>
+
+        <!-- Consultation CTA Card -->
+        <div class="rounded-3xl p-6 sm:p-8 text-white shadow-md flex flex-col md:flex-row items-center justify-between gap-6" style="background: linear-gradient(135deg, #5d0a22 0%, #8B0D31 55%, #b52b4f 100%);">
+            <div class="space-y-2 text-center md:text-left max-w-xl">
+                <span class="inline-block px-3 py-0.5 rounded-full bg-surya-gold text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">Limited-Time Offer</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold">Have Questions About Your Score?</h2>
+                <p class="text-xs sm:text-sm text-rose-50/90 leading-relaxed">Ask our verified Vedic love astrologers what your numbers mean, where harmony flows, and how to nurture lasting closeness. Your first chat is free.</p>
+                <div class="pt-2">
+                    <a href="/chat-with-astrologer" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-extrabold shadow-sm transition">
+                        Start a Free Chat &rarr;
+                    </a>
+                </div>
+            </div>
+            @if(!empty($sidebarAstrologers) && $sidebarAstrologers->count())
+            <div class="flex items-center -space-x-3 shrink-0">
+                @foreach($sidebarAstrologers->take(4) as $ctaExp)
+                    @if(!empty($ctaExp->profile_photo_url))
+                        <img src="{{ $ctaExp->profile_photo_url }}" alt="{{ $ctaExp->display_name ?? $ctaExp->user?->name ?? 'Astrologer' }}" class="w-12 h-12 rounded-full object-cover border-2 border-surya-gold shadow-sm">
+                    @else
+                        <div class="w-12 h-12 rounded-full bg-white/15 border-2 border-surya-gold flex items-center justify-center text-sm font-bold text-surya-gold">
+                            {{ strtoupper(substr($ctaExp->display_name ?? $ctaExp->user?->name ?? 'A', 0, 1)) }}
+                        </div>
+                    @endif
+                @endforeach
+            </div>
+            @endif
+        </div>
+
+        <!-- Talk to Love Experts Grid -->
+        @if(!empty($sidebarAstrologers) && $sidebarAstrologers->count())
+        <div class="space-y-4">
+            <div class="flex items-center justify-between gap-3">
+                <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Talk to Love Experts</h3>
+                <a href="/astrologers" class="text-xs font-semibold text-surya-red dark:text-surya-gold hover:underline">View all astrologers &rarr;</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                @foreach($sidebarAstrologers->take(8) as $exp)
+                    @php
+                        $expName = $exp->display_name ?? $exp->user?->name ?? 'Astrologer';
+                        $expPhoto = $exp->profile_photo_url ?? null;
+                        $expRating = number_format((float) ($exp->average_rating ?? $exp->rating ?? 5), 1);
+                        $expRate = $exp->chat_price_per_minute ?? $exp->price_per_minute ?? null;
+                        $expSkills = is_array($exp->areas_of_expertise) ? implode(', ', array_slice($exp->areas_of_expertise, 0, 2)) : 'Vedic, Love';
+                    @endphp
+                    <div class="rounded-2xl bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/25 p-4 shadow-sm flex flex-col gap-3">
+                        <div class="flex items-center gap-3">
+                            @if($expPhoto)
+                                <img src="{{ $expPhoto }}" alt="{{ $expName }}" class="w-12 h-12 rounded-full object-cover border-2 border-emerald-500/80 shrink-0" loading="lazy">
+                            @else
+                                <div class="w-12 h-12 rounded-full bg-surya-red text-surya-gold border-2 border-emerald-500/80 flex items-center justify-center font-bold shrink-0">{{ strtoupper(substr($expName, 0, 1)) }}</div>
+                            @endif
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold text-slate-900 dark:text-white truncate">{{ $expName }}</div>
+                                <div class="text-[11px] text-slate-500 dark:text-amber-100/60 truncate">{{ $expSkills }}</div>
+                                <div class="text-[11px] text-amber-600 dark:text-amber-300 font-semibold mt-0.5"><i class="fa-solid fa-star text-[9px]"></i> {{ $expRating }} @if($expRate)<span class="text-slate-400">·</span> ₹{{ (int) $expRate }}/min@endif</div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="/chat-with-astrologer" class="text-center py-1.5 rounded-xl border border-emerald-500/70 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition">Chat</a>
+                            <a href="/talk-to-astrologer" class="text-center py-1.5 rounded-xl border border-surya-gold/70 text-surya-red dark:text-surya-gold text-xs font-semibold hover:bg-amber-50 dark:hover:bg-white/5 transition">Call</a>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
+    </div>
+@else
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
     <!-- Main Column -->
     <div class="lg:col-span-8 space-y-6">
@@ -116,7 +264,25 @@
 
             <!-- Calculator Input Card -->
             @if(!(!empty($isReportPage) && !empty($calcResult)))
-            <form id="calc-tool" method="POST" action="{{ $baseCalcPath }}/report" class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
+            <form id="calc-tool" method="POST" action="{{ $baseCalcPath }}/report" @if($isLove) x-data="{ loveSubmitting: false, lovePct: 0, loveStep: 0, firstInit: 'R', secondInit: 'P', pairLabel: '', startLoveAnim(e) { const f = e.target; const n1 = (f.first_name?.value || '').trim(); const n2 = (f.second_name?.value || '').trim(); if (!n1 || !n2) return; e.preventDefault(); this.firstInit = n1.charAt(0).toUpperCase(); this.secondInit = n2.charAt(0).toUpperCase(); this.pairLabel = n1 + ' & ' + n2; this.loveSubmitting = true; this.lovePct = 12; this.loveStep = 0; const t = setInterval(() => { this.lovePct = Math.min(98, this.lovePct + 7); this.loveStep = Math.min(3, Math.floor(this.lovePct / 25)); }, 110); setTimeout(() => { clearInterval(t); this.lovePct = 100; f.submit(); }, 1500); } }" @submit="startLoveAnim($event)" @endif class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
+                @if($isLove)
+                <template x-teleport="body">
+                    <div x-show="loveSubmitting" x-cloak class="fixed inset-0 z-[9999] flex flex-col items-center justify-center p-6 text-white text-center" style="background: radial-gradient(circle at 50% 40%, #6b0f2a 0%, #2b0713 65%, #140308 100%);">
+                        <div class="w-32 h-32 rounded-full border-4 border-surya-gold/30 relative flex items-center justify-center mb-5 shadow-2xl">
+                            <div class="absolute inset-0 rounded-full border-4 border-surya-gold border-t-transparent animate-spin"></div>
+                            <span class="text-2xl font-extrabold tracking-wide"><span x-text="firstInit"></span> <span class="text-rose-400">♥</span> <span x-text="secondInit"></span></span>
+                        </div>
+                        <div class="text-4xl font-extrabold type-numeric text-surya-gold mb-1" x-text="lovePct + '%'"></div>
+                        <div class="text-lg font-bold mb-5" x-text="pairLabel"></div>
+                        <div class="space-y-1.5 text-xs text-rose-100/85">
+                            <div :class="loveStep >= 0 ? 'text-white font-semibold' : 'opacity-40'">Aligning your stars...</div>
+                            <div :class="loveStep >= 1 ? 'text-white font-semibold' : 'opacity-40'">Reading Venus &amp; the 7th house...</div>
+                            <div :class="loveStep >= 2 ? 'text-white font-semibold' : 'opacity-40'">Weighing naam-milan letters...</div>
+                            <div :class="loveStep >= 3 ? 'text-surya-gold font-bold' : 'opacity-40'">Sealing your compatibility score...</div>
+                        </div>
+                    </div>
+                </template>
+                @endif
                 @csrf
                 @if($isMoonPhase)
                     <div class="flex items-center gap-2.5 pb-1">
@@ -164,6 +330,20 @@
                         </label>
                         <input type="text" name="value" value="{{ old('value', request('value')) }}" required placeholder="{{ $calculatorKey === 'mobile-number' ? '9876543210' : 'MH12AB1234' }}" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
                     </div>
+                @elseif($isFlames)
+                    <div class="space-y-4">
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Calculate your FLAMES here</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Your Name <span class="text-rose-500">*</span></label>
+                                <input type="text" name="first_name" value="{{ old('first_name', request('first_name')) }}" required placeholder="Enter your name" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                            </div>
+                            <div>
+                                <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Your Partner's Name <span class="text-rose-500">*</span></label>
+                                <input type="text" name="second_name" value="{{ old('second_name', request('second_name')) }}" required placeholder="Enter your partner's name" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                            </div>
+                        </div>
+                    </div>
                 @elseif($isPairCalc)
                     <div x-data="{ g1: 'male', g2: 'female' }" class="space-y-4">
                         <div class="flex items-center gap-2 text-surya-red dark:text-surya-gold font-semibold text-sm">
@@ -178,6 +358,7 @@
                                     <input type="text" name="first_name" value="{{ old('first_name', request('first_name')) }}" required placeholder="Enter your name, e.g. Aarav" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-rose-300/60">
                                 </div>
                                 <div class="grid grid-cols-2 gap-2">
+                                    <input type="hidden" name="g1" :value="g1">
                                     <button type="button" @click="g1='male'" :class="g1==='male' ? 'bg-surya-red text-white border-surya-red' : 'bg-white dark:bg-[#120A0E] text-slate-600 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-9 rounded-full border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-mars mr-1"></i> Male</button>
                                     <button type="button" @click="g1='female'" :class="g1==='female' ? 'bg-surya-red text-white border-surya-red' : 'bg-white dark:bg-[#120A0E] text-slate-600 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-9 rounded-full border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-venus mr-1"></i> Female</button>
                                 </div>
@@ -197,6 +378,7 @@
                                     <input type="text" name="second_name" value="{{ old('second_name', request('second_name')) }}" required placeholder="Enter partner's name, e.g. Diya" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-rose-300/60">
                                 </div>
                                 <div class="grid grid-cols-2 gap-2">
+                                    <input type="hidden" name="g2" :value="g2">
                                     <button type="button" @click="g2='male'" :class="g2==='male' ? 'bg-surya-red text-white border-surya-red' : 'bg-white dark:bg-[#120A0E] text-slate-600 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-9 rounded-full border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-mars mr-1"></i> Male</button>
                                     <button type="button" @click="g2='female'" :class="g2==='female' ? 'bg-surya-red text-white border-surya-red' : 'bg-white dark:bg-[#120A0E] text-slate-600 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-9 rounded-full border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-venus mr-1"></i> Female</button>
                                 </div>
@@ -394,10 +576,16 @@
                     </script>
                 @endif
 
-                <div class="flex flex-wrap gap-3 pt-1">
-                    <button type="submit" class="px-7 py-3 rounded-full bg-surya-red hover:bg-surya-red-dark text-white type-button-13 font-semibold shadow-md border border-surya-gold/40 transition cursor-pointer">{{ $isMoonPhase ? 'Calculate my Moon Phase' : 'Calculate Now' }} &rarr;</button>
-                    <a href="{{ $baseCalcPath }}" class="px-5 py-3 rounded-full bg-stone-50 dark:bg-white/5 border border-stone-200 dark:border-white/15 text-slate-700 dark:text-amber-100 type-button-13 hover:border-surya-gold transition">Reset</a>
-                </div>
+                @if($isFlames)
+                    <div class="pt-1">
+                        <button type="submit" class="w-full py-3.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-sm font-bold shadow-md border border-surya-gold/40 transition cursor-pointer">Calculate FLAMES</button>
+                    </div>
+                @else
+                    <div class="flex flex-wrap gap-3 pt-1">
+                        <button type="submit" class="px-7 py-3 rounded-full bg-surya-red hover:bg-surya-red-dark text-white type-button-13 font-semibold shadow-md border border-surya-gold/40 transition cursor-pointer">{{ $isMoonPhase ? 'Calculate my Moon Phase' : ($isLove ? 'Calculate Love %' : 'Calculate Now') }} &rarr;</button>
+                        <a href="{{ $baseCalcPath }}" class="px-5 py-3 rounded-full bg-stone-50 dark:bg-white/5 border border-stone-200 dark:border-white/15 text-slate-700 dark:text-amber-100 type-button-13 hover:border-surya-gold transition">Reset</a>
+                    </div>
+                @endif
             </form>
             @endif
 
@@ -424,6 +612,36 @@
                         'relationship' => 'Relationship',
                     ];
                 @endphp
+                @if(!empty($calcResult['flames_report']) && is_array($calcResult['flames_report']))
+                    @php $fr = $calcResult['flames_report']; @endphp
+                    <div class="space-y-5">
+                        <div class="bg-white dark:bg-[#25101A]/95 border border-stone-200/80 dark:border-surya-gold/40 rounded-3xl p-6 sm:p-8 shadow-sm text-center space-y-5">
+                            <div class="space-y-2">
+                                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">FLAMES Result</h1>
+                                <div class="text-base sm:text-lg font-semibold text-slate-800 dark:text-amber-100 flex items-center justify-center gap-2.5 flex-wrap">
+                                    <span>{{ $fr['first_name'] }}</span>
+                                    <span aria-hidden="true" class="text-xl">🔥</span>
+                                    <span>{{ $fr['second_name'] }}</span>
+                                </div>
+                            </div>
+
+                            <div class="rounded-2xl px-6 py-8 sm:py-10 text-white shadow-md space-y-3" style="background: {{ $fr['gradient'] }};">
+                                <div class="text-4xl sm:text-5xl leading-none" aria-hidden="true">{{ $fr['icon'] }}</div>
+                                <div class="text-2xl sm:text-3xl font-extrabold tracking-tight">{{ $fr['label'] }}</div>
+                                <p class="text-sm sm:text-[15px] text-white/95 max-w-lg mx-auto leading-relaxed">{{ $fr['description'] }}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col items-center gap-3" x-data="{ copied: false }">
+                            <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = @js($fr['first_name'] . ' 🔥 ' . $fr['second_name'] . ' — FLAMES Result: ' . $fr['label'] . '! ') + shareUrl; if (navigator.share) { navigator.share({ title: 'FLAMES Result', text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="min-w-[200px] px-7 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
+                                <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
+                            </button>
+                            <a href="{{ $baseCalcPath }}" class="min-w-[160px] text-center px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
+                                Calculate Again
+                            </a>
+                        </div>
+                    </div>
+                @else
                 <div class="bg-white dark:bg-[#25101A]/95 border border-surya-gold/50 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <h2 class="type-h2-20-600 text-surya-red dark:text-surya-gold">Your Result</h2>
@@ -749,6 +967,7 @@
                         </div>
                     @endif
                 </div>
+                @endif
             @endif
         @else
             <div class="bg-white dark:bg-[#25101A]/85 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-6 sm:p-8 space-y-4 shadow-sm">
@@ -826,7 +1045,36 @@
         </div>
     </aside>
 </div>
+@endif
 
+@if(!$isLoveReport)
+@if($isLove)
+<section class="mt-10 space-y-5">
+    <div class="text-center max-w-2xl mx-auto">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+            Other <span class="surya-headline-gradient">Compatibility Tools</span>
+        </h2>
+        <p class="type-body-13 text-slate-600 dark:text-amber-100/75 mt-1.5">
+            Explore more Surya Path Kundli calculators that reveal your connection.
+        </p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
+        @foreach([
+            ['/kundli-matching', 'Kundli Matching', 'fa-ring', 'Check marriage compatibility by horoscope'],
+            ['/friendship-calculator', 'Friendship Calculator', 'fa-user-group', 'Test your friendship bond'],
+            ['/flames-calculator', 'FLAMES Calculator', 'fa-fire-flame-curved', 'The classic FLAMES game'],
+        ] as [$oUrl, $oTitle, $oIcon, $oDesc])
+            <a href="{{ $oUrl }}" class="group rounded-2xl bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/25 hover:border-surya-gold/70 p-5 shadow-sm hover:shadow-md transition flex flex-col gap-2.5 text-center items-center">
+                <div class="w-11 h-11 rounded-xl bg-rose-50 dark:bg-surya-gold/15 border border-rose-200/70 dark:border-surya-gold/30 text-surya-red dark:text-surya-gold flex items-center justify-center text-base group-hover:scale-105 transition">
+                    <i class="fa-solid {{ $oIcon }}"></i>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-surya-red dark:group-hover:text-surya-gold transition">{{ $oTitle }}</h3>
+                <p class="text-xs text-slate-600 dark:text-amber-100/70 leading-relaxed">{{ $oDesc }}</p>
+            </a>
+        @endforeach
+    </div>
+</section>
+@else
 @php
     $discoverCalculators = [
         ['/kundli', 'Free Kundli', 'fa-scroll', 'Generate your free online Janam Kundli with birth chart, planetary houses, Dashas, and Vedic insights.'],
@@ -874,4 +1122,6 @@
         @endforeach
     </div>
 </section>
+@endif
+@endif
 @endsection

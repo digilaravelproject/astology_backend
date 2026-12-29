@@ -8,14 +8,44 @@ use App\Services\Calculators\Contracts\CalculatorInterface;
 
 final class LoveCompatibilityService implements CalculatorInterface
 {
-    /** @var array<string, array{label: string, description: string}> */
+    /** @var array<string, array{label: string, description: string, icon: string, gradient: string}> */
     private const FLAMES_MAP = [
-        'F' => ['label' => 'Friends', 'description' => 'A warm bond built on companionship, trust, and shared laughs.'],
-        'L' => ['label' => 'Lovers', 'description' => 'Strong romantic chemistry and mutual affection.'],
-        'A' => ['label' => 'Affectionate', 'description' => 'Tender care, admiration, and gentle emotional warmth.'],
-        'M' => ['label' => 'Marriage', 'description' => 'Deep long-term commitment and partnership potential.'],
-        'E' => ['label' => 'Enemies', 'description' => 'Playful rivalry or differing perspectives that spark debate.'],
-        'S' => ['label' => 'Siblings', 'description' => 'Protective, loyal, family-like closeness.'],
+        'F' => [
+            'label' => 'Friends',
+            'icon' => '🤝',
+            'gradient' => 'linear-gradient(135deg, #d97706 0%, #f59e0b 100%)',
+            'description' => 'A warm bond built on companionship, trust, and shared laughs that easily stands the test of time.',
+        ],
+        'L' => [
+            'label' => 'Lovers',
+            'icon' => '❤️',
+            'gradient' => 'linear-gradient(135deg, #be123c 0%, #e11d48 100%)',
+            'description' => 'Strong romantic chemistry and mutual affection! Your connection glows with warmth and emotional spark.',
+        ],
+        'A' => [
+            'label' => 'Affection',
+            'icon' => '💕',
+            'gradient' => 'linear-gradient(135deg, #a21caf 0%, #ec4899 100%)',
+            'description' => 'Tender care, genuine admiration, and gentle emotional warmth define your special bond.',
+        ],
+        'M' => [
+            'label' => 'Marriage',
+            'icon' => '💒',
+            'gradient' => 'linear-gradient(135deg, #0f766e 0%, #14b8a6 100%)',
+            'description' => "You're wonderful life-partner material! Your compatibility reflects a strong foundation for lasting love and happiness.",
+        ],
+        'E' => [
+            'label' => 'Enemy',
+            'icon' => '⚡',
+            'gradient' => 'linear-gradient(135deg, #475569 0%, #1e293b 100%)',
+            'description' => 'Playful rivalry and bold differing perspectives—patience and open listening can turn sparks into respect.',
+        ],
+        'S' => [
+            'label' => 'Siblings',
+            'icon' => '👫',
+            'gradient' => 'linear-gradient(135deg, #4338ca 0%, #6366f1 100%)',
+            'description' => 'A protective, loyal, family-like closeness rooted in unconditional support and honest camaraderie.',
+        ],
     ];
 
     public function getKey(): string
@@ -45,12 +75,52 @@ final class LoveCompatibilityService implements CalculatorInterface
         [$first, $second] = $this->extractNames($input);
         $score = $this->deterministicScore($first, $second, 'love', 45, 99);
 
+        $tier = match (true) {
+            $score >= 90 => [
+                'label' => 'Soulmate Bond',
+                'tone' => 'soulmate',
+                'message' => 'Your names vibrate in deep harmony, reflecting effortless warmth, strong mutual trust, and shared long-term vision.',
+            ],
+            $score >= 70 => [
+                'label' => 'A Promising Bond',
+                'tone' => 'promising',
+                'message' => 'Strong chemistry and genuine affection shine between you two. Open communication will keep this connection thriving.',
+            ],
+            $score >= 50 => [
+                'label' => 'A Growing Bond',
+                'tone' => 'growing',
+                'message' => 'Balanced give-and-take builds real strength here. With patience, respect, and open dialogue, your bond deepens beautifully.',
+            ],
+            default => [
+                'label' => 'A Tender Bond',
+                'tone' => 'tender',
+                'message' => 'Different rhythms can still create meaningful love. Empathy, curiosity, and clear boundaries help both hearts feel heard.',
+            ],
+        };
+
+        $g1 = in_array(strtolower((string) ($input['g1'] ?? 'male')), ['male', 'female'], true)
+            ? strtolower((string) ($input['g1'] ?? 'male'))
+            : 'male';
+        $g2 = in_array(strtolower((string) ($input['g2'] ?? 'female')), ['male', 'female'], true)
+            ? strtolower((string) ($input['g2'] ?? 'female'))
+            : 'female';
+
         return [
             'success' => true,
             'calculator' => 'love',
             'input' => ['first_name' => $first, 'second_name' => $second],
             'score' => $score,
-            'label' => $score >= 85 ? 'Extraordinary Spark' : ($score >= 70 ? 'Strong Connection' : ($score >= 55 ? 'Growing Harmony' : 'Playful Potential')),
+            'label' => $tier['label'],
+            'love_report' => [
+                'first_name' => $first,
+                'second_name' => $second,
+                'g1' => $g1,
+                'g2' => $g2,
+                'score' => $score,
+                'tier' => $tier['label'],
+                'tone' => $tier['tone'],
+                'message' => $tier['message'],
+            ],
             'disclaimer' => 'For entertainment purposes only. Real relationships are built on trust, communication, and respect.',
         ];
     }
@@ -97,6 +167,15 @@ final class LoveCompatibilityService implements CalculatorInterface
             'letter' => $resultLetter,
             'result' => $meta['label'],
             'description' => $meta['description'],
+            'flames_report' => [
+                'first_name' => $first,
+                'second_name' => $second,
+                'letter' => $resultLetter,
+                'label' => $meta['label'],
+                'icon' => $meta['icon'],
+                'gradient' => $meta['gradient'],
+                'description' => $meta['description'],
+            ],
             'disclaimer' => 'For entertainment purposes only.',
         ];
     }

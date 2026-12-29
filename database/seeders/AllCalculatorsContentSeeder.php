@@ -632,11 +632,48 @@ HTML,
                 ],
             ],
             'flames-calculator' => [
-                'h1' => 'FLAMES Calculator',
-                'subtitle' => 'Play the classic FLAMES relationship game—Friends, Love, Affection, Marriage, Enemy, or Sibling—instantly with two names!',
-                'html' => '<section class="space-y-5"><h2>What Does FLAMES Stand For?</h2><ul><li><strong>F — Friends:</strong> Warm camaraderie and shared laughter.</li><li><strong>L — Love:</strong> Romantic spark and emotional affection.</li><li><strong>A — Affection:</strong> Gentle care and genuine fondness.</li><li><strong>M — Marriage:</strong> Long-term commitment energy.</li><li><strong>E — Enemy:</strong> Fiery differences requiring patience.</li><li><strong>S — Sibling:</strong> Protective, family-like bond.</li></ul><p>Enjoy FLAMES for fun—and for serious compatibility, check our <a href="/kundli-matching">36 Guna Kundli Matching</a>.</p></section>',
+                'h1' => 'FLAMES Calculator: Understanding Love Compatibility',
+                'subtitle' => 'Play the classic FLAMES relationship game—Friends, Lovers, Affection, Marriage, Enemy, or Siblings—instantly with two names on Surya Path Kundli!',
+                'html' => '<section class="space-y-6">
+<h2>What Is a Flames Game?</h2>
+<p>The <strong>FLAMES game</strong> is a beloved childhood pastime enjoyed across India and around the world. By comparing the letters of two names, FLAMES playfully predicts the nature of your bond—<strong>F</strong>riends, <strong>L</strong>overs, <strong>A</strong>ffection, <strong>M</strong>arriage, <strong>E</strong>nemy, or <strong>S</strong>iblings. Whether you are curious about a crush, a close friend, or a life partner, the Surya Path Kundli FLAMES Calculator makes this nostalgic game instant and effortless.</p>
+
+<h2>What Does Flames Calculator by Name Reveal?</h2>
+<p>The calculator cancels out every common letter shared between both names and counts the remaining unique letters. For example, take <strong>Rahul</strong> and <strong>Priya</strong>:</p>
+<ul>
+<li>Cross out the matching letters: <strong>R</strong> and <strong>A</strong>.</li>
+<li>Remaining letters: <strong>H, U, L</strong> (3) and <strong>P, I, Y</strong> (3) — total <strong>6 letters</strong>.</li>
+<li>Counting in a cycle across <strong>F – L – A – M – E – S</strong> eliminates letters one by one until a single result remains: <strong>M (Marriage)</strong>.</li>
+</ul>
+<p><strong>Friendship (F):</strong> A dependable bond filled with trust, shared laughter, and easy support through every season of life.</p>
+<p><strong>Lovers (L):</strong> Warm romantic chemistry, excitement, and emotional closeness between two hearts drawn together.</p>
+<p><strong>Affection (A):</strong> Gentle care, deep admiration, and heartfelt kindness that goes beyond ordinary friendship.</p>
+<p><strong>Marriage (M):</strong> Strong long-term partnership potential. For real-life marriage compatibility based on birth charts, explore our free <a href="/kundli">Janam Kundli</a> and <a href="/kundli-matching">Kundli Matching</a>.</p>
+<p><strong>Enemy (E):</strong> Contrasting views or playful rivalry—often a reminder that patience and clear communication build mutual respect.</p>
+<p><strong>Siblings (S):</strong> Protective, loyal, family-like closeness grounded in unconditional care.</p>
+
+<h2>How Does This Flame Calculator Work?</h2>
+<ul>
+<li><strong>Enter the Details:</strong> Type your name and your partner’s or friend’s name in the input boxes above.</li>
+<li><strong>Click “Calculate FLAMES”:</strong> Submit the form to open your clean, shareable FLAMES result card.</li>
+<li><strong>Calculates the Common Letters:</strong> Our calculator ignores spaces and capitalization, removing matching letters one-for-one from both names.</li>
+<li><strong>Uses the Remaining Letters for Final Result:</strong> The remaining count cycles through F-L-A-M-E-S until the winning bond appears instantly.</li>
+</ul>
+
+<h2>What Are the Benefits of Using Surya Path Kundli’s Flames Calculator Tool?</h2>
+<ul>
+<li><strong>Reduces Manual Counting Effort:</strong> No pen, paper, or accidental letter-counting mistakes—get your exact result in one click.</li>
+<li><strong>Easy to Share:</strong> Copy or share your result card link with friends or your partner right from the report page.</li>
+<li><strong>Free and Accessible:</strong> 100% free on mobile and desktop with no login required.</li>
+<li><strong>Works for Any Relationship Type:</strong> Fun for crushes, couples, best friends, classmates, and colleagues alike.</li>
+</ul>
+</section>',
                 'faqs' => [
-                    ['Is FLAMES scientifically accurate?', 'FLAMES is a classic lighthearted name game meant for entertainment and fun!'],
+                    ['How to use Flames Calculator love?', 'Enter your name and your partner’s name in the calculator above, then click Calculate FLAMES to reveal your instant relationship result.'],
+                    ['Is the love calculator Flames 100% accurate?', 'No—FLAMES is a classic lighthearted name game created for entertainment. For deeper Vedic compatibility analysis, check 36 Guna Kundli Matching.'],
+                    ['How to use the Flames calculator by name?', 'Simply type both full names (or first names), submit the form, and the tool automatically cancels common letters and cycles through F-L-A-M-E-S.'],
+                    ['Can I use nicknames in the Flames calculator love?', 'Yes! You can try first names, full names, or nicknames—note that changing spellings changes the remaining letter count and may give a different outcome.'],
+                    ['Does getting love in Flames calculator mean soulmate?', 'Getting “Lovers” is a fun, encouraging sign in the game, though real lasting relationships are built on trust, communication, and shared values.'],
                 ],
             ],
             'lucky-vehicle-number-calculator' => [
