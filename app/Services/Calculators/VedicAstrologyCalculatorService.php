@@ -788,14 +788,155 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
 
     public function calculateTransitChart(array $input): array
     {
+        $dob = $this->parseDob($input);
+        $unknownTime = !empty($input['unknown_time']);
+        $rawTime = !$unknownTime ? trim((string) ($input['time'] ?? '')) : '';
+
+        $hour = 12.0;
+        if ($rawTime !== '' && str_contains($rawTime, ':')) {
+            [$h, $m] = array_pad(explode(':', $rawTime), 2, '0');
+            $hour = max(0, min(23, (int) $h)) + (max(0, min(59, (int) $m)) / 60.0);
+        }
+
+        $birthLocal = CarbonImmutable::create(
+            $dob->year,
+            $dob->month,
+            $dob->day,
+            (int) floor($hour),
+            (int) round(($hour - floor($hour)) * 60),
+            0,
+            'Asia/Kolkata'
+        );
+        $epoch = CarbonImmutable::create(2000, 1, 1, 12, 0, 0, 'UTC');
+        $days = ($birthLocal->utc()->getTimestamp() - $epoch->getTimestamp()) / 86400.0;
+        $ayanamsha = 23.85 + ($days / 365.25) * 0.01396;
+
+        $norm = static fn (float $deg): float => fmod(fmod($deg, 360.0) + 360.0, 360.0);
+
+        // Approximate tropical planetary longitudes (J2000 mean elements + main equation of center)
+        $sunMean = $norm(280.460 + 0.9856474 * $days);
+        $sunAnom = deg2rad($norm(357.528 + 0.9856003 * $days));
+        $sunTrop = $norm($sunMean + 1.915 * sin($sunAnom) + 0.020 * sin(2 * $sunAnom));
+
+        $moonSid = $this->approxMoonLongitude($dob, $rawTime !== '' ? $rawTime : null);
+        $marsSid = $this->approxMarsLongitude($dob, $rawTime !== '' ? $rawTime : null);
+
+        $mercAnom = deg2rad($norm(174.796 + 4.09233445 * $days));
+        $mercTrop = $norm($sunTrop + 22.0 * sin($mercAnom));
+
+        $venusAnom = deg2rad($norm(50.115 + 1.60213034 * $days));
+        $venusTrop = $norm($sunTrop + 45.0 * sin($venusAnom));
+
+        $jupMean = $norm(34.351 + 0.08309121 * $days);
+        $jupAnom = deg2rad($norm(20.020 + 0.08308529 * $days));
+        $jupTrop = $norm($jupMean + 5.55 * sin($jupAnom));
+
+        $satMean = $norm(50.077 + 0.03345965 * $days);
+        $satAnom = deg2rad($norm(317.020 + 0.03344414 * $days));
+        $satTrop = $norm($satMean + 6.40 * sin($satAnom));
+
+        $rahuTrop = $norm(125.04452 - 0.05295376 * $days);
+        $ketuTrop = $norm($rahuTrop + 180.0);
+
+        $sunSid = $norm($sunTrop - $ayanamsha);
+        $mercSid = $norm($mercTrop - $ayanamsha);
+        $venusSid = $norm($venusTrop - $ayanamsha);
+        $jupSid = $norm($jupTrop - $ayanamsha);
+        $satSid = $norm($satTrop - $ayanamsha);
+        $rahuSid = $norm($rahuTrop - $ayanamsha);
+        $ketuSid = $norm($ketuTrop - $ayanamsha);
+
+        // Ascendant (Whole Sign index + approximate degree inside sign)
+        $sunSignIdx = (int) floor($sunSid / 30.0) % 12;
+        $ascOffset = fmod($hour - 6.0 + 24.0, 24.0) / 2.0; // 12 signs across 24 hours
+        $ascIdx = ($sunSignIdx + (int) floor($ascOffset)) % 12;
+        $ascDeg = round(($ascOffset - floor($ascOffset)) * 30.0, 1);
+
+        $planetDefs = [
+            ['abbr' => 'Su', 'symbol' => '☉', 'name' => 'Sun',     'lon' => $sunSid,   'retro' => false, 'theme' => 'vitality, confidence, purpose, and self-expression'],
+            ['abbr' => 'Mo', 'symbol' => '☽', 'name' => 'Moon',    'lon' => $moonSid,  'retro' => false, 'theme' => 'emotions, intuition, comfort, and inner peace'],
+            ['abbr' => 'Me', 'symbol' => '☿', 'name' => 'Mercury', 'lon' => $mercSid,  'retro' => false, 'theme' => 'communication, learning, clarity, and analytical skill'],
+            ['abbr' => 'Ve', 'symbol' => '♀', 'name' => 'Venus',   'lon' => $venusSid, 'retro' => false, 'theme' => 'love, harmony, creativity, and refined enjoyment'],
+            ['abbr' => 'Ma', 'symbol' => '♂', 'name' => 'Mars',    'lon' => $marsSid,  'retro' => false, 'theme' => 'courage, drive, ambition, and decisive action'],
+            ['abbr' => 'Ju', 'symbol' => '♃', 'name' => 'Jupiter', 'lon' => $jupSid,   'retro' => false, 'theme' => 'wisdom, growth, abundance, and supportive guidance'],
+            ['abbr' => 'Sa', 'symbol' => '♄', 'name' => 'Saturn',  'lon' => $satSid,   'retro' => false, 'theme' => 'discipline, responsibility, patience, and lasting structure'],
+            ['abbr' => 'Ra', 'symbol' => '☊', 'name' => 'Rahu',    'lon' => $rahuSid,  'retro' => true,  'theme' => 'ambition, unconventional paths, and evolutionary curiosity'],
+            ['abbr' => 'Ke', 'symbol' => '☋', 'name' => 'Ketu',    'lon' => $ketuSid,  'retro' => true,  'theme' => 'detachment, spiritual insight, and letting go of excess'],
+        ];
+
+        $houseThemes = [
+            1 => 'identity, presence, and new beginnings',
+            2 => 'values, finances, speech, and family roots',
+            3 => 'communication, courage, siblings, and skill-building',
+            4 => 'home, emotional foundations, and inner security',
+            5 => 'creativity, romance, intellect, and joyful expression',
+            6 => 'daily routines, wellness, service, and problem-solving',
+            7 => 'partnerships, marriage, trust, and mutual balance',
+            8 => 'transformation, shared resources, and deep insight',
+            9 => 'higher learning, beliefs, travel, and dharma',
+            10 => 'career, reputation, leadership, and public contribution',
+            11 => 'friendships, community networks, and long-term goals',
+            12 => 'rest, spirituality, solitude, and quiet release',
+        ];
+
+        $houses = [];
+        for ($h = 1; $h <= 12; $h++) {
+            $signIdx = ($ascIdx + $h - 1) % 12;
+            $houses[$h] = [
+                'house' => $h,
+                'sign_num' => $signIdx + 1,
+                'sign' => self::RASHIS[$signIdx]['sign'],
+                'planets' => [],
+            ];
+        }
+        $houses[1]['planets'][] = "Asc-{$ascDeg}°";
+
+        $planets = [];
+        foreach ($planetDefs as $pd) {
+            $signIdx = (int) floor($pd['lon'] / 30.0) % 12;
+            $degInSign = round(fmod($pd['lon'], 30.0), 1);
+            $houseNum = (($signIdx - $ascIdx + 12) % 12) + 1;
+            $signName = self::RASHIS[$signIdx]['sign'];
+            $retroMark = $pd['retro'] ? 'Ⓡ' : '';
+
+            $houses[$houseNum]['planets'][] = "{$pd['abbr']}-{$degInSign}°{$retroMark}";
+
+            $planets[] = [
+                'abbr' => $pd['abbr'],
+                'symbol' => $pd['symbol'],
+                'name' => $pd['name'],
+                'sign' => $signName,
+                'house' => $houseNum,
+                'degree' => "{$degInSign}°",
+                'retro' => $pd['retro'],
+                'interpretation' => "{$pd['name']} transiting {$signName} in House {$houseNum} spotlights {$pd['theme']} through the lens of {$houseThemes[$houseNum]}.",
+                'advice' => "Notice how this placement nudges balance between {$signName} traits and practical choices around House {$houseNum}.",
+            ];
+        }
+
+        $name = trim((string) ($input['name'] ?? ''));
+        $gender = in_array(strtolower((string) ($input['gender'] ?? '')), ['male', 'female'], true)
+            ? ucfirst(strtolower((string) $input['gender']))
+            : null;
+        $place = trim((string) ($input['place'] ?? ''));
         $rashi = $this->calculateRashi($input);
+
         return [
             'calculator' => 'transit-chart',
             'natal_moon_sign' => "{$rashi['moon_sign']} ({$rashi['hindi_rashi']})",
-            'jupiter_transit' => 'Cancer / Leo (2026–2027 cycle)',
-            'saturn_transit' => 'Pisces (entering Aries briefly Jun 2027)',
-            'rahu_ketu_axis' => 'Capricorn – Cancer axis (2027)',
-            'guidance' => 'Compare major transits from your Moon Sign and Ascendant for the clearest timing insights.',
+            'ascendant' => self::RASHIS[$ascIdx]['sign'],
+            'transit_report' => [
+                'has_name' => $name !== '',
+                'name' => $name !== '' ? $name : 'Your',
+                'gender' => $gender,
+                'place' => $place !== '' ? $place : null,
+                'dob_label' => $birthLocal->format('d M Y'),
+                'time_label' => $rawTime !== '' && !$unknownTime ? $birthLocal->format('h:i A') : '12:00 PM (default)',
+                'ascendant' => self::RASHIS[$ascIdx]['sign'],
+                'houses' => $houses,
+                'planets' => $planets,
+            ],
+            'disclaimer' => 'Sidereal planetary positions calculated with Lahiri ayanamsha mean-orbital geometry. For exact ephemeris degree precision, open /kundli.',
         ];
     }
 }

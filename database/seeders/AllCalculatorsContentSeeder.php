@@ -807,11 +807,65 @@ HTML,
                 ],
             ],
             'transit-chart-calculator' => [
-                'h1' => 'Transit Chart Calculator',
-                'subtitle' => 'Track major Vedic planetary transits (Jupiter, Saturn, Rahu–Ketu) relative to your natal Moon Sign for timely planning.',
-                'html' => '<section class="space-y-5"><h2>How Planetary Transits Work (Gochar)</h2><p><strong>Transit analysis (Gochar)</strong> compares where planets are moving <em>today</em> against your natal Moon Sign (Janam Rashi) and Ascendant. For the complete month-by-month 2027 transit calendar, visit our <a href="/planetary-transit-2027">Planetary Transit 2027</a> page.</p></section>',
+                'h1' => 'Transit Chart Calculator – Calculate Your Planetary Transits',
+                'subtitle' => 'Track planetary positions (Gochar) in a North Indian diamond Kundli chart and explore concise house-by-house interpretations for all 9 Grahas.',
+                'html' => '<section class="space-y-6">
+<h2>Transit Chart Calculator: Guide to Life’s Cosmic Timing</h2>
+<p>In Vedic astrology, planets never stand still. Every day they glide across the zodiac, activating different houses and themes of your birth chart. With the <strong>Surya Path Kundli Transit Chart Calculator</strong>, you can visualize your planetary positions in a clean North Indian diamond chart and understand their symbolic timing.</p>
+
+<h2>What is a Transit Chart?</h2>
+<p>A <strong>Transit Chart (Gochar Kundli)</strong> maps planetary positions relative to your natal Ascendant and Moon sign. While your birth chart shows lifelong potential, transits highlight which chapters are actively illuminated.</p>
+
+<h2>What is a Transit Chart Calculator?</h2>
+<p>A Transit Chart Calculator converts your birth details into sidereal zodiac signs, house placements (1–12), and degrees for all nine Vedic planets—giving you an instant overview without complex manual ephemeris tables.</p>
+
+<h2>How does the Transit Chart Calculator work?</h2>
+<p>Enter your name, gender, date of birth, time of birth (or choose unknown time), and birthplace. The calculator computes sidereal longitudes (Lahiri ayanamsha), places all 9 Grahas inside a North Indian diamond chart, and builds house-by-house interpretation cards on a clean shareable report page.</p>
+
+<h2>What is the Significance of the Transit Chart?</h2>
+<h3>Understanding the Timing of Life Events</h3>
+<p>Transits help you observe favorable windows for career growth, study, travel, relationships, and quiet reflection.</p>
+<h3>Activation of Karmic Lessons</h3>
+<p>Slow-moving planets like Saturn, Jupiter, and Rahu–Ketu act like cosmic clocks that bring deeper lessons into focus.</p>
+<h3>Better Decision-Making, Backed by the Cosmos</h3>
+<p>Pairing transit awareness with grounded planning encourages patience during demanding cycles and confident action during supportive ones.</p>
+<h3>A Bridge Between the Universe and You</h3>
+<p>Tracking Gochar reminds you that challenging chapters are temporary—every planetary cycle eventually shifts forward.</p>
+
+<h2>How is a Transit Chart Drawn?</h2>
+<h3>Your Birth Chart Is the Base</h3>
+<p>Your Lagna (Ascendant) anchors House 1 at the top diamond of a North Indian Kundli chart, setting the sign sequence for all 12 houses.</p>
+<h3>What’s Happening Now: Planetary Movements</h3>
+<p>Each planet moves at its own speed—from the swift Moon (about 2.25 days per sign) to steady Saturn (about 2.5 years per sign).</p>
+<h3>Overlaying the Present on the Past</h3>
+<p>Astronomers and astrologers compare moving planetary degrees against natal placements to see which life areas receive renewed energy.</p>
+<h3>How Planets Communicate: Aspects</h3>
+<p>Beyond occupying a house, planets also cast Vedic Drishti (aspects) across the chart, blending themes between opposing or trinal houses.</p>
+<h3>Why Accurate Birth Time Matters</h3>
+<p>Your birth time fixes the rising Ascendant—if it changes by two hours, every planet shifts by one whole house in the chart.</p>
+
+<h2>What are the Popular Planetary Transits &amp; Their Effects?</h2>
+<h3>Saturn Transit (Shani Gochar)</h3>
+<p>Saturn stays roughly 2.5 years in each sign, bringing discipline, maturity, steady responsibility, and long-term rewards for consistent effort.</p>
+<h3>Jupiter Transit (Guru Gochar)</h3>
+<p>Jupiter moves about 1 year per sign, traditionally brightening wisdom, optimism, mentorship, education, and auspicious expansion.</p>
+<h3>Rahu–Ketu Transits (Shadow Planets)</h3>
+<p>The lunar nodes shift roughly every 18 months, spotlighting ambition, sudden opportunities, unconventional choices, and spiritual detachment.</p>
+<h3>Mars, Venus &amp; Mercury</h3>
+<p>Faster planets act as short-term triggers for energy (Mars), harmony and finances (Venus), and communication or business decisions (Mercury).</p>
+
+<h2>What are the Benefits of a Transit Chart Calculator?</h2>
+<p>Using a transit chart calculator makes Vedic timing approachable in seconds—offering visual clarity through the diamond chart, concise takeaways for every Graha, and an easy way to prepare thoughtful questions for a deeper consultation.</p>
+
+<h2>Conclusion</h2>
+<p>A transit chart is best used as a mindful compass—never a rigid verdict. Explore your complete divisional charts and active Dashas on your <a href="/kundli">Free Janam Kundli</a>, review the <a href="/planetary-transit-2027">Planetary Transit 2027</a> guide, or talk to a verified astrologer via <a href="/chat-with-astrologer">Chat with Astrologer</a>.</p>
+</section>',
                 'faqs' => [
-                    ['Which planetary transits matter most?', 'Slow-moving planets—Saturn (Shani), Jupiter (Guru), and the Rahu–Ketu axis—create the longest-lasting life themes.'],
+                    ['How do you calculate the transit chart?', 'Enter your birth details in the Surya Path Kundli Transit Chart Calculator above to generate your sidereal North Indian diamond chart and 9-planet house interpretations instantly.'],
+                    ['Which planet transit gives marriage?', 'In Vedic astrology, Jupiter (Guru) and Saturn (Shani) transiting or aspecting the 7th house, 7th lord, or natal Moon/Venus are widely studied alongside active Dasha periods for marriage timing.'],
+                    ['What transit indicates finding love?', 'Supportive transits of Venus, Jupiter, or the Moon through the 5th, 7th, or 11th houses often highlight warmth, romance, and new meaningful connections.'],
+                    ['Is a transit chart important?', 'Yes—while your birth chart maps lifelong themes, transits (Gochar) reveal which areas are most active during a specific season or year.'],
+                    ['Can transit charts predict career success and family harmony?', 'Transits highlight supportive windows for career visibility (10th house) and home harmony (4th house); for full accuracy, combine them with your Mahadasha and full Janam Kundli.'],
                 ],
             ],
             'name-compatibility-calculator' => [
@@ -910,6 +964,11 @@ HTML,
             if ($slug === 'ishta-devata-calculator') {
                 SeoPageFaq::where('page_key', $slug)
                     ->where('question', 'Can I worship my Ishta Devata daily?')
+                    ->delete();
+            }
+            if ($slug === 'transit-chart-calculator') {
+                SeoPageFaq::where('page_key', $slug)
+                    ->where('question', 'Which planetary transits matter most?')
                     ->delete();
             }
         }

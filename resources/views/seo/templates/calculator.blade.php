@@ -22,13 +22,15 @@
     ], true);
     $isMoonPhase = ($calculatorKey ?? '') === 'moon-phase';
     $isIshta = ($calculatorKey ?? '') === 'ishta-devata';
-    $usesCityAutocomplete = $isMoonPhase || $isIshta;
+    $isTransit = ($calculatorKey ?? '') === 'transit-chart';
+    $usesCityAutocomplete = $isMoonPhase || $isIshta || $isTransit;
     $isFlames = ($calculatorKey ?? '') === 'flames';
     $isFriendship = ($calculatorKey ?? '') === 'friendship';
     $isLove = ($calculatorKey ?? '') === 'love';
     $isFlamesReport = $isFlames && !empty($isReportPage) && !empty($calcResult['flames_report']);
     $isFriendshipReport = $isFriendship && !empty($isReportPage) && !empty($calcResult['friendship_report']);
     $isIshtaReport = $isIshta && !empty($isReportPage) && !empty($calcResult['ishta_devata_report']);
+    $isTransitReport = $isTransit && !empty($isReportPage) && !empty($calcResult['transit_report']);
     $isLoveReport = $isLove && !empty($isReportPage) && !empty($calcResult['love_report']);
 
     $isNameCalc = in_array($calculatorKey ?? '', ['name-numerology', 'chaldean-numerology', 'lucky-name', 'business-name', 'baby-name'], true);
@@ -73,7 +75,7 @@
 @endphp
 
 <!-- Compact Astrotalk-Parity Hero Banner -->
-@if(!$isFlamesReport && !$isFriendshipReport && !$isIshtaReport && !$isLoveReport)
+@if(!$isFlamesReport && !$isFriendshipReport && !$isIshtaReport && !$isTransitReport && !$isLoveReport)
 <section class="relative mb-6 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-rose-50/50 dark:from-[#25101A]/95 dark:via-[#1E0C15]/95 dark:to-[#2B111C]/90 border border-amber-200/70 dark:border-surya-gold/25 px-5 py-4 sm:px-6 sm:py-5 shadow-sm overflow-hidden">
     <svg class="hidden md:block absolute -right-12 -top-12 w-56 h-56 text-surya-gold/20 animate-spin-slow pointer-events-none select-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.9">
         <circle cx="100" cy="100" r="95" /><circle cx="100" cy="100" r="70" /><circle cx="100" cy="100" r="32" />
@@ -289,13 +291,13 @@
                 </template>
                 @endif
                 @csrf
-                @if($isMoonPhase || $isIshta)
+                @if($isMoonPhase || $isIshta || $isTransit)
                     <div class="flex items-center gap-2.5 pb-1">
                         <span class="w-8 h-8 rounded-full bg-surya-red/10 dark:bg-surya-gold/15 border border-surya-gold/40 text-surya-red dark:text-surya-gold flex items-center justify-center text-sm shrink-0">
-                            <i class="fa-solid {{ $isIshta ? 'fa-hands-praying' : 'fa-moon' }}"></i>
+                            <i class="fa-solid {{ $isIshta ? 'fa-hands-praying' : ($isTransit ? 'fa-satellite' : 'fa-moon') }}"></i>
                         </span>
                         <div>
-                            <h2 class="text-base font-bold text-slate-900 dark:text-white leading-tight">{{ $isIshta ? 'Calculate your Ishta Devata here' : 'Calculate the Moon Phase here' }}</h2>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white leading-tight">{{ $isIshta ? 'Calculate your Ishta Devata here' : ($isTransit ? 'Calculate Your Transit Chart here' : 'Calculate the Moon Phase here') }}</h2>
                             <p class="text-[11px] text-slate-500 dark:text-amber-100/60">Your Birth Details</p>
                         </div>
                     </div>
@@ -575,7 +577,9 @@
                                         ? 'Calculates the exact lunar phase, degree sector, illumination percentage, and Vedic Paksha for your birth moment.'
                                         : ($isIshta
                                             ? 'Identifies your birth Nakshatra to reveal both North and South Indian Ishta Devata traditions.'
-                                            : 'Your exact birth time fixes the Lagna — it decides which sign was rising on the eastern horizon.'))) }}
+                                            : ($isTransit
+                                                ? 'Generates your North Indian diamond Kundli chart and 9-planet house interpretations.'
+                                                : 'Your exact birth time fixes the Lagna — it decides which sign was rising on the eastern horizon.')))) }}
                         </p>
                         @endif
                     </div>
@@ -618,7 +622,7 @@
                     </div>
                 @else
                     <div class="flex flex-wrap gap-3 pt-1">
-                        <button type="submit" class="px-7 py-3 rounded-full bg-surya-red hover:bg-surya-red-dark text-white type-button-13 font-semibold shadow-md border border-surya-gold/40 transition cursor-pointer">{{ $isMoonPhase ? 'Calculate my Moon Phase' : ($isIshta ? 'Calculate my Ishta Devata' : ($isLove ? 'Calculate Love %' : 'Calculate Now')) }} &rarr;</button>
+                        <button type="submit" class="px-7 py-3 rounded-full bg-surya-red hover:bg-surya-red-dark text-white type-button-13 font-semibold shadow-md border border-surya-gold/40 transition cursor-pointer">{{ $isMoonPhase ? 'Calculate my Moon Phase' : ($isIshta ? 'Calculate my Ishta Devata' : ($isTransit ? 'Calculate my transit chart' : ($isLove ? 'Calculate Love %' : 'Calculate Now'))) }} &rarr;</button>
                         <a href="{{ $baseCalcPath }}" class="px-5 py-3 rounded-full bg-stone-50 dark:bg-white/5 border border-stone-200 dark:border-white/15 text-slate-700 dark:text-amber-100 type-button-13 hover:border-surya-gold transition">Reset</a>
                     </div>
                 @endif
@@ -648,7 +652,101 @@
                         'relationship' => 'Relationship',
                     ];
                 @endphp
-                @if(!empty($calcResult['ishta_devata_report']) && is_array($calcResult['ishta_devata_report']))
+                @if(!empty($calcResult['transit_report']) && is_array($calcResult['transit_report']))
+                    @php
+                        $tr = $calcResult['transit_report'];
+                        $trTitle = !empty($tr['has_name']) ? ($tr['name'] . "'s Transit Chart Analysis") : 'Your Transit Chart Analysis';
+                        $trH = $tr['houses'];
+                        $chartCoords = [
+                            1 => ['sx' => 200, 'sy' => 168, 'px' => 200, 'py' => 104],
+                            2 => ['sx' => 118, 'sy' => 86,  'px' => 100, 'py' => 42],
+                            3 => ['sx' => 82,  'sy' => 118, 'px' => 38,  'py' => 104],
+                            4 => ['sx' => 168, 'sy' => 200, 'px' => 102, 'py' => 200],
+                            5 => ['sx' => 82,  'sy' => 282, 'px' => 38,  'py' => 296],
+                            6 => ['sx' => 118, 'sy' => 314, 'px' => 100, 'py' => 358],
+                            7 => ['sx' => 200, 'sy' => 232, 'px' => 200, 'py' => 296],
+                            8 => ['sx' => 282, 'sy' => 314, 'px' => 300, 'py' => 358],
+                            9 => ['sx' => 318, 'sy' => 282, 'px' => 362, 'py' => 296],
+                            10 => ['sx' => 232, 'sy' => 200, 'px' => 298, 'py' => 200],
+                            11 => ['sx' => 318, 'sy' => 118, 'px' => 362, 'py' => 104],
+                            12 => ['sx' => 282, 'sy' => 86,  'px' => 300, 'py' => 42],
+                        ];
+                    @endphp
+                    <div class="space-y-6">
+                        <div class="text-center space-y-1">
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">{{ $trTitle }}</h1>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-amber-100/70">Planetary Positions &amp; Cosmic Influences</p>
+                            <p class="text-[11px] text-slate-400 dark:text-amber-100/55">{{ $tr['dob_label'] }} · {{ $tr['time_label'] }}@if(!empty($tr['place'])) · {{ $tr['place'] }}@endif · Ascendant: <strong class="text-surya-red dark:text-surya-gold">{{ $tr['ascendant'] }}</strong></p>
+                        </div>
+
+                        <!-- North Indian Diamond SVG Kundli Chart -->
+                        <div class="bg-white dark:bg-[#25101A]/95 border border-stone-200/80 dark:border-surya-gold/35 rounded-3xl p-4 sm:p-7 shadow-sm flex flex-col items-center">
+                            <svg viewBox="0 0 400 400" class="w-full max-w-[430px] h-auto" role="img" aria-label="North Indian Transit Chart">
+                                <rect x="4" y="4" width="392" height="392" rx="12" fill="rgba(255,251,235,0.65)" stroke="#8B0D31" stroke-width="2.5"/>
+                                <!-- Diagonals -->
+                                <line x1="4" y1="4" x2="396" y2="396" stroke="#C99A5B" stroke-width="1.8"/>
+                                <line x1="396" y1="4" x2="4" y2="396" stroke="#C99A5B" stroke-width="1.8"/>
+                                <!-- Inner Diamond -->
+                                <polygon points="200,4 396,200 200,396 4,200" fill="none" stroke="#8B0D31" stroke-width="2"/>
+                                <!-- Watermark -->
+                                <text x="200" y="204" text-anchor="middle" fill="#8B0D31" fill-opacity="0.12" font-size="11" font-weight="700" letter-spacing="1.2">suryapathkundli.com</text>
+
+                                @foreach($chartCoords as $hNum => $c)
+                                    @php
+                                        $hData = $trH[$hNum] ?? ['sign_num' => $hNum, 'planets' => []];
+                                        $hPlanets = $hData['planets'] ?? [];
+                                    @endphp
+                                    <text x="{{ $c['sx'] }}" y="{{ $c['sy'] }}" text-anchor="middle" dominant-baseline="middle" fill="#C99A5B" font-size="12" font-weight="700">{{ $hData['sign_num'] }}</text>
+                                    @if(!empty($hPlanets))
+                                        @php
+                                            $totalP = count($hPlanets);
+                                            $startY = $c['py'] - (($totalP - 1) * 7);
+                                        @endphp
+                                        @foreach($hPlanets as $pIdx => $pTxt)
+                                            <text x="{{ $c['px'] }}" y="{{ $startY + ($pIdx * 14) }}" text-anchor="middle" dominant-baseline="middle" fill="#5d0a22" font-size="10.5" font-weight="700">{{ $pTxt }}</text>
+                                        @endforeach
+                                    @endif
+                                @endforeach
+                            </svg>
+                            <p class="text-[11px] text-slate-500 dark:text-amber-100/60 mt-3 text-center">{{ $calcResult['disclaimer'] ?? '' }}</p>
+                        </div>
+
+                        <!-- 9 Planet Interpretation Cards -->
+                        <div class="space-y-4">
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white text-center">Planetary Interpretations</h2>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                @foreach($tr['planets'] as $pl)
+                                    <div class="rounded-2xl bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/25 p-5 shadow-sm flex flex-col gap-3">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-11 h-11 rounded-full bg-amber-100/90 dark:bg-surya-gold/15 border border-amber-300/70 dark:border-surya-gold/40 text-surya-red dark:text-surya-gold flex items-center justify-center text-xl font-bold shrink-0">
+                                                {{ $pl['symbol'] }}
+                                            </div>
+                                            <div class="min-w-0">
+                                                <h3 class="text-base font-extrabold text-slate-900 dark:text-white leading-tight">{{ $pl['name'] }}@if(!empty($pl['retro'])) <span class="text-xs text-amber-600">Ⓡ</span>@endif</h3>
+                                                <div class="text-xs text-slate-500 dark:text-amber-100/65">in {{ $pl['sign'] }} · {{ $pl['degree'] }}</div>
+                                            </div>
+                                        </div>
+                                        <div class="flex flex-wrap gap-1.5">
+                                            <span class="px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-surya-red dark:text-rose-200 text-[10px] font-bold">House {{ $pl['house'] }}</span>
+                                            <span class="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-surya-gold/15 border border-amber-200/70 dark:border-surya-gold/40 text-amber-900 dark:text-amber-200 text-[10px] font-bold">{{ $pl['sign'] }} Sign</span>
+                                        </div>
+                                        <p class="text-xs text-slate-600 dark:text-amber-100/80 leading-relaxed">{{ $pl['interpretation'] }}</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-amber-100/60 leading-relaxed">{{ $pl['advice'] }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col items-center gap-3" x-data="{ copied: false }">
+                            <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = @js($trTitle . ' — Ascendant: ' . $tr['ascendant'] . '. ') + shareUrl; if (navigator.share) { navigator.share({ title: @js($trTitle), text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="min-w-[200px] px-7 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
+                                <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
+                            </button>
+                            <a href="{{ $baseCalcPath }}" class="min-w-[160px] text-center px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
+                                Calculate Again
+                            </a>
+                        </div>
+                    </div>
+                @elseif(!empty($calcResult['ishta_devata_report']) && is_array($calcResult['ishta_devata_report']))
                     @php
                         $idr = $calcResult['ishta_devata_report'];
                         $idrTitle = !empty($idr['has_name']) ? ($idr['name'] . "'s Ishta Devata Results") : 'Your Ishta Devata Results';
