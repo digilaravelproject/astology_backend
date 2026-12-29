@@ -526,10 +526,101 @@ HTML,
             ],
             'moon-phase-calculator' => [
                 'h1' => 'Moon Phase Calculator',
-                'subtitle' => 'Check the exact Moon Phase, illumination percentage, lunar age, and Vedic Paksha (Shukla or Krishna) for your birth date or any date.',
-                'html' => '<section class="space-y-5"><h2>How Lunar Phases Work</h2><p>A full lunar cycle (synodic month) lasts approximately <strong>29.53 days</strong>, moving from <strong>New Moon (Amavasya)</strong> through waxing <strong>Shukla Paksha</strong> to <strong>Full Moon (Purnima)</strong>, and waning back through <strong>Krishna Paksha</strong>.</p><p>Many astrology enthusiasts track their birth Moon phase to understand emotional rhythm and energy cycles.</p></section>',
+                'subtitle' => 'Check the exact Moon Phase, degree sector, illumination percentage, lunar age, and Vedic Paksha (Shukla or Krishna) for your birth date or any date.',
+                'html' => '<section class="space-y-6">
+<h2>Moon Phase Calculator: Understanding Lunar Cycles</h2>
+<p>In Indian homes, <strong>Amavasya</strong> (New Moon) and <strong>Purnima</strong> (Full Moon) have always held deep spiritual and cultural significance. From fasting and festivals to daily Panchang planning, traditional wisdom has long honored the Moon’s rhythm. With the <strong>Surya Path Kundli Moon Phase Calculator</strong>, you can discover your birth Moon phase in seconds and understand how lunar cycles reflect emotional energy and focus.</p>
+
+<h2>What are the Moon Phases?</h2>
+<p>The Moon does not produce its own light—what we see from Earth is sunlight reflecting off its surface at changing angles as it orbits us. A complete lunar cycle (synodic month) from New Moon to Full Moon and back lasts roughly <strong>29.53 days</strong>.</p>
+<p>Throughout history, cultures across India and the world followed this 29.5-day rhythm for agriculture, rituals, emotional balance, and planning major milestones. There are <strong>eight main Moon phases</strong>, each lasting around 3–4 days and carrying a distinct symbolic quality.</p>
+
+<h2>What are All the Moon Phases?</h2>
+<p>Each of the eight phases represents a stage of growth, peak clarity, reflection, or release:</p>
+
+<h3>New Moon (Amavasya)</h3>
+<ul>
+<li><strong>Degree Sector:</strong> 337.5° – 22.5° (Phase #1)</li>
+<li>The Moon lies between Earth and the Sun, appearing dark in the sky—a symbolic reset button for stillness, prayer, journaling, and setting clear intentions.</li>
+<li>In Vedic tradition, Amavasya is respected for introspection, ancestral remembrance, and quiet fresh starts rather than rushed action.</li>
+</ul>
+
+<h3>Waxing Crescent</h3>
+<ul>
+<li><strong>Degree Sector:</strong> 22.5° – 67.5° (Phase #2)</li>
+<li>A delicate crescent grows brighter each evening, encouraging patience, learning, and taking small, steady steps toward your goals.</li>
+<li>Energy begins rising—ideal for building daily habits such as yoga, reading, meditation, or focused planning.</li>
+</ul>
+
+<h3>First Quarter</h3>
+<ul>
+<li><strong>Degree Sector:</strong> 67.5° – 112.5° (Phase #3)</li>
+<li>Half-illuminated and decisive, this phase highlights commitment, problem-solving, and taking courageous action despite obstacles.</li>
+<li>A strong window for making decisions, tackling tough conversations, and moving projects from idea to execution.</li>
+</ul>
+
+<h3>Waxing Gibbous</h3>
+<ul>
+<li><strong>Degree Sector:</strong> 112.5° – 157.5° (Phase #4)</li>
+<li>Almost full, this phase invites you to refine, review, and polish what you have already built before the peak arrives.</li>
+<li>Stay grounded, seek trusted feedback, and avoid impulsive leaps while building final momentum.</li>
+</ul>
+
+<h3>Full Moon (Purnima)</h3>
+<ul>
+<li><strong>Degree Sector:</strong> 157.5° – 202.5° (Phase #5)</li>
+<li>The Moon shines completely bright, symbolizing clarity, intuition, emotional depth, and the culmination of efforts begun at the New Moon.</li>
+<li>In India, Purnima is widely observed for gratitude, fasting, spiritual practices, and reflection. Across global lunar calendars, seasonal Full Moons also carry traditional nature names such as the <strong>Flower Moon</strong> (May) and <strong>Harvest Moon</strong> (September).</li>
+</ul>
+
+<h3>Waning Gibbous</h3>
+<ul>
+<li><strong>Degree Sector:</strong> 202.5° – 247.5° (Phase #6)</li>
+<li>Just past peak brightness, this phase favors gratitude, sharing wisdom, teaching, and reviewing lessons learned.</li>
+<li>Just as Panchangs and farming calendars follow seasonal Moons throughout the year, the Waning Gibbous reminds you to slow down and realign.</li>
+</ul>
+
+<h3>Last Quarter</h3>
+<ul>
+<li><strong>Degree Sector:</strong> 247.5° – 292.5° (Phase #7)</li>
+<li>Half-lit again as light fades, the Last Quarter encourages releasing old habits, clearing emotional clutter, and creating healthy boundaries.</li>
+<li>A balanced phase for honest reflection, forgiveness, and simplifying commitments.</li>
+</ul>
+
+<h3>Waning Crescent</h3>
+<ul>
+<li><strong>Degree Sector:</strong> 292.5° – 337.5° (Phase #8)</li>
+<li>The final silver sliver before the next New Moon calls for deep rest, recovery, surrender, and quiet spiritual closure.</li>
+<li>Prioritize sleep, calm routines, and gentle preparation before the next lunar cycle begins.</li>
+</ul>
+
+<h2>Which Zodiac Sign is affected the most by changing Moon Phases?</h2>
+<p>In both Vedic and Western astrology, <strong>Cancer (Karka)</strong> is ruled directly by the Moon (Chandra), making Cancer natives especially sensitive to lunar shifts in mood, intuition, and family harmony. Water signs (<strong>Scorpio</strong> and <strong>Pisces</strong>) and anyone with a prominent natal Moon placement also tend to notice Purnima and Amavasya cycles more vividly.</p>
+
+<h2>What is the Moon cycle?</h2>
+<p>The Moon cycle—formally called a <strong>synodic month</strong>—measures the time between two consecutive New Moons (~29.53 days). In Vedic Panchang, it is divided into <strong>Shukla Paksha</strong> (the waxing bright fortnight from Amavasya to Purnima) and <strong>Krishna Paksha</strong> (the waning dark fortnight from Purnima to Amavasya), spanning 30 lunar days (Tithis).</p>
+
+<h3>Moon age</h3>
+<p><strong>Moon age</strong> counts the exact number of days elapsed since the previous New Moon (0 to 29.5 days). Day 0 marks Amavasya, roughly day 7 marks First Quarter, day 14.8 marks Purnima, and day 22 marks Last Quarter.</p>
+
+<h3>When will the Moon be visible tonight?</h3>
+<p>Moonrise changes by roughly 50 minutes every day. Waxing phases (Crescent and First Quarter) are easiest to spot in the afternoon and evening sky, Full Moon rises around sunset and stays visible all night, and Waning phases appear late at night into early morning.</p>
+
+<h2>What is the best time to see the Moon?</h2>
+<p>The clearest view usually comes right after sunset during Waxing phases or shortly after moonrise when the Moon appears golden near the horizon. Using binoculars or a small telescope along the terminator (the shadow line separating light and dark) reveals dramatic lunar craters.</p>
+
+<h3>Which Moon phase is best for stargazing?</h3>
+<p>The <strong>New Moon (Amavasya)</strong> is the best phase for stargazing because there is no bright moonlight washing out faint stars, planets, and constellations.</p>
+
+<h2>Conclusion</h2>
+<p>Understanding your birth Moon phase connects astronomy with timeless lunar wisdom. Whether you explore Amavasya for quiet intention-setting or Purnima for clarity and gratitude, tracking the lunar cycle helps you move with a calmer, more intentional rhythm. For a deeper personalized view of your Moon sign (Rashi), Nakshatra, and planetary Dashas, explore your <a href="/kundli">Free Janam Kundli</a> on Surya Path Kundli.</p>
+</section>',
                 'faqs' => [
-                    ['What is the difference between Shukla and Krishna Paksha?', 'Shukla Paksha is the waxing bright fortnight leading to Full Moon (Purnima), while Krishna Paksha is the waning fortnight leading to New Moon (Amavasya).'],
+                    ['Which moon phase are soulmates?', 'Traditional lunar astrology does not restrict soulmates to a single phase; instead, complementary phases (like New Moon with Full Moon) or matching emotional rhythm are often viewed as deeply supportive. For marriage compatibility, check 36 Guna Kundli Matching.'],
+                    ['Which phase of the moon will be today?', 'Enter today’s date in the Surya Path Kundli Moon Phase Calculator above to instantly see today’s exact Moon phase, illumination percentage, lunar age, and Vedic Paksha.'],
+                    ['How do Moon phases differ between Shukla and Krishna Paksha?', 'Shukla Paksha is the waxing bright fortnight moving from New Moon (Amavasya) to Full Moon (Purnima), while Krishna Paksha is the waning fortnight returning from Full Moon to New Moon.'],
+                    ['Is Waning Gibbous a Full Moon?', 'No. Waning Gibbous comes right after the Full Moon when illumination drops below 100% down toward the half-lit Last Quarter phase.'],
+                    ['How do Moon phases affect family relationships and career decisions?', 'Many people use waxing phases (Shukla Paksha) for starting new initiatives and teamwork, Full Moon for clarity and important discussions, and waning phases (Krishna Paksha) for review, decluttering, and completing pending work.'],
                 ],
             ],
             'birth-natal-chart-calculator' => [

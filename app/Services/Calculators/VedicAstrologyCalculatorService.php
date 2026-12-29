@@ -307,35 +307,179 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
     public function calculateMoonPhase(array $input): array
     {
         $dob = $this->parseDob($input);
+        $unknownTime = !empty($input['unknown_time']);
+        $rawTime = !$unknownTime ? trim((string) ($input['time'] ?? '')) : '';
+
+        $hour = 12;
+        $minute = 0;
+        if ($rawTime !== '' && str_contains($rawTime, ':')) {
+            [$h, $m] = array_pad(explode(':', $rawTime), 2, '0');
+            $hour = max(0, min(23, (int) $h));
+            $minute = max(0, min(59, (int) $m));
+        }
+
+        // Convert birth moment (assumed Asia/Kolkata when entered by user) to UTC
+        $birthLocal = CarbonImmutable::create(
+            $dob->year,
+            $dob->month,
+            $dob->day,
+            $hour,
+            $minute,
+            0,
+            'Asia/Kolkata'
+        );
+        $birthUtc = $birthLocal->utc();
+
         $ref = CarbonImmutable::create(2000, 1, 6, 18, 14, 0, 'UTC');
         $synodic = 29.53058867;
-        $days = ($dob->utc()->getTimestamp() - $ref->getTimestamp()) / 86400.0;
+        $days = ($birthUtc->getTimestamp() - $ref->getTimestamp()) / 86400.0;
         $age = fmod($days, $synodic);
         if ($age < 0) {
             $age += $synodic;
         }
+
+        $angleDeg = round(($age / $synodic) * 360.0, 1);
         $illum = (int) round((1 - cos(2 * M_PI * $age / $synodic)) / 2 * 100);
-        $paksha = $age < ($synodic / 2) ? 'Shukla Paksha (Waxing)' : 'Krishna Paksha (Waning)';
-        $phase = match (true) {
-            $age < 1.85 || $age > 27.68 => 'New Moon (Amavasya)',
-            $age < 5.54 => 'Waxing Crescent',
-            $age < 9.23 => 'First Quarter',
-            $age < 12.92 => 'Waxing Gibbous',
-            $age < 16.61 => 'Full Moon (Purnima)',
-            $age < 20.30 => 'Waning Gibbous',
-            $age < 23.99 => 'Last Quarter',
-            default => 'Waning Crescent',
+        $paksha = $angleDeg < 180.0 ? 'Shukla Paksha (Waxing)' : 'Krishna Paksha (Waning)';
+
+        $phases = [
+            [
+                'key' => 'new-moon',
+                'name' => 'New Moon',
+                'vedic' => 'Amavasya',
+                'archetype' => 'The Visionary',
+                'number' => '#1',
+                'start' => '337.5°',
+                'end' => '22.5°',
+                'traits' => ['Intuition', 'Beginnings', 'Renewal'],
+                'meaning' => 'A quiet, seed-planting lunar phase connected with fresh intentions, inner stillness, and visionary thinking.',
+            ],
+            [
+                'key' => 'waxing-crescent',
+                'name' => 'Waxing Crescent',
+                'vedic' => 'Shukla Pratipada – Chaturthi',
+                'archetype' => 'The Seeker',
+                'number' => '#2',
+                'start' => '22.5°',
+                'end' => '67.5°',
+                'traits' => ['Curiosity', 'Hope', 'Momentum'],
+                'meaning' => 'Rising light supports steady steps, learning, patience, and nurturing newly planted goals.',
+            ],
+            [
+                'key' => 'first-quarter',
+                'name' => 'First Quarter',
+                'vedic' => 'Shukla Ashtami',
+                'archetype' => 'The Builder',
+                'number' => '#3',
+                'start' => '67.5°',
+                'end' => '112.5°',
+                'traits' => ['Action', 'Courage', 'Focus'],
+                'meaning' => 'A decisive turning point that favors overcoming resistance, bold choices, and disciplined progress.',
+            ],
+            [
+                'key' => 'waxing-gibbous',
+                'name' => 'Waxing Gibbous',
+                'vedic' => 'Shukla Navami – Chaturdashi',
+                'archetype' => 'The Refiner',
+                'number' => '#4',
+                'start' => '112.5°',
+                'end' => '157.5°',
+                'traits' => ['Precision', 'Growth', 'Devotion'],
+                'meaning' => 'Near-peak energy ideal for polishing details, gathering feedback, and preparing for culmination.',
+            ],
+            [
+                'key' => 'full-moon',
+                'name' => 'Full Moon',
+                'vedic' => 'Purnima',
+                'archetype' => 'The Illuminator',
+                'number' => '#5',
+                'start' => '157.5°',
+                'end' => '202.5°',
+                'traits' => ['Clarity', 'Power', 'Realization'],
+                'meaning' => 'Peak lunar illumination magnifies intuition, emotional awareness, fulfillment, and visible results.',
+            ],
+            [
+                'key' => 'waning-gibbous',
+                'name' => 'Waning Gibbous',
+                'vedic' => 'Krishna Pratipada – Saptami',
+                'archetype' => 'The Guide',
+                'number' => '#6',
+                'start' => '202.5°',
+                'end' => '247.5°',
+                'traits' => ['Wisdom', 'Gratitude', 'Sharing'],
+                'meaning' => 'A reflective, generous phase suited for teaching, expressing gratitude, and integrating recent lessons.',
+            ],
+            [
+                'key' => 'last-quarter',
+                'name' => 'Last Quarter',
+                'vedic' => 'Krishna Ashtami',
+                'archetype' => 'The Releaser',
+                'number' => '#7',
+                'start' => '247.5°',
+                'end' => '292.5°',
+                'traits' => ['Balance', 'Release', 'Discernment'],
+                'meaning' => 'Time to clear clutter, forgive old patterns, and let go of commitments that no longer align.',
+            ],
+            [
+                'key' => 'waning-crescent',
+                'name' => 'Waning Crescent',
+                'vedic' => 'Krishna Navami – Chaturdashi',
+                'archetype' => 'The Mystic',
+                'number' => '#8',
+                'start' => '292.5°',
+                'end' => '337.5°',
+                'traits' => ['Rest', 'Surrender', 'Healing'],
+                'meaning' => 'The closing phase of the lunar month restores energy through quiet rest, meditation, and closure.',
+            ],
+        ];
+
+        $phaseIndex = match (true) {
+            $angleDeg < 22.5 || $angleDeg >= 337.5 => 0,
+            $angleDeg < 67.5 => 1,
+            $angleDeg < 112.5 => 2,
+            $angleDeg < 157.5 => 3,
+            $angleDeg < 202.5 => 4,
+            $angleDeg < 247.5 => 5,
+            $angleDeg < 292.5 => 6,
+            default => 7,
         };
+        $meta = $phases[$phaseIndex];
+
+        $name = trim((string) ($input['name'] ?? ''));
+        $place = trim((string) ($input['place'] ?? ''));
+        $gender = in_array(strtolower((string) ($input['gender'] ?? '')), ['male', 'female'], true)
+            ? ucfirst(strtolower((string) $input['gender']))
+            : null;
 
         return [
             'calculator' => 'moon-phase',
-            'moon_phase' => $phase,
+            'moon_phase' => $meta['name'] . ($meta['key'] === 'new-moon' ? ' (Amavasya)' : ($meta['key'] === 'full-moon' ? ' (Purnima)' : '')),
             'illumination' => "{$illum}%",
             'paksha' => $paksha,
             'lunar_age_days' => round($age, 1),
-            'meaning' => $illum >= 50
-                ? 'High lunar visibility supports emotional clarity, expression, and visible momentum.'
-                : 'Quiet lunar energy favors reflection, planning, healing, and fresh intentions.',
+            'meaning' => $meta['meaning'],
+            'moon_phase_report' => [
+                'has_name' => $name !== '',
+                'name' => $name !== '' ? $name : 'Your',
+                'gender' => $gender,
+                'place' => $place !== '' ? $place : null,
+                'dob_label' => $birthLocal->format('d M Y'),
+                'time_label' => $rawTime !== '' && !$unknownTime ? $birthLocal->format('h:i A') : '12:00 PM (default)',
+                'phase_key' => $meta['key'],
+                'phase_name' => $meta['name'],
+                'vedic_name' => $meta['vedic'],
+                'archetype' => $meta['archetype'],
+                'characteristics' => $meta['traits'],
+                'phase_number' => $meta['number'],
+                'phase_start_deg' => $meta['start'],
+                'phase_end_deg' => $meta['end'],
+                'angle_deg' => "{$angleDeg}°",
+                'illumination_pct' => $illum,
+                'paksha' => $paksha,
+                'lunar_age_days' => round($age, 1),
+                'meaning' => $meta['meaning'],
+            ],
+            'disclaimer' => 'Calculated using standard synodic lunar phase geometry (29.53 days). Traditional lunar meanings are for reflection and informational use.',
         ];
     }
 

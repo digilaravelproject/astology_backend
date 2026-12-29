@@ -17,8 +17,9 @@
     $needsTime = in_array($calculatorKey ?? '', [
         'rashi', 'ascendant', 'rising-sign', 'nakshatra', 'dasha',
         'birth-chart', 'mangal-dosh', 'sade-sati', 'kaal-sarp',
-        'atmakaraka', 'ishta-devata', 'transit-chart',
+        'atmakaraka', 'ishta-devata', 'transit-chart', 'moon-phase',
     ], true);
+    $isMoonPhase = ($calculatorKey ?? '') === 'moon-phase';
 
     $isNameCalc = in_array($calculatorKey ?? '', ['name-numerology', 'chaldean-numerology', 'lucky-name', 'business-name', 'baby-name'], true);
     $isNumberCalc = in_array($calculatorKey ?? '', ['mobile-number', 'vehicle-number'], true);
@@ -102,8 +103,19 @@
             @endif
 
             <!-- Calculator Input Card -->
-            <form method="POST" class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
+            <form id="calc-tool" method="POST" class="bg-white dark:bg-[#25101A]/90 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
                 @csrf
+                @if($isMoonPhase)
+                    <div class="flex items-center gap-2.5 pb-1">
+                        <span class="w-8 h-8 rounded-full bg-surya-red/10 dark:bg-surya-gold/15 border border-surya-gold/40 text-surya-red dark:text-surya-gold flex items-center justify-center text-sm shrink-0">
+                            <i class="fa-solid fa-moon"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white leading-tight">Calculate the Moon Phase here</h2>
+                            <p class="text-[11px] text-slate-500 dark:text-amber-100/60">Your Birth Details</p>
+                        </div>
+                    </div>
+                @endif
                 @if($isNameCalc)
                     <div class="space-y-4" x-data="{ sys: '{{ old('system', request('system', 'chaldean')) }}' }">
                         <div>
@@ -281,10 +293,60 @@
 
                         @if($needsTime)
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                            @if($isMoonPhase)
+                            <div class="relative" x-data="{
+                                query: @js(old('place', request('place', ''))),
+                                items: [],
+                                open: false,
+                                loading: false,
+                                timer: null,
+                                search() {
+                                    clearTimeout(this.timer);
+                                    const q = this.query.trim();
+                                    if (q.length < 2) { this.items = []; this.open = false; return; }
+                                    this.timer = setTimeout(async () => {
+                                        this.loading = true;
+                                        try {
+                                            const res = await fetch('/api/v1/location/search?query=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } });
+                                            const json = await res.json();
+                                            this.items = Array.isArray(json.data) ? json.data.slice(0, 6) : [];
+                                            this.open = this.items.length > 0;
+                                        } catch (_) {
+                                            this.items = [];
+                                            this.open = false;
+                                        } finally {
+                                            this.loading = false;
+                                        }
+                                    }, 280);
+                                },
+                                pick(item) {
+                                    this.query = item.formatted_address || item.display_name || item.name || [item.city, item.state, item.country].filter(Boolean).join(', ');
+                                    this.open = false;
+                                    this.items = [];
+                                }
+                            }" @click.outside="open = false">
+                                <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Place of Birth <span class="text-rose-500">*</span></label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-location-dot text-surya-gold pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs"></i>
+                                    <input type="text" name="place" x-model="query" @input="search()" @focus="if(items.length) open = true" autocomplete="off" placeholder="Start typing a city" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-9 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                                    <button type="button" x-show="query.length > 0" @click="query=''; items=[]; open=false" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-sm cursor-pointer" aria-label="Clear place">&times;</button>
+                                </div>
+                                <div x-show="open" x-cloak class="absolute left-0 right-0 mt-1.5 rounded-2xl bg-white dark:bg-[#1e0c15] border border-amber-200 dark:border-surya-gold/40 shadow-xl overflow-hidden z-40">
+                                    <template x-for="(item, idx) in items" :key="idx">
+                                        <button type="button" @click="pick(item)" class="w-full text-left px-3.5 py-2.5 text-xs text-slate-700 dark:text-amber-100 hover:bg-amber-50 dark:hover:bg-white/10 border-b border-stone-100 dark:border-white/5 last:border-b-0 flex items-center gap-2 cursor-pointer">
+                                            <i class="fa-solid fa-location-dot text-surya-gold/80 text-[10px] shrink-0"></i>
+                                            <span class="truncate" x-text="item.formatted_address || item.display_name || item.name || [item.city, item.state, item.country].filter(Boolean).join(', ')"></span>
+                                        </button>
+                                    </template>
+                                </div>
+                                <p x-show="loading" x-cloak class="text-[10px] text-slate-400 mt-1">Searching cities...</p>
+                            </div>
+                            @else
                             <div>
                                 <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Place of Birth <span class="font-normal text-slate-400">(City, Country)</span></label>
                                 <input type="text" name="place" value="{{ old('place', request('place')) }}" placeholder="e.g. Mumbai, Maharashtra, India" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
                             </div>
+                            @endif
                             <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-amber-100/80 cursor-pointer sm:pt-5">
                                 <input type="checkbox" name="unknown_time" value="1" x-model="unknownTime" class="rounded border-stone-300 text-surya-red focus:ring-surya-gold">
                                 <span>I don't know my exact birth time</span>
@@ -295,7 +357,9 @@
                                 ? 'The Moon’s Nakshatra at your exact birth moment anchors the full 120-year Vimshottari Dasha sequence.'
                                 : (($calculatorKey ?? '') === 'mangal-dosh'
                                     ? 'Checks Mars placement in houses 1, 2, 4, 7, 8, and 12 from both Lagna and Moon charts, plus classic cancellation rules.'
-                                    : 'Your exact birth time fixes the Lagna — it decides which sign was rising on the eastern horizon.') }}
+                                    : ($isMoonPhase
+                                        ? 'Calculates the exact lunar phase, degree sector, illumination percentage, and Vedic Paksha for your birth moment.'
+                                        : 'Your exact birth time fixes the Lagna — it decides which sign was rising on the eastern horizon.')) }}
                         </p>
                         @endif
                     </div>
@@ -318,7 +382,7 @@
                 @endif
 
                 <div class="flex flex-wrap gap-3 pt-1">
-                    <button type="submit" class="px-7 py-3 rounded-full bg-surya-red hover:bg-surya-red-dark text-white type-button-13 font-semibold shadow-md border border-surya-gold/40 transition cursor-pointer">Calculate Now &rarr;</button>
+                    <button type="submit" class="px-7 py-3 rounded-full bg-surya-red hover:bg-surya-red-dark text-white type-button-13 font-semibold shadow-md border border-surya-gold/40 transition cursor-pointer">{{ $isMoonPhase ? 'Calculate my Moon Phase' : 'Calculate Now' }} &rarr;</button>
                     <a href="{{ url()->current() }}" class="px-5 py-3 rounded-full bg-stone-50 dark:bg-white/5 border border-stone-200 dark:border-white/15 text-slate-700 dark:text-amber-100 type-button-13 hover:border-surya-gold transition">Reset</a>
                 </div>
             </form>
@@ -399,7 +463,150 @@
                     </div>
                     @endif
 
-                    @if(!empty($calcResult['mangal_report']) && is_array($calcResult['mangal_report']))
+                    @if(!empty($calcResult['moon_phase_report']) && is_array($calcResult['moon_phase_report']))
+                        @php
+                            $mpr = $calcResult['moon_phase_report'];
+                            $mprTitle = !empty($mpr['has_name']) ? ($mpr['name'] . "'s Moon Phase Report") : 'Your Moon Phase Report';
+                            $pk = $mpr['phase_key'] ?? 'full-moon';
+                        @endphp
+                        <div class="space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="type-h2-20-600 text-slate-900 dark:text-white">{{ $mprTitle }}</h3>
+                                    <p class="text-xs text-slate-500 dark:text-amber-100/70">
+                                        {{ $mpr['dob_label'] }} · {{ $mpr['time_label'] }}@if(!empty($mpr['place'])) · {{ $mpr['place'] }}@endif
+                                    </p>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-amber-100 dark:bg-surya-gold/20 border border-amber-300/70 dark:border-surya-gold/40 text-amber-900 dark:text-amber-200 text-xs font-bold">{{ $mpr['vedic_name'] }}</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+                                <!-- Left Report Card -->
+                                <div class="rounded-2xl bg-gradient-to-br from-amber-50/60 via-white to-rose-50/40 dark:from-[#2e101c] dark:to-[#1e0c15] border border-amber-200/80 dark:border-surya-gold/30 p-5 sm:p-6 flex flex-col justify-between gap-5">
+                                    <div class="space-y-3">
+                                        <div>
+                                            <div class="text-2xl sm:text-3xl font-extrabold text-surya-red dark:text-surya-gold leading-tight">{{ $mpr['phase_name'] }}</div>
+                                            <div class="text-sm font-medium text-slate-600 dark:text-amber-100/80 mt-0.5">{{ $mpr['archetype'] }}</div>
+                                        </div>
+
+                                        <div>
+                                            <div class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-amber-100/90 mb-2">Key Characteristics</div>
+                                            <div class="flex flex-wrap gap-2">
+                                                @foreach($mpr['characteristics'] as $trait)
+                                                    <span class="px-3 py-1 rounded-full bg-amber-100/90 dark:bg-surya-gold/20 border border-amber-300/70 dark:border-surya-gold/40 text-amber-950 dark:text-amber-100 text-xs font-semibold">{{ $trait }}</span>
+                                                @endforeach
+                                            </div>
+                                        </div>
+
+                                        <p class="text-xs text-slate-600 dark:text-amber-100/80 leading-relaxed">{{ $mpr['meaning'] }}</p>
+                                    </div>
+
+                                    <div class="space-y-3">
+                                        <div class="grid grid-cols-3 gap-2.5">
+                                            <div class="p-3 rounded-xl bg-white dark:bg-[#16080f] border border-stone-200/80 dark:border-white/10">
+                                                <div class="text-[9px] uppercase tracking-wider font-semibold text-slate-500 dark:text-amber-200/70">Phase Number</div>
+                                                <div class="text-base font-extrabold type-numeric text-slate-900 dark:text-white mt-1">{{ $mpr['phase_number'] }}</div>
+                                            </div>
+                                            <div class="p-3 rounded-xl bg-white dark:bg-[#16080f] border border-stone-200/80 dark:border-white/10">
+                                                <div class="text-[9px] uppercase tracking-wider font-semibold text-slate-500 dark:text-amber-200/70">Phase Start</div>
+                                                <div class="text-base font-extrabold type-numeric text-slate-900 dark:text-white mt-1">{{ $mpr['phase_start_deg'] }}</div>
+                                            </div>
+                                            <div class="p-3 rounded-xl bg-white dark:bg-[#16080f] border border-stone-200/80 dark:border-white/10">
+                                                <div class="text-[9px] uppercase tracking-wider font-semibold text-slate-500 dark:text-amber-200/70">Phase End</div>
+                                                <div class="text-base font-extrabold type-numeric text-slate-900 dark:text-white mt-1">{{ $mpr['phase_end_deg'] }}</div>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2.5 text-center">
+                                            <div class="px-2 py-2 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/60 dark:border-white/10">
+                                                <div class="text-[9px] uppercase text-surya-gold font-semibold">Illumination</div>
+                                                <div class="text-xs font-bold type-numeric text-slate-800 dark:text-white">{{ $mpr['illumination_pct'] }}%</div>
+                                            </div>
+                                            <div class="px-2 py-2 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/60 dark:border-white/10">
+                                                <div class="text-[9px] uppercase text-surya-gold font-semibold">Lunar Age</div>
+                                                <div class="text-xs font-bold type-numeric text-slate-800 dark:text-white">{{ $mpr['lunar_age_days'] }} days</div>
+                                            </div>
+                                            <div class="px-2 py-2 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/60 dark:border-white/10">
+                                                <div class="text-[9px] uppercase text-surya-gold font-semibold">Paksha</div>
+                                                <div class="text-[11px] font-bold text-slate-800 dark:text-white truncate">{{ str_starts_with($mpr['paksha'], 'Shukla') ? 'Shukla' : 'Krishna' }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Right Night-Sky Dynamic Moon Phase Visual Card -->
+                                <div class="rounded-2xl relative overflow-hidden min-h-[250px] flex flex-col items-center justify-center p-6 border border-surya-gold/30 shadow-inner"
+                                     style="background: radial-gradient(circle at 50% 42%, #1d2d52 0%, #0d162d 55%, #060914 100%);"
+                                     role="img" aria-label="{{ $mpr['phase_name'] }} moon visual">
+                                    <!-- Stars -->
+                                    <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-80" viewBox="0 0 320 260" fill="none">
+                                        <circle cx="34" cy="36" r="1.4" fill="#fff"/><circle cx="72" cy="84" r="1" fill="#fde68a"/><circle cx="52" cy="182" r="1.2" fill="#fff"/>
+                                        <circle cx="268" cy="48" r="1.5" fill="#fef3c7"/><circle cx="288" cy="112" r="1" fill="#fff"/><circle cx="244" cy="196" r="1.3" fill="#fde68a"/>
+                                        <circle cx="118" cy="28" r="1.1" fill="#fff"/><circle cx="212" cy="32" r="0.9" fill="#fff"/><circle cx="94" cy="222" r="1.1" fill="#fff"/>
+                                        <circle cx="164" cy="238" r="1.2" fill="#fef3c7"/><circle cx="28" cy="128" r="0.9" fill="#fff"/><circle cx="294" cy="168" r="1.1" fill="#fff"/>
+                                        <!-- Subtle horizon clouds -->
+                                        <ellipse cx="70" cy="248" rx="95" ry="26" fill="rgba(18,32,62,0.7)"/>
+                                        <ellipse cx="245" cy="250" rx="110" ry="28" fill="rgba(15,26,52,0.75)"/>
+                                    </svg>
+                                    <!-- Glowing Moon SVG -->
+                                    <div class="relative z-10 flex flex-col items-center">
+                                        <svg viewBox="0 0 180 180" class="w-40 h-40 drop-shadow-[0_0_28px_rgba(253,230,138,0.45)]">
+                                            <defs>
+                                                <radialGradient id="moonGlowDisk" cx="42%" cy="38%" r="62%">
+                                                    <stop offset="0%" stop-color="#fffdf4"/>
+                                                    <stop offset="60%" stop-color="#e5e7eb"/>
+                                                    <stop offset="100%" stop-color="#9ca3af"/>
+                                                </radialGradient>
+                                                <clipPath id="moonClipCircle">
+                                                    <circle cx="90" cy="90" r="64"/>
+                                                </clipPath>
+                                            </defs>
+                                            <!-- Ambient halo -->
+                                            <circle cx="90" cy="90" r="76" fill="rgba(253,230,138,0.08)"/>
+                                            <!-- Dark lunar sphere -->
+                                            <circle cx="90" cy="90" r="64" fill="#182238" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+                                            <!-- Lit portion per phase -->
+                                            <g clip-path="url(#moonClipCircle)">
+                                                @if($pk === 'full-moon')
+                                                    <circle cx="90" cy="90" r="64" fill="url(#moonGlowDisk)"/>
+                                                @elseif($pk === 'waxing-crescent')
+                                                    <path d="M 90 26 A 64 64 0 0 1 90 154 A 34 64 0 0 0 90 26 Z" fill="url(#moonGlowDisk)"/>
+                                                @elseif($pk === 'first-quarter')
+                                                    <rect x="90" y="26" width="64" height="128" fill="url(#moonGlowDisk)"/>
+                                                @elseif($pk === 'waxing-gibbous')
+                                                    <path d="M 90 26 A 64 64 0 0 1 90 154 L 90 26 Z" fill="url(#moonGlowDisk)"/>
+                                                    <ellipse cx="90" cy="90" rx="34" ry="64" fill="url(#moonGlowDisk)"/>
+                                                @elseif($pk === 'waning-gibbous')
+                                                    <path d="M 90 26 A 64 64 0 0 0 90 154 L 90 26 Z" fill="url(#moonGlowDisk)"/>
+                                                    <ellipse cx="90" cy="90" rx="34" ry="64" fill="url(#moonGlowDisk)"/>
+                                                @elseif($pk === 'last-quarter')
+                                                    <rect x="26" y="26" width="64" height="128" fill="url(#moonGlowDisk)"/>
+                                                @elseif($pk === 'waning-crescent')
+                                                    <path d="M 90 26 A 64 64 0 0 0 90 154 A 34 64 0 0 1 90 26 Z" fill="url(#moonGlowDisk)"/>
+                                                @endif
+                                                <!-- Subtle lunar craters -->
+                                                <circle cx="70" cy="68" r="9" fill="rgba(100,116,139,0.16)"/>
+                                                <circle cx="112" cy="82" r="12" fill="rgba(100,116,139,0.14)"/>
+                                                <circle cx="96" cy="118" r="8" fill="rgba(100,116,139,0.16)"/>
+                                            </g>
+                                        </svg>
+                                        <div class="mt-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-[11px] font-semibold text-amber-100">
+                                            {{ $mpr['phase_name'] }} · {{ $mpr['illumination_pct'] }}% Lit
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex flex-wrap items-center justify-center gap-3 pt-1" x-data="{ copied: false }">
+                                <button type="button" @click="const txt = @js($mprTitle . ' — ' . $mpr['phase_name'] . ' (' . $mpr['archetype'] . ') · ' . $mpr['illumination_pct'] . '% Lit. ') + window.location.href; if (navigator.share) { navigator.share({ title: @js($mprTitle), text: txt }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="px-6 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
+                                    <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
+                                </button>
+                                <a href="{{ url()->current() }}" class="px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
+                                    Calculate Again
+                                </a>
+                            </div>
+                        </div>
+                    @elseif(!empty($calcResult['mangal_report']) && is_array($calcResult['mangal_report']))
                         @php
                             $mr = $calcResult['mangal_report'];
                             $mrTitle = !empty($mr['has_name']) ? ($mr['name'] . "'s Mangal Dosha Analysis") : 'Your Mangal Dosha Analysis';
@@ -594,4 +801,54 @@
         </div>
     </aside>
 </div>
+
+@if($isMoonPhase)
+@php
+    $discoverCalculators = [
+        ['/kundli', 'Free Kundli', 'fa-scroll', 'Generate your free online Janam Kundli with birth chart, planetary houses, Dashas, and Vedic insights.'],
+        ['/kundli-matching', 'Kundli Matching', 'fa-rings-wedding', 'Check love compatibility and 36 Guna marriage predictions online with detailed Ashtakoot analysis.'],
+        ['/love-calculator', 'Love Calculator', 'fa-heart', 'Measure romantic compatibility between two names and discover how your vibes align.'],
+        ['/name-numerology-calculator', 'Name Numerology Calculator', 'fa-hashtag', 'Discover your Life Path, Destiny, and Chaldean name vibration to understand your strengths.'],
+        ['/sun-sign-calculator', 'Sun Sign Calculator', 'fa-sun', 'Get your complete zodiac profile based on your birth date and learn how your Sun sign shapes you.'],
+        ['/rashi-moon-sign-calculator', 'Rashi / Moon Sign Calculator', 'fa-moon', 'Uncover your emotional nature and inner self by discovering your Vedic Moon Sign (Janam Rashi).'],
+        ['/rising-ascendant-sign-calculator', 'Rising / Ascendant Calculator', 'fa-arrow-up', 'Find your Lagna (Ascendant) sign to understand your personality, health, and first impressions.'],
+        ['/birth-natal-chart-calculator', 'Birth Chart / Natal Chart', 'fa-dharmachakra', 'Get a snapshot of your astrological blueprint with Sun, Moon, Lagna, and Nakshatra insights.'],
+        ['/mangal-dosha-calculator', 'Mangal Dosha Calculator', 'fa-fire', 'Check if Mangal Dosha is present in your chart and understand cancellations and marriage impact.'],
+        ['/shani-sade-sati-calculator', 'Shani Sade Sati Calculator', 'fa-ring', 'Explore how Saturn’s 7.5-year transit affects your Moon sign and how to navigate each phase.'],
+        ['/ishta-devata-calculator', 'Ishta Devata Calculator', 'fa-hands-praying', 'Discover your guiding Vedic deity connected to inner peace, devotion, and spiritual growth.'],
+        ['/nakshatra-birth-star-calculator', 'Nakshatra Calculator', 'fa-star', 'Identify your birth star (Nakshatra) and learn about your traits, ruling planet, and life path.'],
+        ['/moon-phase-calculator', 'Moon Phase Calculator', 'fa-circle-half-stroke', 'Reveal the phase of the Moon at your birth and how it shapes your emotional cycles.'],
+        ['/atmakaraka-and-darakaraka-calculator', 'Atmakaraka & Darakaraka', 'fa-compass', 'Learn about your soul significator (Atmakaraka) and life partner indicator (Darakaraka).'],
+        ['/flames-calculator', 'FLAMES Calculator', 'fa-fire-flame-curved', 'Play the classic FLAMES game to check Friends, Love, Affection, Marriage, Enemy, or Sibling.'],
+        ['/lucky-vehicle-number-calculator', 'Lucky Vehicle Number', 'fa-car', 'Check the numerology vibration of your car or bike registration number for smooth journeys.'],
+        ['/lo-shu-grid-calculator', 'Lo Shu Grid Calculator', 'fa-table-cells', 'Use ancient Chinese numerology to explore your strengths, planes, and missing birth numbers.'],
+        ['/friendship-calculator', 'Friendship Calculator', 'fa-user-group', 'Check friendship harmony and discover how your bond grows over time using both names.'],
+        ['/kaal-sarp-dosh-calculator', 'Kaal Sarp Dosh Calculator', 'fa-yin-yang', 'Check for Kaal Sarp Yoga patterns and get balanced, non-fear-based Vedic guidance.'],
+        ['/dasha-calculator', 'Dasha Calculator', 'fa-om', 'Uncover your 120-year Vimshottari Mahadasha timeline to understand current and upcoming phases.'],
+        ['/transit-chart-calculator', 'Transit Chart Calculator', 'fa-satellite', 'Track current planetary positions (Gochar) and how today’s transits interact with your Rashi.'],
+    ];
+@endphp
+<section class="mt-10 space-y-5">
+    <div class="text-center max-w-2xl mx-auto">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+            Discover More <span class="surya-headline-gradient">About Yourself</span>
+        </h2>
+        <p class="type-body-13 text-slate-600 dark:text-amber-100/75 mt-1.5">
+            Ready to unlock deeper insights? Explore our free personalized calculators crafted for clarity across love, career, and destiny.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        @foreach($discoverCalculators as [$dUrl, $dTitle, $dIcon, $dDesc])
+            <a href="{{ $dUrl }}" class="group rounded-2xl bg-white dark:bg-[#25101A]/90 border {{ $currentPath === $dUrl ? 'border-surya-gold ring-1 ring-surya-gold/40' : 'border-stone-200/80 dark:border-surya-gold/25 hover:border-surya-gold/70' }} p-5 shadow-sm hover:shadow-md transition flex flex-col gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-amber-100/80 dark:bg-surya-gold/15 border border-amber-300/60 dark:border-surya-gold/30 text-surya-red dark:text-surya-gold flex items-center justify-center text-base group-hover:scale-105 transition">
+                    <i class="fa-solid {{ $dIcon === 'fa-rings-wedding' ? 'fa-ring' : $dIcon }}"></i>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-surya-red dark:group-hover:text-surya-gold transition">{{ $dTitle }}</h3>
+                <p class="text-xs text-slate-600 dark:text-amber-100/70 leading-relaxed line-clamp-3">{{ $dDesc }}</p>
+            </a>
+        @endforeach
+    </div>
+</section>
+@endif
 @endsection
