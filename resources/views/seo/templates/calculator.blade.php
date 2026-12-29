@@ -21,11 +21,14 @@
         'atmakaraka', 'ishta-devata', 'transit-chart', 'moon-phase',
     ], true);
     $isMoonPhase = ($calculatorKey ?? '') === 'moon-phase';
+    $isIshta = ($calculatorKey ?? '') === 'ishta-devata';
+    $usesCityAutocomplete = $isMoonPhase || $isIshta;
     $isFlames = ($calculatorKey ?? '') === 'flames';
     $isFriendship = ($calculatorKey ?? '') === 'friendship';
     $isLove = ($calculatorKey ?? '') === 'love';
     $isFlamesReport = $isFlames && !empty($isReportPage) && !empty($calcResult['flames_report']);
     $isFriendshipReport = $isFriendship && !empty($isReportPage) && !empty($calcResult['friendship_report']);
+    $isIshtaReport = $isIshta && !empty($isReportPage) && !empty($calcResult['ishta_devata_report']);
     $isLoveReport = $isLove && !empty($isReportPage) && !empty($calcResult['love_report']);
 
     $isNameCalc = in_array($calculatorKey ?? '', ['name-numerology', 'chaldean-numerology', 'lucky-name', 'business-name', 'baby-name'], true);
@@ -70,7 +73,7 @@
 @endphp
 
 <!-- Compact Astrotalk-Parity Hero Banner -->
-@if(!$isFlamesReport && !$isFriendshipReport && !$isLoveReport)
+@if(!$isFlamesReport && !$isFriendshipReport && !$isIshtaReport && !$isLoveReport)
 <section class="relative mb-6 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-rose-50/50 dark:from-[#25101A]/95 dark:via-[#1E0C15]/95 dark:to-[#2B111C]/90 border border-amber-200/70 dark:border-surya-gold/25 px-5 py-4 sm:px-6 sm:py-5 shadow-sm overflow-hidden">
     <svg class="hidden md:block absolute -right-12 -top-12 w-56 h-56 text-surya-gold/20 animate-spin-slow pointer-events-none select-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.9">
         <circle cx="100" cy="100" r="95" /><circle cx="100" cy="100" r="70" /><circle cx="100" cy="100" r="32" />
@@ -286,13 +289,13 @@
                 </template>
                 @endif
                 @csrf
-                @if($isMoonPhase)
+                @if($isMoonPhase || $isIshta)
                     <div class="flex items-center gap-2.5 pb-1">
                         <span class="w-8 h-8 rounded-full bg-surya-red/10 dark:bg-surya-gold/15 border border-surya-gold/40 text-surya-red dark:text-surya-gold flex items-center justify-center text-sm shrink-0">
-                            <i class="fa-solid fa-moon"></i>
+                            <i class="fa-solid {{ $isIshta ? 'fa-hands-praying' : 'fa-moon' }}"></i>
                         </span>
                         <div>
-                            <h2 class="text-base font-bold text-slate-900 dark:text-white leading-tight">Calculate the Moon Phase here</h2>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white leading-tight">{{ $isIshta ? 'Calculate your Ishta Devata here' : 'Calculate the Moon Phase here' }}</h2>
                             <p class="text-[11px] text-slate-500 dark:text-amber-100/60">Your Birth Details</p>
                         </div>
                     </div>
@@ -504,7 +507,7 @@
 
                         @if($needsTime)
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                            @if($isMoonPhase)
+                            @if($usesCityAutocomplete)
                             <div class="relative" x-data="{
                                 query: @js(old('place', request('place', ''))),
                                 items: [],
@@ -570,7 +573,9 @@
                                     ? 'Checks Mars placement in houses 1, 2, 4, 7, 8, and 12 from both Lagna and Moon charts, plus classic cancellation rules.'
                                     : ($isMoonPhase
                                         ? 'Calculates the exact lunar phase, degree sector, illumination percentage, and Vedic Paksha for your birth moment.'
-                                        : 'Your exact birth time fixes the Lagna — it decides which sign was rising on the eastern horizon.')) }}
+                                        : ($isIshta
+                                            ? 'Identifies your birth Nakshatra to reveal both North and South Indian Ishta Devata traditions.'
+                                            : 'Your exact birth time fixes the Lagna — it decides which sign was rising on the eastern horizon.'))) }}
                         </p>
                         @endif
                     </div>
@@ -598,7 +603,7 @@
                     </div>
                 @else
                     <div class="flex flex-wrap gap-3 pt-1">
-                        <button type="submit" class="px-7 py-3 rounded-full bg-surya-red hover:bg-surya-red-dark text-white type-button-13 font-semibold shadow-md border border-surya-gold/40 transition cursor-pointer">{{ $isMoonPhase ? 'Calculate my Moon Phase' : ($isLove ? 'Calculate Love %' : 'Calculate Now') }} &rarr;</button>
+                        <button type="submit" class="px-7 py-3 rounded-full bg-surya-red hover:bg-surya-red-dark text-white type-button-13 font-semibold shadow-md border border-surya-gold/40 transition cursor-pointer">{{ $isMoonPhase ? 'Calculate my Moon Phase' : ($isIshta ? 'Calculate my Ishta Devata' : ($isLove ? 'Calculate Love %' : 'Calculate Now')) }} &rarr;</button>
                         <a href="{{ $baseCalcPath }}" class="px-5 py-3 rounded-full bg-stone-50 dark:bg-white/5 border border-stone-200 dark:border-white/15 text-slate-700 dark:text-amber-100 type-button-13 hover:border-surya-gold transition">Reset</a>
                     </div>
                 @endif
@@ -628,7 +633,48 @@
                         'relationship' => 'Relationship',
                     ];
                 @endphp
-                @if(!empty($calcResult['friendship_report']) && is_array($calcResult['friendship_report']))
+                @if(!empty($calcResult['ishta_devata_report']) && is_array($calcResult['ishta_devata_report']))
+                    @php
+                        $idr = $calcResult['ishta_devata_report'];
+                        $idrTitle = !empty($idr['has_name']) ? ($idr['name'] . "'s Ishta Devata Results") : 'Your Ishta Devata Results';
+                    @endphp
+                    <div class="space-y-6">
+                        <div class="text-center space-y-1">
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">{{ $idrTitle }}</h1>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-amber-100/70">
+                                Birth Nakshatra: <strong class="text-surya-red dark:text-surya-gold">{{ $idr['nakshatra'] }}</strong> · Ruling Planet: <strong>{{ $idr['lord'] }}</strong>
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+                            @foreach([$idr['north'], $idr['south']] as $iIdx => $card)
+                                <div class="rounded-3xl bg-white dark:bg-[#25101A]/95 border border-stone-200/80 dark:border-surya-gold/35 overflow-hidden shadow-sm flex flex-col">
+                                    <div class="h-44 flex flex-col items-center justify-center relative"
+                                         style="background: {{ $iIdx === 0 ? 'linear-gradient(135deg, #5d0a22 0%, #8B0D31 55%, #b52b4f 100%)' : 'linear-gradient(135deg, #1e293b 0%, #3b1326 55%, #8B0D31 100%)' }};">
+                                        <div class="w-20 h-20 rounded-full bg-surya-gold/15 border-2 border-surya-gold/60 flex items-center justify-center text-surya-gold text-3xl shadow-lg">
+                                            <i class="fa-solid {{ $iIdx === 0 ? 'fa-om' : 'fa-hands-praying' }}"></i>
+                                        </div>
+                                        <span class="mt-3 px-3 py-0.5 rounded-full bg-surya-gold/20 border border-surya-gold/50 text-[10px] font-extrabold uppercase tracking-[0.18em] text-amber-100">{{ $card['region'] }}</span>
+                                    </div>
+                                    <div class="p-6 text-center space-y-2.5 flex-1 flex flex-col">
+                                        <div class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-surya-gold">{{ $card['region'] }}</div>
+                                        <h2 class="text-xl font-extrabold text-surya-red dark:text-surya-gold leading-snug">{{ $card['title'] }}</h2>
+                                        <p class="text-xs sm:text-sm text-slate-600 dark:text-amber-100/80 leading-relaxed">{{ $card['description'] }}</p>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div class="flex flex-col items-center gap-3" x-data="{ copied: false }">
+                            <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = @js($idrTitle . ' — North: ' . $idr['north']['title'] . ' | South: ' . $idr['south']['title'] . ' ') + shareUrl; if (navigator.share) { navigator.share({ title: @js($idrTitle), text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="min-w-[200px] px-7 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
+                                <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
+                            </button>
+                            <a href="{{ $baseCalcPath }}" class="min-w-[160px] text-center px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
+                                Calculate Again
+                            </a>
+                        </div>
+                    </div>
+                @elseif(!empty($calcResult['friendship_report']) && is_array($calcResult['friendship_report']))
                     @php
                         $frep = $calcResult['friendship_report'];
                         $fScore = (int) $frep['score'];

@@ -693,14 +693,77 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
     public function calculateIshtaDevata(array $input): array
     {
         $dob = $this->parseDob($input);
-        $pd = self::PLANET_DEITY[abs(crc32($dob->toDateString() . ':ishta')) % 7];
+        $unknownTime = !empty($input['unknown_time']);
+        $rawTime = !$unknownTime ? trim((string) ($input['time'] ?? '')) : '';
+        $lon = $this->approxMoonLongitude($dob, $rawTime !== '' ? $rawTime : null);
+        $nakIdx = (int) floor($lon / (360.0 / 27.0)) % 27;
+        $nak = self::NAKSHATRAS[$nakIdx];
+
+        $deityTraditions = [
+            ['Ashwini Kumar', 'The twin Vedic healers famed for swiftness, vitality, and restoration. Invoked for rapid recovery, renewed vigor, and youthful energy.', 'Asvini Devargal', 'Celebrated in Southern traditions as swift divine physicians who bring healing blessings, resilience, and vital life force.'],
+            ['Yama (Dharmaraja)', 'The guardian of cosmic order (Dharma) and righteous balance. Honored for discipline, ethical clarity, and steady inner strength.', 'Yama Dharmarajan', 'Revered across South Indian lore as the impartial upholder of justice, encouraging truthfulness, accountability, and fearlessness.'],
+            ['Agni Dev', 'The sacred Vedic fire symbolizing purification, focus, and radiant willpower. Invoked for courage, clarity, and transformative energy.', 'Agni Bhagavan', 'Venerated in Tamil traditions as the living spark of devotion and purification that illuminates spiritual growth and resolve.'],
+            ['Brahma (Prajapati)', 'The creator deity representing imagination, abundance, and fertile potential. Associated with artistry, growth, and nourishing creations.', 'Brahma Dev', 'Honored as the architect of form and sacred beauty, inspiring harmony, craftsmanship, and steady prosperity.'],
+            ['Soma (Chandra)', 'The gentle lunar deity linked with curiosity, serenity, and nourishment. Invoked for emotional peace, learning, and intuitive grace.', 'Chandra Bhagavan', 'Celebrated in Southern worship for cool, restorative calm that soothes the mind and guides gentle exploration.'],
+            ['Rudra (Lord Shiva)', 'The fierce yet compassionate transformer who clears stagnation to reveal deeper truth. Invoked for strength, healing, and renewal.', 'Rudra (Sivan)', 'Revered in Saiva traditions as the compassionate destroyer of ignorance, granting resilience, insight, and inner liberation.'],
+            ['Aditi', 'The cosmic mother of boundless space, optimism, and protection. Associated with safe return, renewal, and nurturing wisdom.', 'Aditi Devi', 'Honored for expansive grace and protective shelter, bringing fresh hope and steady harmony to home and spirit.'],
+            ['Brihaspati (Guru)', 'The divine teacher of sacred wisdom, counsel, and dharma. Invoked for clarity, righteous prosperity, and uplifting mentorship.', 'Guru Bhagavan', 'Venerated across the South as the benevolent preceptor who lights the path of learning, faith, and auspicious timing.'],
+            ['Sarpas (Naga Devatas)', 'The mystic serpent guardians of intuition, kundalini, and hidden knowledge. Invoked for protection, perception, and transformation.', 'Nagaraja', 'Deeply honored in Kerala and Tamil Nadu temples for ancestral protection, fertility, intuition, and healing grace.'],
+            ['Pitris (Ancestors)', 'The revered ancestral lineage embodying dignity, tradition, and legacy. Honored for gratitude, family stability, and rightful authority.', 'Pithru Devargal', 'Celebrated in Southern rites as guiding elders whose blessings strengthen heritage, integrity, and lasting respect.'],
+            ['Bhaga', 'The Vedic solar deity of good fortune, warmth, and joyful partnership. Invoked for harmony, appreciation, and creative fulfillment.', 'Bhaga Dev', 'Associated with auspicious abundance, love, and gracious celebration of life’s simple and meaningful gifts.'],
+            ['Aryaman', 'The guardian of loyalty, vows, and noble companionship. Invoked for trustworthy alliances, honor, and balanced leadership.', 'Aryaman Dev', 'Honored for steadfast friendship, ethical agreements, and enduring support in family and career partnerships.'],
+            ['Savitr (Surya)', 'The radiant solar inspirer of skill, precision, and dexterous creation. Invoked for craft, healing touch, and focused mastery.', 'Surya Narayanan', 'Revered in Southern traditions as the energizing light that sharpens intellect, vitality, and purposeful action.'],
+            ['Vishwakarma (Tvashtar)', 'The celestial architect symbolizing geometry, design, and radiant craftsmanship. Invoked for innovation, artistry, and enduring work.', 'Mayan / Vishwakarma', 'Celebrated in South Indian temple artistry as the patron of sacred proportion, brilliance, and creative mastery.'],
+            ['Vayu Dev', 'The sacred wind embodying freedom, movement, and adaptive intelligence. Invoked for flexibility, swift progress, and clear breath.', 'Vayu Bhagavan', 'Honored as the life-giving prana that sustains vitality, independence, and smooth transitions through change.'],
+            ['Indra & Agni', 'The twin forces of victorious determination and purifying ambition. Invoked for focus, goal-achievement, and noble perseverance.', 'Indra-Agni Devargal', 'Revered for fiery resolve and steadfast drive that guide seekers toward worthy milestones with discipline.'],
+            ['Mitra', 'The gentle deity of friendship, devotion, and loyal harmony. Invoked for trust, collaboration, and heartfelt unity.', 'Mitra Bhagavan', 'Associated with warm alliances, mutual respect, and lasting goodwill across personal and spiritual circles.'],
+            ['Indra Dev', 'The sovereign protector representing courage, resilience, and mastery over fear. Invoked for bold leadership and decisive protection.', 'Indiran', 'Celebrated in ancient Tamil literature as the noble guardian of righteousness, strength, and timely rain of grace.'],
+            ['Nirriti', 'The deep force of root inquiry and release of illusions. Invoked for clearing deep obstacles and discovering inner truth.', 'Nirriti Devi', 'Associated with fearless introspection, letting go of old burdens, and uncovering hidden resilience at life’s roots.'],
+            ['Apas (Water Deities)', 'The sacred cosmic waters symbolizing purification, renewal, and invincible flow. Invoked for emotional clarity and rejuvenation.', 'Apas Devargal', 'Revered as the nurturing essence of life that washes away fatigue and restores spiritual radiance and hope.'],
+            ['Vishwadevas', 'The collective deities of universal truth, virtue, and enduring victory. Invoked for integrity, wisdom, and lasting success.', 'Visvadevas', 'Honored for collective harmony, steadfast dharma, and blessings that ripen patiently into unshakeable achievement.'],
+            ['Lord Vishnu', 'The cosmic preserver representing listening, balance, and compassionate order. Invoked for learning, clarity, and peaceful progress.', 'Perumal (Vishnu)', 'Deeply revered in Vaishnava traditions as the serene protector who sustains harmony, devotion, and wise guidance.'],
+            ['Ashta Vasus', 'The eight elemental deities of abundance, rhythm, and worldly grace. Invoked for prosperity, harmony, and creative expression.', 'Vasus Devargal', 'Celebrated for steady material and spiritual richness, nurturing music, teamwork, and balanced living.'],
+            ['Varuna Dev', 'The celestial keeper of cosmic waters, healing, and hidden laws. Invoked for deep restoration, truth, and insightful wisdom.', 'Varuna Bhagavan', 'Honored across coastal Southern traditions for vast intuition, purification, and quiet inner healing.'],
+            ['Aja Ekapada', 'The mystical one-footed fire deity of intense focus and spiritual ascent. Invoked for unwavering dedication and inner elevation.', 'Aja Ekapadan', 'Associated with penetrating insight, austere willpower, and transformative spiritual conviction.'],
+            ['Ahir Budhnya', 'The deep serpent of the cosmic ocean embodying stillness, wisdom, and calm support. Invoked for peace, grounding, and insight.', 'Ahirbudhnyan', 'Revered for profound serenity, patient compassion, and quiet strength during deep chapters of life.'],
+            ['Pushan', 'The benevolent solar guide of safe journeys, nourishment, and gentle guidance. Invoked for protection, clarity, and graceful paths.', 'Pushan Dev', 'Honored as the compassionate shepherd who watches over travelers, seekers, and harmonious new beginnings.'],
+        ];
+
+        [$northName, $northDesc, $southName, $southDesc] = $deityTraditions[$nakIdx];
+
+        $name = trim((string) ($input['name'] ?? ''));
+        $gender = in_array(strtolower((string) ($input['gender'] ?? '')), ['male', 'female'], true)
+            ? ucfirst(strtolower((string) $input['gender']))
+            : null;
+        $place = trim((string) ($input['place'] ?? ''));
 
         return [
             'calculator' => 'ishta-devata',
-            'guiding_planet' => $pd['planet'],
-            'recommended_ishta_devata' => $pd['deity'],
-            'spiritual_focus' => $pd['focus'],
-            'disclaimer' => 'Traditional estimate based on birth vibration. Consult a Vedic Acharya for exact Karakamsa chart placement.',
+            'birth_nakshatra' => $nak['name'],
+            'guiding_planet' => $nak['lord'],
+            'recommended_ishta_devata' => $northName,
+            'ishta_devata_report' => [
+                'has_name' => $name !== '',
+                'name' => $name !== '' ? $name : 'Your',
+                'gender' => $gender,
+                'place' => $place !== '' ? $place : null,
+                'dob_label' => $dob->format('d M Y'),
+                'nakshatra' => $nak['name'],
+                'lord' => $nak['lord'],
+                'north' => [
+                    'region' => 'NORTH',
+                    'title' => $nak['name'] . ' - ' . $northName,
+                    'deity' => $northName,
+                    'description' => $northDesc,
+                ],
+                'south' => [
+                    'region' => 'SOUTH',
+                    'title' => $nak['name'] . ' - ' . $southName,
+                    'deity' => $southName,
+                    'description' => $southDesc,
+                ],
+            ],
+            'disclaimer' => 'Traditional estimate based on your birth Nakshatra tradition (North & South India). Consult a Vedic Acharya for exact Karakamsa placement.',
         ];
     }
 

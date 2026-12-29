@@ -753,11 +753,49 @@ HTML,
                 ],
             ],
             'ishta-devata-calculator' => [
-                'h1' => 'Ishta Devata Calculator',
-                'subtitle' => 'Discover your guiding Vedic deity (Ishta Devata) associated with your birth vibration and spiritual growth path.',
-                'html' => '<section class="space-y-5"><h2>Who Is Your Ishta Devata?</h2><p>In Vedic tradition, your <strong>Ishta Devata</strong> is the personal deity most naturally aligned with your soul’s journey, inner peace, and devotional resonance. Traditionally, astrologers confirm this by studying the 12th house from the Karakamsa in your Navamsa (D9) chart.</p></section>',
+                'h1' => 'Ishta Devata Calculator – Find Your Personal Deity',
+                'subtitle' => 'Discover your guiding Vedic deity (Ishta Devata) across North and South Indian traditions based on your birth Nakshatra and planetary influence.',
+                'html' => '<section class="space-y-6">
+<h2>Ishta Devata Calculator: Discover Your Divine Connection</h2>
+<p>In Vedic tradition, every soul resonates naturally with a guiding divine form known as the <strong>Ishta Devata</strong>. Whether you seek peace, courage, clarity, or spiritual depth, the <strong>Surya Path Kundli Ishta Devata Calculator</strong> reveals the deities traditionally connected with your birth Nakshatra in both North and South Indian lineages.</p>
+
+<h2>What is the Ishta Devata Calculator?</h2>
+<p>The Ishta Devata Calculator is a simple Vedic tool that uses your birth date, time, and place to determine your birth <strong>Nakshatra (lunar mansion)</strong> and display its presiding deities across Northern and Southern temple traditions.</p>
+
+<h2>How Does the Ishta Devata Calculator Work?</h2>
+<p>Enter your name, gender, date of birth, time of birth (or check unknown time), and birthplace. The calculator computes your Moon’s sidereal longitude, identifies your birth Nakshatra among the 27 lunar mansions, and presents both traditional deity alignments on a clean, shareable report page.</p>
+
+<h2>What is Ishta Devata?</h2>
+<p>The word <em>Ishta</em> means “cherished” or “beloved,” and <em>Devata</em> means “deity.” Your Ishta Devata is the divine form that brings natural emotional comfort, inner courage, and steady spiritual resonance throughout life.</p>
+
+<h2>What is the Importance of Ishta Devata?</h2>
+<p>Remembering your Ishta Devata anchors daily mindfulness, strengthens resilience during difficult planetary periods (Dashas), and creates a calm, personal rhythm of gratitude and devotion.</p>
+
+<h2>How to Find Your Ishta Devata? (Planetary Influence)</h2>
+<p>In classical Jaimini astrology, astrologers also examine the 12th house from the Karakamsa alongside the guiding planet:</p>
+<ul>
+<li><strong>Moon (Chandra):</strong> Devi Parvati, Gauri, or nurturing feminine forms.</li>
+<li><strong>Mars (Mangal):</strong> Lord Hanuman, Kartikeya (Murugan), or Narasimha.</li>
+<li><strong>Mercury (Budha):</strong> Lord Vishnu, Krishna, or Narayana.</li>
+<li><strong>Saturn (Shani):</strong> Lord Shiva, Shani Dev, or Bhairava.</li>
+<li><strong>Jupiter (Guru):</strong> Lord Shiva, Dakshinamurthy, or Guru Dattatreya.</li>
+<li><strong>Venus (Shukra):</strong> Goddess Lakshmi, Radha, or Lalita Devi.</li>
+<li><strong>Rahu:</strong> Goddess Durga or Chandi Devi.</li>
+<li><strong>Ketu:</strong> Lord Ganesha or Matsya Avatar.</li>
+</ul>
+
+<h2>What Are Karakamsha And Kul Devta?</h2>
+<p><strong>Karakamsha</strong> is the zodiac sign occupied by your Atmakaraka (the planet with the highest degree) inside the Navamsa (D9) chart—it helps scholars confirm your Ishta Devata. <strong>Kul Devta / Kul Devi</strong>, on the other hand, is your family’s ancestral deity passed down across generations for household protection and lineage blessings.</p>
+
+<h2>Conclusion</h2>
+<p>Your Ishta Devata is a gentle reflection of your soul’s natural devotion—there is never any rigid rule preventing you from praying to the form your heart loves most. For exact degree-based Atmakaraka and Navamsa (D9) confirmation, generate your <a href="/kundli">Free Janam Kundli</a> or consult a Vedic Acharya via <a href="/chat-with-astrologer">Chat with Astrologer</a>.</p>
+</section>',
                 'faqs' => [
-                    ['Can I worship my Ishta Devata daily?', 'Yes! Simple daily remembrance, mantra, or gratitude aligned with your chosen deity brings calm focus and clarity.'],
+                    ['How do I find my Ishta Devata?', 'Enter your birth details in the Surya Path Kundli Ishta Devata Calculator above to discover the North and South Indian deities linked to your birth Nakshatra.'],
+                    ['Can you have 2 Ishta Devata?', 'Yes! Devotion is personal—many seekers honor more than one divine form alongside their family Kul Devta and birth Nakshatra deity.'],
+                    ['Who is the god Ishta Devata?', 'Ishta Devata is not one single deity for everyone; it refers to the specific form of the divine that resonates most deeply with your birth chart and heart.'],
+                    ['How do I find my lucky god?', 'Your birth Nakshatra deity and the planet ruling your 12th house from Karakamsa highlight the divine forms most supportive for peace and clarity.'],
+                    ['How to find Ishta Devata from kundli?', 'In Vedic astrology, locate your Atmakaraka planet, find its sign in the Navamsa (D9) chart (Karakamsha), and study the planets occupying or aspecting the 12th house from it.'],
                 ],
             ],
             'lo-shu-grid-calculator' => [
@@ -867,6 +905,11 @@ HTML,
             if ($slug === 'friendship-calculator') {
                 SeoPageFaq::where('page_key', $slug)
                     ->where('question', 'Can I check compatibility with business partners too?')
+                    ->delete();
+            }
+            if ($slug === 'ishta-devata-calculator') {
+                SeoPageFaq::where('page_key', $slug)
+                    ->where('question', 'Can I worship my Ishta Devata daily?')
                     ->delete();
             }
         }
