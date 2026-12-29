@@ -3,6 +3,21 @@
 @section('inline_seo_body', '1')
 
 @section('content')
+<style>
+    #calc-tool select {
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        appearance: none !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B0D31' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 0.8rem center !important;
+        background-size: 13px 13px !important;
+        padding-right: 2.25rem !important;
+    }
+    .dark #calc-tool select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23C99A5B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    }
+</style>
 @php
     $todayLabel = now('Asia/Kolkata')->format('d F, Y');
     $currentPath = '/' . ltrim(request()->path(), '/');
