@@ -517,15 +517,15 @@
 
                                     <div class="space-y-3">
                                         <div class="grid grid-cols-3 gap-2.5">
-                                            <div class="p-3 rounded-xl bg-white dark:bg-[#16080f] border border-stone-200/80 dark:border-white/10">
+                                            <div class="p-3 rounded-xl bg-white dark:bg-[#16080f] border border-stone-200/80 dark:border-white/10 flex flex-col justify-between">
                                                 <div class="text-[9px] uppercase tracking-wider font-semibold text-slate-500 dark:text-amber-200/70">Phase Number</div>
                                                 <div class="text-base font-extrabold type-numeric text-slate-900 dark:text-white mt-1">{{ $mpr['phase_number'] }}</div>
                                             </div>
-                                            <div class="p-3 rounded-xl bg-white dark:bg-[#16080f] border border-stone-200/80 dark:border-white/10">
+                                            <div class="p-3 rounded-xl bg-white dark:bg-[#16080f] border border-stone-200/80 dark:border-white/10 flex flex-col justify-between">
                                                 <div class="text-[9px] uppercase tracking-wider font-semibold text-slate-500 dark:text-amber-200/70">Phase Start</div>
                                                 <div class="text-base font-extrabold type-numeric text-slate-900 dark:text-white mt-1">{{ $mpr['phase_start_deg'] }}</div>
                                             </div>
-                                            <div class="p-3 rounded-xl bg-white dark:bg-[#16080f] border border-stone-200/80 dark:border-white/10">
+                                            <div class="p-3 rounded-xl bg-white dark:bg-[#16080f] border border-stone-200/80 dark:border-white/10 flex flex-col justify-between">
                                                 <div class="text-[9px] uppercase tracking-wider font-semibold text-slate-500 dark:text-amber-200/70">Phase End</div>
                                                 <div class="text-base font-extrabold type-numeric text-slate-900 dark:text-white mt-1">{{ $mpr['phase_end_deg'] }}</div>
                                             </div>
@@ -612,7 +612,7 @@
 
                             <!-- Action Buttons -->
                             <div class="flex flex-wrap items-center justify-center gap-3 pt-1" x-data="{ copied: false }">
-                                <button type="button" @click="const txt = @js($mprTitle . ' — ' . $mpr['phase_name'] . ' (' . $mpr['archetype'] . ') · ' . $mpr['illumination_pct'] . '% Lit. ') + window.location.href; if (navigator.share) { navigator.share({ title: @js($mprTitle), text: txt }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="px-6 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
+                                <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = @js($mprTitle . ' — ' . $mpr['phase_name'] . ' (' . $mpr['archetype'] . ') · ' . $mpr['illumination_pct'] . '% Lit. ') + shareUrl; if (navigator.share) { navigator.share({ title: @js($mprTitle), text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="px-6 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
                                     <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
                                 </button>
                                 <a href="{{ $baseCalcPath }}" class="px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
@@ -740,7 +740,7 @@
 
                     @if(!empty($isReportPage) && empty($calcResult['moon_phase_report']) && empty($calcResult['mangal_report']))
                         <div class="flex flex-wrap items-center gap-3 pt-1" x-data="{ copied: false }">
-                            <button type="button" @click="const txt = document.title + ' — ' + window.location.href; if (navigator.share) { navigator.share({ title: document.title, text: txt, url: window.location.href }); } else if (navigator.clipboard) { navigator.clipboard.writeText(window.location.href); copied = true; setTimeout(() => copied = false, 2000); }" class="px-6 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
+                            <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = document.title + ' — ' + shareUrl; if (navigator.share) { navigator.share({ title: document.title, text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(shareUrl); copied = true; setTimeout(() => copied = false, 2000); }" class="px-6 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
                                 <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Link Copied!' : 'Share Result'"></span>
                             </button>
                             <a href="{{ $baseCalcPath }}" class="px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">

@@ -289,15 +289,11 @@ class SeoPublicController extends Controller
     public function showCalculatorReport(Request $request, string $slug)
     {
         $slug = ltrim($slug, '/');
+        $sessionKey = "calculator_report.{$slug}";
 
         if ($request->isMethod('post')) {
             $params = collect($request->except(['_token', '_method']))
-                ->map(function ($value) {
-                    if (is_string($value)) {
-                        return trim($value);
-                    }
-                    return $value;
-                })
+                ->map(fn ($value) => is_string($value) ? trim($value) : $value)
                 ->filter(fn ($value) => $value !== null && $value !== '' && $value !== [])
                 ->all();
 
@@ -305,14 +301,28 @@ class SeoPublicController extends Controller
                 return redirect('/' . $slug);
             }
 
-            return redirect('/' . $slug . '/report?' . http_build_query($params));
+            session([$sessionKey => $params]);
+
+            return redirect('/' . $slug . '/report');
         }
 
-        if (empty($request->query())) {
+        $queryParams = collect($request->query())
+            ->map(fn ($value) => is_string($value) ? trim($value) : $value)
+            ->filter(fn ($value) => $value !== null && $value !== '' && $value !== [])
+            ->all();
+
+        $reportInput = !empty($queryParams) ? $queryParams : session($sessionKey, []);
+
+        if (empty($reportInput) || !is_array($reportInput)) {
             return redirect('/' . $slug);
         }
 
+        $request->merge($reportInput);
         $request->attributes->set('calculator_report_page', true);
+        $request->attributes->set(
+            'calculator_report_share_url',
+            url('/' . $slug . '/report') . '?' . http_build_query($reportInput)
+        );
 
         return $this->show($request, $slug);
     }
@@ -388,6 +398,7 @@ class SeoPublicController extends Controller
                 $viewData['calcSupported'] = $handlerKey && $this->calculatorRegistry->has($handlerKey);
                 $viewData['calcResult'] = null;
                 $viewData['isReportPage'] = (bool) $request->attributes->get('calculator_report_page', false);
+                $viewData['reportShareUrl'] = $request->attributes->get('calculator_report_share_url');
                 if ($viewData['calcSupported'] && ($request->isMethod('post') || $viewData['isReportPage'])) {
                     $target = $this->calculatorRegistry->resolve($handlerKey);
                     $calcInstance = app($target['class']);
