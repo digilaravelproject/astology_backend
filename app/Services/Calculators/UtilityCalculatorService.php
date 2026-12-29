@@ -51,8 +51,16 @@ final class UtilityCalculatorService implements CalculatorInterface
      */
     public function calculateAge(array $input): array
     {
-        $dob = $this->parseDate((string) ($input['dob'] ?? ''), 'dob');
+        $dobRaw = trim((string) ($input['dob'] ?? ''));
+        if ($dobRaw === '' && !empty($input['day']) && !empty($input['month']) && !empty($input['year'])) {
+            $dobRaw = sprintf('%04d-%02d-%02d', (int) $input['year'], (int) $input['month'], (int) $input['day']);
+        }
+        $dob = $this->parseDate($dobRaw, 'dob');
+
         $asOfRaw = trim((string) ($input['as_of'] ?? ''));
+        if ($asOfRaw === '' && !empty($input['as_of_day']) && !empty($input['as_of_month']) && !empty($input['as_of_year'])) {
+            $asOfRaw = sprintf('%04d-%02d-%02d', (int) $input['as_of_year'], (int) $input['as_of_month'], (int) $input['as_of_day']);
+        }
         $asOf = $asOfRaw !== '' ? $this->parseDate($asOfRaw, 'as_of') : new DateTimeImmutable('today');
 
         if ($dob > $asOf) {
@@ -75,6 +83,13 @@ final class UtilityCalculatorService implements CalculatorInterface
                 'months' => $diff->m,
                 'days' => $diff->d,
                 'total_days' => (int) $diff->format('%a'),
+            ],
+            'age_report' => [
+                'years' => $diff->y,
+                'months' => $diff->m,
+                'days' => $diff->d,
+                'dob_label' => $dob->format('d M Y'),
+                'as_of_label' => $asOf->format('d M Y'),
             ],
             'next_birthday' => [
                 'date' => $nextBirthday->format('Y-m-d'),

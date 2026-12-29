@@ -305,6 +305,14 @@ class SeoPublicController extends Controller
                     $params['dob'] = sprintf('%04d-%02d-%02d', $y, $m, $d);
                 }
             }
+            if (empty($params['as_of']) && !empty($params['as_of_day']) && !empty($params['as_of_month']) && !empty($params['as_of_year'])) {
+                $ad = (int) $params['as_of_day'];
+                $am = (int) $params['as_of_month'];
+                $ay = (int) $params['as_of_year'];
+                if (checkdate($am, $ad, $ay)) {
+                    $params['as_of'] = sprintf('%04d-%02d-%02d', $ay, $am, $ad);
+                }
+            }
 
             if (empty($params)) {
                 return redirect('/' . $slug);
@@ -419,7 +427,16 @@ class SeoPublicController extends Controller
                         }
                         $viewData['calcErrors'] = $validator->errors();
                     } else {
-                        $viewData['calcResult'] = $this->calculatorRegistry->dispatch($handlerKey, $request->all());
+                        try {
+                            $viewData['calcResult'] = $this->calculatorRegistry->dispatch($handlerKey, $request->all());
+                        } catch (\InvalidArgumentException $e) {
+                            if ($viewData['isReportPage']) {
+                                return redirect('/' . ltrim($path, '/'))
+                                    ->withErrors(['dob' => $e->getMessage()])
+                                    ->withInput();
+                            }
+                            $viewData['calcErrors'] = new \Illuminate\Support\MessageBag(['dob' => $e->getMessage()]);
+                        }
                     }
                 }
                 if ($page->template_view === 'seo.templates.astrologers') {

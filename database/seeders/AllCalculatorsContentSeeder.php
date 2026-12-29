@@ -951,11 +951,39 @@ HTML,
                 ],
             ],
             'age-calculator' => [
-                'h1' => 'Age Calculator',
-                'subtitle' => 'Calculate your exact age in years, months, and days instantly—plus upcoming birthday countdown.',
-                'html' => '<section class="space-y-5"><h2>Instant Exact Age Calculator</h2><p>Enter your date of birth to compute your precise age down to years, months, and days. Handy for official forms, school admissions, retirement planning, and Vedic astrology charts.</p></section>',
+                'h1' => 'Age Calculator: Decode Your Life’s Journey with Cosmic Insight',
+                'subtitle' => 'Calculate your exact chronological age in years, months, and days—as of today or any chosen target date—with leap-year accuracy.',
+                'html' => '<section class="space-y-6">
+<h2>What is Age Calculator?</h2>
+<p>An <strong>Age Calculator</strong> is an accurate, instant calendar tool that computes the exact duration between your date of birth and today—or any reference date you choose. In seconds, it displays your age cleanly in years, months, and days.</p>
+
+<h2>How Does the Age Calculator Work?</h2>
+<p>Simply pick your birth day, month, and year, confirm the target date under <em>Current Age or Age as of</em> (pre-filled to today in IST), and click <strong>Calculate my Age</strong>. Our calculator accounts for exact month lengths (28, 29, 30, or 31 days) and leap years automatically.</p>
+
+<h2>What Do the Results of the Age Calculator Mean?</h2>
+<p>Your report displays three clear numbers: completed <strong>Years</strong>, additional completed <strong>Months</strong>, and remaining <strong>Days</strong>. Together, they give your precise chronological age for official forms, planning, or personal milestones.</p>
+
+<h2>What Role Does Time Zone Play in Age Calculation?</h2>
+<p>Because birthdays turn at local midnight, your time zone can shift your calendar age by one day if you are traveling or checking from a different country. Surya Path Kundli defaults to Indian Standard Time (IST) for consistent daily dates.</p>
+
+<h2>What Are the Shortcuts to Calculate Your Age?</h2>
+<p>To estimate quickly in your head, subtract your birth year from the current year; if your birthday has not yet arrived this year, subtract 1. For exact month and day counts—especially around leap years—an online calculator prevents arithmetic slips.</p>
+
+<h2>What Are the Different Cultural Methods of Age Calculation?</h2>
+<p>Most countries follow the international Gregorian system starting at age 0 and incrementing on each birthday. Traditional East Asian counting methods historically treated newborns as age 1 and added a year at the Lunar New Year, though modern legal documents universally use chronological age.</p>
+
+<h2>Where Can You Use This Age Calculator?</h2>
+<p>Exact age checks are useful across everyday life: school and college admissions, government exam eligibility, passport and insurance forms, retirement and financial planning, pediatric milestones, and verifying exact planetary age in Vedic astrology and Dasha timelines.</p>
+
+<h2>Conclusion</h2>
+<p>Whether you need your exact age for an important application or want to reflect on a life milestone, our Age Calculator gives instant, reliable clarity. To explore the deeper chapters unfolding in your life, generate your <a href="/kundli">Free Janam Kundli</a> or check your <a href="/dasha-calculator">Vimshottari Dasha Calculator</a> on Surya Path Kundli.</p>
+</section>',
                 'faqs' => [
-                    ['Does this Age Calculator account for leap years?', 'Yes! Calculations automatically include exact calendar month lengths and leap years.'],
+                    ['Can an age calculator help me understand my relationship compatibility?', 'Chronological age provides context for life stages, while deeper relationship compatibility is best explored through 36 Guna Kundli Matching or our Love Calculator.'],
+                    ['How does knowing my exact age help in career planning?', 'Exact age helps verify eligibility for competitive exams, fellowships, retirement timelines, and long-term career milestones.'],
+                    ['Does my calculated age affect family planning decisions?', 'Yes—knowing exact age in years and months helps families plan schooling admissions, health checkups, and milestone schedules accurately.'],
+                    ['Can age calculators help me understand my life patterns better?', 'Tracking exact age makes it easier to align personal reflections with major astrological cycles such as Saturn Return (~29.5 years) and Vimshottari Mahadashas.'],
+                    ['How accurate are online age calculators for important documents?', 'Our calculator uses standard Gregorian calendar math including exact month lengths and leap years—always double-check against your official birth certificate.'],
                 ],
             ],
             'mobile-number-numerology-calculator' => [
@@ -1032,6 +1060,11 @@ HTML,
             if ($slug === 'mulank-calculator') {
                 SeoPageFaq::where('page_key', $slug)
                     ->where('question', 'What is the difference between Mulank and Bhagyank?')
+                    ->delete();
+            }
+            if ($slug === 'age-calculator') {
+                SeoPageFaq::where('page_key', $slug)
+                    ->where('question', 'Does this Age Calculator account for leap years?')
                     ->delete();
             }
         }

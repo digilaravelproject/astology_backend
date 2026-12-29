@@ -24,6 +24,7 @@
     $isIshta = ($calculatorKey ?? '') === 'ishta-devata';
     $isTransit = ($calculatorKey ?? '') === 'transit-chart';
     $isMulank = ($calculatorKey ?? '') === 'mulank';
+    $isAge = ($calculatorKey ?? '') === 'age';
     $usesCityAutocomplete = $isMoonPhase || $isIshta || $isTransit;
     $isFlames = ($calculatorKey ?? '') === 'flames';
     $isFriendship = ($calculatorKey ?? '') === 'friendship';
@@ -33,6 +34,7 @@
     $isIshtaReport = $isIshta && !empty($isReportPage) && !empty($calcResult['ishta_devata_report']);
     $isTransitReport = $isTransit && !empty($isReportPage) && !empty($calcResult['transit_report']);
     $isMulankReport = $isMulank && !empty($isReportPage) && !empty($calcResult['mulank_report']);
+    $isAgeReport = $isAge && !empty($isReportPage) && !empty($calcResult['age_report']);
     $isLoveReport = $isLove && !empty($isReportPage) && !empty($calcResult['love_report']);
 
     $isNameCalc = in_array($calculatorKey ?? '', ['name-numerology', 'chaldean-numerology', 'lucky-name', 'business-name', 'baby-name'], true);
@@ -77,7 +79,7 @@
 @endphp
 
 <!-- Compact Astrotalk-Parity Hero Banner -->
-@if(!$isFlamesReport && !$isFriendshipReport && !$isIshtaReport && !$isTransitReport && !$isMulankReport && !$isLoveReport)
+@if(!$isFlamesReport && !$isFriendshipReport && !$isIshtaReport && !$isTransitReport && !$isMulankReport && !$isAgeReport && !$isLoveReport)
 <section class="relative mb-6 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-rose-50/50 dark:from-[#25101A]/95 dark:via-[#1E0C15]/95 dark:to-[#2B111C]/90 border border-amber-200/70 dark:border-surya-gold/25 px-5 py-4 sm:px-6 sm:py-5 shadow-sm overflow-hidden">
     <svg class="hidden md:block absolute -right-12 -top-12 w-56 h-56 text-surya-gold/20 animate-spin-slow pointer-events-none select-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.9">
         <circle cx="100" cy="100" r="95" /><circle cx="100" cy="100" r="70" /><circle cx="100" cy="100" r="32" />
@@ -338,6 +340,60 @@
                             {{ $calculatorKey === 'mobile-number' ? 'Mobile Number (10 digits)' : 'Vehicle Registration Number (e.g. MH12AB1234)' }}
                         </label>
                         <input type="text" name="value" value="{{ old('value', request('value')) }}" required placeholder="{{ $calculatorKey === 'mobile-number' ? '9876543210' : 'MH12AB1234' }}" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                    </div>
+                @elseif($isAge)
+                    @php
+                        $todayIst = now('Asia/Kolkata');
+                        $ageMonths = [1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December'];
+                    @endphp
+                    <div class="space-y-5">
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Calculate your Age here</h2>
+                        <div>
+                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Date of Birth <span class="text-rose-500">*</span></label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <select name="day" aria-label="Birth Day" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                                    <option value="">Select Day</option>
+                                    @for($d = 1; $d <= 31; $d++)
+                                        <option value="{{ $d }}" @selected((int) old('day', request('day')) === $d)>{{ $d }}</option>
+                                    @endfor
+                                </select>
+                                <select name="month" aria-label="Birth Month" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                                    <option value="">Select Month</option>
+                                    @foreach($ageMonths as $mNum => $mName)
+                                        <option value="{{ $mNum }}" @selected((int) old('month', request('month')) === $mNum)>{{ $mName }}</option>
+                                    @endforeach
+                                </select>
+                                <select name="year" aria-label="Birth Year" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                                    <option value="">Select Year</option>
+                                    @for($y = (int) $todayIst->year; $y >= 1900; $y--)
+                                        <option value="{{ $y }}" @selected((int) old('year', request('year')) === $y)>{{ $y }}</option>
+                                    @endfor
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Current Age or Age as of <span class="text-rose-500">*</span></label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <select name="as_of_day" aria-label="Reference Day" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                                    <option value="">Select Day</option>
+                                    @for($d = 1; $d <= 31; $d++)
+                                        <option value="{{ $d }}" @selected((int) old('as_of_day', request('as_of_day', $todayIst->day)) === $d)>{{ $d }}</option>
+                                    @endfor
+                                </select>
+                                <select name="as_of_month" aria-label="Reference Month" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                                    <option value="">Select Month</option>
+                                    @foreach($ageMonths as $mNum => $mName)
+                                        <option value="{{ $mNum }}" @selected((int) old('as_of_month', request('as_of_month', $todayIst->month)) === $mNum)>{{ $mName }}</option>
+                                    @endforeach
+                                </select>
+                                <select name="as_of_year" aria-label="Reference Year" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
+                                    <option value="">Select Year</option>
+                                    @for($y = 2101; $y >= 1900; $y--)
+                                        <option value="{{ $y }}" @selected((int) old('as_of_year', request('as_of_year', $todayIst->year)) === $y)>{{ $y }}</option>
+                                    @endfor
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 @elseif($isMulank)
                     <div class="space-y-4">
@@ -649,9 +705,9 @@
                     </script>
                 @endif
 
-                @if($isFlames || $isFriendship || $isMulank)
+                @if($isFlames || $isFriendship || $isMulank || $isAge)
                     <div class="pt-1">
-                        <button type="submit" class="w-full py-3.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-sm font-bold shadow-md border border-surya-gold/40 transition cursor-pointer">{{ $isMulank ? 'SUBMIT' : ($isFriendship ? 'Calculate our friendship' : 'Calculate FLAMES') }}</button>
+                        <button type="submit" class="w-full py-3.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-sm font-bold shadow-md border border-surya-gold/40 transition cursor-pointer">{{ $isAge ? 'Calculate my Age' : ($isMulank ? 'SUBMIT' : ($isFriendship ? 'Calculate our friendship' : 'Calculate FLAMES')) }}</button>
                     </div>
                 @else
                     <div class="flex flex-wrap gap-3 pt-1">
@@ -685,7 +741,36 @@
                         'relationship' => 'Relationship',
                     ];
                 @endphp
-                @if(!empty($calcResult['mulank_report']) && is_array($calcResult['mulank_report']))
+                @if(!empty($calcResult['age_report']) && is_array($calcResult['age_report']))
+                    @php $agr = $calcResult['age_report']; @endphp
+                    <div class="space-y-5">
+                        <div class="bg-white dark:bg-[#25101A]/95 border border-stone-200/80 dark:border-surya-gold/40 rounded-3xl p-6 sm:p-9 shadow-sm">
+                            <div class="grid grid-cols-3 gap-3 sm:gap-5">
+                                <div class="rounded-2xl bg-amber-50/90 dark:bg-surya-gold/15 border border-amber-200/80 dark:border-surya-gold/40 px-3 py-6 sm:py-8 text-center">
+                                    <div class="text-3xl sm:text-4xl font-extrabold type-numeric text-surya-red dark:text-surya-gold leading-none">{{ $agr['years'] }}</div>
+                                    <div class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-amber-100/80 mt-2">Years</div>
+                                </div>
+                                <div class="rounded-2xl bg-amber-50/90 dark:bg-surya-gold/15 border border-amber-200/80 dark:border-surya-gold/40 px-3 py-6 sm:py-8 text-center">
+                                    <div class="text-3xl sm:text-4xl font-extrabold type-numeric text-surya-red dark:text-surya-gold leading-none">{{ $agr['months'] }}</div>
+                                    <div class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-amber-100/80 mt-2">Months</div>
+                                </div>
+                                <div class="rounded-2xl bg-amber-50/90 dark:bg-surya-gold/15 border border-amber-200/80 dark:border-surya-gold/40 px-3 py-6 sm:py-8 text-center">
+                                    <div class="text-3xl sm:text-4xl font-extrabold type-numeric text-surya-red dark:text-surya-gold leading-none">{{ $agr['days'] }}</div>
+                                    <div class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-amber-100/80 mt-2">Days</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col items-center gap-3" x-data="{ copied: false }">
+                            <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = @js('Exact Age: ' . $agr['years'] . ' Years, ' . $agr['months'] . ' Months, ' . $agr['days'] . ' Days — ') + shareUrl; if (navigator.share) { navigator.share({ title: 'Exact Age Report', text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="min-w-[200px] px-7 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
+                                <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
+                            </button>
+                            <a href="{{ $baseCalcPath }}" class="min-w-[160px] text-center px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
+                                Calculate Again
+                            </a>
+                        </div>
+                    </div>
+                @elseif(!empty($calcResult['mulank_report']) && is_array($calcResult['mulank_report']))
                     @php
                         $mlr = $calcResult['mulank_report'];
                         $mlrTitle = !empty($mlr['has_name']) ? ($mlr['name'] . "'s Mulank Report") : 'Your Mulank Report';
