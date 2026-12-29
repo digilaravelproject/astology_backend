@@ -476,8 +476,8 @@
                 <a href="{{ url('/chat-with-astrologer') }}"
                     class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 type-button-13 shadow-md shadow-surya-gold/25 transition-all whitespace-nowrap shrink-0">
                     <span>Consult Now</span>
-                    <span class="hidden xl:inline text-slate-900/40">|</span>
-                    <span class="hidden xl:inline type-button-13-500">First Chat Free</span>
+                    <span class="hidden 2xl:inline text-slate-900/40">|</span>
+                    <span class="hidden 2xl:inline type-button-13-500">First Chat Free</span>
                     <i class="fa-solid fa-arrow-right text-[11px]"></i>
                 </a>
                 <button @click="mobileMenuOpen = !mobileMenuOpen"

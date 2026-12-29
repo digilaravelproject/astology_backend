@@ -77,7 +77,7 @@ class AllCalculatorsContentSeeder extends Seeder
             <li>Enter your full first name in the <strong>Your Name</strong> field.</li>
             <li>Enter your partner’s or crush’s name in the <strong>Partner’s Name</strong> field.</li>
             <li>Select your gender toggles (optional) for a personalized display.</li>
-            <li>Click <strong>Calculate Now →</strong> to instantly see your love percentage and compatibility insight.</li>
+            <li>Click <strong>Calculate Love % &rarr;</strong> to instantly see your love percentage and compatibility insight.</li>
         </ol>
     </div>
 
@@ -800,6 +800,17 @@ HTML,
                         'is_active' => true,
                     ]
                 );
+            }
+
+            if ($slug === 'moon-phase-calculator') {
+                SeoPageFaq::where('page_key', $slug)
+                    ->where('question', 'What is the difference between Shukla and Krishna Paksha?')
+                    ->delete();
+            }
+            if ($slug === 'flames-calculator') {
+                SeoPageFaq::where('page_key', $slug)
+                    ->where('question', 'Is FLAMES scientifically accurate?')
+                    ->delete();
             }
         }
 
