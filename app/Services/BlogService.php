@@ -172,9 +172,12 @@ class BlogService
                 if ($boolean !== '') {
                     $query->where(function ($q) use ($boolean, $term) {
                         $q->whereRaw(
-                            'MATCH(title, subtitle, primary_keyword, author, content) AGAINST(? IN BOOLEAN MODE)',
+                            'MATCH(title, subtitle, content) AGAINST(? IN BOOLEAN MODE)',
                             [$boolean]
-                        )->orWhere('slug', 'like', $term . '%');
+                        )
+                            ->orWhere('primary_keyword', 'like', $term . '%')
+                            ->orWhere('author', 'like', $term . '%')
+                            ->orWhere('slug', 'like', $term . '%');
                     });
                 } else {
                     $query->where(function ($q) use ($term) {

@@ -13,10 +13,10 @@ return new class extends Migration
             return;
         }
 
-        $exists = DB::select("SHOW INDEX FROM blogs WHERE Key_name = 'blogs_fulltext_search'");
+        $exists = DB::select("SHOW INDEX FROM blogs WHERE Key_name IN ('blogs_search_ft', 'blogs_fulltext_search')");
         if (empty($exists)) {
             Schema::table('blogs', function (Blueprint $table) {
-                $table->fullText(['title', 'subtitle', 'primary_keyword', 'author', 'content'], 'blogs_fulltext_search');
+                $table->fullText(['title', 'subtitle', 'content'], 'blogs_search_ft');
             });
         }
     }
