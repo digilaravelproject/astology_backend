@@ -102,19 +102,21 @@ class AstrologerController extends Controller
                 $status = $profile?->status ?? 'pending';
                 $rawAstroPhoto = $user->profile_photo ?: $profile?->profile_photo;
                 $photoUrl = \App\Helpers\MediaHelper::getFullUrl($rawAstroPhoto);
+                $joinedIst = $user->created_at?->copy()->setTimezone('Asia/Kolkata');
 
                 return [
-                    'id'         => $user->id,
-                    'name'       => $user->name,
-                    'email'      => $user->email ?? '-',
-                    'phone'      => $user->phone ?? '-',
-                    'photo'      => $photoUrl,
-                    'expertise'  => $expertise,
-                    'experience' => $profile?->years_of_experience ? (int) $profile->years_of_experience . ' Years' : '-',
-                    'languages'  => array_values(array_filter($languages)),
-                    'joined'     => $user->created_at?->format('d M Y') ?? '-',
-                    'status'     => ucfirst($status),
-                    'status_key' => $status,
+                    'id'          => $user->id,
+                    'name'        => $user->name,
+                    'email'       => $user->email ?? '-',
+                    'phone'       => $user->phone ?? '-',
+                    'photo'       => $photoUrl,
+                    'expertise'   => $expertise,
+                    'experience'  => $profile?->years_of_experience ? (int) $profile->years_of_experience . ' Years' : '-',
+                    'languages'   => array_values(array_filter($languages)),
+                    'joined'      => $joinedIst?->format('d M Y') ?? '-',
+                    'joined_time' => $joinedIst ? ($joinedIst->format('h:i A') . ' IST') : '',
+                    'status'      => ucfirst($status),
+                    'status_key'  => $status,
                 ];
             })->values(),
             'total'   => $astrologers->total(),

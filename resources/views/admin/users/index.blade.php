@@ -69,16 +69,16 @@
             <table class="w-full text-left border-collapse min-w-[760px]" id="usersTable">
                 <thead class="bg-light/50 border-b border-gray-lighter">
                     <tr>
-                        <th class="px-4 py-4 w-12 text-center">
+                        <th class="px-3 py-3.5 w-10 text-center">
                             <input type="checkbox" id="selectAllUsers" class="h-4 w-4 accent-primary rounded cursor-pointer" title="Select all on this page">
                         </th>
-                        <th class="px-6 py-4 text-[11px] font-black text-gray uppercase tracking-wider">User Info</th>
-                        <th class="px-6 py-4 text-[11px] font-black text-gray uppercase tracking-wider">Contact</th>
-                        <th class="px-6 py-4 text-[11px] font-black text-gray uppercase tracking-wider text-center">Wallet</th>
-                        <th class="px-6 py-4 text-[11px] font-black text-gray uppercase tracking-wider text-center">Type</th>
-                        <th class="px-6 py-4 text-[11px] font-black text-gray uppercase tracking-wider">Joined</th>
-                        <th class="px-6 py-4 text-[11px] font-black text-gray uppercase tracking-wider">Status</th>
-                        <th class="px-6 py-4 text-[11px] font-black text-gray uppercase tracking-wider text-right">Actions</th>
+                        <th class="px-3 py-3.5 text-[11px] font-black text-gray uppercase tracking-wider">User Info</th>
+                        <th class="px-3 py-3.5 text-[11px] font-black text-gray uppercase tracking-wider">Contact</th>
+                        <th class="px-3 py-3.5 text-[11px] font-black text-gray uppercase tracking-wider text-center">Wallet</th>
+                        <th class="px-3 py-3.5 text-[11px] font-black text-gray uppercase tracking-wider text-center">Type</th>
+                        <th class="px-3 py-3.5 text-[11px] font-black text-gray uppercase tracking-wider text-center">Joined</th>
+                        <th class="px-3 py-3.5 text-[11px] font-black text-gray uppercase tracking-wider text-center">Status</th>
+                        <th class="px-3 py-3.5 text-[11px] font-black text-gray uppercase tracking-wider text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-lighter" id="usersTableBody">
@@ -86,39 +86,45 @@
                         @php
                             $walletBalance = optional($user->wallet)->balance ?? 0;
                             $statusLabel = $user->profile_completed ? 'Active' : 'Inactive';
+                            $joinedIst = $user->created_at?->copy()->setTimezone('Asia/Kolkata');
                         @endphp
                         <tr class="hover:bg-light/30 transition-colors group" data-id="{{ $user->id }}">
-                            <td class="px-4 py-4 text-center">
+                            <td class="px-3 py-3.5 text-center">
                                 <input type="checkbox" class="row-checkbox h-4 w-4 accent-primary rounded cursor-pointer" value="{{ $user->id }}">
                             </td>
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-full bg-linear-to-br from-primary/20 to-primary/40 text-primary flex items-center justify-center font-black text-sm shrink-0">
+                            <td class="px-3 py-3.5">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-full bg-linear-to-br from-primary/20 to-primary/40 text-primary flex items-center justify-center font-black text-sm shrink-0">
                                         {{ strtoupper(substr($user->name, 0, 1)) }}
                                     </div>
-                                    <div>
-                                        <div class="text-sm font-bold text-dark">{{ $user->name }}</div>
+                                    <div class="min-w-0">
+                                        <div class="text-sm font-bold text-dark break-words">{{ $user->name }}</div>
                                         <div class="text-[10px] font-bold text-gray uppercase tracking-tighter">ID: #USR-{{ $user->id }}</div>
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-6 py-4">
-                                <div class="text-xs font-semibold text-dark">{{ $user->email ?? '-' }}</div>
+                            <td class="px-3 py-3.5">
+                                <div class="text-xs font-semibold text-dark break-all">{{ $user->email ?? '-' }}</div>
                                 <div class="text-[10px] text-gray">{{ $user->phone ?? '-' }}</div>
                             </td>
-                            <td class="px-6 py-4 text-center">
+                            <td class="px-3 py-3.5 text-center whitespace-nowrap">
                                 <div class="text-xs font-black text-dark">₹{{ number_format($walletBalance, 2) }}</div>
                             </td>
-                            <td class="px-6 py-4 text-center">
+                            <td class="px-3 py-3.5 text-center whitespace-nowrap">
                                 <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase {{ $user->user_type === 'astrologer' ? 'bg-primary/10 text-primary' : 'bg-info/10 text-info' }}">
                                     {{ ucfirst($user->user_type) }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-xs font-semibold text-gray whitespace-nowrap">{{ $user->created_at?->format('d M Y') ?? '-' }}</td>
-                            <td class="px-6 py-4">
+                            <td class="px-3 py-3.5 text-center whitespace-nowrap">
+                                <div class="text-xs font-semibold text-gray">{{ $joinedIst?->format('d M Y') ?? '-' }}</div>
+                                @if($joinedIst)
+                                    <div class="text-[10px] font-medium text-gray-light">{{ $joinedIst->format('h:i A') }} IST</div>
+                                @endif
+                            </td>
+                            <td class="px-3 py-3.5 text-center whitespace-nowrap">
                                 <span class="px-2.5 py-1 {{ $statusLabel === 'Active' ? 'bg-success/10 text-success' : 'bg-gray-lighter text-gray' }} text-[10px] font-black rounded-full uppercase">{{ $statusLabel }}</span>
                             </td>
-                            <td class="px-6 py-4 text-right whitespace-nowrap">
+                            <td class="px-3 py-3.5 text-right whitespace-nowrap">
                                 <div class="flex justify-end gap-2">
                                     <a href="{{ route('admin.users.show', $user->id) }}" class="w-8 h-8 rounded-lg bg-info/10 text-info hover:bg-info hover:text-white transition-all flex items-center justify-center" title="View Details">
                                         <i class="fas fa-eye text-xs"></i>
@@ -220,37 +226,40 @@ document.addEventListener('DOMContentLoaded', function () {
 
             return `
             <tr class="hover:bg-light/30 transition-colors group" data-id="${escapeHtml(u.id)}">
-                <td class="px-4 py-4 text-center">
+                <td class="px-3 py-3.5 text-center">
                     <input type="checkbox" class="row-checkbox h-4 w-4 accent-primary rounded cursor-pointer" value="${escapeHtml(u.id)}" ${checkedAttr}>
                 </td>
-                <td class="px-6 py-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-linear-to-br from-primary/20 to-primary/40 text-primary flex items-center justify-center font-black text-sm shrink-0">
+                <td class="px-3 py-3.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-full bg-linear-to-br from-primary/20 to-primary/40 text-primary flex items-center justify-center font-black text-sm shrink-0">
                             ${initial}
                         </div>
-                        <div>
-                            <div class="text-sm font-bold text-dark">${escapeHtml(u.name)}</div>
+                        <div class="min-w-0">
+                            <div class="text-sm font-bold text-dark break-words">${escapeHtml(u.name)}</div>
                             <div class="text-[10px] font-bold text-gray uppercase tracking-tighter">ID: #USR-${escapeHtml(u.id)}</div>
                         </div>
                     </div>
                 </td>
-                <td class="px-6 py-4">
-                    <div class="text-xs font-semibold text-dark">${escapeHtml(u.email)}</div>
+                <td class="px-3 py-3.5">
+                    <div class="text-xs font-semibold text-dark break-all">${escapeHtml(u.email)}</div>
                     <div class="text-[10px] text-gray">${escapeHtml(u.phone)}</div>
                 </td>
-                <td class="px-6 py-4 text-center">
+                <td class="px-3 py-3.5 text-center whitespace-nowrap">
                     <div class="text-xs font-black text-dark">₹${escapeHtml(u.wallet)}</div>
                 </td>
-                <td class="px-6 py-4 text-center">
+                <td class="px-3 py-3.5 text-center whitespace-nowrap">
                     <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase ${typeBadge}">
                         ${escapeHtml(typeLabel)}
                     </span>
                 </td>
-                <td class="px-6 py-4 text-xs font-semibold text-gray whitespace-nowrap">${escapeHtml(u.joined)}</td>
-                <td class="px-6 py-4">
+                <td class="px-3 py-3.5 text-center whitespace-nowrap">
+                    <div class="text-xs font-semibold text-gray">${escapeHtml(u.joined)}</div>
+                    ${u.joined_time ? `<div class="text-[10px] font-medium text-gray-light">${escapeHtml(u.joined_time)}</div>` : ''}
+                </td>
+                <td class="px-3 py-3.5 text-center whitespace-nowrap">
                     <span class="px-2.5 py-1 ${statusBadge} text-[10px] font-black rounded-full uppercase">${escapeHtml(u.status)}</span>
                 </td>
-                <td class="px-6 py-4 text-right whitespace-nowrap">
+                <td class="px-3 py-3.5 text-right whitespace-nowrap">
                     <div class="flex justify-end gap-2">
                         <a href="${showUrlTemplate.replace('__ID__', encodeURIComponent(u.id))}" class="w-8 h-8 rounded-lg bg-info/10 text-info hover:bg-info hover:text-white transition-all flex items-center justify-center" title="View Details">
                             <i class="fas fa-eye text-xs"></i>

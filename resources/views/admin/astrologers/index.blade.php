@@ -60,18 +60,18 @@
     <!-- Astrologers Table -->
     <div class="bg-white rounded-2xl shadow-sm border border-gray-lighter overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[760px]" id="astrologersTable">
+            <table class="w-full text-left border-collapse" id="astrologersTable">
                 <thead class="bg-light/50 border-b border-gray-lighter">
                     <tr>
-                        <th class="px-4 py-4 w-12 text-center">
+                        <th class="px-3 py-3.5 w-10 text-center">
                             <input type="checkbox" id="selectAllAstro" class="h-4 w-4 accent-primary rounded cursor-pointer" title="Select all on this page">
                         </th>
-                        <th class="px-4 sm:px-6 py-4 text-[10px] sm:text-[11px] font-black text-gray uppercase tracking-wider">Astrologer</th>
-                        <th class="px-4 sm:px-6 py-4 text-[10px] sm:text-[11px] font-black text-gray uppercase tracking-wider">Expertise & Exp.</th>
-                        <th class="px-4 sm:px-6 py-4 text-[10px] sm:text-[11px] font-black text-gray uppercase tracking-wider text-center">Languages</th>
-                        <th class="px-4 sm:px-6 py-4 text-[10px] sm:text-[11px] font-black text-gray uppercase tracking-wider text-center">Joined</th>
-                        <th class="px-4 sm:px-6 py-4 text-[10px] sm:text-[11px] font-black text-gray uppercase tracking-wider">Status</th>
-                        <th class="px-4 sm:px-6 py-4 text-[10px] sm:text-[11px] font-black text-gray uppercase tracking-wider text-right">Actions</th>
+                        <th class="px-3 py-3.5 text-[10px] sm:text-[11px] font-black text-gray uppercase tracking-wider">Astrologer</th>
+                        <th class="px-3 py-3.5 text-[10px] sm:text-[11px] font-black text-gray uppercase tracking-wider">Expertise & Exp.</th>
+                        <th class="px-3 py-3.5 text-[10px] sm:text-[11px] font-black text-gray uppercase tracking-wider text-center">Languages</th>
+                        <th class="px-3 py-3.5 text-[10px] sm:text-[11px] font-black text-gray uppercase tracking-wider text-center">Joined</th>
+                        <th class="px-3 py-3.5 text-[10px] sm:text-[11px] font-black text-gray uppercase tracking-wider text-center">Status</th>
+                        <th class="px-3 py-3.5 text-[10px] sm:text-[11px] font-black text-gray uppercase tracking-wider text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-lighter" id="astrologersTableBody">
@@ -84,37 +84,43 @@
                             $rawAstroPhoto = $astro->profile_photo ?: $profile?->profile_photo;
                             $astroPhotoUrl = \App\Helpers\MediaHelper::getFullUrl($rawAstroPhoto);
                             $fallbackAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($astro->name) . '&background=E8C461&color=fff&bold=true';
+                            $joinedIst = $astro->created_at?->copy()->setTimezone('Asia/Kolkata');
                         @endphp
                         <tr class="hover:bg-light/30 transition-colors group" data-id="{{ $astro->id }}">
-                            <td class="px-4 py-4 text-center">
+                            <td class="px-3 py-3.5 text-center">
                                 <input type="checkbox" class="row-checkbox h-4 w-4 accent-primary rounded cursor-pointer" value="{{ $astro->id }}">
                             </td>
-                            <td class="px-4 sm:px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-linear-to-br from-primary/10 to-primary/30 p-0.5 border border-primary/20 overflow-hidden shrink-0">
-                                        <img src="{{ $astroPhotoUrl ?: $fallbackAvatar }}" onerror="this.onerror=null; this.src='{{ $fallbackAvatar }}';" class="w-full h-full object-cover rounded-xl" alt="{{ $astro->name }}">
+                            <td class="px-3 py-3.5" style="max-width:210px;">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-linear-to-br from-primary/10 to-primary/30 p-0.5 border border-primary/20 overflow-hidden shrink-0">
+                                        <img src="{{ $astroPhotoUrl ?: $fallbackAvatar }}" onerror="this.onerror=null; this.src='{{ $fallbackAvatar }}';" class="w-full h-full object-cover rounded-lg" alt="{{ $astro->name }}">
                                     </div>
                                     <div class="min-w-0">
-                                        <div class="text-xs sm:text-sm font-black text-dark truncate">{{ $astro->name }}</div>
-                                        <div class="text-[10px] sm:text-[11px] font-bold text-gray-light">ID: #USR-{{ $astro->id }}</div>
+                                        <div class="text-xs sm:text-sm font-black text-dark leading-tight break-words">{{ $astro->name }}</div>
+                                        <div class="text-[10px] font-bold text-gray-light">ID: #USR-{{ $astro->id }}</div>
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-4 sm:px-6 py-4 whitespace-nowrap">
-                                <div class="text-xs font-black text-dark">{{ $expertise }}</div>
-                                <div class="text-[10px] font-bold text-gray uppercase">{{ $profile?->years_of_experience ? $profile->years_of_experience . ' Years' : '-' }} Exp</div>
+                            <td class="px-3 py-3.5" style="max-width:230px;">
+                                <div class="text-xs font-bold text-dark leading-snug break-words">{{ $expertise }}</div>
+                                <div class="text-[10px] font-bold text-gray uppercase mt-0.5">{{ $profile?->years_of_experience ? $profile->years_of_experience . ' Years' : '-' }} Exp</div>
                             </td>
-                            <td class="px-4 sm:px-6 py-4 text-center">
+                            <td class="px-3 py-3.5 text-center" style="max-width:140px;">
                                 <div class="flex flex-wrap justify-center gap-1">
                                     @foreach($languages as $lang)
                                         @if($lang)
-                                            <span class="px-2 py-0.5 bg-light border border-gray-lighter text-[9px] font-black text-gray rounded uppercase">{{ $lang }}</span>
+                                            <span class="px-1.5 py-0.5 bg-light border border-gray-lighter text-[9px] font-black text-gray rounded uppercase">{{ $lang }}</span>
                                         @endif
                                     @endforeach
                                 </div>
                             </td>
-                            <td class="px-4 sm:px-6 py-4 text-center text-xs font-semibold text-gray whitespace-nowrap">{{ $astro->created_at?->format('d M Y') ?? '-' }}</td>
-                            <td class="px-4 sm:px-6 py-4 whitespace-nowrap">
+                            <td class="px-3 py-3.5 text-center whitespace-nowrap">
+                                <div class="text-xs font-semibold text-gray">{{ $joinedIst?->format('d M Y') ?? '-' }}</div>
+                                @if($joinedIst)
+                                    <div class="text-[10px] font-medium text-gray-light">{{ $joinedIst->format('h:i A') }} IST</div>
+                                @endif
+                            </td>
+                            <td class="px-3 py-3.5 text-center whitespace-nowrap">
                                 <select data-status-id="{{ $astro->id }}" data-prev-value="{{ $status }}" data-name="{{ $astro->name }}"
                                         class="astro-status-select text-[11px] font-black px-2.5 py-1 rounded-lg border cursor-pointer focus:outline-none transition-all shadow-2xs
                                         {{ $status === 'approved' ? 'bg-success/10 text-success border-success/30 hover:bg-success/20' : '' }}
@@ -125,8 +131,8 @@
                                     <option value="rejected" {{ $status === 'rejected' ? 'selected' : '' }}>Rejected</option>
                                 </select>
                             </td>
-                            <td class="px-4 sm:px-6 py-4 text-right whitespace-nowrap">
-                                <div class="flex items-center justify-end gap-2">
+                            <td class="px-3 py-3.5 text-right whitespace-nowrap">
+                                <div class="flex items-center justify-end gap-1.5">
                                     <a href="{{ route('admin.astrologers.show', $astro->id) }}" class="w-8 h-8 rounded-lg bg-light text-gray hover:text-dark hover:bg-gray-200 transition-all flex items-center justify-center text-xs shadow-xs" title="View Profile">
                                         <i class="fas fa-eye"></i>
                                     </a>
@@ -231,29 +237,32 @@ document.addEventListener('DOMContentLoaded', function () {
 
             return `
             <tr class="hover:bg-light/30 transition-colors group" data-id="${escapeHtml(a.id)}">
-                <td class="px-4 py-4 text-center">
+                <td class="px-3 py-3.5 text-center">
                     <input type="checkbox" class="row-checkbox h-4 w-4 accent-primary rounded cursor-pointer" value="${escapeHtml(a.id)}" ${checkedAttr}>
                 </td>
-                <td class="px-4 sm:px-6 py-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-linear-to-br from-primary/10 to-primary/30 p-0.5 border border-primary/20 overflow-hidden shrink-0">
-                            <img src="${escapeHtml(photoUrl)}" onerror="this.onerror=null; this.src='${escapeHtml(fallbackAvatar)}';" class="w-full h-full object-cover rounded-xl" alt="${escapeHtml(a.name)}">
+                <td class="px-3 py-3.5" style="max-width:210px;">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-linear-to-br from-primary/10 to-primary/30 p-0.5 border border-primary/20 overflow-hidden shrink-0">
+                            <img src="${escapeHtml(photoUrl)}" onerror="this.onerror=null; this.src='${escapeHtml(fallbackAvatar)}';" class="w-full h-full object-cover rounded-lg" alt="${escapeHtml(a.name)}">
                         </div>
                         <div class="min-w-0">
-                            <div class="text-xs sm:text-sm font-black text-dark truncate">${escapeHtml(a.name)}</div>
-                            <div class="text-[10px] sm:text-[11px] font-bold text-gray-light">ID: #USR-${escapeHtml(a.id)}</div>
+                            <div class="text-xs sm:text-sm font-black text-dark leading-tight break-words">${escapeHtml(a.name)}</div>
+                            <div class="text-[10px] font-bold text-gray-light">ID: #USR-${escapeHtml(a.id)}</div>
                         </div>
                     </div>
                 </td>
-                <td class="px-4 sm:px-6 py-4 whitespace-nowrap">
-                    <div class="text-xs font-black text-dark">${escapeHtml(a.expertise)}</div>
-                    <div class="text-[10px] font-bold text-gray uppercase">${escapeHtml(a.experience)} Exp</div>
+                <td class="px-3 py-3.5" style="max-width:230px;">
+                    <div class="text-xs font-bold text-dark leading-snug break-words">${escapeHtml(a.expertise)}</div>
+                    <div class="text-[10px] font-bold text-gray uppercase mt-0.5">${escapeHtml(a.experience)} Exp</div>
                 </td>
-                <td class="px-4 sm:px-6 py-4 text-center">
+                <td class="px-3 py-3.5 text-center" style="max-width:140px;">
                     <div class="flex flex-wrap justify-center gap-1">${langHtml}</div>
                 </td>
-                <td class="px-4 sm:px-6 py-4 text-center text-xs font-semibold text-gray whitespace-nowrap">${escapeHtml(a.joined)}</td>
-                <td class="px-4 sm:px-6 py-4 whitespace-nowrap">
+                <td class="px-3 py-3.5 text-center whitespace-nowrap">
+                    <div class="text-xs font-semibold text-gray">${escapeHtml(a.joined)}</div>
+                    ${a.joined_time ? `<div class="text-[10px] font-medium text-gray-light">${escapeHtml(a.joined_time)}</div>` : ''}
+                </td>
+                <td class="px-3 py-3.5 text-center whitespace-nowrap">
                     <select data-status-id="${escapeHtml(a.id)}" data-prev-value="${escapeHtml(statusKey)}" data-name="${escapeHtml(a.name)}"
                             class="astro-status-select text-[11px] font-black px-2.5 py-1 rounded-lg border cursor-pointer focus:outline-none transition-all shadow-2xs ${statusSelectClasses(statusKey)}">
                         <option value="approved" ${statusKey === 'approved' ? 'selected' : ''}>Approved</option>
@@ -261,8 +270,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         <option value="rejected" ${statusKey === 'rejected' ? 'selected' : ''}>Rejected</option>
                     </select>
                 </td>
-                <td class="px-4 sm:px-6 py-4 text-right whitespace-nowrap">
-                    <div class="flex items-center justify-end gap-2">
+                <td class="px-3 py-3.5 text-right whitespace-nowrap">
+                    <div class="flex items-center justify-end gap-1.5">
                         <a href="${showUrlTemplate.replace('__ID__', encodeURIComponent(a.id))}" class="w-8 h-8 rounded-lg bg-light text-gray hover:text-dark hover:bg-gray-200 transition-all flex items-center justify-center text-xs shadow-xs" title="View Profile">
                             <i class="fas fa-eye"></i>
                         </a>

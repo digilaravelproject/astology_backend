@@ -84,16 +84,18 @@ class UserController extends Controller
             'data' => $users->getCollection()->map(function ($user) {
                 $walletBalance = optional($user->wallet)->balance ?? 0;
                 $statusLabel = $user->profile_completed ? 'Active' : 'Inactive';
+                $joinedIst = $user->created_at?->copy()->setTimezone('Asia/Kolkata');
                 return [
-                    'id'         => $user->id,
-                    'name'       => $user->name,
-                    'email'      => $user->email ?? '-',
-                    'phone'      => $user->phone ?? '-',
-                    'wallet'     => number_format($walletBalance, 2),
-                    'user_type'  => $user->user_type,
-                    'joined'     => $user->created_at?->format('d M Y') ?? '-',
-                    'status'     => $statusLabel,
-                    'status_key' => $user->profile_completed ? 'active' : 'inactive',
+                    'id'          => $user->id,
+                    'name'        => $user->name,
+                    'email'       => $user->email ?? '-',
+                    'phone'       => $user->phone ?? '-',
+                    'wallet'      => number_format($walletBalance, 2),
+                    'user_type'   => $user->user_type,
+                    'joined'      => $joinedIst?->format('d M Y') ?? '-',
+                    'joined_time' => $joinedIst ? ($joinedIst->format('h:i A') . ' IST') : '',
+                    'status'      => $statusLabel,
+                    'status_key'  => $user->profile_completed ? 'active' : 'inactive',
                 ];
             })->values(),
             'total'   => $users->total(),
