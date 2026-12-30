@@ -65,6 +65,12 @@ class LiveSessionController extends Controller
             );
 
             return ApiResponse::success($result, 'Live session created successfully', 200);
+        } catch (\App\Exceptions\LiveSessionConflictException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'data' => $e->sessionData,
+            ], 409);
         } catch (Exception $e) {
             Log::error('Failed to create live session', [
                 'error' => $e->getMessage(),
@@ -195,6 +201,12 @@ class LiveSessionController extends Controller
             );
 
             return ApiResponse::success($result, 'Live session started successfully');
+        } catch (\App\Exceptions\LiveSessionConflictException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'data' => $e->sessionData,
+            ], 409);
         } catch (Exception $e) {
             Log::error('Failed to start live session', [
                 'live_session_id' => $id,

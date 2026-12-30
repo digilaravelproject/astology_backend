@@ -327,27 +327,18 @@ class LiveSessionService
         ];
 
         if ($isInstant) {
-            // Idempotency: If astrologer tapped "Go Live" twice in rapid succession (within 5s), return existing session
-            $recentOngoing = LiveSession::where('astrologer_id', $astrologerId)
+            // Prevent duplicate ongoing live sessions for this astrologer
+            $existingOngoing = LiveSession::where('astrologer_id', $astrologerId)
                 ->where('status', 'ongoing')
-                ->where('created_at', '>=', now()->subSeconds(5))
                 ->latest('id')
                 ->first();
-            if ($recentOngoing) {
-                return $this->formatSession($recentOngoing);
-            }
 
-            // Auto-complete any previous ongoing session of this astrologer to prevent duplicate active cards
-            LiveSession::where('astrologer_id', $astrologerId)
-                ->where('status', 'ongoing')
-                ->update([
-                    'status' => 'completed',
-                    'is_broadcasting' => false,
-                    'is_camera_on' => false,
-                    'is_audio_on' => false,
-                    'current_participants' => 0,
-                    'viewer_count' => 0,
-                ]);
+            if ($existingOngoing) {
+                throw new \App\Exceptions\LiveSessionConflictException(
+                    $this->formatSession($existingOngoing),
+                    'You already have an active live session.'
+                );
+            }
         }
 
         $liveSession = LiveSession::create($liveSessionData);
@@ -527,18 +518,19 @@ class LiveSessionService
             throw new \Exception('Only upcoming sessions can be started');
         }
 
-        // Auto-complete any other ongoing sessions for this astrologer
-        LiveSession::where('astrologer_id', $astrologerId)
+        // Prevent starting a second session when another ongoing session exists
+        $existingOngoing = LiveSession::where('astrologer_id', $astrologerId)
             ->where('status', 'ongoing')
             ->where('id', '!=', $sessionId)
-            ->update([
-                'status' => 'completed',
-                'is_broadcasting' => false,
-                'is_camera_on' => false,
-                'is_audio_on' => false,
-                'current_participants' => 0,
-                'viewer_count' => 0,
-            ]);
+            ->latest('id')
+            ->first();
+
+        if ($existingOngoing) {
+            throw new \App\Exceptions\LiveSessionConflictException(
+                $this->formatSession($existingOngoing),
+                'You already have an active live session.'
+            );
+        }
 
         $liveSession->update([
             'status' => 'ongoing',
@@ -682,12 +674,13 @@ class LiveSessionService
     }
 
     /**
-     * Get the currently ongoing session for an astrologer.
+     * Get the latest currently ongoing session for an astrologer.
      */
     public function getCurrentSession(int $astrologerId): ?array
     {
         $liveSession = LiveSession::where('astrologer_id', $astrologerId)
             ->where('status', 'ongoing')
+            ->latest('id')
             ->first();
 
         if (!$liveSession) {
@@ -966,6 +959,10 @@ class LiveSessionService
             'scheduled_time' => $session->scheduled_at->format('H:i:s'),
             'session_type' => $session->session_type,
             'status' => $session->status,
+            'started_at' => $session->started_at?->format('Y-m-d H:i:s')
+                ?? ($session->status === 'ongoing' ? $session->scheduled_at?->format('Y-m-d H:i:s') : null),
+            'room_uuid' => $session->room_uuid,
+            'stream_key' => $session->stream_key ?? $session->room_uuid,
             'is_broadcasting' => (bool) $session->is_broadcasting,
             'is_camera_on' => (bool) ($session->is_camera_on ?? true),
             'is_audio_on' => (bool) ($session->is_audio_on ?? true),
