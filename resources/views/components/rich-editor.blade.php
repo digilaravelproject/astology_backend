@@ -27,6 +27,7 @@
 
 @once
 <style>
+    [x-cloak] { display: none !important; }
     .sp-rich-editor-wrap,
     .sp-rich-editor-wrap > div {
         width: 100% !important;
