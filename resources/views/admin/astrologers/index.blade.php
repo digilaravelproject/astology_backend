@@ -27,11 +27,6 @@
         </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="bulkToastAstro" class="fixed top-20 right-6 z-50 hidden px-4 py-3 rounded-xl shadow-lg text-white text-sm font-semibold transition-all duration-300">
-        <span id="bulkToastMsgAstro"></span>
-    </div>
-
     <!-- Filters -->
     <form id="astrologersFilterForm" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-lighter mb-8" data-url="{{ route('admin.astrologers.data') }}" data-bulk-delete-url="{{ route('admin.astrologers.bulk-delete') }}">
         <div class="flex flex-col md:flex-row md:items-end gap-4">
@@ -182,8 +177,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const bulkDeleteLabel = document.getElementById('bulkDeleteAstroLabel');
     const refreshBtn = document.getElementById('refreshAstroBtn');
     const paginationLinks = document.getElementById('astroPaginationLinks');
-    const toast = document.getElementById('bulkToastAstro');
-    const toastMsg = document.getElementById('bulkToastMsgAstro');
     const searchInput = filterForm.querySelector('input[name="search"]');
 
     let currentPage = {{ $astrologers->currentPage() }};
@@ -198,11 +191,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function showToast(msg, type = 'success') {
-        toastMsg.textContent = msg;
-        toast.className = 'fixed top-20 right-6 z-50 px-4 py-3 rounded-xl shadow-lg text-white text-sm font-semibold transition-all duration-300 ' +
-            (type === 'success' ? 'bg-success' : 'bg-danger');
-        toast.classList.remove('hidden');
-        setTimeout(() => toast.classList.add('hidden'), 4000);
+        if (typeof window.adminToast === 'function') {
+            window.adminToast(msg, type);
+        }
     }
 
     function statusSelectClasses(status) {
@@ -379,7 +370,7 @@ document.addEventListener('DOMContentLoaded', function () {
         syncBulkUI();
     });
 
-    tableBody.addEventListener('change', function (e) {
+    tableBody.addEventListener('change', async function (e) {
         if (e.target.classList.contains('row-checkbox')) {
             const id = String(e.target.value);
             if (e.target.checked) {
@@ -397,8 +388,15 @@ document.addEventListener('DOMContentLoaded', function () {
             const prev = sel.dataset.prevValue || 'pending';
             const next = sel.value;
             const name = sel.dataset.name || 'astrologer';
+            const nextLabel = sel.options[sel.selectedIndex]?.text || next;
 
-            if (!confirm(`Change status of ${name} to ${next}?`)) {
+            const ok = await window.adminConfirm({
+                title: 'Confirm Status Change',
+                message: `Change status of ${name} to ${nextLabel}?`,
+                confirmText: 'Yes, Change',
+                danger: false,
+            });
+            if (!ok) {
                 sel.value = prev;
                 return;
             }
@@ -431,12 +429,19 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    tableBody.addEventListener('click', function (e) {
+    tableBody.addEventListener('click', async function (e) {
         const btn = e.target.closest('.single-delete-btn');
         if (!btn) return;
         const id = btn.dataset.deleteId;
         const name = btn.dataset.deleteName || 'this astrologer';
-        if (!confirm(`Are you sure you want to permanently delete astrologer "${name}" and all associated data?`)) return;
+
+        const ok = await window.adminConfirm({
+            title: 'Confirm Delete',
+            message: `Are you sure you want to permanently delete astrologer "${name}" and all associated data?`,
+            confirmText: 'Yes, Delete',
+            danger: true,
+        });
+        if (!ok) return;
 
         const form = document.createElement('form');
         form.method = 'POST';
@@ -462,10 +467,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
     refreshBtn.addEventListener('click', () => fetchAstrologers(currentPage, true));
 
-    bulkDeleteBtn.addEventListener('click', function () {
+    bulkDeleteBtn.addEventListener('click', async function () {
         const ids = Array.from(selectedIds);
         if (ids.length === 0) return;
-        if (!confirm(`Are you sure you want to delete ${ids.length} selected astrologer(s) and all associated data? This cannot be undone.`)) return;
+
+        const ok = await window.adminConfirm({
+            title: 'Confirm Bulk Delete',
+            message: `Are you sure you want to delete ${ids.length} selected astrologer(s) and all associated data? This cannot be undone.`,
+            confirmText: 'Yes, Delete All',
+            danger: true,
+        });
+        if (!ok) return;
 
         bulkDeleteBtn.disabled = true;
         fetch(bulkDeleteUrl, {

@@ -27,11 +27,6 @@
         </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="bulkToastUsers" class="fixed top-20 right-6 z-50 hidden px-4 py-3 rounded-xl shadow-lg text-white text-sm font-semibold transition-all duration-300">
-        <span id="bulkToastMsgUsers"></span>
-    </div>
-
     <!-- Filters -->
     <form id="usersFilterForm" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-lighter mb-8" data-url="{{ route('admin.users.data') }}" data-bulk-delete-url="{{ route('admin.users.bulk-delete') }}">
         <div class="flex flex-col md:flex-row md:items-end gap-4">
@@ -174,8 +169,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const bulkDeleteLabel = document.getElementById('bulkDeleteUsersLabel');
     const refreshBtn = document.getElementById('refreshUsersBtn');
     const paginationLinks = document.getElementById('usersPaginationLinks');
-    const toast = document.getElementById('bulkToastUsers');
-    const toastMsg = document.getElementById('bulkToastMsgUsers');
     const searchInput = filterForm.querySelector('input[name="search"]');
 
     let currentPage = {{ $users->currentPage() }};
@@ -190,11 +183,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function showToast(msg, type = 'success') {
-        toastMsg.textContent = msg;
-        toast.className = 'fixed top-20 right-6 z-50 px-4 py-3 rounded-xl shadow-lg text-white text-sm font-semibold transition-all duration-300 ' +
-            (type === 'success' ? 'bg-success' : 'bg-danger');
-        toast.classList.remove('hidden');
-        setTimeout(() => toast.classList.add('hidden'), 4000);
+        if (typeof window.adminToast === 'function') {
+            window.adminToast(msg, type);
+        }
     }
 
     function syncBulkUI() {
@@ -379,12 +370,19 @@ document.addEventListener('DOMContentLoaded', function () {
         syncBulkUI();
     });
 
-    tableBody.addEventListener('click', function (e) {
+    tableBody.addEventListener('click', async function (e) {
         const btn = e.target.closest('.single-delete-btn');
         if (!btn) return;
         const id = btn.dataset.deleteId;
         const name = btn.dataset.deleteName || 'this user';
-        if (!confirm(`Are you sure you want to delete user "${name}"?`)) return;
+
+        const ok = await window.adminConfirm({
+            title: 'Confirm Delete',
+            message: `Are you sure you want to delete user "${name}"?`,
+            confirmText: 'Yes, Delete',
+            danger: true,
+        });
+        if (!ok) return;
 
         const form = document.createElement('form');
         form.method = 'POST';
@@ -410,10 +408,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
     refreshBtn.addEventListener('click', () => fetchUsers(currentPage, true));
 
-    bulkDeleteBtn.addEventListener('click', function () {
+    bulkDeleteBtn.addEventListener('click', async function () {
         const ids = Array.from(selectedIds);
         if (ids.length === 0) return;
-        if (!confirm(`Are you sure you want to delete ${ids.length} selected user(s)? This cannot be undone.`)) return;
+
+        const ok = await window.adminConfirm({
+            title: 'Confirm Bulk Delete',
+            message: `Are you sure you want to delete ${ids.length} selected user(s)? This cannot be undone.`,
+            confirmText: 'Yes, Delete All',
+            danger: true,
+        });
+        if (!ok) return;
 
         bulkDeleteBtn.disabled = true;
         fetch(bulkDeleteUrl, {
