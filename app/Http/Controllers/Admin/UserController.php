@@ -78,7 +78,7 @@ class UserController extends Controller
             }
         }
 
-        $users = $query->paginate(15)->appends($request->all());
+        $users = $query->with(['astrologer', 'wallet'])->paginate(15)->appends($request->all());
 
         return response()->json([
             'data' => $users->getCollection()->map(function ($user) {
@@ -91,12 +91,14 @@ class UserController extends Controller
                     'phone'      => $user->phone ?? '-',
                     'wallet'     => number_format($walletBalance, 2),
                     'user_type'  => $user->user_type,
-                    'joined'     => $user->created_at?->format('d M Y'),
+                    'joined'     => $user->created_at?->format('d M Y') ?? '-',
                     'status'     => $statusLabel,
                     'status_key' => $user->profile_completed ? 'active' : 'inactive',
                 ];
-            }),
+            })->values(),
             'total'   => $users->total(),
+            'from'    => $users->firstItem() ?? 0,
+            'to'      => $users->lastItem() ?? 0,
             'current' => $users->currentPage(),
             'last'    => $users->lastPage(),
         ]);

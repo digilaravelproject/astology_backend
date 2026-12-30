@@ -178,9 +178,9 @@ Route::prefix('admin')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('admin.logout');
 
         // User Management
-        Route::resource('users', UserController::class)->names('admin.users');
         Route::get('users/data', [UserController::class, 'getData'])->name('admin.users.data');
         Route::post('users/bulk-delete', [UserController::class, 'bulkDelete'])->name('admin.users.bulk-delete');
+        Route::resource('users', UserController::class)->names('admin.users');
         Route::post('users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('admin.users.toggle-status');
         Route::get('users-wallet', [AdminWalletController::class, 'index'])->name('admin.users.wallet');
         Route::post('users-wallet/topup', [AdminWalletController::class, 'topup'])->name('admin.users.wallet.topup');

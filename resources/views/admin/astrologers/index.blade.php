@@ -5,59 +5,71 @@
     <!-- Page Header -->
     <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl md:text-3xl font-bold text-dark mb-1">Astrologer Partners</h1>
-            <p class="text-sm text-gray font-medium">Manage and verify astrologer professionals on the platform.</p>
+            <div class="flex items-center gap-3 flex-wrap">
+                <h1 class="text-2xl md:text-3xl font-bold text-dark">Astrologer Partners</h1>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success/10 text-success text-[10px] font-black uppercase tracking-wider">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>
+                    Live Refresh
+                </span>
+            </div>
+            <p class="text-sm text-gray font-medium mt-1">Manage and verify astrologer professionals on the platform.</p>
             <div class="text-xs text-gray mt-1">Total astrologers: <span id="totalAstrologers" class="font-bold text-dark">{{ $totalAstrologers }}</span></div>
         </div>
-        <div class="flex items-center gap-2">
-            <button id="bulkDeleteAstroBtn" disabled
-                    class="bg-danger text-white px-5 py-2.5 rounded-xl font-bold shadow-lg hover:bg-danger-dark transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                <i class="fas fa-trash"></i> Delete Selected
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="bulkDeleteAstroBtn" disabled
+                    class="bg-danger text-white px-4 py-2.5 rounded-xl font-bold shadow-sm hover:bg-danger-dark transition-all flex items-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                <i class="fas fa-trash"></i>
+                <span id="bulkDeleteAstroLabel">Delete Selected</span>
             </button>
-            <a href="{{ route('admin.astrologers.create') }}" class="bg-primary text-white px-5 py-2.5 rounded-xl font-bold shadow-lg shadow-primary/20 hover:bg-primary-dark transition-all flex items-center gap-2">
+            <a href="{{ route('admin.astrologers.create') }}" class="bg-primary text-white px-5 py-2.5 rounded-xl font-bold shadow-lg shadow-primary/20 hover:bg-primary-dark transition-all flex items-center gap-2 text-sm">
                 <i class="fas fa-user-tie"></i> Add New Astrologer
             </a>
         </div>
     </div>
 
-    <!-- Bulk action toast -->
-    <div id="bulkToastAstro" class="fixed top-4 right-4 z-50 hidden px-4 py-3 rounded-xl shadow-lg text-white font-medium border-l-4 border-success bg-success/90">
+    <!-- Toast Notification -->
+    <div id="bulkToastAstro" class="fixed top-20 right-6 z-50 hidden px-4 py-3 rounded-xl shadow-lg text-white text-sm font-semibold transition-all duration-300">
         <span id="bulkToastMsgAstro"></span>
     </div>
 
     <!-- Filters -->
-    <form id="astrologersFilterForm" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-lighter mb-8" data-url="{{ route('admin.astrologers.data') }}">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div class="md:col-span-2">
+    <form id="astrologersFilterForm" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-lighter mb-8" data-url="{{ route('admin.astrologers.data') }}" data-bulk-delete-url="{{ route('admin.astrologers.bulk-delete') }}">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div class="md:col-span-6">
                 <label class="block text-[10px] font-black text-gray uppercase mb-1 ml-1">Search Professionals</label>
                 <div class="relative">
                     <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-light"></i>
                     <input name="search" value="{{ request('search') }}" type="text" placeholder="Search by name, email or phone..." class="w-full pl-11 pr-4 py-3 bg-light/50 border border-gray-lighter rounded-xl focus:outline-none focus:border-primary/50 text-sm">
                 </div>
             </div>
-            <div>
+            <div class="md:col-span-3">
                 <label class="block text-[10px] font-black text-gray uppercase mb-1 ml-1">Status</label>
-                <select name="status" class="w-full px-4 py-3 bg-light/50 border border-gray-lighter rounded-xl focus:outline-none focus:border-primary/50 text-sm appearance-none">
+                <select name="status" class="w-full px-4 py-3 bg-light/50 border border-gray-lighter rounded-xl focus:outline-none focus:border-primary/50 text-sm">
                     <option value="" {{ request('status') === null ? 'selected' : '' }}>All Status</option>
                     <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
                     <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Approved</option>
                     <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Rejected</option>
                 </select>
             </div>
-            <div class="flex items-end">
-                <button type="button" id="applyAstroFilterBtn" class="w-full bg-dark text-white py-3 rounded-xl font-bold hover:bg-black transition-all">Filter Experts</button>
+            <div class="md:col-span-3 flex items-end gap-2">
+                <button type="submit" id="applyAstroFilterBtn" class="flex-1 bg-dark text-white py-3 px-4 rounded-xl font-bold text-sm hover:bg-black transition-all cursor-pointer">
+                    Filter Experts
+                </button>
+                <button type="button" id="refreshAstroBtn" class="w-11 h-[46px] bg-light border border-gray-lighter text-gray hover:text-primary rounded-xl flex items-center justify-center transition-all cursor-pointer" title="Refresh now">
+                    <i class="fas fa-sync-alt text-sm"></i>
+                </button>
             </div>
         </div>
     </form>
 
     <!-- Astrologers Table -->
     <div class="bg-white rounded-2xl shadow-sm border border-gray-lighter overflow-hidden">
-        <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
-            <table class="w-full text-left border-collapse min-w-[640px]" id="astrologersTable">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[760px]" id="astrologersTable">
                 <thead class="bg-light/50 border-b border-gray-lighter">
                     <tr>
-                        <th class="px-4 sm:px-6 py-4 text-center">
-                            <input type="checkbox" id="selectAllAstro" class="form-checkbox h-4 w-4 text-primary rounded focus:ring-primary">
+                        <th class="px-4 py-4 w-12 text-center">
+                            <input type="checkbox" id="selectAllAstro" class="h-4 w-4 accent-primary rounded cursor-pointer" title="Select all on this page">
                         </th>
                         <th class="px-4 sm:px-6 py-4 text-[10px] sm:text-[11px] font-black text-gray uppercase tracking-wider">Astrologer</th>
                         <th class="px-4 sm:px-6 py-4 text-[10px] sm:text-[11px] font-black text-gray uppercase tracking-wider">Expertise & Exp.</th>
@@ -68,244 +80,395 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-lighter" id="astrologersTableBody">
-                    <!-- Rows injected via AJAX -->
+                    @forelse($astrologers as $astro)
+                        @php
+                            $profile = $astro->astrologer;
+                            $expertise = $profile?->areas_of_expertise ? implode(', ', $profile->areas_of_expertise) : '-';
+                            $languages = $profile?->languages ?? [];
+                            $status = $profile?->status ?? 'pending';
+                            $rawAstroPhoto = $astro->profile_photo ?: $profile?->profile_photo;
+                            $astroPhotoUrl = \App\Helpers\MediaHelper::getFullUrl($rawAstroPhoto);
+                            $fallbackAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($astro->name) . '&background=E8C461&color=fff&bold=true';
+                        @endphp
+                        <tr class="hover:bg-light/30 transition-colors group" data-id="{{ $astro->id }}">
+                            <td class="px-4 py-4 text-center">
+                                <input type="checkbox" class="row-checkbox h-4 w-4 accent-primary rounded cursor-pointer" value="{{ $astro->id }}">
+                            </td>
+                            <td class="px-4 sm:px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-linear-to-br from-primary/10 to-primary/30 p-0.5 border border-primary/20 overflow-hidden shrink-0">
+                                        <img src="{{ $astroPhotoUrl ?: $fallbackAvatar }}" onerror="this.onerror=null; this.src='{{ $fallbackAvatar }}';" class="w-full h-full object-cover rounded-xl" alt="{{ $astro->name }}">
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="text-xs sm:text-sm font-black text-dark truncate">{{ $astro->name }}</div>
+                                        <div class="text-[10px] sm:text-[11px] font-bold text-gray-light">ID: #USR-{{ $astro->id }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-4 sm:px-6 py-4 whitespace-nowrap">
+                                <div class="text-xs font-black text-dark">{{ $expertise }}</div>
+                                <div class="text-[10px] font-bold text-gray uppercase">{{ $profile?->years_of_experience ? $profile->years_of_experience . ' Years' : '-' }} Exp</div>
+                            </td>
+                            <td class="px-4 sm:px-6 py-4 text-center">
+                                <div class="flex flex-wrap justify-center gap-1">
+                                    @foreach($languages as $lang)
+                                        @if($lang)
+                                            <span class="px-2 py-0.5 bg-light border border-gray-lighter text-[9px] font-black text-gray rounded uppercase">{{ $lang }}</span>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            </td>
+                            <td class="px-4 sm:px-6 py-4 text-center text-xs font-semibold text-gray whitespace-nowrap">{{ $astro->created_at?->format('d M Y') ?? '-' }}</td>
+                            <td class="px-4 sm:px-6 py-4 whitespace-nowrap">
+                                <select data-status-id="{{ $astro->id }}" data-prev-value="{{ $status }}" data-name="{{ $astro->name }}"
+                                        class="astro-status-select text-[11px] font-black px-2.5 py-1 rounded-lg border cursor-pointer focus:outline-none transition-all shadow-2xs
+                                        {{ $status === 'approved' ? 'bg-success/10 text-success border-success/30 hover:bg-success/20' : '' }}
+                                        {{ $status === 'pending' ? 'bg-accent/10 text-accent border-accent/30 hover:bg-accent/20' : '' }}
+                                        {{ $status === 'rejected' ? 'bg-danger/10 text-danger border-danger/30 hover:bg-danger/20' : '' }}">
+                                    <option value="approved" {{ $status === 'approved' ? 'selected' : '' }}>Approved</option>
+                                    <option value="pending" {{ $status === 'pending' ? 'selected' : '' }}>Pending</option>
+                                    <option value="rejected" {{ $status === 'rejected' ? 'selected' : '' }}>Rejected</option>
+                                </select>
+                            </td>
+                            <td class="px-4 sm:px-6 py-4 text-right whitespace-nowrap">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{{ route('admin.astrologers.show', $astro->id) }}" class="w-8 h-8 rounded-lg bg-light text-gray hover:text-dark hover:bg-gray-200 transition-all flex items-center justify-center text-xs shadow-xs" title="View Profile">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ route('admin.astrologers.edit', $astro->id) }}" class="w-8 h-8 rounded-lg bg-light text-gray hover:text-primary hover:bg-primary/10 transition-all flex items-center justify-center text-xs shadow-xs" title="Edit Astrologer">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" data-delete-id="{{ $astro->id }}" data-delete-name="{{ $astro->name }}" class="single-delete-btn w-8 h-8 rounded-lg bg-light text-gray hover:text-danger hover:bg-danger/10 transition-all flex items-center justify-center text-xs shadow-xs cursor-pointer" title="Delete Astrologer">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="px-6 py-10 text-center text-gray text-xs italic">No astrologers found matching your criteria.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
 
-        <!-- Empty state -->
-        <div id="astrologersEmptyState" class="hidden px-6 py-10 text-center text-gray text-xs italic">
-            No astrologers found matching your criteria.
-        </div>
-
         <!-- Pagination -->
-        <div id="astrologersPagination" class="px-6 py-6 border-t border-gray-lighter flex flex-col md:flex-row justify-between items-center gap-4 bg-light/20">
+        <div id="astrologersPagination" class="px-6 py-5 border-t border-gray-lighter flex flex-col md:flex-row justify-between items-center gap-4 bg-light/20">
             <div class="text-xs font-bold text-gray uppercase tracking-widest">
-                Showing <span id="astroShowingStart">0</span> to <span id="astroShowingEnd">0</span> of <span id="astroTotal">0</span> astrologers
+                Showing <span id="astroShowingStart">{{ $astrologers->firstItem() ?? 0 }}</span> to <span id="astroShowingEnd">{{ $astrologers->lastItem() ?? 0 }}</span> of <span id="astroTotal">{{ $astrologers->total() }}</span> astrologers
             </div>
-            <div id="astroPaginationLinks"></div>
+            <div id="astroPaginationLinks" class="flex items-center gap-1 flex-wrap"></div>
         </div>
     </div>
 </div>
+@endsection
 
-@push('scripts')
+@section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-    const tableBody = document.getElementById('astrologersTableBody');
-    const emptyState = document.getElementById('astrologersEmptyState');
-    const paginationContainer = document.getElementById('astrologersPagination');
-    const paginationLinks = document.getElementById('astroPaginationLinks');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     const filterForm = document.getElementById('astrologersFilterForm');
-    const applyBtn = document.getElementById('applyAstroFilterBtn');
+    const dataUrl = filterForm.dataset.url;
+    const bulkDeleteUrl = filterForm.dataset.bulkDeleteUrl;
+    const showUrlTemplate = @json(route('admin.astrologers.show', '__ID__'));
+    const editUrlTemplate = @json(route('admin.astrologers.edit', '__ID__'));
+    const destroyUrlTemplate = @json(route('admin.astrologers.destroy', '__ID__'));
+    const statusUrlTemplate = @json(route('admin.astrologers.status', '__ID__'));
+
+    const tableBody = document.getElementById('astrologersTableBody');
     const selectAllCb = document.getElementById('selectAllAstro');
     const bulkDeleteBtn = document.getElementById('bulkDeleteAstroBtn');
+    const bulkDeleteLabel = document.getElementById('bulkDeleteAstroLabel');
+    const refreshBtn = document.getElementById('refreshAstroBtn');
+    const paginationLinks = document.getElementById('astroPaginationLinks');
     const toast = document.getElementById('bulkToastAstro');
     const toastMsg = document.getElementById('bulkToastMsgAstro');
+    const searchInput = filterForm.querySelector('input[name="search"]');
 
-    let pollTimer = null;
-    let currentUrl = filterForm.dataset.url;
-    let isPolling = true;
+    let currentPage = {{ $astrologers->currentPage() }};
+    let selectedIds = new Set();
+    let isFetching = false;
+    let searchTimer = null;
 
-    // Show toast notification
-    function showToast(msg, type = 'success') {
-        toastMsg.textContent = msg;
-        toast.className = 'fixed top-4 right-4 z-50 px-4 py-3 rounded-xl shadow-lg text-white font-medium border-l-4 transition-all duration-300';
-        if (type === 'success') {
-            toast.classList.add('border-success', 'bg-success/90');
-        } else {
-            toast.classList.add('border-danger', 'bg-danger/90');
-        }
-        toast.classList.remove('hidden');
-        setTimeout(() => { toast.classList.add('hidden'); }, 4000);
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, function (ch) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
     }
 
-    // Build table rows from JSON data
-    function buildRows(data) {
-        if (!data || data.length === 0) {
-            tableBody.innerHTML = '';
-            emptyState.classList.remove('hidden');
-            paginationContainer.classList.add('hidden');
-            bulkDeleteBtn.disabled = true;
+    function showToast(msg, type = 'success') {
+        toastMsg.textContent = msg;
+        toast.className = 'fixed top-20 right-6 z-50 px-4 py-3 rounded-xl shadow-lg text-white text-sm font-semibold transition-all duration-300 ' +
+            (type === 'success' ? 'bg-success' : 'bg-danger');
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 4000);
+    }
+
+    function statusSelectClasses(status) {
+        if (status === 'approved') return 'bg-success/10 text-success border-success/30 hover:bg-success/20';
+        if (status === 'rejected') return 'bg-danger/10 text-danger border-danger/30 hover:bg-danger/20';
+        return 'bg-accent/10 text-accent border-accent/30 hover:bg-accent/20';
+    }
+
+    function syncBulkUI() {
+        const pageCheckboxes = Array.from(tableBody.querySelectorAll('.row-checkbox'));
+        const checkedOnPage = pageCheckboxes.filter(cb => cb.checked).length;
+        selectAllCb.checked = pageCheckboxes.length > 0 && checkedOnPage === pageCheckboxes.length;
+        selectAllCb.indeterminate = checkedOnPage > 0 && checkedOnPage < pageCheckboxes.length;
+
+        const count = selectedIds.size;
+        bulkDeleteBtn.disabled = count === 0;
+        bulkDeleteLabel.textContent = count > 0 ? `Delete Selected (${count})` : 'Delete Selected';
+    }
+
+    function renderRows(rows) {
+        if (!Array.isArray(rows) || rows.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="7" class="px-6 py-10 text-center text-gray text-xs italic">No astrologers found matching your criteria.</td></tr>';
+            syncBulkUI();
             return;
         }
-        emptyState.classList.add('hidden');
-        paginationContainer.classList.remove('hidden');
 
-        let html = '';
-        data.forEach(function (a) {
-            const statusClass = a.status_key === 'approved' ? 'bg-success/10 text-success border-success/30' :
-                               a.status_key === 'pending' ? 'bg-accent/10 text-accent border-accent/30' :
-                                                            'bg-danger/10 text-danger border-danger/30';
-            const photoUrl = a.photo || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(a.name || 'Astrologer') + '&background=E8C461&color=fff&bold=true';
-            html += `
-            <tr class="hover:bg-light/30 transition-colors group astro-row" data-id="${a.id}">
-                <td class="px-4 sm:px-6 py-4 text-center">
-                    <input type="checkbox" class="row-checkbox form-checkbox h-4 w-4 text-primary rounded focus:ring-primary" value="${a.id}">
+        const html = rows.map(a => {
+            const idStr = String(a.id);
+            const checkedAttr = selectedIds.has(idStr) ? 'checked' : '';
+            const fallbackAvatar = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(a.name || 'Astrologer') + '&background=E8C461&color=fff&bold=true';
+            const photoUrl = a.photo || fallbackAvatar;
+            const langs = Array.isArray(a.languages) ? a.languages : String(a.languages || '').split(',').map(s => s.trim()).filter(Boolean);
+            const langHtml = langs.map(lang => `<span class="px-2 py-0.5 bg-light border border-gray-lighter text-[9px] font-black text-gray rounded uppercase">${escapeHtml(lang)}</span>`).join('');
+            const statusKey = a.status_key || 'pending';
+
+            return `
+            <tr class="hover:bg-light/30 transition-colors group" data-id="${escapeHtml(a.id)}">
+                <td class="px-4 py-4 text-center">
+                    <input type="checkbox" class="row-checkbox h-4 w-4 accent-primary rounded cursor-pointer" value="${escapeHtml(a.id)}" ${checkedAttr}>
                 </td>
                 <td class="px-4 sm:px-6 py-4">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-linear-to-br from-primary/10 to-primary/30 p-0.5 border border-primary/20 overflow-hidden shrink-0">
-                            <img src="${photoUrl}" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(a.name || 'Astrologer')}&background=E8C461&color=fff&bold=true';" class="w-full h-full object-cover rounded-xl" alt="${a.name}">
+                            <img src="${escapeHtml(photoUrl)}" onerror="this.onerror=null; this.src='${escapeHtml(fallbackAvatar)}';" class="w-full h-full object-cover rounded-xl" alt="${escapeHtml(a.name)}">
                         </div>
                         <div class="min-w-0">
-                            <div class="text-xs sm:text-sm font-black text-dark group-hover:text-primary transition-colors truncate">${a.name}</div>
-                            <div class="text-[10px] sm:text-[11px] font-bold text-gray-light">ID: #USR-${a.id}</div>
+                            <div class="text-xs sm:text-sm font-black text-dark truncate">${escapeHtml(a.name)}</div>
+                            <div class="text-[10px] sm:text-[11px] font-bold text-gray-light">ID: #USR-${escapeHtml(a.id)}</div>
                         </div>
                     </div>
                 </td>
                 <td class="px-4 sm:px-6 py-4 whitespace-nowrap">
-                    <div class="text-xs font-black text-dark">${a.expertise}</div>
-                    <div class="text-[10px] font-bold text-gray uppercase">${a.experience} Exp</div>
+                    <div class="text-xs font-black text-dark">${escapeHtml(a.expertise)}</div>
+                    <div class="text-[10px] font-bold text-gray uppercase">${escapeHtml(a.experience)} Exp</div>
                 </td>
                 <td class="px-4 sm:px-6 py-4 text-center">
-                    <div class="flex flex-wrap justify-center gap-1">
-                        ${(a.languages || '').split(',').filter(Boolean).map(lang => `<span class="px-2 py-0.5 bg-light border border-gray-lighter text-[9px] font-black text-gray rounded uppercase">${lang.trim()}</span>`).join('')}
-                    </div>
+                    <div class="flex flex-wrap justify-center gap-1">${langHtml}</div>
                 </td>
-                <td class="px-4 sm:px-6 py-4 text-center text-xs font-semibold text-gray whitespace-nowrap">${a.joined}</td>
+                <td class="px-4 sm:px-6 py-4 text-center text-xs font-semibold text-gray whitespace-nowrap">${escapeHtml(a.joined)}</td>
                 <td class="px-4 sm:px-6 py-4 whitespace-nowrap">
-                    <span class="px-2 py-1 ${statusClass} text-[10px] font-black rounded-full uppercase border">${a.status}</span>
+                    <select data-status-id="${escapeHtml(a.id)}" data-prev-value="${escapeHtml(statusKey)}" data-name="${escapeHtml(a.name)}"
+                            class="astro-status-select text-[11px] font-black px-2.5 py-1 rounded-lg border cursor-pointer focus:outline-none transition-all shadow-2xs ${statusSelectClasses(statusKey)}">
+                        <option value="approved" ${statusKey === 'approved' ? 'selected' : ''}>Approved</option>
+                        <option value="pending" ${statusKey === 'pending' ? 'selected' : ''}>Pending</option>
+                        <option value="rejected" ${statusKey === 'rejected' ? 'selected' : ''}>Rejected</option>
+                    </select>
                 </td>
                 <td class="px-4 sm:px-6 py-4 text-right whitespace-nowrap">
                     <div class="flex items-center justify-end gap-2">
-                        <a href="{{ route('admin.astrologers.show', '0') }}/".replace('0', ${a.id}) class="w-8 h-8 rounded-lg bg-light text-gray hover:text-dark hover:bg-gray-200 transition-all flex items-center justify-center text-xs shadow-xs" title="View Profile">
+                        <a href="${showUrlTemplate.replace('__ID__', encodeURIComponent(a.id))}" class="w-8 h-8 rounded-lg bg-light text-gray hover:text-dark hover:bg-gray-200 transition-all flex items-center justify-center text-xs shadow-xs" title="View Profile">
                             <i class="fas fa-eye"></i>
                         </a>
-                        <a href="{{ route('admin.astrologers.edit', '0') }}/".replace('0', ${a.id}) class="w-8 h-8 rounded-lg bg-light text-gray hover:text-primary hover:bg-primary/10 transition-all flex items-center justify-center text-xs shadow-xs" title="Edit Astrologer">
+                        <a href="${editUrlTemplate.replace('__ID__', encodeURIComponent(a.id))}" class="w-8 h-8 rounded-lg bg-light text-gray hover:text-primary hover:bg-primary/10 transition-all flex items-center justify-center text-xs shadow-xs" title="Edit Astrologer">
                             <i class="fas fa-edit"></i>
                         </a>
-                        <button onclick="confirmDeleteSingleAstro(${a.id}, '${a.name.replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-lg bg-light text-gray hover:text-danger hover:bg-danger/10 transition-all flex items-center justify-center text-xs shadow-xs cursor-pointer" title="Delete Astrologer">
+                        <button type="button" data-delete-id="${escapeHtml(a.id)}" data-delete-name="${escapeHtml(a.name)}" class="single-delete-btn w-8 h-8 rounded-lg bg-light text-gray hover:text-danger hover:bg-danger/10 transition-all flex items-center justify-center text-xs shadow-xs cursor-pointer" title="Delete Astrologer">
                             <i class="fas fa-trash-alt"></i>
                         </button>
                     </div>
                 </td>
             </tr>`;
-        });
+        }).join('');
+
         tableBody.innerHTML = html;
-        updateBulkButton();
+        syncBulkUI();
     }
 
-    // Update bulk delete button state based on selected checkboxes
-    function updateBulkButton() {
-        const checked = document.querySelectorAll('.row-checkbox:checked');
-        bulkDeleteBtn.disabled = checked.length === 0;
-    }
-
-    // Fetch table data via AJAX
-    function fetchAstrologers(page = 1) {
-        const formData = new FormData(filterForm);
-        formData.set('page', page);
-
-        fetch(currentUrl + '?' + new URLSearchParams(formData), {
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': csrfToken,
-            },
-        })
-        .then(res => res.json())
-        .then(result => {
-            buildRows(result.data || []);
-            document.getElementById('totalAstrologers').textContent = result.total || 0;
-            document.getElementById('astroShowingStart').textContent = result.data && result.data.length ? ((result.current - 1) * 15 + 1) : 0;
-            document.getElementById('astroShowingEnd').textContent = result.data && result.data.length ? Math.min(result.current * 15, result.total) : 0;
-            document.getElementById('astroTotal').textContent = result.total || 0;
-            renderPagination(result);
-        })
-        .catch(err => {
-            console.error('Astrologers AJAX error:', err);
-        });
-    }
-
-    // Render pagination links
-    function renderPagination(result) {
-        let links = '';
-        const current = parseInt(result.current) || 1;
-        const last = parseInt(result.last) || 1;
-        const total = parseInt(result.total) || 0;
-
+    function renderPagination(current, last) {
+        current = parseInt(current, 10) || 1;
+        last = parseInt(last, 10) || 1;
         if (last <= 1) {
             paginationLinks.innerHTML = '';
             return;
         }
 
-        const range = 2;
-        let start = Math.max(1, current - range);
-        let end = Math.min(last, current + range);
+        const start = Math.max(1, current - 2);
+        const end = Math.min(last, current + 2);
+        let html = '';
 
         if (current > 1) {
-            links += `<a href="#" data-page="${current - 1}" class="px-3 py-2 text-sm text-dark hover:bg-light rounded">Prev</a>`;
+            html += `<button type="button" data-page="${current - 1}" class="px-3 py-1.5 text-xs font-bold border border-gray-lighter rounded-lg bg-white text-dark hover:bg-light cursor-pointer">Prev</button>`;
         }
         if (start > 1) {
-            links += `<a href="#" data-page="1" class="px-3 py-2 text-sm text-dark hover:bg-light rounded">1</a>`;
-            if (start > 2) links += `<span class="px-3 py-2 text-sm text-gray">...</span>`;
+            html += `<button type="button" data-page="1" class="px-3 py-1.5 text-xs font-bold border border-gray-lighter rounded-lg bg-white text-dark hover:bg-light cursor-pointer">1</button>`;
+            if (start > 2) html += `<span class="px-2 text-xs text-gray">...</span>`;
         }
         for (let i = start; i <= end; i++) {
-            links += `<a href="#" data-page="${i}" class="px-3 py-2 text-sm font-bold rounded ${i === current ? 'bg-primary text-white' : 'text-dark hover:bg-light'}">${i}</a>`;
+            const active = i === current ? 'bg-primary text-white border-primary' : 'bg-white text-dark border-gray-lighter hover:bg-light';
+            html += `<button type="button" data-page="${i}" class="px-3 py-1.5 text-xs font-bold border rounded-lg cursor-pointer ${active}">${i}</button>`;
         }
         if (end < last) {
-            if (end < last - 1) links += `<span class="px-3 py-2 text-sm text-gray">...</span>`;
-            links += `<a href="#" data-page="${last}" class="px-3 py-2 text-sm text-dark hover:bg-light rounded">${last}</a>`;
+            if (end < last - 1) html += `<span class="px-2 text-xs text-gray">...</span>`;
+            html += `<button type="button" data-page="${last}" class="px-3 py-1.5 text-xs font-bold border border-gray-lighter rounded-lg bg-white text-dark hover:bg-light cursor-pointer">${last}</button>`;
         }
         if (current < last) {
-            links += `<a href="#" data-page="${current + 1}" class="px-3 py-2 text-sm text-dark hover:bg-light rounded">Next</a>`;
+            html += `<button type="button" data-page="${current + 1}" class="px-3 py-1.5 text-xs font-bold border border-gray-lighter rounded-lg bg-white text-dark hover:bg-light cursor-pointer">Next</button>`;
         }
-        paginationLinks.innerHTML = links;
 
-        paginationLinks.querySelectorAll('a').forEach(a => {
-            a.addEventListener('click', function (e) {
-                e.preventDefault();
-                fetchAstrologers(this.dataset.page);
-            });
+        paginationLinks.innerHTML = html;
+    }
+
+    function fetchAstrologers(page = currentPage, showSpin = false) {
+        if (isFetching) return;
+        isFetching = true;
+        currentPage = parseInt(page, 10) || 1;
+
+        const spinIcon = refreshBtn.querySelector('i');
+        if (showSpin && spinIcon) spinIcon.classList.add('fa-spin');
+
+        const params = new URLSearchParams(new FormData(filterForm));
+        params.set('page', currentPage);
+
+        fetch(`${dataUrl}?${params.toString()}`, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+            },
+        })
+        .then(res => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        })
+        .then(result => {
+            const rows = result.data || [];
+            renderRows(rows);
+            document.getElementById('totalAstrologers').textContent = result.total ?? 0;
+            document.getElementById('astroShowingStart').textContent = result.from ?? 0;
+            document.getElementById('astroShowingEnd').textContent = result.to ?? 0;
+            document.getElementById('astroTotal').textContent = result.total ?? 0;
+            renderPagination(result.current, result.last);
+        })
+        .catch(err => console.error('Astrologers AJAX error:', err))
+        .finally(() => {
+            isFetching = false;
+            if (spinIcon) spinIcon.classList.remove('fa-spin');
         });
     }
 
-    // Start/stop polling
-    function startPolling() {
-        if (pollTimer) clearInterval(pollTimer);
-        if (isPolling) {
-            pollTimer = setInterval(() => fetchAstrologers(), 5000);
-        }
-    }
-
-    // Initial load
-    fetchAstrologers();
-    startPolling();
-
-    // Select all / deselect all
-    selectAllCb.addEventListener('change', function () {
-        document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = this.checked);
-        updateBulkButton();
+    paginationLinks.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-page]');
+        if (!btn) return;
+        fetchAstrologers(btn.dataset.page, true);
     });
 
-    // Row checkbox change (delegated)
+    selectAllCb.addEventListener('change', function () {
+        tableBody.querySelectorAll('.row-checkbox').forEach(cb => {
+            cb.checked = this.checked;
+            if (this.checked) {
+                selectedIds.add(String(cb.value));
+            } else {
+                selectedIds.delete(String(cb.value));
+            }
+        });
+        syncBulkUI();
+    });
+
     tableBody.addEventListener('change', function (e) {
         if (e.target.classList.contains('row-checkbox')) {
-            updateBulkButton();
-            const all = document.querySelectorAll('.row-checkbox').length;
-            const checked = document.querySelectorAll('.row-checkbox:checked').length;
-            selectAllCb.checked = all > 0 && all === checked;
-            selectAllCb.indeterminate = checked > 0 && checked < all;
+            const id = String(e.target.value);
+            if (e.target.checked) {
+                selectedIds.add(id);
+            } else {
+                selectedIds.delete(id);
+            }
+            syncBulkUI();
+            return;
+        }
+
+        if (e.target.classList.contains('astro-status-select')) {
+            const sel = e.target;
+            const id = sel.dataset.statusId;
+            const prev = sel.dataset.prevValue || 'pending';
+            const next = sel.value;
+            const name = sel.dataset.name || 'astrologer';
+
+            if (!confirm(`Change status of ${name} to ${next}?`)) {
+                sel.value = prev;
+                return;
+            }
+
+            fetch(statusUrlTemplate.replace('__ID__', encodeURIComponent(id)), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({ status: next }),
+            })
+            .then(res => res.json().then(body => ({ ok: res.ok, body })))
+            .then(({ ok, body }) => {
+                if (ok && body.status === 'success') {
+                    sel.dataset.prevValue = next;
+                    sel.className = 'astro-status-select text-[11px] font-black px-2.5 py-1 rounded-lg border cursor-pointer focus:outline-none transition-all shadow-2xs ' + statusSelectClasses(next);
+                    showToast(body.message || 'Status updated successfully.');
+                } else {
+                    sel.value = prev;
+                    showToast(body.message || 'Failed to update status.', 'error');
+                }
+            })
+            .catch(() => {
+                sel.value = prev;
+                showToast('Failed to update status.', 'error');
+            });
         }
     });
 
-    // Filter form submit via AJAX
-    applyBtn.addEventListener('click', function () {
-        fetchAstrologers(1);
+    tableBody.addEventListener('click', function (e) {
+        const btn = e.target.closest('.single-delete-btn');
+        if (!btn) return;
+        const id = btn.dataset.deleteId;
+        const name = btn.dataset.deleteName || 'this astrologer';
+        if (!confirm(`Are you sure you want to permanently delete astrologer "${name}" and all associated data?`)) return;
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = destroyUrlTemplate.replace('__ID__', encodeURIComponent(id));
+        form.innerHTML = `<input type="hidden" name="_token" value="${escapeHtml(csrfToken)}"><input type="hidden" name="_method" value="DELETE">`;
+        document.body.appendChild(form);
+        form.submit();
     });
 
-    filterForm.addEventListener('change', function () {
-        fetchAstrologers(1);
+    filterForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        fetchAstrologers(1, true);
     });
 
-    // Bulk delete
+    filterForm.querySelectorAll('select').forEach(sel => {
+        sel.addEventListener('change', () => fetchAstrologers(1, true));
+    });
+
+    searchInput.addEventListener('input', function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => fetchAstrologers(1, true), 400);
+    });
+
+    refreshBtn.addEventListener('click', () => fetchAstrologers(currentPage, true));
+
     bulkDeleteBtn.addEventListener('click', function () {
-        const ids = Array.from(document.querySelectorAll('.row-checkbox:checked')).map(cb => cb.value);
+        const ids = Array.from(selectedIds);
         if (ids.length === 0) return;
         if (!confirm(`Are you sure you want to delete ${ids.length} selected astrologer(s) and all associated data? This cannot be undone.`)) return;
 
-        fetch(currentUrl.replace('/data', '/bulk-delete'), {
+        bulkDeleteBtn.disabled = true;
+        fetch(bulkDeleteUrl, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -313,34 +476,34 @@ document.addEventListener('DOMContentLoaded', function () {
                 'Accept': 'application/json',
                 'X-CSRF-TOKEN': csrfToken,
             },
-            body: JSON.stringify({ ids: ids }),
+            body: JSON.stringify({ ids }),
         })
-        .then(res => res.json())
-        .then(result => {
-            if (result.status === 'success') {
-                showToast(result.message || 'Astrologer(s) deleted successfully.');
-                fetchAstrologers(1);
-                startPolling();
+        .then(res => res.json().then(body => ({ ok: res.ok, body })))
+        .then(({ ok, body }) => {
+            if (ok && body.status === 'success') {
+                selectedIds.clear();
+                selectAllCb.checked = false;
+                selectAllCb.indeterminate = false;
+                showToast(body.message || 'Astrologer(s) deleted successfully.');
+                fetchAstrologers(1, true);
             } else {
-                showToast(result.message || 'Delete failed.', 'error');
+                showToast(body.message || 'Failed to delete selected astrologer(s).', 'error');
+                syncBulkUI();
             }
         })
-        .catch(err => {
-            console.error('Bulk delete error:', err);
-            showToast('Delete failed. See console for details.', 'error');
+        .catch(() => {
+            showToast('Delete failed. Please try again.', 'error');
+            syncBulkUI();
         });
     });
-});
 
-function confirmDeleteSingleAstro(id, name) {
-    if (!confirm(`Are you sure you want to permanently delete astrologer "${name}" and all associated data?`)) return;
-    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = `{{ route('admin.astrologers.destroy', '0') }}`.replace('0', id);
-    form.innerHTML = `<input type="hidden" name="_token" value="${csrfToken}"><input type="hidden" name="_method" value="DELETE">`;
-    document.body.appendChild(form);
-    form.submit();
-}
+    // Initial pagination render + 5-second real-time auto-refresh (skip while interacting with a status dropdown)
+    renderPagination({{ $astrologers->currentPage() }}, {{ $astrologers->lastPage() }});
+    setInterval(() => {
+        if (document.hidden) return;
+        if (document.activeElement && document.activeElement.classList.contains('astro-status-select')) return;
+        fetchAstrologers(currentPage, false);
+    }, 5000);
+});
 </script>
-@endpush
+@endsection

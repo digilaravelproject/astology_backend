@@ -100,21 +100,26 @@ class AstrologerController extends Controller
                 $expertise = $profile?->areas_of_expertise ? implode(', ', $profile->areas_of_expertise) : '-';
                 $languages = $profile?->languages ?? [];
                 $status = $profile?->status ?? 'pending';
+                $rawAstroPhoto = $user->profile_photo ?: $profile?->profile_photo;
+                $photoUrl = \App\Helpers\MediaHelper::getFullUrl($rawAstroPhoto);
 
                 return [
                     'id'         => $user->id,
                     'name'       => $user->name,
                     'email'      => $user->email ?? '-',
                     'phone'      => $user->phone ?? '-',
+                    'photo'      => $photoUrl,
                     'expertise'  => $expertise,
                     'experience' => $profile?->years_of_experience ? (int) $profile->years_of_experience . ' Years' : '-',
-                    'languages'  => implode(', ', array_filter($languages)),
-                    'joined'     => $user->created_at?->format('d M Y'),
+                    'languages'  => array_values(array_filter($languages)),
+                    'joined'     => $user->created_at?->format('d M Y') ?? '-',
                     'status'     => ucfirst($status),
                     'status_key' => $status,
                 ];
-            }),
+            })->values(),
             'total'   => $astrologers->total(),
+            'from'    => $astrologers->firstItem() ?? 0,
+            'to'      => $astrologers->lastItem() ?? 0,
             'current' => $astrologers->currentPage(),
             'last'    => $astrologers->lastPage(),
         ]);
