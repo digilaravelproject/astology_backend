@@ -165,7 +165,7 @@
                     <!-- Auto Slug (smart 5-word limit + full visibility) -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label for="blog-slug" class="text-xs font-semibold text-gray-700">Page Link (Slug) <span class="text-gray-400 font-normal">(3â€“5 words recommended)</span></label>
+                            <label for="blog-slug" class="text-xs font-semibold text-gray-700">Page Link (Slug) <span class="text-gray-400 font-normal">(3–5 words recommended)</span></label>
                             <button type="button" @click="regenerateSlug()" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">
                                 <i class="fas fa-sync-alt mr-0.5"></i> Regenerate
                             </button>
@@ -183,22 +183,22 @@
                     <!-- Subtitle (multi-line textarea with word & char counter) -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label for="blog-subtitle" class="text-xs font-semibold text-gray-700">Short Summary / Subtitle <span class="text-gray-400 font-normal">(recommended: 15â€“30 words)</span></label>
+                            <label for="blog-subtitle" class="text-xs font-semibold text-gray-700">Short Summary / Subtitle <span class="text-gray-400 font-normal">(recommended: 15–30 words)</span></label>
                             <span class="text-xs font-medium" :class="subtitle.length > 240 ? 'text-amber-600' : 'text-gray-400'">
-                                <span x-text="wordCountOf(subtitle)">0</span> words Â· <span x-text="subtitle.length">0</span> / 255 chars
+                                <span x-text="wordCountOf(subtitle)">0</span> words · <span x-text="subtitle.length">0</span> / 255 chars
                             </span>
                         </div>
                         <textarea id="blog-subtitle" name="subtitle" rows="3" maxlength="255" x-model="subtitle"
                                   x-init="$nextTick(() => { $el.style.height = 'auto'; $el.style.height = Math.max(88, $el.scrollHeight) + 'px'; })"
                                   @input="$el.style.height = 'auto'; $el.style.height = Math.max(88, $el.scrollHeight) + 'px'; markDirty()"
-                                  placeholder="Brief 1â€“2 sentence hook shown on blog cards..."
+                                  placeholder="Brief 1–2 sentence hook shown on blog cards..."
                                   class="w-full min-h-[88px] overflow-hidden resize-none rounded-xl border border-gray-300 px-4 py-2.5 text-sm leading-relaxed text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition"></textarea>
                     </div>
 
                     <!-- TL;DR Answer-First Block (auto-growing textarea, zero scrollbar overflow) -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label for="blog-tldr" class="text-xs font-semibold text-gray-700">Quick Summary / Key Answer <span class="text-gray-400 font-normal">(35â€“60 words recommended)</span></label>
+                            <label for="blog-tldr" class="text-xs font-semibold text-gray-700">Quick Summary / Key Answer <span class="text-gray-400 font-normal">(35–60 words recommended)</span></label>
                             <span class="text-xs font-medium" :class="wordCountOf(tldr) >= 25 && wordCountOf(tldr) <= 70 ? 'text-emerald-600' : 'text-gray-400'">
                                 <span x-text="wordCountOf(tldr)">0</span> words
                             </span>
@@ -408,21 +408,21 @@
                     <!-- Meta Description -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label for="blog-meta-desc" class="text-xs font-semibold text-gray-700">Meta Description <span class="text-gray-400 font-normal">(150â€“160 chars ideal)</span></label>
+                            <label for="blog-meta-desc" class="text-xs font-semibold text-gray-700">Meta Description <span class="text-gray-400 font-normal">(150–160 chars ideal)</span></label>
                             <span class="text-[11px] font-semibold" :class="metaDescription.length >= 140 && metaDescription.length <= 160 ? 'text-emerald-600' : (metaDescription.length > 160 ? 'text-rose-600' : 'text-gray-400')">
                                 <span x-text="metaDescription.length">0</span> / 160 chars
                             </span>
                         </div>
                         <textarea id="blog-meta-desc" name="meta_description" rows="2" x-model="metaDescription" maxlength="170"
                                   @error('meta_description') aria-invalid="true" aria-describedby="meta-desc-error" @enderror
-                                  placeholder="Compelling 150â€“160 character summary with primary keyword and reason to click..."
+                                  placeholder="Compelling 150–160 character summary with primary keyword and reason to click..."
                                   class="w-full rounded-xl border @error('meta_description') border-red-400 @else border-gray-300 @enderror px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none"></textarea>
                         @error('meta_description') <p id="meta-desc-error" class="text-xs font-medium text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <!-- Canonical URL -->
                     <div>
-                        <label for="blog-canonical" class="block text-xs font-semibold text-gray-700 mb-1.5">Original Page URL <span class="text-gray-400 font-normal">(optional â€” leave blank for new posts)</span></label>
+                        <label for="blog-canonical" class="block text-xs font-semibold text-gray-700 mb-1.5">Original Page URL <span class="text-gray-400 font-normal">(optional — leave blank for new posts)</span></label>
                         <input id="blog-canonical" type="url" name="canonical_url" x-model="canonicalUrl"
                                @error('canonical_url') aria-invalid="true" aria-describedby="canonical-error" @enderror
                                placeholder="https://suryapathkundli.com/blogs/..."
@@ -435,12 +435,12 @@
                         <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">Live Google Snippet Preview</div>
                         <div class="text-[12px] text-emerald-700 truncate" x-text="'https://suryapathkundli.com/blogs/' + (slug || 'your-slug')"></div>
                         <div class="text-[16px] font-semibold text-blue-700 leading-snug line-clamp-1" x-text="metaTitle || title || 'Your SEO Blog Title Appears Here'"></div>
-                        <div class="text-[12px] text-gray-600 leading-relaxed line-clamp-2" x-text="metaDescription || subtitle || tldr || 'Write a 150â€“160 character meta description with your primary keyword to preview how this article appears in search results.'"></div>
+                        <div class="text-[12px] text-gray-600 leading-relaxed line-clamp-2" x-text="metaDescription || subtitle || tldr || 'Write a 150–160 character meta description with your primary keyword to preview how this article appears in search results.'"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Sticky Sidebar (1/3) â€” docked below 70px fixed admin header -->
+            <!-- Right Sticky Sidebar (1/3) — docked below 70px fixed admin header -->
             <div class="lg:col-span-1 space-y-6 lg:sticky lg:top-24">
 
                 <!-- Live SEO / AEO Score Card -->
@@ -767,11 +767,11 @@ function blogFormEditor() {
             const first100 = (this.tldr + ' ' + String(this.content || '').replace(/<[^>]*>/g, ' ')).trim().split(/\s+/).slice(0, 100).join(' ').toLowerCase();
             const validFaqs = this.faqs.filter(f => (f.question || '').trim() && (f.answer || '').trim()).length;
             return [
-                { label: 'Title (45â€“60 chars)', ok: this.title.length >= 45 && this.title.length <= 60 },
-                { label: 'Clean URL slug (2â€“6 words)', ok: this.slugWordCount() >= 2 && this.slugWordCount() <= 6 },
+                { label: 'Title (45–60 chars)', ok: this.title.length >= 45 && this.title.length <= 60 },
+                { label: 'Clean URL slug (2–6 words)', ok: this.slugWordCount() >= 2 && this.slugWordCount() <= 6 },
                 { label: 'Primary keyword set', ok: kw.length >= 3 },
                 { label: 'Keyword in Title & first 100 words', ok: kw !== '' && this.title.toLowerCase().includes(kw) && first100.includes(kw) },
-                { label: 'Meta description (140â€“160 chars)', ok: this.metaDescription.length >= 140 && this.metaDescription.length <= 160 },
+                { label: 'Meta description (140–160 chars)', ok: this.metaDescription.length >= 140 && this.metaDescription.length <= 160 },
                 { label: 'Quick summary written', ok: this.wordCountOf(this.tldr) >= 12 },
                 { label: 'Headings added in content', ok: this.stats.h2 >= 1 },
                 { label: 'Content length (800+ words)', ok: this.stats.words >= 800 },
