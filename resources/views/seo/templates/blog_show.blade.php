@@ -267,9 +267,14 @@
 
     <!-- Accessible Toast -->
     <div x-show="toast" x-cloak x-transition role="status" aria-live="polite"
+         @keydown.escape.window="toast = false"
          class="fixed bottom-5 right-5 z-50 rounded-xl bg-slate-900 text-white px-4 py-3 text-xs font-semibold shadow-xl flex items-center gap-2">
         <i class="fa-solid fa-circle-check text-emerald-400"></i>
         <span x-text="toastMsg"></span>
+        <button type="button" @click="toast = false" aria-label="Dismiss notification"
+                class="ml-1 text-white/60 hover:text-white cursor-pointer">
+            <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
     </div>
 
     <!-- Navigation Skeleton Loader (shown smoothly when jumping to another article/category) -->

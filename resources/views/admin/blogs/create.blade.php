@@ -222,6 +222,10 @@
         background: #ffffff !important;
         padding: 16px !important;
         min-height: 360px !important;
+        max-height: 70vh !important;
+        overflow-y: auto !important;
+        scrollbar-width: thin;
+        scrollbar-color: #d1d5db transparent;
         margin: 0 !important;
         font-family: inherit !important;
         font-size: 14px !important;
@@ -230,6 +234,10 @@
         outline: none !important;
         overflow-wrap: anywhere !important;
     }
+    .nicEdit-main::-webkit-scrollbar { width: 6px; }
+    .nicEdit-main::-webkit-scrollbar-track { background: transparent; }
+    .nicEdit-main::-webkit-scrollbar-thumb { background-color: #d1d5db; border-radius: 999px; }
+    .nicEdit-main::-webkit-scrollbar-thumb:hover { background-color: #9ca3af; }
     .nicEdit-main:focus {
         border-color: #8B0D31 !important;
         box-shadow: 0 0 0 3px rgba(139, 13, 49, 0.12) !important;
@@ -489,12 +497,59 @@
                             <i class="fas fa-align-left text-primary mr-2"></i> 2. Article Content
                         </h2>
                         <div class="flex items-center gap-2 text-xs text-gray-500">
+                            <span x-show="draftSavedLabel" x-cloak class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600" x-text="draftSavedLabel"></span>
                             <span><strong class="text-gray-800" x-text="stats.words">0</strong> words</span>
                             <span>•</span>
                             <span><strong class="text-gray-800" x-text="stats.readMins">0</strong> min read</span>
                             <span>•</span>
                             <span><strong class="text-gray-800" x-text="stats.h2">0</strong> headings</span>
                         </div>
+                    </div>
+
+                    <!-- Local Draft Restore Banner -->
+                    <div x-show="pendingDraft" x-cloak x-transition
+                         class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+                        <span class="inline-flex items-center gap-2">
+                            <i class="fas fa-history text-amber-600"></i>
+                            <span>Unsaved local draft found<span x-show="pendingDraft && pendingDraft.savedAt" x-text="' (' + new Date(pendingDraft.savedAt).toLocaleString() + ')'"></span>.</span>
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" @click="restoreDraft()"
+                                    class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-semibold hover:bg-amber-700 cursor-pointer">Restore</button>
+                            <button type="button" @click="discardDraft()"
+                                    class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-800 font-semibold hover:bg-amber-100 cursor-pointer">Discard</button>
+                        </div>
+                    </div>
+
+                    <!-- Floating Text Selection Format Bar (appears right above highlighted text!) -->
+                    <div x-show="textBarVisible" x-cloak x-transition.opacity.duration.120ms
+                         x-ref="textFloatingBar"
+                         :style="'position:fixed; z-index:46; top:' + textBarPos.top + 'px; left:' + textBarPos.left + 'px; transform:translateX(-50%);'"
+                         @mousedown.prevent
+                         @keydown.escape.window="textBarVisible = false"
+                         role="toolbar" aria-label="Quick text formatting"
+                         class="flex flex-wrap items-center justify-center gap-1 rounded-xl border border-gray-200 bg-white/95 backdrop-blur-md shadow-2xl px-2 py-1.5 text-xs max-w-[94vw]">
+                        <button type="button" @click="applyInlineCmd('bold')" title="Bold" aria-label="Bold"
+                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-800 font-bold hover:border-primary hover:text-primary cursor-pointer">B</button>
+                        <button type="button" @click="applyInlineCmd('italic')" title="Italic" aria-label="Italic"
+                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-800 italic hover:border-primary hover:text-primary cursor-pointer">I</button>
+                        <button type="button" @click="applyInlineCmd('underline')" title="Underline" aria-label="Underline"
+                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-800 underline hover:border-primary hover:text-primary cursor-pointer">U</button>
+                        <span class="mx-0.5 text-gray-300">|</span>
+                        <template x-for="qf in [{tag:'p',label:'P'},{tag:'h2',label:'H2'},{tag:'h3',label:'H3'},{tag:'h4',label:'H4'},{tag:'blockquote',label:'Quote'}]" :key="qf.tag">
+                            <button type="button" @click="applyQuickFormat(qf.tag)" :title="'Format as ' + qf.label"
+                                    class="h-7 px-2 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-700 font-semibold hover:border-primary hover:text-primary cursor-pointer"
+                                    x-text="qf.label"></button>
+                        </template>
+                        <span class="mx-0.5 text-gray-300">|</span>
+                        <button type="button" @click="applyQuickLink()" title="Add Link" aria-label="Add link"
+                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-700 hover:border-primary hover:text-primary cursor-pointer">
+                            <i class="fas fa-link text-[11px]"></i>
+                        </button>
+                        <button type="button" @click="textBarVisible = false" title="Close" aria-label="Close formatting bar"
+                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 cursor-pointer">
+                            <i class="fas fa-times text-[11px]"></i>
+                        </button>
                     </div>
 
                     <!-- Floating Selected Image Control Bar (appears right above the clicked image!) -->
@@ -979,6 +1034,12 @@ function blogFormEditor() {
         selectedImgSize: 'lg',
         selectedImgAlign: 'center',
         imgBarPos: { top: 80, left: 320 },
+        textBarVisible: false,
+        textBarPos: { top: 80, left: 320 },
+        draftKey: 'sp_blog_draft_{{ $isEdit ? $blog->id : "new" }}',
+        pendingDraft: null,
+        draftSaveTimer: null,
+        draftSavedLabel: '',
         lastEditorRange: null,
         isSubmitting: false,
         pendingStatus: '1',
@@ -994,10 +1055,157 @@ function blogFormEditor() {
 
         markDirty() {
             this.isDirty = true;
+            this.scheduleDraftSave();
+        },
+
+        scheduleDraftSave() {
+            clearTimeout(this.draftSaveTimer);
+            this.draftSaveTimer = setTimeout(() => {
+                try {
+                    const payload = {
+                        title: this.title,
+                        subtitle: this.subtitle,
+                        tldr: this.tldr,
+                        content: this.content,
+                        savedAt: Date.now(),
+                    };
+                    localStorage.setItem(this.draftKey, JSON.stringify(payload));
+                    this.draftSavedLabel = 'Draft saved';
+                } catch (e) {}
+            }, 2000);
+        },
+
+        checkSavedDraft() {
+            try {
+                const raw = localStorage.getItem(this.draftKey);
+                if (!raw) return;
+                const d = JSON.parse(raw);
+                if (!d || (!d.content && !d.title)) return;
+                const differs = (d.content && d.content !== this.content)
+                    || (d.title && d.title !== this.title)
+                    || (d.tldr && d.tldr !== this.tldr);
+                if (differs) this.pendingDraft = d;
+            } catch (e) {}
+        },
+
+        restoreDraft() {
+            if (!this.pendingDraft) return;
+            if (typeof this.pendingDraft.title === 'string') this.title = this.pendingDraft.title;
+            if (typeof this.pendingDraft.subtitle === 'string') this.subtitle = this.pendingDraft.subtitle;
+            if (typeof this.pendingDraft.tldr === 'string') this.tldr = this.pendingDraft.tldr;
+            if (typeof this.pendingDraft.content === 'string') {
+                this.content = this.pendingDraft.content;
+                const ed = typeof nicEditors !== 'undefined' ? nicEditors.findEditor('blog-content') : null;
+                if (ed) ed.setContent(this.content);
+                this.recalcStats(this.content);
+            }
+            this.pendingDraft = null;
+            this.isDirty = true;
+            this.showToast('Local draft restored.');
+        },
+
+        discardDraft() {
+            try { localStorage.removeItem(this.draftKey); } catch (e) {}
+            this.pendingDraft = null;
+            this.draftSavedLabel = '';
+            this.showToast('Local draft discarded.');
+        },
+
+        clearDraft() {
+            clearTimeout(this.draftSaveTimer);
+            try { localStorage.removeItem(this.draftKey); } catch (e) {}
+        },
+
+        updateTextBar() {
+            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
+            const sel = window.getSelection();
+            if (!main || !sel || !sel.rangeCount || sel.isCollapsed || this.selectedImgNode) {
+                this.textBarVisible = false;
+                return;
+            }
+            const range = sel.getRangeAt(0);
+            if (!main.contains(range.commonAncestorContainer)) {
+                this.textBarVisible = false;
+                return;
+            }
+            const rect = range.getBoundingClientRect();
+            if (!rect || (rect.width === 0 && rect.height === 0)) {
+                this.textBarVisible = false;
+                return;
+            }
+            this.lastEditorRange = range.cloneRange();
+            const barW = 360;
+            const halfW = Math.min(barW / 2, window.innerWidth / 2 - 12);
+            const left = Math.min(Math.max(rect.left + rect.width / 2, halfW + 12), window.innerWidth - halfW - 12);
+            const top = rect.top > 72 ? rect.top - 48 : rect.bottom + 10;
+            this.textBarPos = { top: Math.max(12, Math.round(top)), left: Math.round(left) };
+            this.textBarVisible = true;
+        },
+
+        applyInlineCmd(cmd) {
+            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
+            if (!main) return;
+            main.focus();
+            const sel = window.getSelection();
+            if (this.lastEditorRange && main.contains(this.lastEditorRange.commonAncestorContainer)) {
+                sel.removeAllRanges();
+                sel.addRange(this.lastEditorRange);
+            }
+            document.execCommand(cmd, false, null);
+            this.syncEditorNow();
+            this.$nextTick(() => this.updateTextBar());
+        },
+
+        applyQuickFormat(tag) {
+            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
+            if (!main) return;
+            main.focus();
+            const sel = window.getSelection();
+            if (this.lastEditorRange && main.contains(this.lastEditorRange.commonAncestorContainer)) {
+                sel.removeAllRanges();
+                sel.addRange(this.lastEditorRange);
+            }
+            document.execCommand('formatBlock', false, '<' + tag + '>');
+            if (tag === 'p') {
+                const activeSel = window.getSelection();
+                const anchorEl = activeSel && activeSel.anchorNode
+                    ? (activeSel.anchorNode.nodeType === 1 ? activeSel.anchorNode : activeSel.anchorNode.parentElement)
+                    : null;
+                const h1Parent = anchorEl ? anchorEl.closest('h1') : null;
+                if (h1Parent && main.contains(h1Parent)) {
+                    if (h1Parent.querySelector('p, div, h2, h3, h4, ul, ol, blockquote')) {
+                        while (h1Parent.firstChild) h1Parent.parentNode.insertBefore(h1Parent.firstChild, h1Parent);
+                        h1Parent.parentNode.removeChild(h1Parent);
+                    } else {
+                        const pEl = document.createElement('p');
+                        while (h1Parent.firstChild) pEl.appendChild(h1Parent.firstChild);
+                        h1Parent.parentNode.replaceChild(pEl, h1Parent);
+                    }
+                }
+            }
+            this.syncEditorNow();
+            this.textBarVisible = false;
+        },
+
+        applyQuickLink() {
+            const url = prompt('Enter URL (https://...):', 'https://');
+            if (!url || !url.trim() || url.trim() === 'https://') return;
+            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
+            if (!main) return;
+            main.focus();
+            const sel = window.getSelection();
+            if (this.lastEditorRange && main.contains(this.lastEditorRange.commonAncestorContainer)) {
+                sel.removeAllRanges();
+                sel.addRange(this.lastEditorRange);
+            }
+            document.execCommand('createLink', false, url.trim());
+            this.syncEditorNow();
+            this.textBarVisible = false;
         },
 
         init() {
             this.recalcStats(this.content);
+            this.checkSavedDraft();
             window.addEventListener('beforeunload', (e) => {
                 if (this.isDirty && !this.isSubmitting) {
                     e.preventDefault();
@@ -1039,10 +1247,18 @@ function blogFormEditor() {
                         const fmtBtn = document.createElement('button');
                         fmtBtn.type = 'button';
                         fmtBtn.className = 'sp-fmt-btn';
+                        fmtBtn.setAttribute('aria-haspopup', 'menu');
+                        fmtBtn.setAttribute('aria-expanded', 'false');
                         fmtBtn.innerHTML = '<span>Format</span><i class="fas fa-chevron-down" style="font-size:9px;opacity:0.7;"></i>';
                         fmtBtn.title = 'Text Format (Paragraph / Heading / Quote)';
                         const fmtMenu = document.createElement('div');
                         fmtMenu.className = 'sp-fmt-menu';
+                        fmtMenu.setAttribute('role', 'menu');
+                        const closeFmtMenu = (restoreFocus = false) => {
+                            fmtMenu.classList.remove('open');
+                            fmtBtn.setAttribute('aria-expanded', 'false');
+                            if (restoreFocus) fmtBtn.focus();
+                        };
                         const formats = [
                             { tag: 'p', label: 'Paragraph', style: 'font-size:13px;font-weight:400;' },
                             { tag: 'h1', label: 'Heading 1', style: 'font-size:17px;font-weight:700;' },
@@ -1056,6 +1272,7 @@ function blogFormEditor() {
                         formats.forEach(f => {
                             const item = document.createElement('button');
                             item.type = 'button';
+                            item.setAttribute('role', 'menuitem');
                             item.textContent = f.label;
                             item.setAttribute('style', f.style);
                             item.addEventListener('mousedown', (e) => {
@@ -1089,7 +1306,7 @@ function blogFormEditor() {
                                         }
                                     }
                                 }
-                                fmtMenu.classList.remove('open');
+                                closeFmtMenu(false);
                                 self.syncEditorNow();
                             });
                             fmtMenu.appendChild(item);
@@ -1097,10 +1314,16 @@ function blogFormEditor() {
                         fmtBtn.addEventListener('mousedown', (e) => { e.preventDefault(); self.saveEditorRange(); });
                         fmtBtn.addEventListener('click', (e) => {
                             e.stopPropagation();
-                            fmtMenu.classList.toggle('open');
+                            const open = fmtMenu.classList.toggle('open');
+                            fmtBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
                         });
                         document.addEventListener('click', (e) => {
-                            if (!fmtWrap.contains(e.target)) fmtMenu.classList.remove('open');
+                            if (!fmtWrap.contains(e.target)) closeFmtMenu(false);
+                        });
+                        document.addEventListener('keydown', (e) => {
+                            if (e.key === 'Escape' && fmtMenu.classList.contains('open')) {
+                                closeFmtMenu(true);
+                            }
                         });
                         fmtWrap.appendChild(fmtBtn);
                         fmtWrap.appendChild(fmtMenu);
@@ -1188,7 +1411,17 @@ function blogFormEditor() {
                             }
                         });
                         ['mouseup', 'keyup', 'focus'].forEach(ev => {
-                            main.addEventListener(ev, () => self.saveEditorRange());
+                            main.addEventListener(ev, () => {
+                                self.saveEditorRange();
+                                self.updateTextBar();
+                            });
+                        });
+                        main.addEventListener('scroll', () => {
+                            if (self.textBarVisible) self.textBarVisible = false;
+                            if (self.selectedImgNode) self.positionImgBar();
+                        }, { passive: true });
+                        main.addEventListener('blur', () => {
+                            setTimeout(() => { self.textBarVisible = false; }, 160);
                         });
                         main.addEventListener('click', (e) => {
                             const fig = e.target.closest('figure');
@@ -1598,6 +1831,7 @@ function blogFormEditor() {
             this.pendingStatus = val;
             this.isSubmitting = true;
             this.isDirty = false;
+            this.clearDraft();
             this.$nextTick(() => this.$refs.blogForm.submit());
         }
     };
