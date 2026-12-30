@@ -240,6 +240,13 @@
                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
                                         <i class="fas fa-circle text-[6px]"></i> Published
                                     </span>
+                                @elseif($blog->published_at && $blog->published_at->isFuture())
+                                    <div class="flex flex-col items-start gap-0.5">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold">
+                                            <i class="far fa-clock text-[9px]"></i> Scheduled
+                                        </span>
+                                        <span class="text-[11px] text-blue-600/80 pl-1">{{ $blog->published_at->format('d M Y, h:i A') }}</span>
+                                    </div>
                                 @else
                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">
                                         <i class="fas fa-circle text-[6px]"></i> Draft

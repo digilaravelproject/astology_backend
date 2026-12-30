@@ -97,11 +97,6 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-3 shrink-0">
-            <button type="button" @click="submitWithStatus('0')" :disabled="isSubmitting"
-                class="h-10 px-4 inline-flex items-center gap-2 bg-white border border-gray-300 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition cursor-pointer">
-                <i class="fas" :class="isSubmitting && pendingStatus === '0' ? 'fa-spinner fa-spin' : 'fa-save'"></i>
-                <span x-text="isSubmitting && pendingStatus === '0' ? 'Saving...' : 'Save Draft'"></span>
-            </button>
             <button type="button" @click="isScheduled ? submitWithStatus('0') : (status === '0' ? submitWithStatus('0') : submitWithStatus('1'))" :disabled="isSubmitting"
                 :class="isScheduled ? 'bg-blue-600' : (status === '0' ? 'bg-amber-500' : 'bg-primary')"
                 class="h-10 px-5 inline-flex items-center gap-2 text-white text-sm font-semibold rounded-xl hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition cursor-pointer">
@@ -260,15 +255,15 @@
                         </div>
 
                         <!-- Author -->
-                        <div>
+                        <div :class="isScheduled ? 'sm:col-span-2' : ''">
                             <label for="blog-author" class="block text-xs font-semibold text-gray-700 mb-1.5">Author</label>
                             <input id="blog-author" type="text" name="author" value="{{ old('author', $blog->author ?? '') }}"
                                    placeholder="Acharya Prem"
                                    class="w-full h-10 rounded-xl border border-gray-300 px-3.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
                         </div>
 
-                        <!-- Published Date (Custom Flatpickr Calendar, defaults to today) -->
-                        <div>
+                        <!-- Published Date (Custom Flatpickr Calendar, hidden in Schedule mode to avoid duplicate date) -->
+                        <div x-show="!isScheduled" x-transition>
                             <label for="blog-published-at" class="block text-xs font-semibold text-gray-700 mb-1.5">Publish Date</label>
                             <div class="relative">
                                 <input id="blog-published-at" type="text" :name="isScheduled ? null : 'published_at'" readonly
