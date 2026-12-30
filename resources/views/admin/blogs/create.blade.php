@@ -237,6 +237,10 @@
     .nicEdit-main h1 { font-size: 1.75rem; font-weight: 700; margin: 1.25rem 0 0.6rem; color: #111827; line-height: 1.25; }
     .nicEdit-main h2 { font-size: 1.35rem; font-weight: 700; margin: 1.1rem 0 0.5rem; color: #111827; line-height: 1.3; }
     .nicEdit-main h3 { font-size: 1.125rem; font-weight: 600; margin: 0.9rem 0 0.4rem; color: #1f2937; line-height: 1.35; }
+    .nicEdit-main h4 { font-size: 1rem; font-weight: 600; margin: 0.8rem 0 0.35rem; color: #1f2937; line-height: 1.4; }
+    .nicEdit-main h5 { font-size: 0.92rem; font-weight: 600; margin: 0.7rem 0 0.3rem; color: #374151; line-height: 1.4; }
+    .nicEdit-main h6 { font-size: 0.85rem; font-weight: 600; margin: 0.65rem 0 0.25rem; color: #4b5563; line-height: 1.4; text-transform: uppercase; letter-spacing: 0.03em; }
+    .nicEdit-main blockquote { margin: 0.9rem 0; padding: 0.6rem 0.9rem; border-left: 3px solid #D1A167; background: rgba(209, 161, 103, 0.08); border-radius: 0 8px 8px 0; font-style: italic; color: #374151; }
     .nicEdit-main p { margin-bottom: 0.75rem; }
     .nicEdit-main ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; }
     .nicEdit-main ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 0.75rem; }
@@ -1041,10 +1045,13 @@ function blogFormEditor() {
                         fmtMenu.className = 'sp-fmt-menu';
                         const formats = [
                             { tag: 'p', label: 'Paragraph', style: 'font-size:13px;font-weight:400;' },
-                            { tag: 'h2', label: 'Heading 2', style: 'font-size:16px;font-weight:700;' },
+                            { tag: 'h1', label: 'Heading 1', style: 'font-size:17px;font-weight:700;' },
+                            { tag: 'h2', label: 'Heading 2', style: 'font-size:15.5px;font-weight:700;' },
                             { tag: 'h3', label: 'Heading 3', style: 'font-size:14.5px;font-weight:600;' },
                             { tag: 'h4', label: 'Heading 4', style: 'font-size:13.5px;font-weight:600;' },
-                            { tag: 'blockquote', label: 'Quote', style: 'font-size:13px;font-style:italic;border-left:2px solid #D1A167;padding-left:8px;' },
+                            { tag: 'h5', label: 'Heading 5', style: 'font-size:12.5px;font-weight:600;' },
+                            { tag: 'h6', label: 'Heading 6', style: 'font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.03em;' },
+                            { tag: 'blockquote', label: 'Quote', style: 'font-size:13px;font-style:italic;border-left:2px solid #D1A167;padding-left:8px;border-radius:0 7px 7px 0;' },
                         ];
                         formats.forEach(f => {
                             const item = document.createElement('button');

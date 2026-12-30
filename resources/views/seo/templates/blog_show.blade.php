@@ -72,6 +72,19 @@
     @media (min-width: 640px) {
         .sp-article-prose { font-size: 16px; }
     }
+    .sp-article-prose h1 {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.22;
+        letter-spacing: -0.015em;
+        margin: 1.9rem 0 0.7rem;
+        color: #1a1208;
+        scroll-margin-top: 100px;
+    }
+    .dark .sp-article-prose h1 { color: #ffffff; }
+    @media (min-width: 640px) {
+        .sp-article-prose h1 { font-size: 30px; }
+    }
     .sp-article-prose h2 {
         font-size: 22px;
         font-weight: 600;
@@ -97,6 +110,38 @@
     @media (min-width: 640px) {
         .sp-article-prose h3 { font-size: 20px; }
     }
+    .sp-article-prose h4 {
+        font-size: 16.5px;
+        font-weight: 600;
+        line-height: 1.35;
+        margin: 1.2rem 0 0.45rem;
+        color: #1a1208;
+        scroll-margin-top: 100px;
+    }
+    .dark .sp-article-prose h4 { color: #fef3c7; }
+    @media (min-width: 640px) {
+        .sp-article-prose h4 { font-size: 18px; }
+    }
+    .sp-article-prose h5 {
+        font-size: 15.5px;
+        font-weight: 600;
+        line-height: 1.4;
+        margin: 1.05rem 0 0.4rem;
+        color: #2b2113;
+        scroll-margin-top: 100px;
+    }
+    .dark .sp-article-prose h5 { color: #fde68a; }
+    .sp-article-prose h6 {
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin: 0.95rem 0 0.35rem;
+        color: #6b5a42;
+        scroll-margin-top: 100px;
+    }
+    .dark .sp-article-prose h6 { color: #d1a167; }
     .sp-article-prose p { margin: 0 0 0.75rem; }
     /* Preserve clean, compact spacing saved from Admin editor */
     .sp-article-prose div { margin: 0 0 0.35rem; }
