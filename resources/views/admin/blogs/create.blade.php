@@ -645,14 +645,18 @@ function blogFormEditor() {
 
         initSchedulePicker() {
             if (this.schedulePicker || typeof flatpickr === 'undefined' || !this.$refs.scheduledAtInput) return;
+            const defaultDt = this.scheduledAt || new Date();
             this.schedulePicker = flatpickr(this.$refs.scheduledAtInput, {
                 enableTime: true,
                 dateFormat: 'Y-m-d H:i:S',
                 altInput: true,
                 altFormat: 'd M Y, h:i K',
                 minDate: 'today',
-                defaultDate: this.scheduledAt || null,
+                defaultDate: defaultDt,
                 disableMobile: true,
+                onReady: (dates, dateStr) => {
+                    if (!this.scheduledAt && dateStr) this.scheduledAt = dateStr;
+                },
                 onChange: (dates, dateStr) => {
                     this.scheduledAt = dateStr;
                     this.markDirty();
