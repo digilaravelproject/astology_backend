@@ -13,7 +13,13 @@ return new class extends Migration
             return;
         }
 
-        $exists = DB::select("SHOW INDEX FROM blogs WHERE Key_name IN ('blogs_search_ft', 'blogs_fulltext_search')");
+        // Align collations so all columns in the FULLTEXT index match utf8mb4_unicode_ci
+        DB::statement('ALTER TABLE `blogs`
+            MODIFY `title` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+            MODIFY `subtitle` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+            MODIFY `author` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL');
+
+        $exists = DB::select("SHOW INDEX FROM blogs WHERE Key_name = 'blogs_search_ft'");
         if (empty($exists)) {
             Schema::table('blogs', function (Blueprint $table) {
                 $table->fullText(['title', 'subtitle', 'content'], 'blogs_search_ft');
@@ -27,10 +33,10 @@ return new class extends Migration
             return;
         }
 
-        $exists = DB::select("SHOW INDEX FROM blogs WHERE Key_name = 'blogs_fulltext_search'");
+        $exists = DB::select("SHOW INDEX FROM blogs WHERE Key_name = 'blogs_search_ft'");
         if (!empty($exists)) {
             Schema::table('blogs', function (Blueprint $table) {
-                $table->dropFullText('blogs_fulltext_search');
+                $table->dropFullText('blogs_search_ft');
             });
         }
     }
