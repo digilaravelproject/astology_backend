@@ -34,15 +34,15 @@
 
     <!-- Filters -->
     <form id="astrologersFilterForm" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-lighter mb-8" data-url="{{ route('admin.astrologers.data') }}" data-bulk-delete-url="{{ route('admin.astrologers.bulk-delete') }}">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-            <div class="md:col-span-6">
+        <div class="flex flex-col md:flex-row md:items-end gap-4">
+            <div class="flex-1 min-w-0">
                 <label class="block text-[10px] font-black text-gray uppercase mb-1 ml-1">Search Professionals</label>
                 <div class="relative">
                     <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-light"></i>
                     <input name="search" value="{{ request('search') }}" type="text" placeholder="Search by name, email or phone..." class="w-full pl-11 pr-4 py-3 bg-light/50 border border-gray-lighter rounded-xl focus:outline-none focus:border-primary/50 text-sm">
                 </div>
             </div>
-            <div class="md:col-span-3">
+            <div class="w-full md:w-44 shrink-0">
                 <label class="block text-[10px] font-black text-gray uppercase mb-1 ml-1">Status</label>
                 <select name="status" class="w-full px-4 py-3 bg-light/50 border border-gray-lighter rounded-xl focus:outline-none focus:border-primary/50 text-sm">
                     <option value="" {{ request('status') === null ? 'selected' : '' }}>All Status</option>
@@ -51,11 +51,11 @@
                     <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Rejected</option>
                 </select>
             </div>
-            <div class="md:col-span-3 flex items-end gap-2">
-                <button type="submit" id="applyAstroFilterBtn" class="flex-1 bg-dark text-white py-3 px-4 rounded-xl font-bold text-sm hover:bg-black transition-all cursor-pointer">
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="submit" id="applyAstroFilterBtn" class="bg-dark text-white py-3 px-6 rounded-xl font-bold text-sm hover:bg-black transition-all cursor-pointer whitespace-nowrap">
                     Filter Experts
                 </button>
-                <button type="button" id="refreshAstroBtn" class="w-11 h-[46px] bg-light border border-gray-lighter text-gray hover:text-primary rounded-xl flex items-center justify-center transition-all cursor-pointer" title="Refresh now">
+                <button type="button" id="refreshAstroBtn" style="width:46px;height:46px;" class="bg-light border border-gray-lighter text-gray hover:text-primary rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0" title="Refresh now">
                     <i class="fas fa-sync-alt text-sm"></i>
                 </button>
             </div>
@@ -457,7 +457,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     searchInput.addEventListener('input', function () {
         clearTimeout(searchTimer);
-        searchTimer = setTimeout(() => fetchAstrologers(1, true), 400);
+        searchTimer = setTimeout(() => fetchAstrologers(1, true), 600);
     });
 
     refreshBtn.addEventListener('click', () => fetchAstrologers(currentPage, true));
