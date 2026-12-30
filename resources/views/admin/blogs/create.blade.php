@@ -69,6 +69,7 @@
         background: #f9fafb !important;
         padding: 8px 10px !important;
         box-shadow: 0 2px 8px rgba(17, 24, 39, 0.05) !important;
+        overflow: visible !important;
     }
     .nicEdit-panel {
         display: flex !important;
@@ -77,6 +78,7 @@
         gap: 3px 3px !important;
         width: 100% !important;
         margin: 0 !important;
+        overflow: visible !important;
     }
     .nicEdit-buttonContain {
         margin: 0 !important;
@@ -232,6 +234,7 @@
         border-color: #8B0D31 !important;
         box-shadow: 0 0 0 3px rgba(139, 13, 49, 0.12) !important;
     }
+    .nicEdit-main h1 { font-size: 1.75rem; font-weight: 700; margin: 1.25rem 0 0.6rem; color: #111827; line-height: 1.25; }
     .nicEdit-main h2 { font-size: 1.35rem; font-weight: 700; margin: 1.1rem 0 0.5rem; color: #111827; line-height: 1.3; }
     .nicEdit-main h3 { font-size: 1.125rem; font-weight: 600; margin: 0.9rem 0 0.4rem; color: #1f2937; line-height: 1.35; }
     .nicEdit-main p { margin-bottom: 0.75rem; }
@@ -1059,6 +1062,26 @@ function blogFormEditor() {
                                     sel.addRange(self.lastEditorRange);
                                 }
                                 document.execCommand('formatBlock', false, '<' + f.tag + '>');
+                                // Unwrap accidental outer <h1> when converting nested content back to Paragraph
+                                if (f.tag === 'p') {
+                                    const activeSel = window.getSelection();
+                                    const anchorEl = activeSel && activeSel.anchorNode
+                                        ? (activeSel.anchorNode.nodeType === 1 ? activeSel.anchorNode : activeSel.anchorNode.parentElement)
+                                        : null;
+                                    const h1Parent = anchorEl ? anchorEl.closest('h1') : null;
+                                    if (h1Parent && main.contains(h1Parent)) {
+                                        if (h1Parent.querySelector('p, div, h2, h3, h4, ul, ol, blockquote')) {
+                                            while (h1Parent.firstChild) {
+                                                h1Parent.parentNode.insertBefore(h1Parent.firstChild, h1Parent);
+                                            }
+                                            h1Parent.parentNode.removeChild(h1Parent);
+                                        } else {
+                                            const pEl = document.createElement('p');
+                                            while (h1Parent.firstChild) pEl.appendChild(h1Parent.firstChild);
+                                            h1Parent.parentNode.replaceChild(pEl, h1Parent);
+                                        }
+                                    }
+                                }
                                 fmtMenu.classList.remove('open');
                                 self.syncEditorNow();
                             });
