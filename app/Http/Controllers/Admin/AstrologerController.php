@@ -67,9 +67,121 @@ class AstrologerController extends Controller
         return view('admin.astrologers.index', compact('astrologers', 'totalAstrologers'));
     }
 
-    // =========================================================================
-    // 2. CREATE & STORE
-    // =========================================================================
+    /**
+     * AJAX: return paginated astrologer data as JSON for real-time table refresh.
+     */
+    public function getData(Request $request): JsonResponse
+    {
+        $query = User::query()
+            ->where('user_type', 'astrologer')
+            ->with(['astrologer']);
+
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $status = $request->input('status');
+            $query->whereHas('astrologer', function ($q) use ($status) {
+                $q->where('status', $status);
+            });
+        }
+
+        $astrologers = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
+
+        return response()->json([
+            'data' => $astrologers->getCollection()->map(function ($user) {
+                $profile = $user->astrologer;
+                $expertise = $profile?->areas_of_expertise ? implode(', ', $profile->areas_of_expertise) : '-';
+                $languages = $profile?->languages ?? [];
+                $status = $profile?->status ?? 'pending';
+
+                return [
+                    'id'         => $user->id,
+                    'name'       => $user->name,
+                    'email'      => $user->email ?? '-',
+                    'phone'      => $user->phone ?? '-',
+                    'expertise'  => $expertise,
+                    'experience' => $profile?->years_of_experience ? (int) $profile->years_of_experience . ' Years' : '-',
+                    'languages'  => implode(', ', array_filter($languages)),
+                    'joined'     => $user->created_at?->format('d M Y'),
+                    'status'     => ucfirst($status),
+                    'status_key' => $status,
+                ];
+            }),
+            'total'   => $astrologers->total(),
+            'current' => $astrologers->currentPage(),
+            'last'    => $astrologers->lastPage(),
+        ]);
+    }
+
+    /**
+     * AJAX: bulk delete selected astrologers (cascade delete user + all related records).
+     */
+    public function bulkDelete(Request $request): JsonResponse
+    {
+        $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'required|exists:users,id',
+        ]);
+
+        $deleted = 0;
+        DB::transaction(function () use ($request, &$deleted) {
+            foreach ($request->ids as $id) {
+                $user = User::where('user_type', 'astrologer')->find($id);
+                if (!$user) {
+                    continue;
+                }
+
+                $astrologer = $user->astrologer;
+
+                // Delete all uploaded documents and images from disk storage
+                try {
+                    Storage::disk('public')->deleteDirectory('astrologers/' . $user->id);
+                } catch (\Throwable $e) {
+                    Log::warning("Failed to delete astrologer storage directory: " . $e->getMessage());
+                }
+
+                // Cascade delete all astrologer child relations
+                if ($astrologer) {
+                    AstrologerBankAccount::where('astrologer_id', $astrologer->id)->delete();
+                    AstrologerGallery::where('astrologer_id', $astrologer->id)->delete();
+                    AstrologerPhoneNumber::where('astrologer_id', $astrologer->id)->delete();
+                    AstrologerSkill::where('astrologer_id', $astrologer->id)->delete();
+                    AstrologerOtherDetail::where('astrologer_id', $astrologer->id)->delete();
+                    AstrologerCommunity::where('astrologer_id', $astrologer->id)->delete();
+                    AstrologerReview::where('astrologer_id', $astrologer->id)->delete();
+                    AstrologerBillingAddress::where('astrologer_id', $astrologer->id)->delete();
+                    AstrologerDefaultMessage::where('astrologer_id', $astrologer->id)->delete();
+                    AstrologerPayout::where('user_id', $user->id)->orWhere('astrologer_id', $astrologer->id)->delete();
+                    AstrologerPackage::where('astrologer_id', $user->id)->delete();
+
+                    $astrologer->offers()->detach();
+                    $astrologer->delete();
+                }
+
+                // Delete user account and tokens
+                $user->tokens()->delete();
+                $user->delete();
+
+                $deleted++;
+            }
+        });
+
+        // Flush catalog cache so frontend & mobile instantly get updated listing
+        AstrologerService::flushCatalogCache();
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => "{$deleted} astrologer(s) and all associated data deleted successfully.",
+            'deleted' => $deleted,
+        ]);
+    }
 
     /**
      * Show the form for creating a new astrologer.

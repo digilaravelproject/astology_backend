@@ -54,8 +54,131 @@ class UserController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+     * AJAX: return paginated user data as JSON for real-time table refresh.
      */
+    public function getData(Request $request)
+    {
+        $type = $request->input('type', 'user');
+
+        $query = User::query()->latest()->where('user_type', $type);
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $status = $request->input('status');
+            if (in_array($status, ['active', 'inactive'])) {
+                $query->where('profile_completed', $status === 'active');
+            }
+        }
+
+        $users = $query->paginate(15)->appends($request->all());
+
+        return response()->json([
+            'data' => $users->getCollection()->map(function ($user) {
+                $walletBalance = optional($user->wallet)->balance ?? 0;
+                $statusLabel = $user->profile_completed ? 'Active' : 'Inactive';
+                return [
+                    'id'         => $user->id,
+                    'name'       => $user->name,
+                    'email'      => $user->email ?? '-',
+                    'phone'      => $user->phone ?? '-',
+                    'wallet'     => number_format($walletBalance, 2),
+                    'user_type'  => $user->user_type,
+                    'joined'     => $user->created_at?->format('d M Y'),
+                    'status'     => $statusLabel,
+                    'status_key' => $user->profile_completed ? 'active' : 'inactive',
+                ];
+            }),
+            'total'   => $users->total(),
+            'current' => $users->currentPage(),
+            'last'    => $users->lastPage(),
+        ]);
+    }
+
+    /**
+     * AJAX: bulk delete selected users.
+     */
+    public function bulkDelete(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'required|exists:users,id',
+        ]);
+
+        $deleted = 0;
+        DB::transaction(function () use ($request, &$deleted) {
+            foreach ($request->ids as $id) {
+                $user = User::where('user_type', 'user')->find($id);
+                if (!$user) {
+                    continue;
+                }
+
+                $userId = $user->id;
+
+                // Clean up user media folder (best effort)
+                try {
+                    Storage::disk('public')->deleteDirectory('users/' . $userId);
+                    if ($user->profile_photo && Storage::disk('public')->exists($user->profile_photo)) {
+                        Storage::disk('public')->delete($user->profile_photo);
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning("Failed to delete user storage files for ID {$userId}: " . $e->getMessage());
+                }
+
+                // Wallet & transactions
+                if (Schema::hasTable('wallets')) {
+                    $walletIds = DB::table('wallets')->where('user_id', $userId)->pluck('id')->all();
+                    if (!empty($walletIds) && Schema::hasTable('wallet_transactions')) {
+                        DB::table('wallet_transactions')->whereIn('wallet_id', $walletIds)->delete();
+                    }
+                    DB::table('wallets')->where('user_id', $userId)->delete();
+                }
+
+                // Sessions linked to this user row only
+                foreach (['chat_sessions', 'call_sessions'] as $tbl) {
+                    if (Schema::hasTable($tbl)) {
+                        DB::table($tbl)
+                            ->where('consumer_id', $userId)
+                            ->orWhere('provider_id', $userId)
+                            ->delete();
+                    }
+                }
+
+                // Other user-owned records
+                foreach ([
+                    'kundlis',
+                    'matrimony_profiles',
+                    'app_notifications',
+                    'user_devices',
+                    'astrologer_reviews',
+                    'astrologer_communities',
+                ] as $tbl) {
+                    if (Schema::hasTable($tbl) && Schema::hasColumn($tbl, 'user_id')) {
+                        DB::table($tbl)->where('user_id', $userId)->delete();
+                    }
+                }
+
+                // Revoke Sanctum tokens and delete ONLY this user row
+                $user->tokens()->delete();
+                $user->delete();
+
+                $deleted++;
+            }
+        });
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => "{$deleted} user(s) deleted successfully.",
+            'deleted' => $deleted,
+        ]);
+    }
     public function create()
     {
         $plans = Plan::pluck('name', 'id');

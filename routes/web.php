@@ -179,6 +179,8 @@ Route::prefix('admin')->group(function () {
 
         // User Management
         Route::resource('users', UserController::class)->names('admin.users');
+        Route::get('users/data', [UserController::class, 'getData'])->name('admin.users.data');
+        Route::post('users/bulk-delete', [UserController::class, 'bulkDelete'])->name('admin.users.bulk-delete');
         Route::post('users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('admin.users.toggle-status');
         Route::get('users-wallet', [AdminWalletController::class, 'index'])->name('admin.users.wallet');
         Route::post('users-wallet/topup', [AdminWalletController::class, 'topup'])->name('admin.users.wallet.topup');
@@ -254,6 +256,8 @@ Route::prefix('admin')->group(function () {
 
         // Core Astrologer CRUD
         Route::post('astrologers/{id}/status', [AstrologerController::class, 'updateStatus'])->name('admin.astrologers.status');
+        Route::get('astrologers/data', [AstrologerController::class, 'getData'])->name('admin.astrologers.data');
+        Route::post('astrologers/bulk-delete', [AstrologerController::class, 'bulkDelete'])->name('admin.astrologers.bulk-delete');
         Route::resource('astrologers', AstrologerController::class)->names('admin.astrologers');
 
         // Order Management (Call & Chat Consultations)
