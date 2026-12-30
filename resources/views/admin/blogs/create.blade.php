@@ -528,26 +528,26 @@
                          @mousedown.prevent
                          @keydown.escape.window="textBarVisible = false"
                          role="toolbar" aria-label="Quick text formatting"
-                         class="flex flex-wrap items-center justify-center gap-1 rounded-xl border border-gray-200 bg-white/95 backdrop-blur-md shadow-2xl px-2 py-1.5 text-xs max-w-[94vw]">
+                         class="flex flex-wrap sm:flex-nowrap items-center justify-center gap-1 rounded-xl border border-gray-200 bg-white/95 backdrop-blur-md shadow-2xl px-2 py-1.5 text-xs whitespace-nowrap max-w-[96vw]">
                         <button type="button" @click="applyInlineCmd('bold')" title="Bold" aria-label="Bold"
-                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-800 font-bold hover:border-primary hover:text-primary cursor-pointer">B</button>
+                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-800 font-bold hover:border-primary hover:text-primary cursor-pointer shrink-0">B</button>
                         <button type="button" @click="applyInlineCmd('italic')" title="Italic" aria-label="Italic"
-                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-800 italic hover:border-primary hover:text-primary cursor-pointer">I</button>
+                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-800 italic hover:border-primary hover:text-primary cursor-pointer shrink-0">I</button>
                         <button type="button" @click="applyInlineCmd('underline')" title="Underline" aria-label="Underline"
-                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-800 underline hover:border-primary hover:text-primary cursor-pointer">U</button>
+                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-800 underline hover:border-primary hover:text-primary cursor-pointer shrink-0">U</button>
                         <span class="mx-0.5 text-gray-300">|</span>
                         <template x-for="qf in [{tag:'p',label:'P'},{tag:'h1',label:'H1'},{tag:'h2',label:'H2'},{tag:'h3',label:'H3'},{tag:'h4',label:'H4'},{tag:'h5',label:'H5'},{tag:'h6',label:'H6'},{tag:'blockquote',label:'Quote'}]" :key="qf.tag">
                             <button type="button" @click="applyQuickFormat(qf.tag)" :title="'Format as ' + qf.label"
-                                    class="h-7 px-2 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-700 font-semibold hover:border-primary hover:text-primary cursor-pointer"
+                                    class="h-7 px-1.5 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-700 font-semibold hover:border-primary hover:text-primary cursor-pointer shrink-0"
                                     x-text="qf.label"></button>
                         </template>
                         <span class="mx-0.5 text-gray-300">|</span>
                         <button type="button" @click="applyQuickLink()" title="Add Link" aria-label="Add link"
-                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-700 hover:border-primary hover:text-primary cursor-pointer">
+                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-700 hover:border-primary hover:text-primary cursor-pointer shrink-0">
                             <i class="fas fa-link text-[11px]"></i>
                         </button>
                         <button type="button" @click="textBarVisible = false" title="Close" aria-label="Close formatting bar"
-                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 cursor-pointer">
+                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 cursor-pointer shrink-0">
                             <i class="fas fa-times text-[11px]"></i>
                         </button>
                     </div>
@@ -1134,12 +1134,17 @@ function blogFormEditor() {
                 return;
             }
             this.lastEditorRange = range.cloneRange();
-            const barW = 470;
-            const halfW = Math.min(barW / 2, window.innerWidth / 2 - 12);
-            const left = Math.min(Math.max(rect.left + rect.width / 2, halfW + 12), window.innerWidth - halfW - 12);
-            const top = rect.top > 72 ? rect.top - 48 : rect.bottom + 10;
-            this.textBarPos = { top: Math.max(12, Math.round(top)), left: Math.round(left) };
             this.textBarVisible = true;
+            this.$nextTick(() => {
+                const bar = this.$refs.textFloatingBar;
+                const barW = bar ? bar.offsetWidth : 520;
+                const barH = bar ? bar.offsetHeight : 44;
+                const gap = 10;
+                const halfW = Math.min(barW / 2, window.innerWidth / 2 - 12);
+                const left = Math.min(Math.max(rect.left + rect.width / 2, halfW + 12), window.innerWidth - halfW - 12);
+                const top = rect.top > barH + gap + 12 ? rect.top - barH - gap : rect.bottom + gap;
+                this.textBarPos = { top: Math.max(12, Math.round(top)), left: Math.round(left) };
+            });
         },
 
         applyInlineCmd(cmd) {
