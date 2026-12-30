@@ -96,15 +96,233 @@ class BlogService
     }
 
     /**
-     * Record a unique view per visitor IP/blog within a 30-minute window (atomic DB increment).
+     * Cursor-paginated active blogs for infinite-scroll API clients (summary columns only).
+     *
+     * @return array{blogs: array<int, array<string, mixed>>, pagination: array<string, mixed>}
+     */
+    public function getActiveBlogsCursor(int|string|null $langKey = null, int $perPage = 12, ?string $cursor = null): array
+    {
+        $perPage = max(1, min(50, $perPage));
+        $language = $this->resolveLanguage($langKey);
+        $query = Blog::where('is_active', true);
+
+        if ($language) {
+            $query->where('language_id', $language->id);
+        }
+
+        $paginator = $query->select([
+            'id',
+            'language_id',
+            'title',
+            'slug',
+            'subtitle',
+            'tldr',
+            'author',
+            'blog_image',
+            'image_alt',
+            'blog_tags',
+            'primary_keyword',
+            'reading_time_minutes',
+            'views_count',
+            'type',
+            'is_active',
+            'published_at',
+            'created_at',
+        ])
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->cursorPaginate($perPage, ['*'], 'cursor', $cursor);
+
+        return [
+            'blogs' => collect($paginator->items())->map(fn (Blog $blog) => $this->formatSummary($blog))->values()->all(),
+            'pagination' => [
+                'per_page' => $paginator->perPage(),
+                'next_cursor' => $paginator->nextCursor()?->encode(),
+                'prev_cursor' => $paginator->previousCursor()?->encode(),
+                'has_more' => $paginator->hasMorePages(),
+            ],
+        ];
+    }
+
+    /**
+     * Cursor-paginated fast search (MySQL FULLTEXT on title/subtitle/keyword/author/content + JSON tags).
+     *
+     * @return array{blogs: array<int, array<string, mixed>>, pagination: array<string, mixed>}
+     */
+    public function searchActiveBlogsCursor(
+        int|string|null $langKey = null,
+        ?string $search = null,
+        ?string $type = null,
+        string|array|null $tags = null,
+        int $perPage = 12,
+        ?string $cursor = null
+    ): array {
+        $perPage = max(1, min(50, $perPage));
+        $language = $this->resolveLanguage($langKey);
+        $query = Blog::where('is_active', true);
+
+        if ($language) {
+            $query->where('language_id', $language->id);
+        }
+
+        $term = $search !== null ? mb_substr(trim($search), 0, 100) : '';
+        if ($term !== '') {
+            if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() === 'mysql') {
+                $boolean = $this->toFulltextBooleanQuery($term);
+                if ($boolean !== '') {
+                    $query->where(function ($q) use ($boolean, $term) {
+                        $q->whereRaw(
+                            'MATCH(title, subtitle, primary_keyword, author, content) AGAINST(? IN BOOLEAN MODE)',
+                            [$boolean]
+                        )->orWhere('slug', 'like', $term . '%');
+                    });
+                } else {
+                    $query->where(function ($q) use ($term) {
+                        $q->where('title', 'like', "%{$term}%")
+                            ->orWhere('slug', 'like', $term . '%')
+                            ->orWhere('primary_keyword', 'like', "%{$term}%");
+                    });
+                }
+            } else {
+                $query->where(function ($q) use ($term) {
+                    $q->where('title', 'like', "%{$term}%")
+                        ->orWhere('slug', 'like', "%{$term}%")
+                        ->orWhere('subtitle', 'like', "%{$term}%")
+                        ->orWhere('primary_keyword', 'like', "%{$term}%")
+                        ->orWhere('author', 'like', "%{$term}%")
+                        ->orWhere('content', 'like', "%{$term}%");
+                });
+            }
+        }
+
+        if ($type !== null && trim($type) !== '') {
+            $query->where('type', mb_substr(trim($type), 0, 60));
+        }
+
+        if (!empty($tags)) {
+            $tagArray = is_string($tags) ? explode(',', $tags) : (array) $tags;
+            $tagArray = array_slice($tagArray, 0, 10);
+            foreach ($tagArray as $tagItem) {
+                $tagItem = mb_substr(trim((string) $tagItem), 0, 50);
+                if ($tagItem !== '') {
+                    $query->whereJsonContains('blog_tags', $tagItem);
+                }
+            }
+        }
+
+        $paginator = $query->select([
+            'id',
+            'language_id',
+            'title',
+            'slug',
+            'subtitle',
+            'tldr',
+            'author',
+            'blog_image',
+            'image_alt',
+            'blog_tags',
+            'primary_keyword',
+            'reading_time_minutes',
+            'views_count',
+            'type',
+            'is_active',
+            'published_at',
+            'created_at',
+        ])
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->cursorPaginate($perPage, ['*'], 'cursor', $cursor);
+
+        return [
+            'blogs' => collect($paginator->items())->map(fn (Blog $blog) => $this->formatSummary($blog))->values()->all(),
+            'pagination' => [
+                'per_page' => $paginator->perPage(),
+                'next_cursor' => $paginator->nextCursor()?->encode(),
+                'prev_cursor' => $paginator->previousCursor()?->encode(),
+                'has_more' => $paginator->hasMorePages(),
+            ],
+        ];
+    }
+
+    /**
+     * Convert raw search text into safe MySQL FULLTEXT boolean query tokens (prefix match).
+     */
+    private function toFulltextBooleanQuery(string $term): string
+    {
+        $words = preg_split('/[^\p{L}\p{N}]+/u', $term, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $tokens = [];
+        foreach (array_slice($words, 0, 8) as $word) {
+            if (mb_strlen($word) >= 2) {
+                $tokens[] = '+' . $word . '*';
+            }
+        }
+        return implode(' ', $tokens);
+    }
+
+    /**
+     * Find a single active blog strictly by slug (cached; no numeric ID enumeration for public API).
+     */
+    public function getActiveBlogBySlugStrict(string $slug): ?Blog
+    {
+        $cleanSlug = trim($slug);
+        if ($cleanSlug === '') {
+            return null;
+        }
+
+        return CacheHelper::remember("blog:slug:{$cleanSlug}", self::DETAIL_CACHE_TTL, function () use ($cleanSlug) {
+            return Blog::where('slug', $cleanSlug)
+                ->where('is_active', true)
+                ->first();
+        });
+    }
+
+    /**
+     * Cached formatted HTML + Table of Contents for a blog (never re-runs regex on every API hit).
+     *
+     * @return array{html: string, toc: array<int, array{level: string, id: string, label: string}>}
+     */
+    public function getFormattedContent(Blog $blog): array
+    {
+        return CacheHelper::remember("blog:formatted:{$blog->id}", self::DETAIL_CACHE_TTL, function () use ($blog) {
+            return app(RichContentService::class)->formatForDisplay((string) ($blog->content ?? ''), true);
+        });
+    }
+
+    /**
+     * Read live view count from lightweight separate cache key (avoids busting detail cache on every view).
+     */
+    public function getLiveViewsCount(Blog $blog): int
+    {
+        try {
+            $key = "blog:views:{$blog->id}";
+            if (!Cache::has($key)) {
+                $dbCount = (int) (Blog::where('id', $blog->id)->value('views_count') ?? $blog->views_count ?? 0);
+                Cache::forever($key, $dbCount);
+                return $dbCount;
+            }
+            return (int) Cache::get($key, (int) ($blog->views_count ?? 0));
+        } catch (\Throwable) {
+            return (int) ($blog->views_count ?? 0);
+        }
+    }
+
+    /**
+     * Record a unique view per visitor IP/blog within a 30-minute window (atomic DB increment + lightweight counter).
      */
     public function recordView(Blog $blog, ?string $viewerKey = null): void
     {
         try {
-            $key = 'blog_viewed:' . $blog->id . ':' . sha1($viewerKey ?: (request()->ip() ?? 'guest'));
-            if (Cache::add($key, 1, 1800)) {
+            $dedupKey = 'blog_viewed:' . $blog->id . ':' . sha1($viewerKey ?: (request()->ip() ?? 'guest'));
+            if (Cache::add($dedupKey, 1, 1800)) {
                 Blog::where('id', $blog->id)->increment('views_count');
-                $blog->views_count = ((int) $blog->views_count) + 1;
+                $viewsKey = "blog:views:{$blog->id}";
+                if (Cache::has($viewsKey)) {
+                    Cache::increment($viewsKey);
+                } else {
+                    $dbCount = (int) (Blog::where('id', $blog->id)->value('views_count') ?? ((int) $blog->views_count + 1));
+                    Cache::forever($viewsKey, $dbCount);
+                }
+                $blog->views_count = (int) Cache::get($viewsKey, ((int) $blog->views_count) + 1);
             }
         } catch (\Throwable) {
             // Never block page render on view counter failure
@@ -515,6 +733,11 @@ class BlogService
 
         if ($blogId !== null) {
             Cache::forget("blog:detail:{$blogId}");
+            Cache::forget("blog:formatted:{$blogId}");
+            $slug = Blog::withTrashed()->where('id', $blogId)->value('slug');
+            if ($slug) {
+                Cache::forget("blog:slug:{$slug}");
+            }
         }
     }
 }

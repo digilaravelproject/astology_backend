@@ -262,8 +262,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/remedies',             [RemedyController::class, 'index'])->middleware('throttle:general');
         Route::get('/remedies/{id}',        [RemedyController::class, 'show'])->middleware('throttle:general');
         Route::get('/blogs',                [BlogController::class, 'index'])->middleware('throttle:general');
-        Route::get('/blogs/search',         [BlogController::class, 'search'])->middleware('throttle:general');
-        Route::get('/blogs/{id}',           [BlogController::class, 'show'])->middleware('throttle:general');
+        Route::get('/blogs/search',         [BlogController::class, 'search'])->middleware('throttle:30,1');
+        Route::get('/blogs/{slug}',         [BlogController::class, 'show'])->middleware('throttle:general');
         Route::get('/notices',              [NoticeController::class, 'index'])->middleware('throttle:general');
         Route::get('/astrologers',          [AstrologerController::class, 'index'])->middleware('throttle:general');
         Route::get('/astrologers/{id}',     [AstrologerController::class, 'show'])->middleware('throttle:general');

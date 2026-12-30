@@ -20,7 +20,7 @@ class BlogResource extends JsonResource
         $attributes = $this->resource->getAttributes();
         $hasContent = array_key_exists('content', $attributes);
         $formatted = $hasContent
-            ? app(\App\Services\RichContentService::class)->formatForDisplay((string) ($this->content ?? ''), true)
+            ? app(\App\Services\BlogService::class)->getFormattedContent($this->resource)
             : null;
         $readMins = max(1, (int) ($this->reading_time_minutes ?? 1));
         $author = $this->author ?: 'Surya Path Team';
