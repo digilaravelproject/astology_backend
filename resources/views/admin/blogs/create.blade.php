@@ -536,7 +536,7 @@
                         <button type="button" @click="applyInlineCmd('underline')" title="Underline" aria-label="Underline"
                                 class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-800 underline hover:border-primary hover:text-primary cursor-pointer">U</button>
                         <span class="mx-0.5 text-gray-300">|</span>
-                        <template x-for="qf in [{tag:'p',label:'P'},{tag:'h2',label:'H2'},{tag:'h3',label:'H3'},{tag:'h4',label:'H4'},{tag:'blockquote',label:'Quote'}]" :key="qf.tag">
+                        <template x-for="qf in [{tag:'p',label:'P'},{tag:'h1',label:'H1'},{tag:'h2',label:'H2'},{tag:'h3',label:'H3'},{tag:'h4',label:'H4'},{tag:'h5',label:'H5'},{tag:'h6',label:'H6'},{tag:'blockquote',label:'Quote'}]" :key="qf.tag">
                             <button type="button" @click="applyQuickFormat(qf.tag)" :title="'Format as ' + qf.label"
                                     class="h-7 px-2 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-700 font-semibold hover:border-primary hover:text-primary cursor-pointer"
                                     x-text="qf.label"></button>
@@ -1134,7 +1134,7 @@ function blogFormEditor() {
                 return;
             }
             this.lastEditorRange = range.cloneRange();
-            const barW = 360;
+            const barW = 470;
             const halfW = Math.min(barW / 2, window.innerWidth / 2 - 12);
             const left = Math.min(Math.max(rect.left + rect.width / 2, halfW + 12), window.innerWidth - halfW - 12);
             const top = rect.top > 72 ? rect.top - 48 : rect.bottom + 10;
