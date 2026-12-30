@@ -410,13 +410,7 @@ class BlogService
      */
     public function storeInlineImage(UploadedFile $file, string $seoName): array
     {
-        $path = MediaHelper::optimizeAndStoreSeoImage($file, 'blogs/content', $seoName);
-
-        return [
-            'url' => MediaHelper::getFullUrl($path) ?? Storage::url($path),
-            'path' => $path,
-            'filename' => basename($path),
-        ];
+        return app(RichContentService::class)->storeInlineImage($file, $seoName, 'blogs');
     }
 
     public function createBlog(array $data, ?UploadedFile $image = null): Blog

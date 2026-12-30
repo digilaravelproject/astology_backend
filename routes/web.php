@@ -344,6 +344,9 @@ Route::prefix('admin')->group(function () {
         Route::resource('languages', LanguageController::class)->names('admin.languages');
         Route::post('languages/{id}/toggle-status', [LanguageController::class, 'toggleStatus'])->name('admin.languages.toggle-status');
 
+        // Shared Rich Content Editor Image Upload (used by Blogs, Remedies, Pages, etc.)
+        Route::post('editor/upload-image', [\App\Http\Controllers\Admin\RichContentUploadController::class, 'uploadImage'])->name('admin.editor.upload-image');
+
         // Content: Blogs
         Route::post('blogs/upload-image', [AdminBlogController::class, 'uploadContentImage'])->name('admin.blogs.upload-image');
         Route::post('blogs/{id}/restore', [AdminBlogController::class, 'restore'])->name('admin.blogs.restore');

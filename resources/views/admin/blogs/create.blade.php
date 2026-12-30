@@ -42,77 +42,6 @@
 @endphp
 
 <style>
-    .blog-editor-wrap,
-    .blog-editor-wrap > div {
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-    }
-    /* Strip NicEdit's hardcoded sharp outer wrapper border that creates double corners */
-    .blog-editor-wrap > div {
-        border: none !important;
-        background: transparent !important;
-        border-radius: 0 0 12px 12px !important;
-    }
-    .blog-editor-wrap > div:has(.nicEdit-panelContain) {
-        border-radius: 12px 12px 0 0 !important;
-    }
-    .nicEdit-panelContain {
-        position: sticky !important;
-        top: 68px !important;
-        z-index: 20 !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
-        border: 1px solid #d1d5db !important;
-        border-bottom: 1px solid #e5e7eb !important;
-        border-radius: 12px 12px 0 0 !important;
-        background: #f9fafb !important;
-        padding: 8px 10px !important;
-        box-shadow: 0 2px 8px rgba(17, 24, 39, 0.05) !important;
-        overflow: visible !important;
-    }
-    .nicEdit-panel {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        align-items: center !important;
-        gap: 3px 3px !important;
-        width: 100% !important;
-        margin: 0 !important;
-        overflow: visible !important;
-    }
-    .nicEdit-buttonContain {
-        margin: 0 !important;
-        padding: 0 !important;
-        float: none !important;
-        width: 26px !important;
-        height: 26px !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        flex: 0 0 auto !important;
-    }
-    .nicEdit-buttonContain > div {
-        width: 26px !important;
-        height: 26px !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        border-radius: 6px !important;
-        border: 1px solid #e5e7eb !important;
-        background: #ffffff !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        box-sizing: border-box !important;
-        transition: all 0.15s ease !important;
-    }
-    .nicEdit-buttonContain > div:hover {
-        border-color: #8B0D31 !important;
-        background: #fff5f7 !important;
-    }
-    .nicEdit-button {
-        margin: 0 !important;
-        padding: 0 !important;
-    }
     .sp-thin-scroll {
         scrollbar-width: thin;
         scrollbar-color: #d1d5db transparent;
@@ -131,145 +60,6 @@
     .sp-thin-scroll::-webkit-scrollbar-thumb:hover {
         background-color: #9ca3af;
     }
-    .sp-fmt-wrap {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        margin-left: 2px;
-        flex: 0 0 auto;
-    }
-    .sp-fmt-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-        height: 26px;
-        min-width: 96px;
-        padding: 0 9px;
-        border-radius: 6px;
-        font-size: 11.5px;
-        font-weight: 600;
-        line-height: 1;
-        white-space: nowrap;
-        border: 1px solid #d1d5db;
-        background: #ffffff;
-        color: #1f2937;
-        cursor: pointer;
-        transition: all 0.15s ease;
-    }
-    .sp-fmt-btn:hover { border-color: #8B0D31; color: #8B0D31; }
-    .sp-fmt-menu {
-        position: absolute;
-        top: calc(100% + 4px);
-        left: 0;
-        min-width: 145px;
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 10px;
-        box-shadow: 0 12px 28px -8px rgba(17, 24, 39, 0.22);
-        padding: 4px;
-        z-index: 60;
-        display: none;
-    }
-    .sp-fmt-menu.open { display: block; }
-    .sp-fmt-menu button {
-        width: 100%;
-        text-align: left;
-        padding: 6px 10px;
-        border-radius: 7px;
-        border: none;
-        background: transparent;
-        color: #1f2937;
-        cursor: pointer;
-        display: block;
-    }
-    .sp-fmt-menu button:hover { background: #fff5f7; color: #8B0D31; }
-    .sp-tb-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        height: 26px;
-        padding: 0 9px;
-        margin-left: 2px;
-        border-radius: 6px;
-        font-size: 11.5px;
-        font-weight: 600;
-        line-height: 1;
-        white-space: nowrap;
-        border: 1px solid #d1d5db;
-        background: #ffffff;
-        color: #1f2937;
-        cursor: pointer;
-        flex: 0 0 auto;
-        transition: all 0.15s ease;
-    }
-    .sp-tb-btn-img { border-color: rgba(139, 13, 49, 0.35); background: #fff5f7; color: #8B0D31; }
-    .sp-tb-btn-img:hover { background: #8B0D31; color: #ffffff; }
-    .sp-tb-btn-tbl { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
-    .sp-tb-btn-tbl:hover { background: #d97706; color: #ffffff; border-color: #d97706; }
-    @media (max-width: 640px) {
-        .nicEdit-panelContain { top: 60px !important; padding: 6px !important; }
-        .nicEdit-panel { gap: 4px !important; }
-        .sp-tb-btn { padding: 0 8px; }
-    }
-    .nicEdit-main {
-        width: 100% !important;
-        box-sizing: border-box !important;
-        border: 1px solid #d1d5db !important;
-        border-top: none !important;
-        border-radius: 0 0 12px 12px !important;
-        background: #ffffff !important;
-        padding: 16px !important;
-        min-height: 360px !important;
-        max-height: 70vh !important;
-        overflow-y: auto !important;
-        scrollbar-width: thin;
-        scrollbar-color: #d1d5db transparent;
-        margin: 0 !important;
-        font-family: inherit !important;
-        font-size: 14px !important;
-        line-height: 1.7 !important;
-        color: #1f2937 !important;
-        outline: none !important;
-        overflow-wrap: anywhere !important;
-    }
-    .nicEdit-main::-webkit-scrollbar { width: 6px; }
-    .nicEdit-main::-webkit-scrollbar-track { background: transparent; }
-    .nicEdit-main::-webkit-scrollbar-thumb { background-color: #d1d5db; border-radius: 999px; }
-    .nicEdit-main::-webkit-scrollbar-thumb:hover { background-color: #9ca3af; }
-    .nicEdit-main:focus {
-        border-color: #8B0D31 !important;
-        box-shadow: 0 0 0 3px rgba(139, 13, 49, 0.12) !important;
-    }
-    .nicEdit-main h1 { font-size: 1.75rem; font-weight: 700; margin: 1.25rem 0 0.6rem; color: #111827; line-height: 1.25; }
-    .nicEdit-main h2 { font-size: 1.35rem; font-weight: 700; margin: 1.1rem 0 0.5rem; color: #111827; line-height: 1.3; }
-    .nicEdit-main h3 { font-size: 1.125rem; font-weight: 600; margin: 0.9rem 0 0.4rem; color: #1f2937; line-height: 1.35; }
-    .nicEdit-main h4 { font-size: 1rem; font-weight: 600; margin: 0.8rem 0 0.35rem; color: #1f2937; line-height: 1.4; }
-    .nicEdit-main h5 { font-size: 0.92rem; font-weight: 600; margin: 0.7rem 0 0.3rem; color: #374151; line-height: 1.4; }
-    .nicEdit-main h6 { font-size: 0.85rem; font-weight: 600; margin: 0.65rem 0 0.25rem; color: #4b5563; line-height: 1.4; text-transform: uppercase; letter-spacing: 0.03em; }
-    .nicEdit-main blockquote { margin: 0.9rem 0; padding: 0.6rem 0.9rem; border-left: 3px solid #D1A167; background: rgba(209, 161, 103, 0.08); border-radius: 0 8px 8px 0; font-style: italic; color: #374151; }
-    .nicEdit-main p { margin-bottom: 0.75rem; }
-    .nicEdit-main ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; }
-    .nicEdit-main ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 0.75rem; }
-    .nicEdit-main a { color: #8B0D31; text-decoration: underline; }
-    .nicEdit-main figure { margin: 1rem auto; position: relative; transition: box-shadow 0.15s ease; border-radius: 10px; }
-    .nicEdit-main figure.sp-img-selected,
-    .nicEdit-main img.sp-img-selected { outline: 2.5px solid #8B0D31; outline-offset: 3px; cursor: pointer; }
-    .nicEdit-main figure img { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 10px; cursor: pointer; }
-    .nicEdit-main figcaption { font-size: 12px; color: #4b5563; margin-top: 6px; text-align: center; }
-    .nicEdit-main .sp-img-sm { width: 35%; max-width: 100%; }
-    .nicEdit-main .sp-img-md { width: 55%; max-width: 100%; }
-    .nicEdit-main .sp-img-lg { width: 80%; max-width: 100%; }
-    .nicEdit-main .sp-img-full { width: 100%; }
-    .nicEdit-main .sp-align-left { margin-left: 0; margin-right: auto; }
-    .nicEdit-main .sp-align-center { margin-left: auto; margin-right: auto; }
-    .nicEdit-main .sp-align-right { margin-left: auto; margin-right: 0; }
-    .nicEdit-main table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 13.5px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
-    .nicEdit-main th { background: #fdf6ec; color: #1f2937; font-weight: 600; text-align: left; padding: 10px 12px; border: 1px solid #e5e7eb; }
-    .nicEdit-main td { padding: 9px 12px; border: 1px solid #e5e7eb; vertical-align: top; color: #374151; }
-    .nicEdit-main tbody tr:nth-child(even) td { background: #fafafa; }
-    .nicEdit-main blockquote { margin: 1rem 0; padding: 0.75rem 1rem; border-left: 3px solid #D1A167; background: #fffbf2; border-radius: 0 8px 8px 0; }
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
@@ -375,7 +165,7 @@
                     <!-- Auto Slug (smart 5-word limit + full visibility) -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label for="blog-slug" class="text-xs font-semibold text-gray-700">Page Link (Slug) <span class="text-gray-400 font-normal">(3–5 words recommended)</span></label>
+                            <label for="blog-slug" class="text-xs font-semibold text-gray-700">Page Link (Slug) <span class="text-gray-400 font-normal">(3â€“5 words recommended)</span></label>
                             <button type="button" @click="regenerateSlug()" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">
                                 <i class="fas fa-sync-alt mr-0.5"></i> Regenerate
                             </button>
@@ -393,22 +183,22 @@
                     <!-- Subtitle (multi-line textarea with word & char counter) -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label for="blog-subtitle" class="text-xs font-semibold text-gray-700">Short Summary / Subtitle <span class="text-gray-400 font-normal">(recommended: 15–30 words)</span></label>
+                            <label for="blog-subtitle" class="text-xs font-semibold text-gray-700">Short Summary / Subtitle <span class="text-gray-400 font-normal">(recommended: 15â€“30 words)</span></label>
                             <span class="text-xs font-medium" :class="subtitle.length > 240 ? 'text-amber-600' : 'text-gray-400'">
-                                <span x-text="wordCountOf(subtitle)">0</span> words · <span x-text="subtitle.length">0</span> / 255 chars
+                                <span x-text="wordCountOf(subtitle)">0</span> words Â· <span x-text="subtitle.length">0</span> / 255 chars
                             </span>
                         </div>
                         <textarea id="blog-subtitle" name="subtitle" rows="3" maxlength="255" x-model="subtitle"
                                   x-init="$nextTick(() => { $el.style.height = 'auto'; $el.style.height = Math.max(88, $el.scrollHeight) + 'px'; })"
                                   @input="$el.style.height = 'auto'; $el.style.height = Math.max(88, $el.scrollHeight) + 'px'; markDirty()"
-                                  placeholder="Brief 1–2 sentence hook shown on blog cards..."
+                                  placeholder="Brief 1â€“2 sentence hook shown on blog cards..."
                                   class="w-full min-h-[88px] overflow-hidden resize-none rounded-xl border border-gray-300 px-4 py-2.5 text-sm leading-relaxed text-gray-800 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition"></textarea>
                     </div>
 
                     <!-- TL;DR Answer-First Block (auto-growing textarea, zero scrollbar overflow) -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label for="blog-tldr" class="text-xs font-semibold text-gray-700">Quick Summary / Key Answer <span class="text-gray-400 font-normal">(35–60 words recommended)</span></label>
+                            <label for="blog-tldr" class="text-xs font-semibold text-gray-700">Quick Summary / Key Answer <span class="text-gray-400 font-normal">(35â€“60 words recommended)</span></label>
                             <span class="text-xs font-medium" :class="wordCountOf(tldr) >= 25 && wordCountOf(tldr) <= 70 ? 'text-emerald-600' : 'text-gray-400'">
                                 <span x-text="wordCountOf(tldr)">0</span> words
                             </span>
@@ -490,123 +280,18 @@
                     </div>
                 </div>
 
-                <!-- 2. Rich Text Content Editor (nicEdit.js) -->
-                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3">
-                        <h2 class="text-sm font-bold text-gray-800">
-                            <i class="fas fa-align-left text-primary mr-2"></i> 2. Article Content
-                        </h2>
-                        <div class="flex items-center gap-2 text-xs text-gray-500">
-                            <span x-show="draftSavedLabel" x-cloak class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600" x-text="draftSavedLabel"></span>
-                            <span><strong class="text-gray-800" x-text="stats.words">0</strong> words</span>
-                            <span>•</span>
-                            <span><strong class="text-gray-800" x-text="stats.readMins">0</strong> min read</span>
-                            <span>•</span>
-                            <span><strong class="text-gray-800" x-text="stats.h2">0</strong> headings</span>
-                        </div>
-                    </div>
-
-                    <!-- Local Draft Restore Banner -->
-                    <div x-show="pendingDraft" x-cloak x-transition
-                         class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
-                        <span class="inline-flex items-center gap-2">
-                            <i class="fas fa-history text-amber-600"></i>
-                            <span>Unsaved local draft found<span x-show="pendingDraft && pendingDraft.savedAt" x-text="' (' + new Date(pendingDraft.savedAt).toLocaleString() + ')'"></span>.</span>
-                        </span>
-                        <div class="flex items-center gap-2">
-                            <button type="button" @click="restoreDraft()"
-                                    class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-semibold hover:bg-amber-700 cursor-pointer">Restore</button>
-                            <button type="button" @click="discardDraft()"
-                                    class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-800 font-semibold hover:bg-amber-100 cursor-pointer">Discard</button>
-                        </div>
-                    </div>
-
-                    <!-- Floating Text Selection Format Bar (appears right above highlighted text!) -->
-                    <div x-show="textBarVisible" x-cloak x-transition.opacity.duration.120ms
-                         x-ref="textFloatingBar"
-                         :style="'position:fixed; z-index:46; top:' + textBarPos.top + 'px; left:' + textBarPos.left + 'px; transform:translateX(-50%);'"
-                         @mousedown.prevent
-                         @keydown.escape.window="textBarVisible = false"
-                         role="toolbar" aria-label="Quick text formatting"
-                         class="flex flex-wrap sm:flex-nowrap items-center justify-center gap-1 rounded-xl border border-gray-200 bg-white/95 backdrop-blur-md shadow-2xl px-2 py-1.5 text-xs whitespace-nowrap max-w-[96vw]">
-                        <button type="button" @click="applyInlineCmd('bold')" title="Bold" aria-label="Bold"
-                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-800 font-bold hover:border-primary hover:text-primary cursor-pointer shrink-0">B</button>
-                        <button type="button" @click="applyInlineCmd('italic')" title="Italic" aria-label="Italic"
-                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-800 italic hover:border-primary hover:text-primary cursor-pointer shrink-0">I</button>
-                        <button type="button" @click="applyInlineCmd('underline')" title="Underline" aria-label="Underline"
-                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-800 underline hover:border-primary hover:text-primary cursor-pointer shrink-0">U</button>
-                        <span class="mx-0.5 text-gray-300">|</span>
-                        <template x-for="qf in [{tag:'p',label:'P'},{tag:'h1',label:'H1'},{tag:'h2',label:'H2'},{tag:'h3',label:'H3'},{tag:'h4',label:'H4'},{tag:'h5',label:'H5'},{tag:'h6',label:'H6'},{tag:'blockquote',label:'Quote'}]" :key="qf.tag">
-                            <button type="button" @click="applyQuickFormat(qf.tag)" :title="'Format as ' + qf.label"
-                                    class="h-7 px-1.5 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-700 font-semibold hover:border-primary hover:text-primary cursor-pointer shrink-0"
-                                    x-text="qf.label"></button>
-                        </template>
-                        <span class="mx-0.5 text-gray-300">|</span>
-                        <button type="button" @click="applyQuickLink()" title="Add Link" aria-label="Add link"
-                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-700 hover:border-primary hover:text-primary cursor-pointer shrink-0">
-                            <i class="fas fa-link text-[11px]"></i>
-                        </button>
-                        <button type="button" @click="textBarVisible = false" title="Close" aria-label="Close formatting bar"
-                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 cursor-pointer shrink-0">
-                            <i class="fas fa-times text-[11px]"></i>
-                        </button>
-                    </div>
-
-                    <!-- Floating Selected Image Control Bar (appears right above the clicked image!) -->
-                    <div x-show="selectedImgNode" x-cloak x-transition.opacity.duration.120ms
-                         x-ref="imgFloatingBar"
-                         :style="'position:fixed; z-index:45; top:' + imgBarPos.top + 'px; left:' + imgBarPos.left + 'px; transform:translateX(-50%);'"
-                         @keydown.escape.window="clearSelectedImg()"
-                         class="flex flex-wrap items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white/95 backdrop-blur-md shadow-2xl px-2.5 py-2 text-xs max-w-[94vw]">
-                        <span class="font-semibold text-primary px-1 hidden sm:inline"><i class="fas fa-image"></i></span>
-                        <template x-for="sz in [{k:'sm',l:'S'},{k:'md',l:'M'},{k:'lg',l:'L'},{k:'full',l:'XL'}]" :key="sz.k">
-                            <button type="button" @click="setSelectedImgSize(sz.k)" :title="'Resize: ' + sz.l"
-                                    class="h-7 min-w-[28px] px-2 rounded-lg font-semibold border transition cursor-pointer"
-                                    :class="selectedImgSize === sz.k ? 'bg-primary text-white border-primary' : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-primary'"
-                                    x-text="sz.l"></button>
-                        </template>
-                        <span class="mx-0.5 text-gray-300">|</span>
-                        <template x-for="al in [{k:'left',i:'fa-align-left',t:'Align Left'},{k:'center',i:'fa-align-center',t:'Align Center'},{k:'right',i:'fa-align-right',t:'Align Right'}]" :key="al.k">
-                            <button type="button" @click="setSelectedImgAlign(al.k)" :title="al.t"
-                                    class="h-7 w-7 inline-flex items-center justify-center rounded-lg border transition cursor-pointer"
-                                    :class="selectedImgAlign === al.k ? 'bg-primary text-white border-primary' : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-primary'">
-                                <i class="fas text-[11px]" :class="al.i"></i>
-                            </button>
-                        </template>
-                        <span class="mx-0.5 text-gray-300">|</span>
-                        <button type="button" @click="moveSelectedImg(-1)" title="Move image up"
-                                class="h-7 px-2 rounded-lg bg-gray-50 border border-gray-200 text-gray-700 font-semibold hover:border-primary cursor-pointer">
-                            <i class="fas fa-arrow-up text-[10px]"></i>
-                        </button>
-                        <button type="button" @click="moveSelectedImg(1)" title="Move image down"
-                                class="h-7 px-2 rounded-lg bg-gray-50 border border-gray-200 text-gray-700 font-semibold hover:border-primary cursor-pointer">
-                            <i class="fas fa-arrow-down text-[10px]"></i>
-                        </button>
-                        <button type="button" @click="removeSelectedImg()" title="Remove image"
-                                class="h-7 px-2 rounded-lg bg-red-50 border border-red-200 text-red-700 font-semibold hover:bg-red-100 cursor-pointer">
-                            <i class="fas fa-trash-alt text-[10px]"></i>
-                        </button>
-                        <button type="button" @click="clearSelectedImg()" title="Close"
-                                class="h-7 w-7 inline-flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 cursor-pointer">
-                            <i class="fas fa-times text-[11px]"></i>
-                        </button>
-                    </div>
-
-                    <div class="relative min-h-[380px]">
-                        <div x-show="!editorReady" aria-busy="true" aria-label="Loading editor" class="absolute inset-0 z-10 rounded-xl border border-gray-200 p-4 space-y-3 bg-white">
-                            <div class="h-8 w-full rounded-lg sp-skeleton"></div>
-                            <div class="h-4 w-5/6 rounded sp-skeleton"></div>
-                            <div class="h-4 w-2/3 rounded sp-skeleton"></div>
-                            <div class="h-4 w-4/5 rounded sp-skeleton"></div>
-                            <div class="h-48 w-full rounded-lg sp-skeleton"></div>
-                        </div>
-                        <div class="blog-editor-wrap w-full">
-                            <textarea id="blog-content" name="content" rows="16" class="w-full rounded-xl border border-gray-300 p-4 text-sm">{{ old('content', $blog->content ?? '') }}</textarea>
-                        </div>
-                    </div>
-                    <p class="text-[11px] text-gray-400">
-                        Tip: Click where you want an image or table, then use <strong>Insert Image</strong> / <strong>Insert Table</strong>. Click any inserted image to resize (S/M/L/XL), align, or move it up/down.
-                    </p>
+                <!-- 2. Reusable Rich Text Content Editor Component -->
+                <div @rich-editor:change="if ($event.detail.id === 'blog-content') { content = $event.detail.html; stats = { words: $event.detail.words, readMins: $event.detail.readMins, h2: $event.detail.h2 }; isDirty = true; }">
+                    <x-rich-editor
+                        id="blog-content"
+                        name="content"
+                        folder="blogs"
+                        label="2. Article Content"
+                        :value="old('content', $blog->content ?? '')"
+                        :draft-key="'sp_blog_draft_' . ($isEdit ? $blog->id : 'new')"
+                        :default-seo-name="$blog->primary_keyword ?? $blog->slug ?? $blog->title ?? ''"
+                        :show-stats="true"
+                    />
                 </div>
 
                 <!-- 3. Structured AEO FAQ Builder -->
@@ -723,21 +408,21 @@
                     <!-- Meta Description -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label for="blog-meta-desc" class="text-xs font-semibold text-gray-700">Meta Description <span class="text-gray-400 font-normal">(150–160 chars ideal)</span></label>
+                            <label for="blog-meta-desc" class="text-xs font-semibold text-gray-700">Meta Description <span class="text-gray-400 font-normal">(150â€“160 chars ideal)</span></label>
                             <span class="text-[11px] font-semibold" :class="metaDescription.length >= 140 && metaDescription.length <= 160 ? 'text-emerald-600' : (metaDescription.length > 160 ? 'text-rose-600' : 'text-gray-400')">
                                 <span x-text="metaDescription.length">0</span> / 160 chars
                             </span>
                         </div>
                         <textarea id="blog-meta-desc" name="meta_description" rows="2" x-model="metaDescription" maxlength="170"
                                   @error('meta_description') aria-invalid="true" aria-describedby="meta-desc-error" @enderror
-                                  placeholder="Compelling 150–160 character summary with primary keyword and reason to click..."
+                                  placeholder="Compelling 150â€“160 character summary with primary keyword and reason to click..."
                                   class="w-full rounded-xl border @error('meta_description') border-red-400 @else border-gray-300 @enderror px-3.5 py-2.5 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none"></textarea>
                         @error('meta_description') <p id="meta-desc-error" class="text-xs font-medium text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <!-- Canonical URL -->
                     <div>
-                        <label for="blog-canonical" class="block text-xs font-semibold text-gray-700 mb-1.5">Original Page URL <span class="text-gray-400 font-normal">(optional — leave blank for new posts)</span></label>
+                        <label for="blog-canonical" class="block text-xs font-semibold text-gray-700 mb-1.5">Original Page URL <span class="text-gray-400 font-normal">(optional â€” leave blank for new posts)</span></label>
                         <input id="blog-canonical" type="url" name="canonical_url" x-model="canonicalUrl"
                                @error('canonical_url') aria-invalid="true" aria-describedby="canonical-error" @enderror
                                placeholder="https://suryapathkundli.com/blogs/..."
@@ -750,12 +435,12 @@
                         <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">Live Google Snippet Preview</div>
                         <div class="text-[12px] text-emerald-700 truncate" x-text="'https://suryapathkundli.com/blogs/' + (slug || 'your-slug')"></div>
                         <div class="text-[16px] font-semibold text-blue-700 leading-snug line-clamp-1" x-text="metaTitle || title || 'Your SEO Blog Title Appears Here'"></div>
-                        <div class="text-[12px] text-gray-600 leading-relaxed line-clamp-2" x-text="metaDescription || subtitle || tldr || 'Write a 150–160 character meta description with your primary keyword to preview how this article appears in search results.'"></div>
+                        <div class="text-[12px] text-gray-600 leading-relaxed line-clamp-2" x-text="metaDescription || subtitle || tldr || 'Write a 150â€“160 character meta description with your primary keyword to preview how this article appears in search results.'"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Sticky Sidebar (1/3) — docked below 70px fixed admin header -->
+            <!-- Right Sticky Sidebar (1/3) â€” docked below 70px fixed admin header -->
             <div class="lg:col-span-1 space-y-6 lg:sticky lg:top-24">
 
                 <!-- Live SEO / AEO Score Card -->
@@ -876,102 +561,6 @@
         </div>
     </form>
 
-    <!-- Inline Content Image Upload Modal -->
-    <div x-show="showImgModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @keydown.escape.window="showImgModal = false">
-        <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-md p-6 space-y-4" @click.outside="showImgModal = false">
-            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                <h3 class="text-sm font-bold text-gray-900"><i class="fas fa-image text-primary mr-2"></i> Insert Image</h3>
-                <button type="button" @click="showImgModal = false" class="text-gray-400 hover:text-gray-700 cursor-pointer"><i class="fas fa-times"></i></button>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">Choose Image (JPG, PNG or WebP)</label>
-                <input x-ref="inlineImgFile" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs border border-gray-300 rounded-lg p-2 bg-gray-50">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">Image Name</label>
-                <input type="text" x-model="inlineSeoName" placeholder="e.g. mangal-dosha-chart" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-primary">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">Image Description (Alt Text)</label>
-                <input type="text" x-model="inlineAlt" placeholder="Describe the image honestly..." class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-primary">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">Caption (optional)</label>
-                <input type="text" x-model="inlineCaption" placeholder="Short caption under image..." class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-primary">
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1.5">Image Size</label>
-                    <div class="grid grid-cols-2 gap-1.5">
-                        <template x-for="sz in [{k:'sm',l:'Small'},{k:'md',l:'Medium'},{k:'lg',l:'Large'},{k:'full',l:'Full'}]" :key="sz.k">
-                            <button type="button" @click="inlineSize = sz.k"
-                                    class="py-1.5 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
-                                    :class="inlineSize === sz.k ? 'bg-primary text-white border-primary' : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-primary'"
-                                    x-text="sz.l"></button>
-                        </template>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1.5">Alignment</label>
-                    <div class="grid grid-cols-3 gap-1.5">
-                        <template x-for="al in [{k:'left',i:'fa-align-left'},{k:'center',i:'fa-align-center'},{k:'right',i:'fa-align-right'}]" :key="al.k">
-                            <button type="button" @click="inlineAlign = al.k"
-                                    class="py-1.5 rounded-lg border text-xs transition cursor-pointer"
-                                    :class="inlineAlign === al.k ? 'bg-primary text-white border-primary' : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-primary'">
-                                <i class="fas" :class="al.i"></i>
-                            </button>
-                        </template>
-                    </div>
-                </div>
-            </div>
-            <div x-show="inlineError" class="flex items-center justify-between gap-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">
-                <span x-text="inlineError"></span>
-                <button type="button" @click="uploadInlineImage()" class="font-semibold underline shrink-0 cursor-pointer">Retry</button>
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button type="button" @click="showImgModal = false" class="px-4 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 cursor-pointer">Cancel</button>
-                <button type="button" @click="uploadInlineImage()" :disabled="inlineUploading"
-                        class="px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer">
-                    <span x-text="inlineUploading ? 'Uploading...' : 'Upload & Insert'"></span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Insert Table Modal -->
-    <div x-show="showTableModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @keydown.escape.window="showTableModal = false">
-        <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-md p-6 space-y-4" @click.outside="showTableModal = false">
-            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                <h3 class="text-sm font-bold text-gray-900"><i class="fas fa-table text-amber-700 mr-2"></i> Insert Table</h3>
-                <button type="button" @click="showTableModal = false" class="text-gray-400 hover:text-gray-700 cursor-pointer"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">Rows</label>
-                    <input type="number" min="2" max="20" x-model.number="tableRows" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-primary">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">Columns</label>
-                    <input type="number" min="2" max="8" x-model.number="tableCols" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-primary">
-                </div>
-            </div>
-            <label class="inline-flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
-                <input type="checkbox" x-model="tableHasHeader" class="rounded border-gray-300 text-primary focus:ring-primary">
-                <span>Use first row as header</span>
-            </label>
-            <div class="pt-1 border-t border-gray-100">
-                <label class="block text-xs font-semibold text-gray-700 mb-1">Or paste table text <span class="font-normal text-gray-400">(optional, copied from Word / Excel / Docs)</span></label>
-                <textarea x-model="tablePasteRaw" rows="4" placeholder="Festival&#9;Date&#10;Makar Sankranti&#9;15 Jan 2027"
-                          class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs font-mono outline-none focus:border-primary resize-y"></textarea>
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button type="button" @click="showTableModal = false" class="px-4 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 cursor-pointer">Cancel</button>
-                <button type="button" @click="insertTable()" class="px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:opacity-90 cursor-pointer">
-                    Insert Table
-                </button>
-            </div>
-        </div>
-    </div>
 </div>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -981,11 +570,9 @@
     .flatpickr-day.today { border-color: #8B0D31; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script src="https://js.nicedit.com/nicEdit-latest.js"></script>
 <script>
 function blogFormEditor() {
     const cfg = JSON.parse(document.getElementById('blog-editor-config').textContent);
-    let editorInstance = null;
 
     return {
         isEdit: cfg.isEdit,
@@ -1017,34 +604,9 @@ function blogFormEditor() {
         openType: false,
         openLang: false,
         openRobots: false,
-        showImgModal: false,
-        showTableModal: false,
-        tableRows: 4,
-        tableCols: 3,
-        tableHasHeader: true,
-        tablePasteRaw: '',
-        inlineSeoName: '',
-        inlineAlt: '',
-        inlineCaption: '',
-        inlineSize: 'lg',
-        inlineAlign: 'center',
-        inlineUploading: false,
-        inlineError: '',
-        selectedImgNode: null,
-        selectedImgSize: 'lg',
-        selectedImgAlign: 'center',
-        imgBarPos: { top: 80, left: 320 },
-        textBarVisible: false,
-        textBarPos: { top: 80, left: 320 },
-        draftKey: 'sp_blog_draft_{{ $isEdit ? $blog->id : "new" }}',
-        pendingDraft: null,
-        draftSaveTimer: null,
-        draftSavedLabel: '',
-        lastEditorRange: null,
         isSubmitting: false,
         pendingStatus: '1',
         isDirty: false,
-        editorReady: false,
         toast: { show: false, message: '', type: 'success' },
         stats: { words: 0, readMins: 0, h2: 0 },
 
@@ -1055,162 +617,10 @@ function blogFormEditor() {
 
         markDirty() {
             this.isDirty = true;
-            this.scheduleDraftSave();
-        },
-
-        scheduleDraftSave() {
-            clearTimeout(this.draftSaveTimer);
-            this.draftSaveTimer = setTimeout(() => {
-                try {
-                    const payload = {
-                        title: this.title,
-                        subtitle: this.subtitle,
-                        tldr: this.tldr,
-                        content: this.content,
-                        savedAt: Date.now(),
-                    };
-                    localStorage.setItem(this.draftKey, JSON.stringify(payload));
-                    this.draftSavedLabel = 'Draft saved';
-                } catch (e) {}
-            }, 2000);
-        },
-
-        checkSavedDraft() {
-            try {
-                const raw = localStorage.getItem(this.draftKey);
-                if (!raw) return;
-                const d = JSON.parse(raw);
-                if (!d || (!d.content && !d.title)) return;
-                const differs = (d.content && d.content !== this.content)
-                    || (d.title && d.title !== this.title)
-                    || (d.tldr && d.tldr !== this.tldr);
-                if (differs) this.pendingDraft = d;
-            } catch (e) {}
-        },
-
-        restoreDraft() {
-            if (!this.pendingDraft) return;
-            if (typeof this.pendingDraft.title === 'string') this.title = this.pendingDraft.title;
-            if (typeof this.pendingDraft.subtitle === 'string') this.subtitle = this.pendingDraft.subtitle;
-            if (typeof this.pendingDraft.tldr === 'string') this.tldr = this.pendingDraft.tldr;
-            if (typeof this.pendingDraft.content === 'string') {
-                this.content = this.pendingDraft.content;
-                const ed = typeof nicEditors !== 'undefined' ? nicEditors.findEditor('blog-content') : null;
-                if (ed) ed.setContent(this.content);
-                this.recalcStats(this.content);
-            }
-            this.pendingDraft = null;
-            this.isDirty = true;
-            this.showToast('Local draft restored.');
-        },
-
-        discardDraft() {
-            try { localStorage.removeItem(this.draftKey); } catch (e) {}
-            this.pendingDraft = null;
-            this.draftSavedLabel = '';
-            this.showToast('Local draft discarded.');
-        },
-
-        clearDraft() {
-            clearTimeout(this.draftSaveTimer);
-            try { localStorage.removeItem(this.draftKey); } catch (e) {}
-        },
-
-        updateTextBar() {
-            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
-            const sel = window.getSelection();
-            if (!main || !sel || !sel.rangeCount || sel.isCollapsed || this.selectedImgNode) {
-                this.textBarVisible = false;
-                return;
-            }
-            const range = sel.getRangeAt(0);
-            if (!main.contains(range.commonAncestorContainer)) {
-                this.textBarVisible = false;
-                return;
-            }
-            const rect = range.getBoundingClientRect();
-            if (!rect || (rect.width === 0 && rect.height === 0)) {
-                this.textBarVisible = false;
-                return;
-            }
-            this.lastEditorRange = range.cloneRange();
-            this.textBarVisible = true;
-            this.$nextTick(() => {
-                const bar = this.$refs.textFloatingBar;
-                const barW = bar ? bar.offsetWidth : 520;
-                const barH = bar ? bar.offsetHeight : 44;
-                const gap = 10;
-                const halfW = Math.min(barW / 2, window.innerWidth / 2 - 12);
-                const left = Math.min(Math.max(rect.left + rect.width / 2, halfW + 12), window.innerWidth - halfW - 12);
-                const top = rect.top > barH + gap + 12 ? rect.top - barH - gap : rect.bottom + gap;
-                this.textBarPos = { top: Math.max(12, Math.round(top)), left: Math.round(left) };
-            });
-        },
-
-        applyInlineCmd(cmd) {
-            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
-            if (!main) return;
-            main.focus();
-            const sel = window.getSelection();
-            if (this.lastEditorRange && main.contains(this.lastEditorRange.commonAncestorContainer)) {
-                sel.removeAllRanges();
-                sel.addRange(this.lastEditorRange);
-            }
-            document.execCommand(cmd, false, null);
-            this.syncEditorNow();
-            this.$nextTick(() => this.updateTextBar());
-        },
-
-        applyQuickFormat(tag) {
-            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
-            if (!main) return;
-            main.focus();
-            const sel = window.getSelection();
-            if (this.lastEditorRange && main.contains(this.lastEditorRange.commonAncestorContainer)) {
-                sel.removeAllRanges();
-                sel.addRange(this.lastEditorRange);
-            }
-            document.execCommand('formatBlock', false, '<' + tag + '>');
-            if (tag === 'p') {
-                const activeSel = window.getSelection();
-                const anchorEl = activeSel && activeSel.anchorNode
-                    ? (activeSel.anchorNode.nodeType === 1 ? activeSel.anchorNode : activeSel.anchorNode.parentElement)
-                    : null;
-                const h1Parent = anchorEl ? anchorEl.closest('h1') : null;
-                if (h1Parent && main.contains(h1Parent)) {
-                    if (h1Parent.querySelector('p, div, h2, h3, h4, ul, ol, blockquote')) {
-                        while (h1Parent.firstChild) h1Parent.parentNode.insertBefore(h1Parent.firstChild, h1Parent);
-                        h1Parent.parentNode.removeChild(h1Parent);
-                    } else {
-                        const pEl = document.createElement('p');
-                        while (h1Parent.firstChild) pEl.appendChild(h1Parent.firstChild);
-                        h1Parent.parentNode.replaceChild(pEl, h1Parent);
-                    }
-                }
-            }
-            this.syncEditorNow();
-            this.textBarVisible = false;
-        },
-
-        applyQuickLink() {
-            const url = prompt('Enter URL (https://...):', 'https://');
-            if (!url || !url.trim() || url.trim() === 'https://') return;
-            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
-            if (!main) return;
-            main.focus();
-            const sel = window.getSelection();
-            if (this.lastEditorRange && main.contains(this.lastEditorRange.commonAncestorContainer)) {
-                sel.removeAllRanges();
-                sel.addRange(this.lastEditorRange);
-            }
-            document.execCommand('createLink', false, url.trim());
-            this.syncEditorNow();
-            this.textBarVisible = false;
         },
 
         init() {
             this.recalcStats(this.content);
-            this.checkSavedDraft();
             window.addEventListener('beforeunload', (e) => {
                 if (this.isDirty && !this.isSubmitting) {
                     e.preventDefault();
@@ -1228,248 +638,13 @@ function blogFormEditor() {
                     allowInput: false,
                 });
             }
-            if (typeof bkLib !== 'undefined' && document.getElementById('blog-content')) {
-                bkLib.onDomLoaded(() => {
-                    editorInstance = new nicEditor({
-                        buttonList: [
-                            'bold', 'italic', 'underline', 'strikethrough',
-                            'left', 'center', 'right', 'justify',
-                            'ol', 'ul', 'indent', 'outdent',
-                            'link', 'unlink', 'removeformat', 'xhtml'
-                        ]
-                    }).panelInstance('blog-content');
-                    this.editorReady = true;
-
-                    const self = this;
-                    const getMain = () => document.querySelector('.blog-editor-wrap .nicEdit-main');
-                    const injectToolbarButtons = () => {
-                        const panel = document.querySelector('.blog-editor-wrap .nicEdit-panel');
-                        if (!panel || panel.querySelector('.sp-tb-btn-img')) return;
-
-                        // Custom reliable Format dropdown (replaces NicEdit's broken fontFormat widget)
-                        const fmtWrap = document.createElement('div');
-                        fmtWrap.className = 'sp-fmt-wrap';
-                        const fmtBtn = document.createElement('button');
-                        fmtBtn.type = 'button';
-                        fmtBtn.className = 'sp-fmt-btn';
-                        fmtBtn.setAttribute('aria-haspopup', 'menu');
-                        fmtBtn.setAttribute('aria-expanded', 'false');
-                        fmtBtn.innerHTML = '<span>Format</span><i class="fas fa-chevron-down" style="font-size:9px;opacity:0.7;"></i>';
-                        fmtBtn.title = 'Text Format (Paragraph / Heading / Quote)';
-                        const fmtMenu = document.createElement('div');
-                        fmtMenu.className = 'sp-fmt-menu';
-                        fmtMenu.setAttribute('role', 'menu');
-                        const closeFmtMenu = (restoreFocus = false) => {
-                            fmtMenu.classList.remove('open');
-                            fmtBtn.setAttribute('aria-expanded', 'false');
-                            if (restoreFocus) fmtBtn.focus();
-                        };
-                        const formats = [
-                            { tag: 'p', label: 'Paragraph', style: 'font-size:13px;font-weight:400;' },
-                            { tag: 'h1', label: 'Heading 1', style: 'font-size:17px;font-weight:700;' },
-                            { tag: 'h2', label: 'Heading 2', style: 'font-size:15.5px;font-weight:700;' },
-                            { tag: 'h3', label: 'Heading 3', style: 'font-size:14.5px;font-weight:600;' },
-                            { tag: 'h4', label: 'Heading 4', style: 'font-size:13.5px;font-weight:600;' },
-                            { tag: 'h5', label: 'Heading 5', style: 'font-size:12.5px;font-weight:600;' },
-                            { tag: 'h6', label: 'Heading 6', style: 'font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.03em;' },
-                            { tag: 'blockquote', label: 'Quote', style: 'font-size:13px;font-style:italic;border-left:2px solid #D1A167;padding-left:8px;border-radius:0 7px 7px 0;' },
-                        ];
-                        formats.forEach(f => {
-                            const item = document.createElement('button');
-                            item.type = 'button';
-                            item.setAttribute('role', 'menuitem');
-                            item.textContent = f.label;
-                            item.setAttribute('style', f.style);
-                            item.addEventListener('mousedown', (e) => {
-                                e.preventDefault();
-                                const main = getMain();
-                                if (!main) return;
-                                main.focus();
-                                const sel = window.getSelection();
-                                if (self.lastEditorRange && main.contains(self.lastEditorRange.commonAncestorContainer)) {
-                                    sel.removeAllRanges();
-                                    sel.addRange(self.lastEditorRange);
-                                }
-                                document.execCommand('formatBlock', false, '<' + f.tag + '>');
-                                // Unwrap accidental outer <h1> when converting nested content back to Paragraph
-                                if (f.tag === 'p') {
-                                    const activeSel = window.getSelection();
-                                    const anchorEl = activeSel && activeSel.anchorNode
-                                        ? (activeSel.anchorNode.nodeType === 1 ? activeSel.anchorNode : activeSel.anchorNode.parentElement)
-                                        : null;
-                                    const h1Parent = anchorEl ? anchorEl.closest('h1') : null;
-                                    if (h1Parent && main.contains(h1Parent)) {
-                                        if (h1Parent.querySelector('p, div, h2, h3, h4, ul, ol, blockquote')) {
-                                            while (h1Parent.firstChild) {
-                                                h1Parent.parentNode.insertBefore(h1Parent.firstChild, h1Parent);
-                                            }
-                                            h1Parent.parentNode.removeChild(h1Parent);
-                                        } else {
-                                            const pEl = document.createElement('p');
-                                            while (h1Parent.firstChild) pEl.appendChild(h1Parent.firstChild);
-                                            h1Parent.parentNode.replaceChild(pEl, h1Parent);
-                                        }
-                                    }
-                                }
-                                closeFmtMenu(false);
-                                self.syncEditorNow();
-                            });
-                            fmtMenu.appendChild(item);
-                        });
-                        fmtBtn.addEventListener('mousedown', (e) => { e.preventDefault(); self.saveEditorRange(); });
-                        fmtBtn.addEventListener('click', (e) => {
-                            e.stopPropagation();
-                            const open = fmtMenu.classList.toggle('open');
-                            fmtBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-                        });
-                        document.addEventListener('click', (e) => {
-                            if (!fmtWrap.contains(e.target)) closeFmtMenu(false);
-                        });
-                        document.addEventListener('keydown', (e) => {
-                            if (e.key === 'Escape' && fmtMenu.classList.contains('open')) {
-                                closeFmtMenu(true);
-                            }
-                        });
-                        fmtWrap.appendChild(fmtBtn);
-                        fmtWrap.appendChild(fmtMenu);
-
-                        const imgBtn = document.createElement('button');
-                        imgBtn.type = 'button';
-                        imgBtn.className = 'sp-tb-btn sp-tb-btn-img';
-                        imgBtn.innerHTML = '<i class="fas fa-image"></i><span>Image</span>';
-                        imgBtn.title = 'Insert Image at cursor';
-                        imgBtn.addEventListener('mousedown', (e) => { e.preventDefault(); self.saveEditorRange(); });
-                        imgBtn.addEventListener('click', () => self.openImageModal());
-
-                        const tblBtn = document.createElement('button');
-                        tblBtn.type = 'button';
-                        tblBtn.className = 'sp-tb-btn sp-tb-btn-tbl';
-                        tblBtn.innerHTML = '<i class="fas fa-table"></i><span>Table</span>';
-                        tblBtn.title = 'Insert Table at cursor';
-                        tblBtn.addEventListener('mousedown', (e) => { e.preventDefault(); self.saveEditorRange(); });
-                        tblBtn.addEventListener('click', () => self.openTableModal());
-
-                        panel.appendChild(fmtWrap);
-                        panel.appendChild(imgBtn);
-                        panel.appendChild(tblBtn);
-                    };
-                    const autoLinkTextNode = (textNode) => {
-                        const val = textNode.nodeValue;
-                        if (!val || !/https?:\/\//i.test(val)) return false;
-                        const parent = textNode.parentNode;
-                        if (!parent || parent.closest('a, code, pre, script, style')) return false;
-                        const urlRe = /(https?:\/\/[^\s<>"'\)]+)/gi;
-                        const parts = val.split(urlRe);
-                        if (parts.length <= 1) return false;
-                        const frag = document.createDocumentFragment();
-                        parts.forEach((part, idx) => {
-                            if (idx % 2 === 1) {
-                                const a = document.createElement('a');
-                                a.href = part;
-                                a.target = '_blank';
-                                a.rel = 'noopener noreferrer';
-                                a.textContent = part;
-                                frag.appendChild(a);
-                            } else if (part) {
-                                frag.appendChild(document.createTextNode(part));
-                            }
-                        });
-                        parent.replaceChild(frag, textNode);
-                        return true;
-                    };
-                    const autoLinkUrlsInEditor = (root) => {
-                        if (!root) return false;
-                        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-                        const nodes = [];
-                        let n;
-                        while ((n = walker.nextNode())) {
-                            if (n.nodeValue && /https?:\/\//i.test(n.nodeValue) && n.parentNode && !n.parentNode.closest('a, code, pre, script, style')) {
-                                nodes.push(n);
-                            }
-                        }
-                        let changed = false;
-                        nodes.forEach(tn => { if (autoLinkTextNode(tn)) changed = true; });
-                        if (changed) self.syncEditorNow();
-                        return changed;
-                    };
-                    const attachEditorEvents = () => {
-                        const main = getMain();
-                        if (!main) return;
-                        injectToolbarButtons();
-                        // Auto-link any plain URLs already inside saved content once on load
-                        autoLinkUrlsInEditor(main);
-                        // Auto-link plain URLs immediately after pasting
-                        main.addEventListener('paste', () => {
-                            setTimeout(() => autoLinkUrlsInEditor(main), 40);
-                        });
-                        // Auto-link only the current text node when Space or Enter is pressed (won't re-link after Unlink)
-                        main.addEventListener('keyup', (e) => {
-                            if (e.key === ' ' || e.key === 'Enter') {
-                                const sel = window.getSelection();
-                                if (sel && sel.rangeCount) {
-                                    const node = sel.getRangeAt(0).startContainer;
-                                    if (node && node.nodeType === 3 && /https?:\/\//i.test(node.nodeValue || '')) {
-                                        autoLinkTextNode(node);
-                                        self.syncEditorNow();
-                                    }
-                                }
-                            }
-                        });
-                        ['mouseup', 'keyup', 'focus'].forEach(ev => {
-                            main.addEventListener(ev, () => {
-                                self.saveEditorRange();
-                                self.updateTextBar();
-                            });
-                        });
-                        main.addEventListener('scroll', () => {
-                            if (self.textBarVisible) self.textBarVisible = false;
-                            if (self.selectedImgNode) self.positionImgBar();
-                        }, { passive: true });
-                        main.addEventListener('blur', () => {
-                            setTimeout(() => { self.textBarVisible = false; }, 160);
-                        });
-                        main.addEventListener('click', (e) => {
-                            const fig = e.target.closest('figure');
-                            const img = e.target.closest('img');
-                            main.querySelectorAll('.sp-img-selected').forEach(el => el.classList.remove('sp-img-selected'));
-                            if (fig || img) {
-                                const target = fig || img;
-                                target.classList.add('sp-img-selected');
-                                self.selectedImgNode = target;
-                                self.selectedImgSize = target.classList.contains('sp-img-sm') ? 'sm'
-                                    : (target.classList.contains('sp-img-md') ? 'md'
-                                    : (target.classList.contains('sp-img-full') ? 'full' : 'lg'));
-                                self.selectedImgAlign = target.classList.contains('sp-align-left') ? 'left'
-                                    : (target.classList.contains('sp-align-right') ? 'right' : 'center');
-                                self.$nextTick(() => self.positionImgBar());
-                            } else {
-                                self.selectedImgNode = null;
-                            }
-                        });
-                        window.addEventListener('scroll', () => { if (self.selectedImgNode) self.positionImgBar(); }, { passive: true });
-                        window.addEventListener('resize', () => { if (self.selectedImgNode) self.positionImgBar(); }, { passive: true });
-                        document.addEventListener('click', (e) => {
-                            if (!self.selectedImgNode) return;
-                            const bar = self.$refs.imgFloatingBar;
-                            if (bar && bar.contains(e.target)) return;
-                            if (main.contains(e.target)) return;
-                            self.clearSelectedImg();
-                        });
-                    };
-                    setTimeout(attachEditorEvents, 120);
-                    const sync = () => {
-                        const ed = typeof nicEditors !== 'undefined' ? nicEditors.findEditor('blog-content') : null;
-                        if (ed) {
-                            const html = ed.getContent();
-                            self.content = html;
-                            self.recalcStats(html);
-                        }
-                    };
-                    setInterval(sync, 1200);
-                });
-            } else {
-                this.editorReady = true;
-            }
+            window.dispatchEvent(new CustomEvent('rich-editor:set-meta', {
+                detail: {
+                    id: 'blog-content',
+                    seoName: this.primaryKeyword || this.slug || this.title || '',
+                    alt: this.primaryKeyword || this.title || '',
+                }
+            }));
         },
 
         slugify(text, limitWords = 0) {
@@ -1585,214 +760,6 @@ function blogFormEditor() {
             if (this.$refs.imageInput) this.$refs.imageInput.value = '';
         },
 
-        saveEditorRange() {
-            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
-            const sel = window.getSelection();
-            if (!main || !sel || !sel.rangeCount) return;
-            const range = sel.getRangeAt(0);
-            if (main.contains(range.commonAncestorContainer)) {
-                this.lastEditorRange = range.cloneRange();
-            }
-        },
-
-        insertHtmlAtCursor(html) {
-            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
-            const ed = typeof nicEditors !== 'undefined' ? nicEditors.findEditor('blog-content') : null;
-            if (!main || !ed) return;
-            main.focus();
-            const sel = window.getSelection();
-            if (this.lastEditorRange && main.contains(this.lastEditorRange.commonAncestorContainer)) {
-                sel.removeAllRanges();
-                sel.addRange(this.lastEditorRange);
-            }
-            const range = (sel && sel.rangeCount && main.contains(sel.getRangeAt(0).commonAncestorContainer))
-                ? sel.getRangeAt(0)
-                : null;
-            if (range) {
-                range.deleteContents();
-                const temp = document.createElement('div');
-                temp.innerHTML = html;
-                const frag = document.createDocumentFragment();
-                let lastNode = null;
-                while (temp.firstChild) {
-                    lastNode = frag.appendChild(temp.firstChild);
-                }
-                range.insertNode(frag);
-                if (lastNode) {
-                    range.setStartAfter(lastNode);
-                    range.collapse(true);
-                    sel.removeAllRanges();
-                    sel.addRange(range);
-                    this.lastEditorRange = range.cloneRange();
-                }
-            } else {
-                ed.setContent(ed.getContent() + html);
-            }
-            this.content = ed.getContent();
-            this.recalcStats(this.content);
-            this.markDirty();
-        },
-
-        positionImgBar() {
-            const node = this.selectedImgNode;
-            if (!node) return;
-            const rect = node.getBoundingClientRect();
-            const centerX = rect.left + rect.width / 2;
-            const clampedX = Math.max(200, Math.min(window.innerWidth - 200, centerX));
-            let topY = rect.top - 52;
-            if (topY < 76) {
-                topY = Math.min(window.innerHeight - 60, Math.max(76, rect.top + 12));
-            }
-            this.imgBarPos = { top: Math.round(topY), left: Math.round(clampedX) };
-        },
-
-        clearSelectedImg() {
-            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
-            if (main) {
-                main.querySelectorAll('.sp-img-selected').forEach(el => el.classList.remove('sp-img-selected'));
-            }
-            this.selectedImgNode = null;
-        },
-
-        setSelectedImgSize(size) {
-            if (!this.selectedImgNode) return;
-            this.selectedImgNode.classList.remove('sp-img-sm', 'sp-img-md', 'sp-img-lg', 'sp-img-full');
-            this.selectedImgNode.classList.add('sp-img-' + size);
-            this.selectedImgSize = size;
-            this.syncEditorNow();
-            this.$nextTick(() => this.positionImgBar());
-        },
-
-        setSelectedImgAlign(align) {
-            if (!this.selectedImgNode) return;
-            this.selectedImgNode.classList.remove('sp-align-left', 'sp-align-center', 'sp-align-right');
-            this.selectedImgNode.classList.add('sp-align-' + align);
-            this.selectedImgAlign = align;
-            this.syncEditorNow();
-            this.$nextTick(() => this.positionImgBar());
-        },
-
-        moveSelectedImg(dir) {
-            const node = this.selectedImgNode;
-            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
-            if (!node || !main) return;
-            if (dir < 0 && node.previousElementSibling) {
-                main.insertBefore(node, node.previousElementSibling);
-                node.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                this.syncEditorNow();
-                setTimeout(() => this.positionImgBar(), 250);
-            } else if (dir > 0 && node.nextElementSibling) {
-                main.insertBefore(node.nextElementSibling, node);
-                node.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                this.syncEditorNow();
-                setTimeout(() => this.positionImgBar(), 250);
-            }
-        },
-
-        removeSelectedImg() {
-            if (!this.selectedImgNode) return;
-            this.selectedImgNode.remove();
-            this.selectedImgNode = null;
-            this.syncEditorNow();
-        },
-
-        syncEditorNow() {
-            const ed = typeof nicEditors !== 'undefined' ? nicEditors.findEditor('blog-content') : null;
-            if (ed) {
-                this.content = ed.getContent();
-                this.recalcStats(this.content);
-                this.markDirty();
-            }
-        },
-
-        openTableModal() {
-            this.tablePasteRaw = '';
-            this.showTableModal = true;
-        },
-
-        insertTable() {
-            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            let rows = [];
-            const raw = (this.tablePasteRaw || '').trim();
-            if (raw) {
-                rows = raw.split(/\r?\n/).filter(l => l.trim() !== '').map(line =>
-                    line.includes('\t') ? line.split('\t') : line.split('|').map(c => c.trim()).filter((c, i, arr) => !(i === 0 && c === '') && !(i === arr.length - 1 && c === ''))
-                );
-            } else {
-                const rCount = Math.min(20, Math.max(2, Number(this.tableRows) || 3));
-                const cCount = Math.min(8, Math.max(2, Number(this.tableCols) || 3));
-                for (let r = 0; r < rCount; r++) {
-                    const row = [];
-                    for (let c = 0; c < cCount; c++) {
-                        row.push(this.tableHasHeader && r === 0 ? `Header ${c + 1}` : `Cell ${r + 1}.${c + 1}`);
-                    }
-                    rows.push(row);
-                }
-            }
-            if (!rows.length) return;
-            let html = '<div class="sp-table-scroll"><table>';
-            rows.forEach((cells, rIdx) => {
-                if (this.tableHasHeader && rIdx === 0) {
-                    html += '<thead><tr>' + cells.map(c => `<th>${esc(c.trim())}</th>`).join('') + '</tr></thead><tbody>';
-                } else {
-                    if (rIdx === 0) html += '<tbody>';
-                    html += '<tr>' + cells.map(c => `<td>${esc(c.trim())}</td>`).join('') + '</tr>';
-                }
-            });
-            html += '</tbody></table></div><p><br></p>';
-            this.insertHtmlAtCursor(html);
-            this.showTableModal = false;
-            this.showToast('Table inserted at cursor position.');
-        },
-
-        openImageModal() {
-            this.inlineError = '';
-            this.inlineSeoName = this.primaryKeyword || this.slug || this.title || '';
-            this.inlineAlt = this.primaryKeyword || this.title || '';
-            this.inlineCaption = '';
-            this.inlineSize = 'lg';
-            this.inlineAlign = 'center';
-            this.showImgModal = true;
-        },
-
-        async uploadInlineImage() {
-            const fileInput = this.$refs.inlineImgFile;
-            const file = fileInput && fileInput.files && fileInput.files[0];
-            if (!file) {
-                this.inlineError = 'Please select an image file first.';
-                return;
-            }
-            this.inlineUploading = true;
-            this.inlineError = '';
-            try {
-                const fd = new FormData();
-                fd.append('image', file);
-                fd.append('seo_name', this.inlineSeoName);
-                fd.append('alt', this.inlineAlt);
-                const res = await fetch(cfg.uploadUrl, {
-                    method: 'POST',
-                    headers: { 'X-CSRF-TOKEN': cfg.csrfToken, 'Accept': 'application/json' },
-                    body: fd
-                });
-                const json = await res.json();
-                if (!res.ok || json.status !== 'success') {
-                    this.inlineError = json.message || 'Upload failed. Please check image type/size.';
-                    return;
-                }
-                const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                const cap = this.inlineCaption.trim();
-                const fig = `<figure class="sp-img-${this.inlineSize} sp-align-${this.inlineAlign}"><img src="${esc(json.url)}" alt="${esc(json.alt || this.inlineAlt)}" loading="lazy" />${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure><p><br></p>`;
-                this.insertHtmlAtCursor(fig);
-                fileInput.value = '';
-                this.showImgModal = false;
-                this.showToast('Image inserted at cursor position.');
-            } catch (err) {
-                this.inlineError = 'Network error while uploading image.';
-                this.showToast('Image upload failed. Please retry.', 'error');
-            } finally {
-                this.inlineUploading = false;
-            }
-        },
 
         seoChecks() {
             const kw = (this.primaryKeyword || '').trim().toLowerCase();
@@ -1800,11 +767,11 @@ function blogFormEditor() {
             const first100 = (this.tldr + ' ' + String(this.content || '').replace(/<[^>]*>/g, ' ')).trim().split(/\s+/).slice(0, 100).join(' ').toLowerCase();
             const validFaqs = this.faqs.filter(f => (f.question || '').trim() && (f.answer || '').trim()).length;
             return [
-                { label: 'Title (45–60 chars)', ok: this.title.length >= 45 && this.title.length <= 60 },
-                { label: 'Clean URL slug (2–6 words)', ok: this.slugWordCount() >= 2 && this.slugWordCount() <= 6 },
+                { label: 'Title (45â€“60 chars)', ok: this.title.length >= 45 && this.title.length <= 60 },
+                { label: 'Clean URL slug (2â€“6 words)', ok: this.slugWordCount() >= 2 && this.slugWordCount() <= 6 },
                 { label: 'Primary keyword set', ok: kw.length >= 3 },
                 { label: 'Keyword in Title & first 100 words', ok: kw !== '' && this.title.toLowerCase().includes(kw) && first100.includes(kw) },
-                { label: 'Meta description (140–160 chars)', ok: this.metaDescription.length >= 140 && this.metaDescription.length <= 160 },
+                { label: 'Meta description (140â€“160 chars)', ok: this.metaDescription.length >= 140 && this.metaDescription.length <= 160 },
                 { label: 'Quick summary written', ok: this.wordCountOf(this.tldr) >= 12 },
                 { label: 'Headings added in content', ok: this.stats.h2 >= 1 },
                 { label: 'Content length (800+ words)', ok: this.stats.words >= 800 },
@@ -1823,10 +790,7 @@ function blogFormEditor() {
             if (this.isSubmitting) return;
             this.commitTags();
             this.commitKeywords();
-            const main = document.querySelector('.blog-editor-wrap .nicEdit-main');
-            if (main) {
-                main.querySelectorAll('.sp-img-selected').forEach(el => el.classList.remove('sp-img-selected'));
-            }
+            window.dispatchEvent(new CustomEvent('rich-editor:before-submit', { detail: { id: 'blog-content' } }));
             const ed = typeof nicEditors !== 'undefined' ? nicEditors.findEditor('blog-content') : null;
             if (ed) {
                 ed.saveContent();
@@ -1836,7 +800,6 @@ function blogFormEditor() {
             this.pendingStatus = val;
             this.isSubmitting = true;
             this.isDirty = false;
-            this.clearDraft();
             this.$nextTick(() => this.$refs.blogForm.submit());
         }
     };
