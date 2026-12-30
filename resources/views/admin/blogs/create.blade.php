@@ -102,10 +102,11 @@
                 <i class="fas" :class="isSubmitting && pendingStatus === '0' ? 'fa-spinner fa-spin' : 'fa-save'"></i>
                 <span x-text="isSubmitting && pendingStatus === '0' ? 'Saving...' : 'Save Draft'"></span>
             </button>
-            <button type="button" @click="submitWithStatus('1')" :disabled="isSubmitting"
-                class="h-10 px-5 inline-flex items-center gap-2 bg-primary text-white text-sm font-semibold rounded-xl hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition cursor-pointer">
-                <i class="fas" :class="isSubmitting && pendingStatus === '1' ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i>
-                <span x-text="isSubmitting && pendingStatus === '1' ? 'Publishing...' : '{{ $isEdit ? 'Update & Publish' : 'Publish Blog' }}'"></span>
+            <button type="button" @click="isScheduled ? submitWithStatus('0') : (status === '0' ? submitWithStatus('0') : submitWithStatus('1'))" :disabled="isSubmitting"
+                :class="isScheduled ? 'bg-blue-600' : (status === '0' ? 'bg-amber-500' : 'bg-primary')"
+                class="h-10 px-5 inline-flex items-center gap-2 text-white text-sm font-semibold rounded-xl hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition cursor-pointer">
+                <i class="fas" :class="isSubmitting ? 'fa-spinner fa-spin' : (isScheduled ? 'fa-clock' : (status === '0' ? 'fa-save' : 'fa-paper-plane'))"></i>
+                <span x-text="isSubmitting ? (isScheduled ? 'Scheduling...' : (status === '0' ? 'Saving...' : 'Publishing...')) : (isScheduled ? 'Schedule Post' : (status === '0' ? 'Save Draft' : '{{ $isEdit ? 'Update & Publish' : 'Publish Blog' }}'))"></span>
             </button>
         </div>
     </div>
@@ -270,7 +271,7 @@
                         <div>
                             <label for="blog-published-at" class="block text-xs font-semibold text-gray-700 mb-1.5">Publish Date</label>
                             <div class="relative">
-                                <input id="blog-published-at" type="text" name="published_at" readonly
+                                <input id="blog-published-at" type="text" :name="isScheduled ? null : 'published_at'" readonly
                                        value="{{ old('published_at', optional($blog->published_at)->format('Y-m-d') ?? now('Asia/Kolkata')->format('Y-m-d')) }}"
                                        placeholder="Select publish date"
                                        class="w-full h-10 cursor-pointer rounded-xl border border-gray-300 bg-white pl-3.5 pr-10 text-sm text-gray-800 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
