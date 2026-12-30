@@ -18,6 +18,9 @@ Schedule::command('fcm:prune-devices')->daily();
 // Live Session Reminders Scheduler
 Schedule::command('live:send-scheduled-reminders')->everyMinute();
 
+// Auto-publish scheduled blogs whose published_at time has arrived
+Schedule::command('blogs:publish-scheduled')->everyMinute()->withoutOverlapping();
+
 // Package Session Inactivity Watchdog
 Schedule::command('packages:inactivity-watchdog')->everyMinute();
 

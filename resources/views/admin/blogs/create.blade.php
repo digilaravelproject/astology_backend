@@ -473,17 +473,41 @@
                     <h2 class="text-sm font-bold text-gray-800 border-b border-gray-100 pb-3">
                         <i class="fas fa-toggle-on text-primary mr-2"></i> Publication Status
                     </h2>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" @click="status = '1'"
-                                :class="status === '1' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'"
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" @click="isScheduled = false; status = '1'"
+                                :class="!isScheduled && status === '1' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'"
                                 class="py-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer">
                             <i class="fas fa-check-circle mr-1"></i> Active
                         </button>
-                        <button type="button" @click="status = '0'"
-                                :class="status === '0' ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'"
+                        <button type="button" @click="isScheduled = false; status = '0'"
+                                :class="!isScheduled && status === '0' ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'"
                                 class="py-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer">
                             <i class="far fa-file-alt mr-1"></i> Draft
                         </button>
+                        <button type="button" @click="enableSchedule()"
+                                :class="isScheduled ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'"
+                                class="py-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer">
+                            <i class="far fa-clock mr-1"></i> Schedule
+                        </button>
+                    </div>
+
+                    <!-- Schedule Date & Time Picker -->
+                    <div x-show="isScheduled" x-cloak x-transition class="space-y-2 pt-2 border-t border-gray-100">
+                        <label for="blog-scheduled-at" class="block text-xs font-semibold text-gray-700">
+                            Auto-Publish Date &amp; Time
+                        </label>
+                        <div class="relative">
+                            <input id="blog-scheduled-at" type="text" x-ref="scheduledAtInput" readonly
+                                   placeholder="Select date & time"
+                                   class="w-full h-10 cursor-pointer rounded-xl border border-blue-300 bg-blue-50/40 pl-3.5 pr-10 text-xs font-medium text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none">
+                            <i class="far fa-calendar-alt text-blue-600 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
+                        </div>
+                        <p class="text-[11px] text-gray-500 leading-relaxed">
+                            Blog stays saved as Draft until the selected time, then publishes automatically.
+                        </p>
+                        <template x-if="isScheduled && scheduledAt">
+                            <input type="hidden" name="published_at" :value="scheduledAt">
+                        </template>
                     </div>
                 </div>
 
@@ -607,8 +631,34 @@ function blogFormEditor() {
         isSubmitting: false,
         pendingStatus: '1',
         isDirty: false,
+        isScheduled: {{ (!$isEdit ? false : (!$blog->is_active && $blog->published_at && $blog->published_at->isFuture())) ? 'true' : 'false' }},
+        scheduledAt: @js(($isEdit && !$blog->is_active && $blog->published_at && $blog->published_at->isFuture()) ? $blog->published_at->format('Y-m-d H:i:s') : ''),
+        schedulePicker: null,
         toast: { show: false, message: '', type: 'success' },
         stats: { words: 0, readMins: 0, h2: 0 },
+
+        enableSchedule() {
+            this.isScheduled = true;
+            this.status = '0';
+            this.$nextTick(() => this.initSchedulePicker());
+        },
+
+        initSchedulePicker() {
+            if (this.schedulePicker || typeof flatpickr === 'undefined' || !this.$refs.scheduledAtInput) return;
+            this.schedulePicker = flatpickr(this.$refs.scheduledAtInput, {
+                enableTime: true,
+                dateFormat: 'Y-m-d H:i:S',
+                altInput: true,
+                altFormat: 'd M Y, h:i K',
+                minDate: 'today',
+                defaultDate: this.scheduledAt || null,
+                disableMobile: true,
+                onChange: (dates, dateStr) => {
+                    this.scheduledAt = dateStr;
+                    this.markDirty();
+                },
+            });
+        },
 
         showToast(message, type = 'success') {
             this.toast = { show: true, message, type };
@@ -637,6 +687,9 @@ function blogFormEditor() {
                     disableMobile: true,
                     allowInput: false,
                 });
+            }
+            if (this.isScheduled) {
+                this.$nextTick(() => this.initSchedulePicker());
             }
             window.dispatchEvent(new CustomEvent('rich-editor:set-meta', {
                 detail: {
