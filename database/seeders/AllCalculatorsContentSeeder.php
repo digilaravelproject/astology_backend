@@ -102,7 +102,7 @@ HTML,
             ],
             'atmakaraka-and-darakaraka-calculator' => [
                 'h1' => 'Atmakaraka and Darakaraka Calculator',
-                'subtitle' => 'Have you ever felt deep within that your true calling goes beyond what you are currently doing—or sensed there is a deeper karmic pattern behind your relationships? In Jaimini Vedic astrology, your soul’s direction and partner archetype are reflected by two key planets: the Atmakaraka and Darakaraka.',
+                'subtitle' => 'Discover your Jaimini Atmakaraka (soul planet) and Darakaraka (spouse planet) from your birth chart for deeper clarity on life purpose, karmic lessons, and marriage compatibility.',
                 'html' => <<<'HTML'
 <section class="space-y-7">
     <div>
