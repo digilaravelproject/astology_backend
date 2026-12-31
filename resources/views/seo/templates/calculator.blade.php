@@ -399,12 +399,13 @@
                         </div>
                     </div>
                 @elseif($isNumberCalc)
-                    <div>
-                        <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">
-                            {{ $calculatorKey === 'mobile-number' ? 'Mobile Number (10 digits)' : 'Vehicle Registration Number (e.g. MH12AB1234)' }}
-                        </label>
-                        <input type="text" name="value" value="{{ old('value', request('value')) }}" required placeholder="{{ $calculatorKey === 'mobile-number' ? '9876543210' : 'MH12AB1234' }}" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                    </div>
+                    <x-seo-text-input
+                        name="value"
+                        :label="$calculatorKey === 'mobile-number' ? 'Mobile Number (10 digits)' : 'Vehicle Registration Number (e.g. MH12AB1234)'"
+                        :placeholder="$calculatorKey === 'mobile-number' ? '9876543210' : 'MH12AB1234'"
+                        :value="old('value', request('value'))"
+                        :required="true"
+                    />
                 @elseif($isAge)
                     @php $todayIst = now('Asia/Kolkata'); @endphp
                     <div class="space-y-5">
@@ -1255,6 +1256,23 @@
                                 </div>
                             @endforeach
                         </div>
+                    </div>
+                    @endif
+
+                    @if(!empty($calcResult['planes']) && is_array($calcResult['planes']))
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        @foreach($calcResult['planes'] as $planeName => $plane)
+                            <div class="rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10 p-4 space-y-2">
+                                <div class="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-amber-100">
+                                    <span class="capitalize">{{ $planeName }} Plane</span>
+                                    <span class="text-surya-red dark:text-surya-gold">{{ $plane['status'] ?? '' }}</span>
+                                </div>
+                                <div class="text-[11px] text-slate-500 dark:text-amber-100/60">Numbers: {{ implode(' · ', $plane['numbers'] ?? []) }}</div>
+                                <div class="w-full h-2 rounded-full bg-stone-200/80 dark:bg-white/10 overflow-hidden">
+                                    <div class="h-full rounded-full" style="width: {{ (int) ($plane['strength_percent'] ?? 0) }}%; background: linear-gradient(90deg, #8B0D31 0%, #C99A5B 100%);"></div>
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                     @endif
 

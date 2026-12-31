@@ -90,25 +90,49 @@ final class LuckyNumberNumerologyService implements CalculatorInterface
         return $this->analyzeName($name, $system, 'baby-name');
     }
 
+    /** @var array<int, array{planet: string, color: string, day: string}> */
+    private const NUMBER_META = [
+        1 => ['planet' => 'Sun', 'color' => 'Gold / Orange', 'day' => 'Sunday'],
+        2 => ['planet' => 'Moon', 'color' => 'White / Silver', 'day' => 'Monday'],
+        3 => ['planet' => 'Jupiter', 'color' => 'Yellow / Saffron', 'day' => 'Thursday'],
+        4 => ['planet' => 'Rahu', 'color' => 'Blue / Grey', 'day' => 'Saturday'],
+        5 => ['planet' => 'Mercury', 'color' => 'Green', 'day' => 'Wednesday'],
+        6 => ['planet' => 'Venus', 'color' => 'White / Pastel Pink', 'day' => 'Friday'],
+        7 => ['planet' => 'Ketu', 'color' => 'Violet / Sea Green', 'day' => 'Monday'],
+        8 => ['planet' => 'Saturn', 'color' => 'Dark Blue / Black', 'day' => 'Saturday'],
+        9 => ['planet' => 'Mars', 'color' => 'Red / Coral', 'day' => 'Tuesday'],
+    ];
+
     /**
      * @return array<string, mixed>
      */
     private function analyzeDigits(string $raw, string $calculator): array
     {
         $digitsOnly = preg_replace('/\D+/', '', $raw) ?? '';
-        $digits = $digitsOnly !== '' ? array_map('intval', str_split($digitsOnly)) : [];
+        if ($digitsOnly === '') {
+            throw new \InvalidArgumentException('Please enter valid digits (0–9).');
+        }
+        if ($calculator === 'mobile-number' && strlen($digitsOnly) < 7) {
+            throw new \InvalidArgumentException('Please enter a valid mobile number (at least 7 digits).');
+        }
+
+        $digits = array_map('intval', str_split($digitsOnly));
         $compound = array_sum($digits);
         $single = $this->nameService->reduceNumber($compound, false);
+        if ($single === 0) {
+            $single = 1;
+        }
+        $meta = self::NUMBER_META[$single] ?? self::NUMBER_META[1];
 
         return [
             'success' => true,
             'calculator' => $calculator,
-            'input' => [
-                'raw' => $raw,
-                'digits_extracted' => $digitsOnly,
-            ],
+            'input_number' => $raw,
             'compound_sum' => $compound,
             'lucky_number' => $single,
+            'ruling_planet' => $meta['planet'],
+            'lucky_color' => $meta['color'],
+            'lucky_day' => $meta['day'],
             'vibration' => self::VIBRATIONS[$single] ?? self::VIBRATIONS[1],
             'disclaimer' => 'Numerology results are for cultural, reflective, and entertainment purposes only.',
         ];

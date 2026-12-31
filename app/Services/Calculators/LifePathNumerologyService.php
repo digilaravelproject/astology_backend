@@ -117,7 +117,19 @@ final class LifePathNumerologyService implements CalculatorInterface
      */
     public function calculateDestinyNumber(array $input): array
     {
-        return $this->analyzeDob((string) ($input['dob'] ?? ''), 'destiny-number');
+        $dob = (string) ($input['dob'] ?? '');
+        if ($dob === '' && !empty($input['day']) && !empty($input['month']) && !empty($input['year'])) {
+            $dob = sprintf('%04d-%02d-%02d', (int) $input['year'], (int) $input['month'], (int) $input['day']);
+        }
+        $result = $this->analyzeDob($dob, 'destiny-number');
+        $num = (int) ($result['bhagyank'] ?? 1);
+        $baseNum = $num > 9 && !in_array($num, [11, 22, 33], true) ? $this->reduce($num, false) : $num;
+        $profile = self::MULANK_PROFILES[$this->reduce($num, false)] ?? self::MULANK_PROFILES[1];
+        $result['destiny_number'] = $num;
+        $result['archetype'] = $profile['archetype'];
+        $result['meaning'] = self::INTERPRETATIONS[$baseNum] ?? $profile['description'];
+
+        return $result;
     }
 
     /**

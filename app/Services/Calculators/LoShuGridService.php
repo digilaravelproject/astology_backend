@@ -45,7 +45,7 @@ final class LoShuGridService implements CalculatorInterface
         }
 
         try {
-            $date = new DateTimeImmutable($dob);
+            $date = new DateTimeImmutable($dob, new \DateTimeZone('Asia/Kolkata'));
         } catch (Throwable $e) {
             throw new InvalidArgumentException('Invalid date of birth format.', 0, $e);
         }
@@ -113,6 +113,7 @@ final class LoShuGridService implements CalculatorInterface
                 'dob' => $date->format('Y-m-d'),
             ],
             'matrix' => $matrix,
+            'grid' => $counts,
             'digit_counts' => $counts,
             'missing_numbers' => $missing,
             'repeated_numbers' => $repeated,

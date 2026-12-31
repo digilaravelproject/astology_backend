@@ -121,18 +121,33 @@ final class UtilityCalculatorService implements CalculatorInterface
         $day = (int) $dob->format('j');
 
         $matched = $this->resolveSunSign($month, $day);
+        $extra = match ($matched['sign']) {
+            'Aries'       => ['range' => 'Mar 21 – Apr 19', 'color' => 'Red', 'day' => 'Tuesday', 'traits' => 'Bold, pioneering, energetic, and confident natural initiator.'],
+            'Taurus'      => ['range' => 'Apr 20 – May 20', 'color' => 'Green / Pink', 'day' => 'Friday', 'traits' => 'Reliable, patient, grounded, and appreciative of beauty and comfort.'],
+            'Gemini'      => ['range' => 'May 21 – Jun 20', 'color' => 'Yellow', 'day' => 'Wednesday', 'traits' => 'Curious, witty, adaptable, and expressive communicator.'],
+            'Cancer'      => ['range' => 'Jun 21 – Jul 22', 'color' => 'White / Silver', 'day' => 'Monday', 'traits' => 'Intuitive, caring, protective, and deeply attuned to home and emotion.'],
+            'Leo'         => ['range' => 'Jul 23 – Aug 22', 'color' => 'Gold / Orange', 'day' => 'Sunday', 'traits' => 'Warm-hearted, creative, courageous, and charismatic leader.'],
+            'Virgo'       => ['range' => 'Aug 23 – Sep 22', 'color' => 'Olive / Cream', 'day' => 'Wednesday', 'traits' => 'Analytical, practical, thoughtful, and detail-oriented problem solver.'],
+            'Libra'       => ['range' => 'Sep 23 – Oct 22', 'color' => 'Pastel Blue / Pink', 'day' => 'Friday', 'traits' => 'Diplomatic, fair-minded, artistic, and harmony-seeking partner.'],
+            'Scorpio'     => ['range' => 'Oct 23 – Nov 21', 'color' => 'Maroon / Black', 'day' => 'Tuesday', 'traits' => 'Passionate, resilient, focused, and deeply perceptive strategist.'],
+            'Sagittarius' => ['range' => 'Nov 22 – Dec 21', 'color' => 'Yellow / Purple', 'day' => 'Thursday', 'traits' => 'Optimistic, philosophical, adventurous, and truth-seeking explorer.'],
+            'Capricorn'   => ['range' => 'Dec 22 – Jan 19', 'color' => 'Navy / Charcoal', 'day' => 'Saturday', 'traits' => 'Disciplined, ambitious, patient, and dependable long-term builder.'],
+            'Aquarius'    => ['range' => 'Jan 20 – Feb 18', 'color' => 'Electric Blue', 'day' => 'Saturday', 'traits' => 'Innovative, independent, visionary, and humanitarian thinker.'],
+            default       => ['range' => 'Feb 19 – Mar 20', 'color' => 'Sea Green / Violet', 'day' => 'Thursday', 'traits' => 'Compassionate, imaginative, intuitive, and spiritually sensitive soul.'],
+        };
 
         return [
             'success' => true,
             'calculator' => 'sun-sign',
-            'input' => [
-                'dob' => $dob->format('Y-m-d'),
-            ],
             'sun_sign' => $matched['sign'],
+            'date_range' => $extra['range'],
             'element' => $matched['element'],
             'symbol' => $matched['symbol'],
             'ruling_planet' => $matched['ruler'],
-            'zodiac_system' => 'tropical',
+            'lucky_color' => $extra['color'],
+            'lucky_day' => $extra['day'],
+            'traits' => $extra['traits'],
+            'zodiac_system' => 'Tropical',
             'disclaimer' => 'Sun sign is determined using standard tropical zodiac cusp dates.',
         ];
     }

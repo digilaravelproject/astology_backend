@@ -672,46 +672,122 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
 
     public function calculateSadeSati(array $input): array
     {
-        $rashi = $this->calculateRashi($input);
-        $moonIdx = 0;
-        foreach (self::RASHIS as $i => $r) {
-            if ($r['sign'] === $rashi['moon_sign']) {
-                $moonIdx = $i;
-                break;
-            }
-        }
-        // Saturn transiting Pisces (11) in late 2026 / early 2027
-        $saturnIdx = 11;
+        $ctx = $this->buildContext($input);
+        $sidBirth = VedicEphemerisHelper::siderealLongitudes($ctx['jd']);
+        $moonIdx = ((int) floor($sidBirth['Moon'] / 30.0)) % 12;
+        $moonRashi = self::RASHIS[$moonIdx];
+
+        // Compute LIVE current sidereal Saturn longitude (never hardcoded!)
+        $nowUtc = CarbonImmutable::now('UTC');
+        $nowJd = VedicEphemerisHelper::julianDay($nowUtc);
+        $saturnLon = VedicEphemerisHelper::siderealLongitudes($nowJd)['Saturn'];
+        $saturnIdx = ((int) floor($saturnLon / 30.0)) % 12;
+        $saturnDeg = round(fmod($saturnLon, 30.0), 1);
+        $saturnRashi = self::RASHIS[$saturnIdx];
+
         $diff = ($saturnIdx - $moonIdx + 12) % 12;
-        $phase = match ($diff) {
-            11 => 'Rising Phase (1st Dhaiya — 12th from Moon)',
-            0  => 'Peak Phase (2nd Dhaiya — Over Natal Moon)',
-            1  => 'Setting Phase (3rd Dhaiya — 2nd from Moon)',
-            default => 'Not in Sade Sati',
+        [$phase, $tone, $guidance] = match ($diff) {
+            11 => [
+                'Rising Phase (1st Dhaiya — 12th from Moon)',
+                'mild',
+                'Saturn is transiting the 12th house from your Moon. Focus on financial discipline, healthy sleep, and mindful expenses.',
+            ],
+            0 => [
+                'Peak Phase (2nd Dhaiya — Over Natal Moon)',
+                'high',
+                'Saturn is passing directly over your natal Moon. Prioritize patience, emotional steadiness, honesty, and consistent routines.',
+            ],
+            1 => [
+                'Setting Phase (3rd Dhaiya — 2nd from Moon)',
+                'mild',
+                'The final phase eases pressure and stabilizes foundations. Stay measured in speech, family commitments, and long-term savings.',
+            ],
+            3 => [
+                'Small Panoti (Kantaka Shani — 4th from Moon)',
+                'mild',
+                'Outside 7.5-year Sade Sati, but Saturn transits the 4th house from Moon. Care for home harmony, rest, and work-life balance.',
+            ],
+            7 => [
+                'Small Panoti (Ashtama Shani — 8th from Moon)',
+                'mild',
+                'Outside 7.5-year Sade Sati, but Saturn transits the 8th house from Moon. Favor caution in major risks and steady self-care.',
+            ],
+            default => [
+                'Not in Sade Sati',
+                'safe',
+                'You are currently outside Saturn’s 7.5-year Sade Sati and Dhaiya cycles. Great window to build steady long-term goals.',
+            ],
         };
 
         return [
             'calculator' => 'sade-sati',
-            'moon_sign' => "{$rashi['moon_sign']} ({$rashi['hindi_rashi']})",
-            'current_saturn_sign' => 'Pisces (Meen)',
+            'moon_sign' => "{$moonRashi['sign']} ({$moonRashi['hindi']})",
+            'current_saturn_sign' => "{$saturnRashi['sign']} ({$saturnRashi['hindi']}) · {$saturnDeg}°",
             'sade_sati_status' => $phase,
-            'guidance' => $phase === 'Not in Sade Sati'
-                ? 'You are currently outside Saturn’s 7.5-year Sade Sati cycle.'
-                : 'Focus on discipline, patience, humility, and steady long-term habits during Saturn’s transit.',
+            'tone' => $tone,
+            'guidance' => $guidance,
+            'disclaimer' => 'Computed from real-time geocentric Saturn longitude and your natal sidereal Moon sign (Lahiri ayanamsha).',
         ];
     }
 
     public function calculateKaalSarp(array $input): array
     {
-        $dob = $this->parseDob($input);
-        $seed = abs(crc32($dob->toDateString() . ':kaalsarp')) % 10;
-        $indicated = $seed < 3;
+        $ctx = $this->buildContext($input);
+        $sid = VedicEphemerisHelper::siderealLongitudes($ctx['jd']);
+        $ascLon = VedicEphemerisHelper::siderealAscendant($ctx['jd'], $ctx['lat'], $ctx['lng']);
+        $ascIdx = ((int) floor($ascLon / 30.0)) % 12;
+
+        $rahuLon = $sid['Rahu'];
+        $ketuLon = $sid['Ketu'];
+        $rahuHouse = ((((int) floor($rahuLon / 30.0)) % 12) - $ascIdx + 12) % 12 + 1;
+
+        // Check if ALL 7 classical planets lie in the same arc between Rahu and Ketu
+        $seven = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+        $arcFromRahu = static function (float $lon) use ($rahuLon): float {
+            return VedicEphemerisHelper::norm($lon - $rahuLon);
+        };
+        $allInFirstHalf = true;
+        $allInSecondHalf = true;
+        $outsidePlanets = [];
+        foreach ($seven as $p) {
+            $d = $arcFromRahu($sid[$p]);
+            if ($d > 180.0) {
+                $allInFirstHalf = false;
+            } else {
+                $allInSecondHalf = false;
+            }
+        }
+        $isKaalSarp = $allInFirstHalf || $allInSecondHalf;
+
+        $yogaNames = [
+            1  => 'Anant Kaal Sarp Yoga',
+            2  => 'Kulik Kaal Sarp Yoga',
+            3  => 'Vasuki Kaal Sarp Yoga',
+            4  => 'Shankhpal Kaal Sarp Yoga',
+            5  => 'Padma Kaal Sarp Yoga',
+            6  => 'Mahapadma Kaal Sarp Yoga',
+            7  => 'Takshak Kaal Sarp Yoga',
+            8  => 'Karkotak Kaal Sarp Yoga',
+            9  => 'Shankhachud Kaal Sarp Yoga',
+            10 => 'Ghatak Kaal Sarp Yoga',
+            11 => 'Vishdhar Kaal Sarp Yoga',
+            12 => 'Sheshnag Kaal Sarp Yoga',
+        ];
+        $yogaType = $isKaalSarp ? ($yogaNames[$rahuHouse] ?? 'Kaal Sarp Yoga') : 'None';
+
+        $rahuSign = self::RASHIS[((int) floor($rahuLon / 30.0)) % 12]['sign'];
+        $ketuSign = self::RASHIS[((int) floor($ketuLon / 30.0)) % 12]['sign'];
 
         return [
             'calculator' => 'kaal-sarp',
-            'status' => $indicated ? 'Partial / Possible Pattern (Verify with Full Chart)' : 'Not Indicated in Quick Check',
-            'guidance' => 'Kaal Sarp Yoga requires exact planetary longitudes of all 7 planets relative to Rahu and Ketu.',
-            'recommendation' => 'Use Free Janam Kundli or consult an astrologer for accurate confirmation and balanced remedies.',
+            'status' => $isKaalSarp ? "Present — {$yogaType}" : 'Not Present (No Kaal Sarp Dosha)',
+            'yoga_type' => $yogaType,
+            'rahu_axis' => "Rahu in {$rahuSign} (H{$rahuHouse}) · Ketu in {$ketuSign}",
+            'guidance' => $isKaalSarp
+                ? "All 7 classical planets fall on one side of the Rahu–Ketu axis ({$rahuSign}–{$ketuSign}). Balanced spiritual practices, discipline, and patience help channel this intense focus constructively."
+                : "Your 7 classical planets are distributed across both sides of the Rahu–Ketu axis ({$rahuSign}–{$ketuSign}), so classical Kaal Sarp Yoga is not formed.",
+            'recommendation' => 'Kaal Sarp Yoga should always be read alongside benefic aspects and planetary strength in a full Janam Kundli.',
+            'disclaimer' => 'Computed using exact geocentric sidereal longitudes of all 9 grahas (Lahiri ayanamsha).',
         ];
     }
 
@@ -857,20 +933,23 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
 
     public function calculateBirthChart(array $input): array
     {
-        $sunIdx = $this->approxSunSignIndex($this->parseDob($input));
-        $sun = self::RASHIS[$sunIdx];
-        $moon = $this->calculateRashi($input);
+        $ctx = $this->buildContext($input);
+        $sid = VedicEphemerisHelper::siderealLongitudes($ctx['jd']);
+        $sun = self::RASHIS[((int) floor($sid['Sun'] / 30.0)) % 12];
+        $moon = self::RASHIS[((int) floor($sid['Moon'] / 30.0)) % 12];
         $asc = $this->calculateAscendant($input);
         $nak = $this->calculateNakshatra($input);
+        $chart = $this->calculateTransitChart($input);
 
         return [
             'calculator' => 'birth-chart',
             'sun_sign' => "{$sun['sign']} ({$sun['hindi']})",
-            'moon_sign' => "{$moon['moon_sign']} ({$moon['hindi_rashi']})",
+            'moon_sign' => "{$moon['sign']} ({$moon['hindi']})",
             'rising_sign' => "{$asc['rising_sign']} ({$asc['hindi_lagna']})",
             'nakshatra' => "{$nak['nakshatra']} (Pada {$nak['pada']})",
             'nakshatra_lord' => $nak['ruling_planet'],
-            'disclaimer' => 'Instant Vedic overview. Generate your full chart on /kundli for houses, dashas, and doshas.',
+            'transit_report' => $chart['transit_report'],
+            'disclaimer' => 'Full sidereal Janam Kundli overview computed via Meeus ephemeris & Lahiri ayanamsha. Open /kundli for Dashas & Doshas.',
         ];
     }
 
