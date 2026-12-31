@@ -172,13 +172,13 @@
             @click="toggleOpen()"
             :aria-expanded="open"
             aria-haspopup="dialog"
-            class="w-full h-11 cursor-pointer rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] pl-4 pr-10 type-body-14 text-left flex items-center transition focus:outline-none focus:ring-2 focus:ring-surya-gold/40"
+            class="w-full h-11 cursor-pointer rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] px-4 type-body-14 text-left flex items-center justify-between gap-2 transition focus:outline-none focus:ring-2 focus:ring-surya-gold/40"
             :class="[
                 open ? 'border-surya-gold ring-2 ring-surya-gold/30' : 'hover:border-surya-gold/70',
                 value ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-amber-100/50'
             ]">
         <span class="truncate" x-text="value ? displayLabel() : @js($placeholder)"></span>
-        <i class="fa-regular fa-calendar text-surya-gold pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
+        <i class="fa-regular fa-calendar text-surya-gold pointer-events-none text-sm shrink-0"></i>
     </button>
 
     <!-- Clean Minimal Calendar Popover (Zero Native OS Select Popups) -->
