@@ -38,10 +38,11 @@
     $isMoonPhase = ($calculatorKey ?? '') === 'moon-phase';
     $isIshta = ($calculatorKey ?? '') === 'ishta-devata';
     $isTransit = ($calculatorKey ?? '') === 'transit-chart';
+    $isAtmakaraka = ($calculatorKey ?? '') === 'atmakaraka';
     $isMulank = ($calculatorKey ?? '') === 'mulank';
     $isAge = ($calculatorKey ?? '') === 'age';
     $isLuckyName = ($calculatorKey ?? '') === 'lucky-name';
-    $usesCityAutocomplete = $isMoonPhase || $isIshta || $isTransit;
+    $usesCityAutocomplete = $isMoonPhase || $isIshta || $isTransit || $isAtmakaraka;
     $isFlames = ($calculatorKey ?? '') === 'flames';
     $isFriendship = ($calculatorKey ?? '') === 'friendship';
     $isLove = ($calculatorKey ?? '') === 'love';
@@ -312,13 +313,13 @@
                 </template>
                 @endif
                 @csrf
-                @if($isMoonPhase || $isIshta || $isTransit)
+                @if($isMoonPhase || $isIshta || $isTransit || $isAtmakaraka)
                     <div class="flex items-center gap-2.5 pb-1">
                         <span class="w-8 h-8 rounded-full bg-surya-red/10 dark:bg-surya-gold/15 border border-surya-gold/40 text-surya-red dark:text-surya-gold flex items-center justify-center text-sm shrink-0">
-                            <i class="fa-solid {{ $isIshta ? 'fa-hands-praying' : ($isTransit ? 'fa-satellite' : 'fa-moon') }}"></i>
+                            <i class="fa-solid {{ $isIshta ? 'fa-hands-praying' : ($isTransit ? 'fa-satellite' : ($isAtmakaraka ? 'fa-sun' : 'fa-moon')) }}"></i>
                         </span>
                         <div>
-                            <h2 class="text-base font-bold text-slate-900 dark:text-white leading-tight">{{ $isIshta ? 'Calculate your Ishta Devata here' : ($isTransit ? 'Calculate Your Transit Chart here' : 'Calculate the Moon Phase here') }}</h2>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white leading-tight">{{ $isIshta ? 'Calculate your Ishta Devata here' : ($isTransit ? 'Calculate Your Transit Chart here' : ($isAtmakaraka ? 'Calculate your Atmakaraka & Darakaraka here' : 'Calculate the Moon Phase here')) }}</h2>
                             <p class="text-[11px] text-slate-500 dark:text-amber-100/60">Your Birth Details</p>
                         </div>
                     </div>
@@ -736,7 +737,9 @@
                                             ? 'Identifies your birth Nakshatra to reveal both North and South Indian Ishta Devata traditions.'
                                             : ($isTransit
                                                 ? 'Generates your North Indian diamond Kundli chart and 9-planet house interpretations.'
-                                                : 'Your exact birth time fixes the Lagna — it decides which sign was rising on the eastern horizon.')))) }}
+                                                : ($isAtmakaraka
+                                                    ? 'Exact birth time helps pinpoint precise sidereal planetary degrees to identify your highest-degree Atmakaraka and lowest-degree Darakaraka.'
+                                                    : 'Your exact birth time fixes the Lagna — it decides which sign was rising on the eastern horizon.'))))) }}
                         </p>
                         @endif
                     </div>
@@ -779,7 +782,7 @@
                     </div>
                 @else
                     <div class="flex flex-wrap gap-3 pt-1">
-                        <button type="submit" class="px-7 py-3 rounded-full bg-surya-red hover:bg-surya-red-dark text-white type-button-13 font-semibold shadow-md border border-surya-gold/40 transition cursor-pointer">{{ $isMoonPhase ? 'Calculate my Moon Phase' : ($isIshta ? 'Calculate my Ishta Devata' : ($isTransit ? 'Calculate my transit chart' : ($isLove ? 'Calculate Love %' : 'Calculate Now'))) }} &rarr;</button>
+                        <button type="submit" class="px-7 py-3 rounded-full bg-surya-red hover:bg-surya-red-dark text-white type-button-13 font-semibold shadow-md border border-surya-gold/40 transition cursor-pointer">{{ $isMoonPhase ? 'Calculate my Moon Phase' : ($isIshta ? 'Calculate my Ishta Devata' : ($isTransit ? 'Calculate my transit chart' : ($isAtmakaraka ? 'Calculate my Atmakaraka and Darakaraka' : ($isLove ? 'Calculate Love %' : 'Calculate Now')))) }} &rarr;</button>
                         <a href="{{ $baseCalcPath }}" class="px-5 py-3 rounded-full bg-stone-50 dark:bg-white/5 border border-stone-200 dark:border-white/15 text-slate-700 dark:text-amber-100 type-button-13 hover:border-surya-gold transition">Reset</a>
                     </div>
                 @endif

@@ -101,12 +101,98 @@ HTML,
                 ],
             ],
             'atmakaraka-and-darakaraka-calculator' => [
-                'h1' => 'Atmakaraka & Darakaraka Calculator',
-                'subtitle' => 'Discover your Jaimini Atmakaraka (soul significator planet) and Darakaraka (spouse significator planet) for deeper life purpose and marriage insights.',
-                'html' => '<section class="space-y-5"><h2>What Are Atmakaraka and Darakaraka?</h2><p>In Jaimini Vedic astrology, the <strong>Atmakaraka (AK)</strong> is the planet with the highest degree in your birth chart—symbolizing your soul’s primary lesson and purpose. The <strong>Darakaraka (DK)</strong> is the planet with the lowest degree—revealing core traits of your future spouse and key partnership lessons.</p><h2>Why Do They Matter?</h2><ul><li><strong>Atmakaraka:</strong> Guides spiritual growth, karmic strengths, and career fulfillment.</li><li><strong>Darakaraka:</strong> Highlights partner temperament, emotional compatibility, and marriage dynamics.</li></ul><p>For degree-exact Jaimini placement, generate your full <a href="/kundli">Janam Kundli</a> or <a href="/chat-with-astrologer">consult a Vedic astrologer</a>.</p></section>',
+                'h1' => 'Atmakaraka and Darakaraka Calculator',
+                'subtitle' => 'Have you ever felt deep within that your true calling goes beyond what you are currently doing—or sensed there is a deeper karmic pattern behind your relationships? In Jaimini Vedic astrology, your soul’s direction and partner archetype are reflected by two key planets: the Atmakaraka and Darakaraka.',
+                'html' => <<<'HTML'
+<section class="space-y-7">
+    <div>
+        <h2>What is Darakaraka?</h2>
+        <p>In Jaimini Vedic astrology, the <strong>Darakaraka (DK)</strong> is the planet with the <strong>lowest longitudinal degree</strong> in your birth chart (typically among the 7 classical planets: Sun through Saturn). It represents the core nature of your life partner, emotional expectations in marriage, and the relationship lessons you are invited to master.</p>
+        <p>Because the Darakaraka mirrors the qualities that complement your own growth, studying its zodiac sign, Nakshatra, and house placement gives meaningful clarity on partnership harmony and long-term commitment.</p>
+    </div>
+
+    <div>
+        <h2>What is Atmakaraka?</h2>
+        <p>The <strong>Atmakaraka (AK)</strong>—literally meaning <em>significator of the soul</em>—is the planet with the <strong>highest longitudinal degree</strong> in your chart. It reveals your soul’s deepest desires, karmic strengths, and the primary lessons life asks you to work through.</p>
+        <p>Early in life, the themes of your Atmakaraka can feel challenging or intense. As you mature and practice self-awareness, that very planet often becomes your greatest source of wisdom, confidence, and fulfillment.</p>
+    </div>
+
+    <div>
+        <h2>How Does the Atmakaraka and Darakaraka Calculator Work?</h2>
+        <ol class="list-decimal pl-5 space-y-2">
+            <li><strong>Step 1 — Enter your birth details:</strong> Provide your full name, gender, date of birth, exact time of birth (or check unknown time), and birthplace.</li>
+            <li><strong>Step 2 — Calculate your chart:</strong> Click <em>“Calculate my Atmakaraka and Darakaraka”</em> to compute sidereal (Lahiri) planetary longitudes.</li>
+            <li><strong>Step 3 — Identify your AK &amp; DK planets:</strong> The tool ranks planetary degrees to reveal your highest-degree Atmakaraka and lowest-degree Darakaraka along with their signs and Nakshatras.</li>
+            <li><strong>Step 4 — Explore soul &amp; relationship themes:</strong> Understand how both planets interact to shape your personal purpose and partnership compatibility.</li>
+        </ol>
+    </div>
+
+    <div>
+        <h2>What Does Your Atmakaraka Planet Reveal?</h2>
+        <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10 mt-3">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10">
+                        <th class="px-4 py-2.5 font-semibold">Planet</th>
+                        <th class="px-4 py-2.5 font-semibold">Core Characteristics</th>
+                        <th class="px-4 py-2.5 font-semibold">Lessons to Learn</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100 dark:divide-white/10">
+                    <tr><td class="px-4 py-2.5 font-semibold">Sun (Surya)</td><td class="px-4 py-2.5">Leadership, vitality, self-expression</td><td class="px-4 py-2.5">Cultivating humility and letting go of ego</td></tr>
+                    <tr><td class="px-4 py-2.5 font-semibold">Moon (Chandra)</td><td class="px-4 py-2.5">Empathy, nurturing, emotional depth</td><td class="px-4 py-2.5">Balancing feelings with inner steadiness</td></tr>
+                    <tr><td class="px-4 py-2.5 font-semibold">Mars (Mangal)</td><td class="px-4 py-2.5">Courage, drive, protective energy</td><td class="px-4 py-2.5">Channeling anger into patience and non-violence</td></tr>
+                    <tr><td class="px-4 py-2.5 font-semibold">Mercury (Budh)</td><td class="px-4 py-2.5">Intellect, communication, curiosity</td><td class="px-4 py-2.5">Speaking truthfully and avoiding overthinking</td></tr>
+                    <tr><td class="px-4 py-2.5 font-semibold">Jupiter (Guru)</td><td class="px-4 py-2.5">Wisdom, dharma, optimism</td><td class="px-4 py-2.5">Respecting diverse beliefs, elders, and teachers</td></tr>
+                    <tr><td class="px-4 py-2.5 font-semibold">Venus (Shukra)</td><td class="px-4 py-2.5">Love, creativity, refinement</td><td class="px-4 py-2.5">Practicing purity, balance, and detachment from excess</td></tr>
+                    <tr><td class="px-4 py-2.5 font-semibold">Saturn (Shani)</td><td class="px-4 py-2.5">Discipline, perseverance, service</td><td class="px-4 py-2.5">Accepting responsibility with compassion and patience</td></tr>
+                    <tr><td class="px-4 py-2.5 font-semibold">Rahu</td><td class="px-4 py-2.5">Ambition, innovation, worldly desire</td><td class="px-4 py-2.5">Finding contentment and authenticity beyond illusion</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div>
+        <h2>What Does Your Darakaraka Planet Reveal?</h2>
+        <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10 mt-3">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10">
+                        <th class="px-4 py-2.5 font-semibold">Planet</th>
+                        <th class="px-4 py-2.5 font-semibold">Spouse Traits &amp; Partnership Themes</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100 dark:divide-white/10">
+                    <tr><td class="px-4 py-2.5 font-semibold">Sun (Surya)</td><td class="px-4 py-2.5">Confident, dignified, principled partner with strong leadership presence and high self-respect.</td></tr>
+                    <tr><td class="px-4 py-2.5 font-semibold">Moon (Chandra)</td><td class="px-4 py-2.5">Caring, intuitive, family-oriented spouse who brings emotional warmth and adaptability.</td></tr>
+                    <tr><td class="px-4 py-2.5 font-semibold">Mars (Mangal)</td><td class="px-4 py-2.5">Energetic, bold, protective partner who values honesty, action, and mutual courage.</td></tr>
+                    <tr><td class="px-4 py-2.5 font-semibold">Mercury (Budh)</td><td class="px-4 py-2.5">Intelligent, witty, communicative spouse who enjoys learning, conversation, and humor.</td></tr>
+                    <tr><td class="px-4 py-2.5 font-semibold">Jupiter (Guru)</td><td class="px-4 py-2.5">Wise, generous, supportive partner with ethical values and a philosophical outlook on life.</td></tr>
+                    <tr><td class="px-4 py-2.5 font-semibold">Venus (Shukra)</td><td class="px-4 py-2.5">Artistic, affectionate, charming spouse who appreciates beauty, comfort, and harmony.</td></tr>
+                    <tr><td class="px-4 py-2.5 font-semibold">Saturn (Shani)</td><td class="px-4 py-2.5">Mature, loyal, grounded partner who builds lasting commitment through patience and duty.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div>
+        <h2>How Atmakaraka and Darakaraka Work Together</h2>
+        <p>Your <strong>Atmakaraka</strong> describes your inner soul journey, while your <strong>Darakaraka</strong> acts as a mirror through your partner. Together they reveal how love supports your personal evolution:</p>
+        <ul class="list-disc pl-5 space-y-1.5 mt-2">
+            <li><strong>Sun AK + Saturn DK:</strong> A proud, ambitious soul learns humility, steadiness, and grounded duty through a mature partner.</li>
+            <li><strong>Moon AK + Mars DK:</strong> A deeply sensitive individual develops inner courage, clear boundaries, and decisiveness alongside a bold spouse.</li>
+            <li><strong>Mars AK + Jupiter DK:</strong> Driven, fiery energy softens into purposeful wisdom and dharma with the support of a calm, guiding partner.</li>
+        </ul>
+        <p class="mt-3">For complete degree-exact Jaimini analysis including Navamsa (D9) and Karakamsha Lagna, generate your free <a href="/kundli">Janam Kundli</a> or <a href="/chat-with-astrologer">consult a verified Vedic astrologer</a>.</p>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['Which planets can be Atmakaraka?', 'In standard Jaimini astrology, any of the 7 classical planets (Sun through Saturn) can be Atmakaraka; some lineages also include Rahu.'],
-                    ['What does Darakaraka tell about my spouse?', 'It reflects the nature, values, and karmic themes associated with your life partner.'],
+                    ['How do I find my Atmakaraka planet?', 'Enter your date, time, and place of birth in the calculator above. It compares the sidereal degrees of the classical planets and selects the one with the highest degree (ignoring the zodiac sign) as your Atmakaraka.'],
+                    ['What is Darakaraka in Vedic astrology?', 'Darakaraka is the planet with the lowest longitudinal degree in your birth chart in Jaimini astrology. It signifies your spouse’s nature, core relationship values, and partnership karma.'],
+                    ['Which planets can be Atmakaraka or Darakaraka?', 'In standard 7-karaka Jaimini astrology, any of the seven classical planets (Sun, Moon, Mars, Mercury, Jupiter, Venus, or Saturn) can become AK or DK. Some lineages also include Rahu in the 8-karaka scheme.'],
+                    ['What does Darakaraka tell about my future spouse?', 'Your Darakaraka planet, along with its sign, Nakshatra, and Navamsa (D9) placement, highlights your partner’s temperament, strengths, communication style, and how you grow together.'],
+                    ['What happens when Atmakaraka and Darakaraka are in the same house?', 'When AK and DK sit together in the same house, soul purpose and marriage become deeply intertwined—your partner often plays a transformative role in your spiritual and personal growth.'],
                 ],
             ],
             'name-numerology-calculator' => [
