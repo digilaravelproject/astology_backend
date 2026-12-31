@@ -196,6 +196,7 @@ Route::prefix('admin')->group(function () {
 
         // Astrologer Reviews & Moderation
         Route::get('astrologers/reviews', [AstrologerReviewController::class, 'index'])->name('admin.astrologers.reviews');
+        Route::post('astrologers/reviews', [AstrologerReviewController::class, 'store'])->name('admin.astrologers.reviews.store');
         Route::post('astrologers/reviews/{review}/reply', [AstrologerReviewController::class, 'reply'])->name('admin.astrologers.reviews.reply');
         Route::delete('astrologers/reviews/{review}', [AstrologerReviewController::class, 'destroy'])->name('admin.astrologers.reviews.destroy');
 

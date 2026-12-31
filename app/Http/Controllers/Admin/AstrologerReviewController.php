@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Astrologer;
 use App\Models\AstrologerReview;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class AstrologerReviewController extends Controller
@@ -25,12 +26,32 @@ class AstrologerReviewController extends Controller
             ->withAvg('reviews', 'rating')
             ->get();
 
+        $users = User::query()
+            ->select('id', 'name', 'email')
+            ->orderBy('name')
+            ->limit(200)
+            ->get();
+
         $recentReviews = AstrologerReview::with(['astrologer.user', 'user'])
             ->latest()
             ->limit(30)
             ->get();
 
-        return view('admin.astrologers.reviews', compact('platform', 'astrologers', 'recentReviews'));
+        return view('admin.astrologers.reviews', compact('platform', 'astrologers', 'users', 'recentReviews'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'astrologer_id' => ['required', 'exists:astrologers,id'],
+            'user_id' => ['required', 'exists:users,id'],
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
+            'review' => ['required', 'string', 'max:1000'],
+        ]);
+
+        AstrologerReview::create($validated);
+
+        return back()->with('success', 'Review added successfully.');
     }
 
     public function reply(Request $request, AstrologerReview $review)

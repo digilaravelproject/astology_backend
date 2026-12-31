@@ -3,6 +3,7 @@
 @section('content')
 <div x-data="{
         reviewModal: false,
+        addModal: false,
         selectedReview: null,
         replyText: '',
         openReview(review) {
@@ -24,9 +25,22 @@
             <p class="text-sm text-gray font-medium">Manage astrologer feedback, monitor quality, and reply from the admin panel.</p>
         </div>
         <div class="flex flex-wrap gap-2">
+            <button type="button" @click="addModal = true" class="px-5 py-2.5 bg-primary text-white rounded-2xl text-sm font-black hover:opacity-90 transition-all cursor-pointer">
+                <i class="fas fa-plus mr-1"></i> Add Review
+            </button>
             <a href="{{ route('admin.astrologers.index') }}" class="px-4 py-2.5 bg-white border border-gray-lighter rounded-2xl text-sm font-black text-gray hover:bg-light transition-all">Back to Astrologers</a>
         </div>
     </div>
+
+    @if($errors->any())
+        <div class="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-3xl shadow-sm text-sm">
+            <ul class="list-disc pl-5 space-y-1">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     @if(session('success'))
         <div class="bg-success/10 border border-success/20 text-success px-6 py-4 rounded-3xl shadow-sm">
@@ -222,6 +236,62 @@
                     </div>
                 </form>
             </div>
+        </div>
+    </div>
+
+    <!-- Add Review Modal -->
+    <div x-show="addModal" x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+         @keydown.escape.window="addModal = false">
+        <div class="w-full max-w-xl bg-white rounded-[32px] shadow-[0_30px_70px_rgba(0,0,0,0.25)] overflow-hidden" @click.away="addModal = false">
+            <div class="px-8 py-6 border-b border-gray-lighter flex items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-xl font-black text-dark">Add Review</h3>
+                    <p class="text-xs text-gray mt-0.5">Add a genuine client review for an astrologer.</p>
+                </div>
+                <button type="button" @click="addModal = false" class="w-10 h-10 rounded-2xl bg-gray-lighter text-dark flex items-center justify-center hover:bg-gray transition-all cursor-pointer">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form action="{{ route('admin.astrologers.reviews.store') }}" method="POST" class="p-8 space-y-4">
+                @csrf
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray mb-1.5">Astrologer *</label>
+                    <select name="astrologer_id" required class="w-full rounded-2xl border border-gray-lighter px-4 py-3 text-sm text-dark focus:outline-none focus:border-primary">
+                        <option value="">Select Astrologer</option>
+                        @foreach($astrologers as $astro)
+                            <option value="{{ $astro->id }}">{{ $astro->display_name ?? $astro->user?->name ?? 'Astrologer #' . $astro->id }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray mb-1.5">Customer / User *</label>
+                    <select name="user_id" required class="w-full rounded-2xl border border-gray-lighter px-4 py-3 text-sm text-dark focus:outline-none focus:border-primary">
+                        <option value="">Select User</option>
+                        @foreach($users as $u)
+                            <option value="{{ $u->id }}">{{ $u->name }}{{ $u->email ? ' (' . $u->email . ')' : '' }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray mb-1.5">Rating *</label>
+                    <select name="rating" required class="w-full rounded-2xl border border-gray-lighter px-4 py-3 text-sm text-dark focus:outline-none focus:border-primary">
+                        <option value="5">5 - Excellent</option>
+                        <option value="4">4 - Good</option>
+                        <option value="3">3 - Average</option>
+                        <option value="2">2 - Fair</option>
+                        <option value="1">1 - Poor</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray mb-1.5">Review Text *</label>
+                    <textarea name="review" required rows="4" maxlength="1000" placeholder="Enter client review..." class="w-full rounded-2xl border border-gray-lighter p-4 text-sm text-dark focus:outline-none focus:border-primary"></textarea>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
+                    <button type="submit" class="px-8 py-3 bg-primary text-white rounded-3xl font-black uppercase tracking-[0.15em] hover:opacity-90 transition-all cursor-pointer">Save Review</button>
+                    <button type="button" @click="addModal = false" class="px-8 py-3 border border-gray-lighter rounded-3xl text-dark font-black uppercase tracking-[0.15em] hover:bg-gray-lighter transition-all cursor-pointer">Cancel</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
