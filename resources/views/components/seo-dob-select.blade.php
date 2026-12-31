@@ -25,11 +25,14 @@
 @endphp
 
 <div x-data="{
+        dayName: @js($dayName),
+        monthName: @js($monthName),
+        yearName: @js($yearName),
         syncDays() {
             const root = this.$el;
-            const dInput = root.querySelector('input[name=&quot;{{ $dayName }}&quot;]');
-            const mInput = root.querySelector('input[name=&quot;{{ $monthName }}&quot;]');
-            const yInput = root.querySelector('input[name=&quot;{{ $yearName }}&quot;]');
+            const dInput = root.querySelector(`input[name='${this.dayName}']`);
+            const mInput = root.querySelector(`input[name='${this.monthName}']`);
+            const yInput = root.querySelector(`input[name='${this.yearName}']`);
             const m = parseInt(mInput?.value || '0', 10);
             const y = parseInt(yInput?.value || '2000', 10) || 2000;
             if (!m) return;
@@ -47,7 +50,7 @@
         }
      }"
      x-init="$nextTick(() => syncDays())"
-     @change="if ($event.target.name === '{{ $monthName }}' || $event.target.name === '{{ $yearName }}') syncDays()">
+     @change="if ($event.target.name === monthName || $event.target.name === yearName) syncDays()">
     @if($label)
         <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">
             {{ $label }}@if($required) <span class="text-rose-500">*</span>@endif

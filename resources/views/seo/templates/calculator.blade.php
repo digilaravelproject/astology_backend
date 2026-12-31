@@ -214,14 +214,15 @@
             </div>
             @endif
 
-            <div class="flex flex-wrap items-center justify-center gap-3 pt-2" x-data="{ copied: false }">
-                <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url($baseCalcPath)); const txt = @js($lr['first_name'] . ' & ' . $lr['second_name'] . ' — Love Score: ' . $lrScore . '% (' . $lr['tier'] . ') ') + shareUrl; if (navigator.share) { navigator.share({ title: 'Love Compatibility Report', text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="px-6 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
-                    <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Link Copied!' : 'Share Result'"></span>
-                </button>
-                <a href="{{ $baseCalcPath }}" class="px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
-                    Calculate Again
-                </a>
-            </div>
+            <x-calc.report-actions
+                layout="inline"
+                share-label="Share Result"
+                copied-label="Link Copied!"
+                share-title="Love Compatibility Report"
+                :share-text="$lr['first_name'] . ' & ' . $lr['second_name'] . ' — Love Score: ' . $lrScore . '% (' . $lr['tier'] . ')'"
+                :share-url="$reportShareUrl ?? url($baseCalcPath)"
+                :reset-url="$baseCalcPath"
+            />
             <p class="text-[11px] text-slate-400 dark:text-amber-100/50">{{ $calcResult['disclaimer'] ?? 'For entertainment purposes only.' }}</p>
         </div>
 
@@ -432,7 +433,7 @@
                         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Calculate your FLAMES here</h2>
                         <div class="space-y-4">
                             <x-seo-text-input name="first_name" label="Your Name" placeholder="Enter your name" :value="old('first_name', request('first_name'))" :required="true" />
-                            <x-seo-text-input name="second_name" label="Your Partner's Name" placeholder="Enter your partner's name" :value="old('second_name', request('second_name'))" :required="true" />
+                            <x-seo-text-input name="second_name" label="Partner / Friend's Name" placeholder="Enter partner or friend's name" :value="old('second_name', request('second_name'))" :required="true" />
                         </div>
                     </div>
                 @elseif($isPairCalc)
@@ -474,76 +475,7 @@
                         <div class="grid grid-cols-1 {{ $needsTime ? 'sm:grid-cols-2' : '' }} gap-4">
                             <x-seo-date-picker id="calc-dob" name="dob" label="Date of Birth" placeholder="Select date of birth" :value="old('dob', request('dob'))" :required="true" />
                             @if($needsTime)
-                            <div class="relative" :class="open ? 'z-50' : 'z-10'" x-data="{
-                                open: false, hour: '12', minute: '00', ampm: 'PM',
-                                hasValue: {{ old('time', request('time')) ? 'true' : 'false' }},
-                                displayText() { return this.hasValue ? `${this.hour}:${this.minute} ${this.ampm}` : ''; },
-                                hiddenValue() {
-                                    if (!this.hasValue || unknownTime) return '';
-                                    let h = parseInt(this.hour, 10);
-                                    if (this.ampm === 'PM' && h < 12) h += 12;
-                                    if (this.ampm === 'AM' && h === 12) h = 0;
-                                    return String(h).padStart(2, '0') + ':' + this.minute;
-                                },
-                                init() {
-                                    const initVal = '{{ old('time', request('time')) }}';
-                                    if (initVal && initVal.includes(':')) {
-                                        const p = initVal.split(':');
-                                        let h = parseInt(p[0], 10);
-                                        this.minute = p[1].padStart(2, '0');
-                                        this.ampm = h >= 12 ? 'PM' : 'AM';
-                                        h = h % 12 || 12;
-                                        this.hour = String(h).padStart(2, '0');
-                                        this.hasValue = true;
-                                    }
-                                }
-                            }" @click.outside="open = false" @keydown.escape.window="open = false">
-                                <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Birth Time <span class="font-normal text-slate-400">(Optional)</span></label>
-                                <input type="hidden" name="time" :value="hiddenValue()">
-                                <div class="relative">
-                                    <button type="button" :disabled="unknownTime" @click="open = !open"
-                                            class="w-full h-11 text-left cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] pl-4 pr-10 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40"
-                                            :class="hasValue && !unknownTime ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-amber-100/40'">
-                                        <span x-text="unknownTime ? 'Unknown birth time' : (hasValue ? displayText() : 'Select birth time')"></span>
-                                    </button>
-                                    <i class="fa-regular fa-clock text-surya-gold pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"></i>
-                                </div>
-                                <div x-show="open" x-cloak style="background-color: #ffffff; opacity: 1; z-index: 90;" class="dark:!bg-[#1e0c15] absolute left-0 right-0 sm:right-auto sm:w-72 mt-2 rounded-2xl border border-amber-200 dark:border-surya-gold/40 shadow-2xl p-4">
-                                    <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-stone-100 dark:border-white/10">
-                                        <span class="text-xs font-semibold uppercase text-slate-500">Select Time</span>
-                                        <span class="text-sm font-bold type-numeric text-surya-red dark:text-surya-gold" x-text="`${hour}:${minute} ${ampm}`"></span>
-                                    </div>
-                                    <div class="grid grid-cols-3 gap-2">
-                                        <div>
-                                            <div class="text-[10px] font-semibold uppercase text-center text-slate-500 mb-1">Hour</div>
-                                            <div class="h-40 overflow-y-auto no-scrollbar space-y-1">
-                                                @for($h = 1; $h <= 12; $h++)
-                                                    @php $hs = str_pad((string) $h, 2, '0', STR_PAD_LEFT); @endphp
-                                                    <button type="button" @click="hour='{{ $hs }}'; hasValue=true" :class="hour==='{{ $hs }}' ? 'bg-surya-red text-white' : 'bg-stone-100 dark:bg-white/5 text-slate-800 dark:text-amber-100'" class="w-full py-1.5 rounded-lg text-xs font-semibold type-numeric cursor-pointer">{{ $hs }}</button>
-                                                @endfor
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <div class="text-[10px] font-semibold uppercase text-center text-slate-500 mb-1">Min</div>
-                                            <div class="h-40 overflow-y-auto no-scrollbar space-y-1">
-                                                @for($m = 0; $m < 60; $m++)
-                                                    @php $ms = str_pad((string) $m, 2, '0', STR_PAD_LEFT); @endphp
-                                                    <button type="button" @click="minute='{{ $ms }}'; hasValue=true" :class="minute==='{{ $ms }}' ? 'bg-surya-red text-white' : 'bg-stone-100 dark:bg-white/5 text-slate-800 dark:text-amber-100'" class="w-full py-1.5 rounded-lg text-xs font-semibold type-numeric cursor-pointer">{{ $ms }}</button>
-                                                @endfor
-                                            </div>
-                                        </div>
-                                        <div class="flex flex-col">
-                                            <div class="text-[10px] font-semibold uppercase text-center text-slate-500 mb-1">Period</div>
-                                            <div class="space-y-1.5">
-                                                <button type="button" @click="ampm='AM'; hasValue=true" :class="ampm==='AM' ? 'bg-surya-gold text-slate-950 font-bold' : 'bg-stone-100 dark:bg-white/5 text-slate-800 dark:text-amber-100'" class="w-full py-2 rounded-xl text-xs cursor-pointer">AM</button>
-                                                <button type="button" @click="ampm='PM'; hasValue=true" :class="ampm==='PM' ? 'bg-surya-gold text-slate-950 font-bold' : 'bg-stone-100 dark:bg-white/5 text-slate-800 dark:text-amber-100'" class="w-full py-2 rounded-xl text-xs cursor-pointer">PM</button>
-                                            </div>
-                                            <button type="button" @click="hasValue=false; open=false" class="mt-auto w-full py-1.5 text-[11px] text-slate-500 hover:text-rose-600 cursor-pointer">Clear</button>
-                                        </div>
-                                    </div>
-                                    <button type="button" @click="hasValue=true; open=false" class="mt-3 w-full py-2 rounded-xl bg-surya-red text-white text-xs font-semibold cursor-pointer">Done</button>
-                                </div>
-                            </div>
+                                <x-calc.time-picker name="time" label="Birth Time" :value="old('time', request('time'))" :optional="true" />
                             @endif
                         </div>
 
@@ -674,14 +606,12 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-col items-center gap-3" x-data="{ copied: false }">
-                            <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = @js($lnrTitle . ' — ' . $lnr['score'] . '% ' . $lnr['status_label'] . ' (' . $lnr['system_label'] . ') ') + shareUrl; if (navigator.share) { navigator.share({ title: @js($lnrTitle), text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="min-w-[200px] px-7 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
-                                <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
-                            </button>
-                            <a href="{{ $baseCalcPath }}" class="min-w-[160px] text-center px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
-                                Calculate Again
-                            </a>
-                        </div>
+                        <x-calc.report-actions
+                            :share-title="$lnrTitle"
+                            :share-text="$lnrTitle . ' — ' . $lnr['score'] . '% ' . $lnr['status_label'] . ' (' . $lnr['system_label'] . ')'"
+                            :share-url="$reportShareUrl ?? url()->current()"
+                            :reset-url="$baseCalcPath"
+                        />
                     </div>
                 @elseif(!empty($calcResult['age_report']) && is_array($calcResult['age_report']))
                     @php $agr = $calcResult['age_report']; @endphp
@@ -721,14 +651,12 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-col items-center gap-3" x-data="{ copied: false }">
-                            <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = @js('Exact Age: ' . $agr['years'] . ' Years, ' . $agr['months'] . ' Months, ' . $agr['days'] . ' Days — ') + shareUrl; if (navigator.share) { navigator.share({ title: 'Exact Age Report', text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="min-w-[200px] px-7 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
-                                <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
-                            </button>
-                            <a href="{{ $baseCalcPath }}" class="min-w-[160px] text-center px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
-                                Calculate Again
-                            </a>
-                        </div>
+                        <x-calc.report-actions
+                            share-title="Exact Age Report"
+                            :share-text="'Exact Age: ' . $agr['years'] . ' Years, ' . $agr['months'] . ' Months, ' . $agr['days'] . ' Days'"
+                            :share-url="$reportShareUrl ?? url()->current()"
+                            :reset-url="$baseCalcPath"
+                        />
                     </div>
                 @elseif(!empty($calcResult['mulank_report']) && is_array($calcResult['mulank_report']))
                     @php
@@ -750,14 +678,12 @@
                             <p class="text-sm text-slate-600 dark:text-amber-100/85 leading-relaxed max-w-md mx-auto">{{ $mlr['description'] }}</p>
                         </div>
 
-                        <div class="flex flex-col items-center gap-3" x-data="{ copied: false }">
-                            <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = @js($mlrTitle . ' — Mulank ' . $mlr['number'] . ' (' . $mlr['archetype'] . ') ') + shareUrl; if (navigator.share) { navigator.share({ title: @js($mlrTitle), text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="min-w-[200px] px-7 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
-                                <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
-                            </button>
-                            <a href="{{ $baseCalcPath }}" class="min-w-[160px] text-center px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
-                                Calculate Again
-                            </a>
-                        </div>
+                        <x-calc.report-actions
+                            :share-title="$mlrTitle"
+                            :share-text="$mlrTitle . ' — Mulank ' . $mlr['number'] . ' (' . $mlr['archetype'] . ')'"
+                            :share-url="$reportShareUrl ?? url()->current()"
+                            :reset-url="$baseCalcPath"
+                        />
                     </div>
                 @elseif(!empty($calcResult['transit_report']) && is_array($calcResult['transit_report']))
                     @php
@@ -844,14 +770,12 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-col items-center gap-3" x-data="{ copied: false }">
-                            <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = @js($trTitle . ' — Ascendant: ' . $tr['ascendant'] . '. ') + shareUrl; if (navigator.share) { navigator.share({ title: @js($trTitle), text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="min-w-[200px] px-7 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
-                                <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
-                            </button>
-                            <a href="{{ $baseCalcPath }}" class="min-w-[160px] text-center px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
-                                Calculate Again
-                            </a>
-                        </div>
+                        <x-calc.report-actions
+                            :share-title="$trTitle"
+                            :share-text="$trTitle . ' — Ascendant: ' . $tr['ascendant']"
+                            :share-url="$reportShareUrl ?? url()->current()"
+                            :reset-url="$baseCalcPath"
+                        />
                     </div>
                 @elseif(!empty($calcResult['ishta_devata_report']) && is_array($calcResult['ishta_devata_report']))
                     @php
@@ -885,14 +809,12 @@
                             @endforeach
                         </div>
 
-                        <div class="flex flex-col items-center gap-3" x-data="{ copied: false }">
-                            <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = @js($idrTitle . ' — North: ' . $idr['north']['title'] . ' | South: ' . $idr['south']['title'] . ' ') + shareUrl; if (navigator.share) { navigator.share({ title: @js($idrTitle), text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="min-w-[200px] px-7 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
-                                <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
-                            </button>
-                            <a href="{{ $baseCalcPath }}" class="min-w-[160px] text-center px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
-                                Calculate Again
-                            </a>
-                        </div>
+                        <x-calc.report-actions
+                            :share-title="$idrTitle"
+                            :share-text="$idrTitle . ' — North: ' . $idr['north']['title'] . ' | South: ' . $idr['south']['title']"
+                            :share-url="$reportShareUrl ?? url()->current()"
+                            :reset-url="$baseCalcPath"
+                        />
                     </div>
                 @elseif(!empty($calcResult['friendship_report']) && is_array($calcResult['friendship_report']))
                     @php
@@ -948,14 +870,12 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-col items-center gap-3" x-data="{ copied: false }">
-                            <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = @js($frep['first_name'] . ' & ' . $frep['second_name'] . ' — Friendship Score: ' . $fScore . '% (' . $frep['tier'] . ')! ') + shareUrl; if (navigator.share) { navigator.share({ title: 'Friendship Compatibility', text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="min-w-[200px] px-7 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
-                                <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
-                            </button>
-                            <a href="{{ $baseCalcPath }}" class="min-w-[160px] text-center px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
-                                Calculate Again
-                            </a>
-                        </div>
+                        <x-calc.report-actions
+                            share-title="Friendship Compatibility"
+                            :share-text="$frep['first_name'] . ' & ' . $frep['second_name'] . ' — Friendship Score: ' . $fScore . '% (' . $frep['tier'] . ')'"
+                            :share-url="$reportShareUrl ?? url()->current()"
+                            :reset-url="$baseCalcPath"
+                        />
                     </div>
                 @elseif(!empty($calcResult['flames_report']) && is_array($calcResult['flames_report']))
                     @php $fr = $calcResult['flames_report']; @endphp
@@ -977,14 +897,12 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-col items-center gap-3" x-data="{ copied: false }">
-                            <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = @js($fr['first_name'] . ' 🔥 ' . $fr['second_name'] . ' — FLAMES Result: ' . $fr['label'] . '! ') + shareUrl; if (navigator.share) { navigator.share({ title: 'FLAMES Result', text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="min-w-[200px] px-7 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
-                                <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
-                            </button>
-                            <a href="{{ $baseCalcPath }}" class="min-w-[160px] text-center px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
-                                Calculate Again
-                            </a>
-                        </div>
+                        <x-calc.report-actions
+                            share-title="FLAMES Result"
+                            :share-text="$fr['first_name'] . ' 🔥 ' . $fr['second_name'] . ' — FLAMES Result: ' . $fr['label']"
+                            :share-url="$reportShareUrl ?? url()->current()"
+                            :reset-url="$baseCalcPath"
+                        />
                     </div>
                 @else
                 <div class="bg-white dark:bg-[#25101A]/95 border border-surya-gold/50 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
@@ -1174,14 +1092,13 @@
                             </div>
 
                             <!-- Action Buttons -->
-                            <div class="flex flex-wrap items-center justify-center gap-3 pt-1" x-data="{ copied: false }">
-                                <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = @js($mprTitle . ' — ' . $mpr['phase_name'] . ' (' . $mpr['archetype'] . ') · ' . $mpr['illumination_pct'] . '% Lit. ') + shareUrl; if (navigator.share) { navigator.share({ title: @js($mprTitle), text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="px-6 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
-                                    <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share It with others'"></span>
-                                </button>
-                                <a href="{{ $baseCalcPath }}" class="px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
-                                    Calculate Again
-                                </a>
-                            </div>
+                            <x-calc.report-actions
+                                layout="inline"
+                                :share-title="$mprTitle"
+                                :share-text="$mprTitle . ' — ' . $mpr['phase_name'] . ' (' . $mpr['archetype'] . ') · ' . $mpr['illumination_pct'] . '% Lit'"
+                                :share-url="$reportShareUrl ?? url()->current()"
+                                :reset-url="$baseCalcPath"
+                            />
                         </div>
                     @elseif(!empty($calcResult['mangal_report']) && is_array($calcResult['mangal_report']))
                         @php
@@ -1210,38 +1127,20 @@
 
                             <div class="rounded-2xl border border-stone-200/80 dark:border-white/10 bg-stone-50/60 dark:bg-white/5 p-5 space-y-3">
                                 <h4 class="type-subheading-14 text-slate-900 dark:text-white">Dosha Status Overview</h4>
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                    <div class="p-3.5 rounded-xl bg-white dark:bg-[#1e0c15] border border-stone-200/70 dark:border-white/10">
-                                        <div class="text-[10px] uppercase tracking-wider text-surya-gold font-semibold">Current Status</div>
-                                        <div class="text-sm font-bold text-slate-900 dark:text-white mt-1">{{ $mr['current_status'] }}</div>
-                                    </div>
-                                    <div class="p-3.5 rounded-xl bg-white dark:bg-[#1e0c15] border border-stone-200/70 dark:border-white/10">
-                                        <div class="text-[10px] uppercase tracking-wider text-surya-gold font-semibold">Natural Dosha</div>
-                                        <div class="text-sm font-bold text-slate-900 dark:text-white mt-1">{{ $mr['natural_dosha'] }}</div>
-                                    </div>
-                                    <div class="p-3.5 rounded-xl bg-white dark:bg-[#1e0c15] border border-stone-200/70 dark:border-white/10">
-                                        <div class="text-[10px] uppercase tracking-wider text-surya-gold font-semibold">Moon Chart</div>
-                                        <div class="text-sm font-bold text-slate-900 dark:text-white mt-1">{{ $mr['moon_chart_status'] }}</div>
-                                    </div>
-                                </div>
+                                <x-calc.stat-grid :items="[
+                                    ['label' => 'Current Status', 'value' => $mr['current_status']],
+                                    ['label' => 'Natural Dosha', 'value' => $mr['natural_dosha']],
+                                    ['label' => 'Moon Chart', 'value' => $mr['moon_chart_status']],
+                                ]" />
                             </div>
 
                             <div class="rounded-2xl border border-stone-200/80 dark:border-white/10 bg-stone-50/60 dark:bg-white/5 p-5 space-y-3">
                                 <h4 class="type-subheading-14 text-slate-900 dark:text-white">Planetary Information</h4>
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                    <div class="p-3.5 rounded-xl bg-white dark:bg-[#1e0c15] border border-stone-200/70 dark:border-white/10">
-                                        <div class="text-[10px] uppercase tracking-wider text-surya-gold font-semibold">Mars Position</div>
-                                        <div class="text-sm font-bold text-slate-900 dark:text-white mt-1">{{ $mr['mars_house_label'] }}</div>
-                                    </div>
-                                    <div class="p-3.5 rounded-xl bg-white dark:bg-[#1e0c15] border border-stone-200/70 dark:border-white/10">
-                                        <div class="text-[10px] uppercase tracking-wider text-surya-gold font-semibold">Moon Rashi</div>
-                                        <div class="text-sm font-bold text-slate-900 dark:text-white mt-1">{{ $mr['moon_rashi'] }}</div>
-                                    </div>
-                                    <div class="p-3.5 rounded-xl bg-white dark:bg-[#1e0c15] border border-stone-200/70 dark:border-white/10">
-                                        <div class="text-[10px] uppercase tracking-wider text-surya-gold font-semibold">Mars Rashi</div>
-                                        <div class="text-sm font-bold text-slate-900 dark:text-white mt-1">{{ $mr['mars_rashi'] }}</div>
-                                    </div>
-                                </div>
+                                <x-calc.stat-grid :items="[
+                                    ['label' => 'Mars Position', 'value' => $mr['mars_house_label']],
+                                    ['label' => 'Moon Rashi', 'value' => $mr['moon_rashi']],
+                                    ['label' => 'Mars Rashi', 'value' => $mr['mars_rashi']],
+                                ]" />
                             </div>
 
                             @if(!empty($mr['cancellations']) && is_array($mr['cancellations']))
@@ -1255,13 +1154,16 @@
                             </div>
                             @endif
 
-                            <div class="flex flex-wrap items-center gap-3 pt-1" x-data="{ copied: false }">
-                                <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url($baseCalcPath)); const txt = @js($mrTitle . ' — ' . $mr['status_label'] . '. ' . $mr['summary_text'] . ' ') + shareUrl; if (navigator.share) { navigator.share({ title: @js($mrTitle), text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="px-5 py-2.5 rounded-full bg-surya-gold text-slate-950 text-xs font-bold hover:bg-surya-gold-hover transition cursor-pointer">
-                                    <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share Result'"></span>
-                                </button>
-                                <a href="{{ $baseCalcPath }}" class="px-5 py-2.5 rounded-full border border-stone-300 dark:border-white/20 text-slate-700 dark:text-amber-100 text-xs font-semibold hover:border-surya-gold transition">Calculate Again</a>
-                                <a href="/kundli-matching" class="px-5 py-2.5 rounded-full bg-surya-red text-white text-xs font-semibold hover:bg-surya-red-dark transition">Check Kundli Matching &rarr;</a>
-                            </div>
+                            <x-calc.report-actions
+                                layout="inline"
+                                share-label="Share Result"
+                                :share-title="$mrTitle"
+                                :share-text="$mrTitle . ' — ' . $mr['status_label'] . '. ' . $mr['summary_text']"
+                                :share-url="$reportShareUrl ?? url($baseCalcPath)"
+                                :reset-url="$baseCalcPath"
+                                extra-url="/kundli-matching"
+                                extra-label="Check Kundli Matching →"
+                            />
                         </div>
                     @elseif(!empty($calcResult['ascendant_report']) && is_array($calcResult['ascendant_report']))
                         @php $ar = $calcResult['ascendant_report']; @endphp
@@ -1365,14 +1267,15 @@
                     <p class="type-small-11-400 text-slate-500 dark:text-amber-100/60">{{ $calcResult['disclaimer'] ?? 'Traditional belief-based / informational calculation.' }}</p>
 
                     @if(!empty($isReportPage) && empty($calcResult['moon_phase_report']) && empty($calcResult['mangal_report']))
-                        <div class="flex flex-wrap items-center gap-3 pt-1" x-data="{ copied: false }">
-                            <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url()->current()); const txt = document.title + ' — ' + shareUrl; if (navigator.share) { navigator.share({ title: document.title, text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(shareUrl); copied = true; setTimeout(() => copied = false, 2000); }" class="px-6 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
-                                <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Link Copied!' : 'Share Result'"></span>
-                            </button>
-                            <a href="{{ $baseCalcPath }}" class="px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
-                                Calculate Again
-                            </a>
-                        </div>
+                        <x-calc.report-actions
+                            layout="inline"
+                            share-label="Share Result"
+                            copied-label="Link Copied!"
+                            :share-title="$heading"
+                            :share-text="$heading"
+                            :share-url="$reportShareUrl ?? url($baseCalcPath)"
+                            :reset-url="$baseCalcPath"
+                        />
                     @endif
                 </div>
                 @endif

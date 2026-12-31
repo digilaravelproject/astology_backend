@@ -6,6 +6,7 @@ use App\Models\Astrologer;
 use App\Models\Blog;
 use App\Models\SeoPanchangCity;
 use App\Services\AstrologyEngine\AstrologyEngineManager;
+use App\Services\Calculators\CalculatorInputHelper;
 use App\Services\Calculators\CalculatorRegistry;
 use App\Services\Seo\HoroscopeService;
 use App\Services\Seo\PanchangCacheService;
@@ -292,27 +293,9 @@ class SeoPublicController extends Controller
         $sessionKey = "calculator_report.{$slug}";
 
         if ($request->isMethod('post')) {
-            $params = collect($request->except(['_token', '_method']))
-                ->map(fn ($value) => is_string($value) ? trim($value) : $value)
-                ->filter(fn ($value) => $value !== null && $value !== '' && $value !== [])
-                ->all();
-
-            if (empty($params['dob']) && !empty($params['day']) && !empty($params['month']) && !empty($params['year'])) {
-                $d = (int) $params['day'];
-                $m = (int) $params['month'];
-                $y = (int) $params['year'];
-                if (checkdate($m, $d, $y)) {
-                    $params['dob'] = sprintf('%04d-%02d-%02d', $y, $m, $d);
-                }
-            }
-            if (empty($params['as_of']) && !empty($params['as_of_day']) && !empty($params['as_of_month']) && !empty($params['as_of_year'])) {
-                $ad = (int) $params['as_of_day'];
-                $am = (int) $params['as_of_month'];
-                $ay = (int) $params['as_of_year'];
-                if (checkdate($am, $ad, $ay)) {
-                    $params['as_of'] = sprintf('%04d-%02d-%02d', $ay, $am, $ad);
-                }
-            }
+            $params = CalculatorInputHelper::normalizeDateFields(
+                CalculatorInputHelper::cleanParams($request->except(['_token', '_method']))
+            );
 
             if (empty($params)) {
                 return redirect('/' . $slug);
@@ -323,10 +306,7 @@ class SeoPublicController extends Controller
             return redirect('/' . $slug . '/report');
         }
 
-        $queryParams = collect($request->query())
-            ->map(fn ($value) => is_string($value) ? trim($value) : $value)
-            ->filter(fn ($value) => $value !== null && $value !== '' && $value !== [])
-            ->all();
+        $queryParams = CalculatorInputHelper::cleanParams($request->query());
 
         $reportInput = !empty($queryParams) ? $queryParams : session($sessionKey, []);
 
@@ -334,22 +314,7 @@ class SeoPublicController extends Controller
             return redirect('/' . $slug);
         }
 
-        if (empty($reportInput['dob']) && !empty($reportInput['day']) && !empty($reportInput['month']) && !empty($reportInput['year'])) {
-            $d = (int) $reportInput['day'];
-            $m = (int) $reportInput['month'];
-            $y = (int) $reportInput['year'];
-            if (checkdate($m, $d, $y)) {
-                $reportInput['dob'] = sprintf('%04d-%02d-%02d', $y, $m, $d);
-            }
-        }
-        if (empty($reportInput['as_of']) && !empty($reportInput['as_of_day']) && !empty($reportInput['as_of_month']) && !empty($reportInput['as_of_year'])) {
-            $ad = (int) $reportInput['as_of_day'];
-            $am = (int) $reportInput['as_of_month'];
-            $ay = (int) $reportInput['as_of_year'];
-            if (checkdate($am, $ad, $ay)) {
-                $reportInput['as_of'] = sprintf('%04d-%02d-%02d', $ay, $am, $ad);
-            }
-        }
+        $reportInput = CalculatorInputHelper::normalizeDateFields($reportInput);
 
         $request->merge($reportInput);
         $request->attributes->set('calculator_report_page', true);
@@ -576,16 +541,7 @@ class SeoPublicController extends Controller
                     ->orderByDesc('created_at')
                     ->take(20)
                     ->get();
-                $filtered = $candidates->filter(function ($a) {
-                    $n = strtolower((string) ($a->display_name ?? $a->user?->name ?? ''));
-                    foreach (['test', 'real me', 'realme', 'poco', 'redmi', 'samsung', 'google pixel', 'motorola', 's-tab', 'dummy', 'qa '] as $kw) {
-                        if (str_contains($n, $kw)) {
-                            return false;
-                        }
-                    }
-                    return true;
-                })->values();
-                $viewData['sidebarAstrologers'] = $filtered->isNotEmpty() ? $filtered->take(5) : $candidates->take(5);
+                $viewData['sidebarAstrologers'] = CalculatorInputHelper::filterPublicAstrologers($candidates, 5);
             } catch (\Throwable $e) {
                 $viewData['sidebarAstrologers'] = collect();
             }
