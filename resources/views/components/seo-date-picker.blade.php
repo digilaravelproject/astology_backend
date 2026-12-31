@@ -91,6 +91,18 @@
             return years;
         },
 
+        canPrev() {
+            if (this.view === 'days') return !(this.viewYear === this.minYear && this.viewMonth === 0);
+            if (this.view === 'months') return this.viewYear > this.minYear;
+            return this.yearRangeStart - 12 >= this.minYear - 11;
+        },
+
+        canNext() {
+            if (this.view === 'days') return !(this.viewYear === this.maxYear && this.viewMonth === 11);
+            if (this.view === 'months') return this.viewYear < this.maxYear;
+            return this.yearRangeStart + 12 <= this.maxYear;
+        },
+
         prev() {
             if (this.view === 'days') {
                 if (this.viewMonth === 0) {
@@ -179,8 +191,9 @@
 
         <!-- Header: <  Month Year  > -->
         <div class="flex items-center justify-between mb-3.5">
-            <button type="button" @click="prev()" aria-label="Previous"
-                    class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-amber-100/70 hover:bg-stone-100 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
+            <button type="button" @click="prev()" :disabled="!canPrev()" aria-label="Previous"
+                    :class="canPrev() ? 'text-slate-500 dark:text-amber-100/70 hover:bg-stone-100 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white cursor-pointer' : 'text-slate-300 dark:text-white/20 cursor-not-allowed'"
+                    class="w-8 h-8 rounded-lg flex items-center justify-center transition">
                 <i class="fa-solid fa-chevron-left text-[11px]"></i>
             </button>
 
@@ -194,8 +207,9 @@
                         x-text="viewYear"></button>
             </div>
 
-            <button type="button" @click="next()" aria-label="Next"
-                    class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-amber-100/70 hover:bg-stone-100 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
+            <button type="button" @click="next()" :disabled="!canNext()" aria-label="Next"
+                    :class="canNext() ? 'text-slate-500 dark:text-amber-100/70 hover:bg-stone-100 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white cursor-pointer' : 'text-slate-300 dark:text-white/20 cursor-not-allowed'"
+                    class="w-8 h-8 rounded-lg flex items-center justify-center transition">
                 <i class="fa-solid fa-chevron-right text-[11px]"></i>
             </button>
         </div>
