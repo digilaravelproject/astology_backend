@@ -20,12 +20,14 @@
     <input type="hidden" name="{{ $name }}" :value="val">
     <div class="grid grid-cols-2 gap-2">
         <button type="button" @click="val='male'" :aria-pressed="val==='male'"
-                :class="val==='male' ? 'bg-surya-red text-white border-surya-red' : '{{ $inactiveBg }} dark:text-amber-100 border-stone-200 dark:border-white/15'"
+                :class="val==='male' ? 'bg-surya-red text-white border-surya-red shadow-xs' : '{{ $inactiveBg }} dark:text-amber-100 border-stone-200 dark:border-white/15'"
+                :style="val==='male' ? 'background-color:#8B0D31;color:#ffffff;border-color:#8B0D31;' : ''"
                 class="{{ $btnShape }} border text-xs font-semibold transition cursor-pointer">
             <i class="fa-solid fa-mars mr-1"></i> Male
         </button>
         <button type="button" @click="val='female'" :aria-pressed="val==='female'"
-                :class="val==='female' ? 'bg-surya-red text-white border-surya-red' : '{{ $inactiveBg }} dark:text-amber-100 border-stone-200 dark:border-white/15'"
+                :class="val==='female' ? 'bg-surya-red text-white border-surya-red shadow-xs' : '{{ $inactiveBg }} dark:text-amber-100 border-stone-200 dark:border-white/15'"
+                :style="val==='female' ? 'background-color:#8B0D31;color:#ffffff;border-color:#8B0D31;' : ''"
                 class="{{ $btnShape }} border text-xs font-semibold transition cursor-pointer">
             <i class="fa-solid fa-venus mr-1"></i> Female
         </button>

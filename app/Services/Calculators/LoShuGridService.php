@@ -60,6 +60,23 @@ final class LoShuGridService implements CalculatorInterface
             }
         }
 
+        // Add Driver (Mulank / birth day reduced) & Conductor (Bhagyank / full DOB reduced) — standard Lo Shu method
+        $reduceSingle = static function (int $n): int {
+            $n = abs($n);
+            while ($n > 9) {
+                $n = array_sum(array_map('intval', str_split((string) $n)));
+            }
+            return $n;
+        };
+        $driver = $reduceSingle((int) $date->format('j'));
+        $conductor = $reduceSingle(array_sum(array_map('intval', str_split($digitsStr))));
+        if ($driver >= 1 && $driver <= 9) {
+            $counts[$driver]++;
+        }
+        if ($conductor >= 1 && $conductor <= 9) {
+            $counts[$conductor]++;
+        }
+
         $matrix = [];
         foreach (self::GRID_LAYOUT as $row) {
             $matrixRow = [];

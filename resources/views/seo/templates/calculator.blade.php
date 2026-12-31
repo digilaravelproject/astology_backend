@@ -399,13 +399,23 @@
                         </div>
                     </div>
                 @elseif($isNumberCalc)
-                    <x-seo-text-input
-                        name="value"
-                        :label="$calculatorKey === 'mobile-number' ? 'Mobile Number (10 digits)' : 'Vehicle Registration Number (e.g. MH12AB1234)'"
-                        :placeholder="$calculatorKey === 'mobile-number' ? '9876543210' : 'MH12AB1234'"
-                        :value="old('value', request('value'))"
-                        :required="true"
-                    />
+                    <div class="space-y-4">
+                        <x-seo-text-input
+                            name="value"
+                            :label="$calculatorKey === 'mobile-number' ? 'Mobile Number (10 digits)' : 'Vehicle Registration Number (e.g. MH12AB1234)'"
+                            :placeholder="$calculatorKey === 'mobile-number' ? '9876543210' : 'MH12AB1234'"
+                            :value="old('value', request('value'))"
+                            :required="true"
+                        />
+                        <x-seo-date-picker
+                            id="calc-num-dob"
+                            name="dob"
+                            label="Date of Birth (Optional — for personal compatibility)"
+                            placeholder="Select date of birth"
+                            :value="old('dob', request('dob'))"
+                            :required="false"
+                        />
+                    </div>
                 @elseif($isAge)
                     @php $todayIst = now('Asia/Kolkata'); @endphp
                     <div class="space-y-5">
@@ -441,7 +451,7 @@
                     <div class="space-y-4">
                         <div class="flex items-center gap-2 text-surya-red dark:text-surya-gold font-semibold text-sm">
                             <i class="fa-solid fa-heart"></i>
-                            <span>{{ $calculatorKey === 'friendship' ? 'Check Your Friendship Bond' : ($calculatorKey === 'flames' ? 'Play the Classic FLAMES Game' : 'Check Your Love Compatibility') }}</span>
+                            <span>{{ $calculatorKey === 'friendship' ? 'Check Your Friendship Bond' : ($calculatorKey === 'flames' ? 'Play the Classic FLAMES Game' : ($calculatorKey === 'name-compatibility' ? 'Check Your Name Compatibility' : 'Check Your Love Compatibility')) }}</span>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-11 gap-3 items-center">
                             <!-- Person 1 -->
@@ -489,19 +499,20 @@
                             </label>
                         </div>
                         <p class="text-[11px] text-slate-500 dark:text-amber-100/60">
-                            {{ ($calculatorKey ?? '') === 'dasha'
-                                ? 'The Moon’s Nakshatra at your exact birth moment anchors the full 120-year Vimshottari Dasha sequence.'
-                                : (($calculatorKey ?? '') === 'mangal-dosh'
-                                    ? 'Checks Mars placement in houses 1, 2, 4, 7, 8, and 12 from both Lagna and Moon charts, plus classic cancellation rules.'
-                                    : ($isMoonPhase
-                                        ? 'Calculates the exact lunar phase, degree sector, illumination percentage, and Vedic Paksha for your birth moment.'
-                                        : ($isIshta
-                                            ? 'Identifies your birth Nakshatra to reveal both North and South Indian Ishta Devata traditions.'
-                                            : ($isTransit
-                                                ? 'Generates your North Indian diamond Kundli chart and 9-planet house interpretations.'
-                                                : ($isAtmakaraka
-                                                    ? 'Exact birth time helps pinpoint precise sidereal planetary degrees to identify your highest-degree Atmakaraka and lowest-degree Darakaraka.'
-                                                    : 'Your exact birth time fixes the Lagna — it decides which sign was rising on the eastern horizon.'))))) }}
+                            {{ match ($calculatorKey ?? '') {
+                                'dasha' => 'The Moon’s Nakshatra at your exact birth moment anchors the full 120-year Vimshottari Dasha sequence.',
+                                'mangal-dosh' => 'Checks Mars placement in houses 1, 2, 4, 7, 8, and 12 from both Lagna and Moon charts, plus classic Dosha Bhang cancellation rules.',
+                                'moon-phase' => 'Calculates the exact lunar phase, degree sector, illumination percentage, and Vedic Paksha for your birth moment.',
+                                'ishta-devata' => 'Uses true Jaimini Karakamsha (Navamsa D9 of Atmakaraka, 12th house) alongside your birth Nakshatra deity.',
+                                'transit-chart' => 'Generates your North Indian diamond Kundli chart and 9-planet house interpretations.',
+                                'birth-chart' => 'Generates your full sidereal Janam Kundli chart with Lagna, Sun, Moon, Nakshatra, and 9-planet house table.',
+                                'atmakaraka' => 'Computes exact sidereal planetary degrees to rank all 7 Jaimini Karakas including your Atmakaraka (AK) and Darakaraka (DK).',
+                                'rashi' => 'Your exact birth time and city help confirm your Vedic Moon Sign (Janam Rashi) if the Moon changed signs that day.',
+                                'nakshatra' => 'Your exact birth time pinpoints your Janam Nakshatra (birth star) and Pada (quarter 1–4).',
+                                'sade-sati' => 'Compares real-time Saturn transit against your natal Moon sign to check Sade Sati (Rising/Peak/Setting) and Small Panoti.',
+                                'kaal-sarp' => 'Checks whether all 7 classical planets lie on one side of the Rahu–Ketu axis using exact sidereal longitudes.',
+                                default => 'Your exact birth time fixes the Lagna — it decides which sign was rising on the eastern horizon.',
+                            } }}
                         </p>
                         @endif
                     </div>
@@ -1256,6 +1267,39 @@
                                 </div>
                             @endforeach
                         </div>
+                    </div>
+                    @endif
+
+                    @if(!empty($calcResult['karaka_table']) && is_array($calcResult['karaka_table']))
+                    <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10 text-[11px] uppercase tracking-wider text-slate-700 dark:text-amber-200">
+                                    <th class="px-3.5 py-2.5 font-semibold">Karaka</th>
+                                    <th class="px-3.5 py-2.5 font-semibold">Planet</th>
+                                    <th class="px-3.5 py-2.5 font-semibold">Degree</th>
+                                    <th class="px-3.5 py-2.5 font-semibold">Sign</th>
+                                    <th class="px-3.5 py-2.5 font-semibold">Sign Lord</th>
+                                    <th class="px-3.5 py-2.5 font-semibold">Nakshatra &amp; Pada</th>
+                                    <th class="px-3.5 py-2.5 font-semibold">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-stone-100 dark:divide-white/10">
+                                @foreach($calcResult['karaka_table'] as $kr)
+                                    <tr class="{{ str_contains($kr['karaka'], '(AK)') || str_contains($kr['karaka'], '(DK)') ? 'bg-amber-50/50 dark:bg-surya-gold/10 font-semibold' : '' }}">
+                                        <td class="px-3.5 py-2.5 whitespace-nowrap">{{ $kr['karaka'] }}</td>
+                                        <td class="px-3.5 py-2.5">{{ $kr['planet'] }}</td>
+                                        <td class="px-3.5 py-2.5 type-numeric">{{ $kr['degree'] }}</td>
+                                        <td class="px-3.5 py-2.5">{{ $kr['sign'] }}</td>
+                                        <td class="px-3.5 py-2.5">{{ $kr['sign_lord'] }}</td>
+                                        <td class="px-3.5 py-2.5 whitespace-nowrap">{{ $kr['nakshatra'] }}</td>
+                                        <td class="px-3.5 py-2.5">
+                                            <span class="px-2 py-0.5 rounded-full bg-surya-red/10 dark:bg-surya-gold/20 text-surya-red dark:text-amber-200 text-[10px] font-bold">{{ $kr['status'] }}</span>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
                     @endif
 

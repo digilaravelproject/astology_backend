@@ -125,9 +125,18 @@ final class LifePathNumerologyService implements CalculatorInterface
         $num = (int) ($result['bhagyank'] ?? 1);
         $baseNum = $num > 9 && !in_array($num, [11, 22, 33], true) ? $this->reduce($num, false) : $num;
         $profile = self::MULANK_PROFILES[$this->reduce($num, false)] ?? self::MULANK_PROFILES[1];
+        $name = trim((string) ($input['name'] ?? ''));
         $result['destiny_number'] = $num;
         $result['archetype'] = $profile['archetype'];
         $result['meaning'] = self::INTERPRETATIONS[$baseNum] ?? $profile['description'];
+        $result['destiny_report'] = [
+            'has_name' => $name !== '',
+            'name' => $name !== '' ? $name : 'Your',
+            'number' => $this->reduce($num, false),
+            'master_number' => in_array($num, [11, 22, 33], true) ? $num : null,
+            'archetype' => $profile['archetype'],
+            'description' => $result['meaning'],
+        ];
 
         return $result;
     }

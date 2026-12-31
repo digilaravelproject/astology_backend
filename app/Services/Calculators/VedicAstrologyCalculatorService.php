@@ -801,6 +801,52 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
             $degs[$p] = fmod($sid[$p], 30.0);
         }
         arsort($degs);
+
+        $karakaLabels = [
+            'Atmakaraka (AK)',
+            'Amatyakaraka (AmK)',
+            'Bhratrukaraka (BK)',
+            'Matrukaraka (MK)',
+            'Putrakaraka (PK)',
+            'Gnatikaraka (GK)',
+            'Darakaraka (DK)',
+        ];
+        // Simple classical dignity lookup (0=Aries .. 11=Pisces)
+        $exalted = ['Sun' => 0, 'Moon' => 1, 'Mars' => 9, 'Mercury' => 5, 'Jupiter' => 3, 'Venus' => 11, 'Saturn' => 6];
+        $debilitated = ['Sun' => 6, 'Moon' => 7, 'Mars' => 3, 'Mercury' => 11, 'Jupiter' => 9, 'Venus' => 5, 'Saturn' => 0];
+        $ownSigns = [
+            'Sun' => [4], 'Moon' => [3], 'Mars' => [0, 7],
+            'Mercury' => [2, 5], 'Jupiter' => [8, 11], 'Venus' => [1, 6], 'Saturn' => [9, 10],
+        ];
+        $mooltrikona = ['Sun' => 4, 'Moon' => 1, 'Mars' => 0, 'Mercury' => 5, 'Jupiter' => 8, 'Venus' => 6, 'Saturn' => 10];
+        $nakSpan = 360.0 / 27.0;
+
+        $karakaTable = [];
+        $i = 0;
+        foreach ($degs as $planet => $deg) {
+            $lon = $sid[$planet];
+            $sIdx = ((int) floor($lon / 30.0)) % 12;
+            $nIdx = ((int) floor($lon / $nakSpan)) % 27;
+            $pada = ((int) floor(fmod($lon, $nakSpan) / ($nakSpan / 4.0))) + 1;
+            $dignity = match (true) {
+                $exalted[$planet] === $sIdx => 'Exalted',
+                $debilitated[$planet] === $sIdx => 'Debilitated',
+                $mooltrikona[$planet] === $sIdx => 'Mooltrikona',
+                in_array($sIdx, $ownSigns[$planet], true) => 'Own Sign',
+                default => 'Active',
+            };
+            $karakaTable[] = [
+                'karaka' => $karakaLabels[$i] ?? 'Karaka',
+                'planet' => $planet,
+                'degree' => number_format($deg, 2) . '°',
+                'sign' => self::RASHIS[$sIdx]['sign'],
+                'sign_lord' => self::RASHIS[$sIdx]['lord'],
+                'nakshatra' => self::NAKSHATRAS[$nIdx]['name'] . " (Pada {$pada})",
+                'status' => $dignity,
+            ];
+            $i++;
+        }
+
         $akPlanet = array_key_first($degs);
         $akDeg = round($degs[$akPlanet], 2);
         $dkPlanet = array_key_last($degs);
@@ -819,7 +865,8 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
             'soul_purpose' => $ak['focus'],
             'darakaraka_planet' => "{$dk['planet']} ({$dkDeg}°)",
             'partner_theme' => $dk['focus'],
-            'disclaimer' => 'Degree-based Jaimini Atmakaraka (highest degree) & Darakaraka (lowest degree) among the 7 classical grahas.',
+            'karaka_table' => $karakaTable,
+            'disclaimer' => 'Degree-based Jaimini 7-Karaka ranking (Lahiri ayanamsha) across Sun through Saturn.',
         ];
     }
 

@@ -35,6 +35,7 @@ final class LuckyNumberNumerologyService implements CalculatorInterface
     {
         return [
             'value' => ['required', 'string', 'max:120'],
+            'dob' => ['nullable', 'date'],
             'system' => ['nullable', 'string', 'in:chaldean,pythagorean'],
         ];
     }
@@ -52,7 +53,7 @@ final class LuckyNumberNumerologyService implements CalculatorInterface
     {
         $raw = (string) ($input['mobile'] ?? $input['value'] ?? '');
 
-        return $this->analyzeDigits($raw, 'mobile-number');
+        return $this->analyzeDigits($raw, 'mobile-number', $input);
     }
 
     /**
@@ -63,7 +64,7 @@ final class LuckyNumberNumerologyService implements CalculatorInterface
     {
         $raw = (string) ($input['vehicle_number'] ?? $input['value'] ?? '');
 
-        return $this->analyzeDigits($raw, 'vehicle-number');
+        return $this->analyzeDigits($raw, 'vehicle-number', $input);
     }
 
     /**
@@ -104,9 +105,10 @@ final class LuckyNumberNumerologyService implements CalculatorInterface
     ];
 
     /**
+     * @param array<string, mixed> $input
      * @return array<string, mixed>
      */
-    private function analyzeDigits(string $raw, string $calculator): array
+    private function analyzeDigits(string $raw, string $calculator, array $input = []): array
     {
         $digitsOnly = preg_replace('/\D+/', '', $raw) ?? '';
         if ($digitsOnly === '') {
@@ -124,7 +126,7 @@ final class LuckyNumberNumerologyService implements CalculatorInterface
         }
         $meta = self::NUMBER_META[$single] ?? self::NUMBER_META[1];
 
-        return [
+        $result = [
             'success' => true,
             'calculator' => $calculator,
             'input_number' => $raw,
@@ -136,6 +138,34 @@ final class LuckyNumberNumerologyService implements CalculatorInterface
             'vibration' => self::VIBRATIONS[$single] ?? self::VIBRATIONS[1],
             'disclaimer' => 'Numerology results are for cultural, reflective, and entertainment purposes only.',
         ];
+
+        // Optional personal compatibility against Date of Birth (matches AstroTalk)
+        $dobRaw = trim((string) ($input['dob'] ?? ''));
+        if ($dobRaw !== '') {
+            try {
+                $date = new \DateTimeImmutable($dobRaw, new \DateTimeZone('Asia/Kolkata'));
+                $destiny = $this->nameService->reduceNumber(array_sum(array_map('intval', str_split($date->format('dmY')))), false);
+                $driver = $this->nameService->reduceNumber((int) $date->format('j'), false);
+                $friends = [
+                    1 => [1, 2, 3, 5, 9], 2 => [1, 2, 3, 5], 3 => [1, 2, 3, 6, 9],
+                    4 => [4, 5, 6, 7, 8], 5 => [1, 2, 4, 5, 6], 6 => [3, 4, 5, 6, 8, 9],
+                    7 => [2, 4, 6, 7], 8 => [4, 5, 6, 7, 8], 9 => [1, 3, 6, 9],
+                ];
+                $enemies = [
+                    1 => [6, 8], 2 => [4, 8, 9], 3 => [5, 6], 4 => [1, 2, 9],
+                    5 => [], 6 => [1, 2], 7 => [1, 9], 8 => [1, 2, 9], 9 => [2, 4, 5],
+                ];
+                $isFriendly = $single === $destiny || in_array($single, $friends[$destiny] ?? [], true) || $single === $driver;
+                $isEnemy = in_array($single, $enemies[$destiny] ?? [], true);
+                $result['destiny_number'] = $destiny;
+                $result['compatibility_status'] = $isFriendly
+                    ? 'Compatible'
+                    : ($isEnemy ? 'Not Compatible' : 'Neutral');
+            } catch (\Throwable) {
+            }
+        }
+
+        return $result;
     }
 
     /**

@@ -136,10 +136,18 @@ final class UtilityCalculatorService implements CalculatorInterface
             default       => ['range' => 'Feb 19 – Mar 20', 'color' => 'Sea Green / Violet', 'day' => 'Thursday', 'traits' => 'Compassionate, imaginative, intuitive, and spiritually sensitive soul.'],
         };
 
+        // Also compute Vedic (Sidereal / Lahiri) Sun Sign via VedicEphemerisHelper
+        $signs = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+        $utc = VedicEphemerisHelper::toUtc(\Carbon\CarbonImmutable::instance($dob), null, 'Asia/Kolkata');
+        $jd = VedicEphemerisHelper::julianDay($utc);
+        $sunSidLon = VedicEphemerisHelper::siderealLongitudes($jd)['Sun'];
+        $vedicSign = $signs[((int) floor($sunSidLon / 30.0)) % 12];
+
         return [
             'success' => true,
             'calculator' => 'sun-sign',
             'sun_sign' => $matched['sign'],
+            'vedic_sun_sign' => $vedicSign,
             'date_range' => $extra['range'],
             'element' => $matched['element'],
             'symbol' => $matched['symbol'],
@@ -147,8 +155,8 @@ final class UtilityCalculatorService implements CalculatorInterface
             'lucky_color' => $extra['color'],
             'lucky_day' => $extra['day'],
             'traits' => $extra['traits'],
-            'zodiac_system' => 'Tropical',
-            'disclaimer' => 'Sun sign is determined using standard tropical zodiac cusp dates.',
+            'zodiac_system' => 'Western (Tropical) & Vedic (Sidereal)',
+            'disclaimer' => 'Shows both Western tropical Sun Sign and Vedic sidereal (Lahiri) Surya Rashi.',
         ];
     }
 
