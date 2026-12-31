@@ -469,10 +469,52 @@ HTML,
             ],
             'rashi-moon-sign-calculator' => [
                 'h1' => 'Rashi (Moon Sign) Calculator',
-                'subtitle' => 'Find your Vedic Moon Sign (Janam Rashi) using your date and time of birth—essential for daily horoscopes, Kundli Matching, and Sade Sati.',
-                'html' => '<section class="space-y-5"><h2>What Is Janam Rashi (Moon Sign)?</h2><p>In Vedic astrology, your <strong>Rashi (Moon Sign)</strong> is the zodiac sign occupied by the Moon at birth. It governs your mind, emotions, instincts, habits, and daily <a href="/horoscope/daily-horoscope">horoscope predictions</a>.</p><h2>Uses of Moon Sign in Vedic Astrology</h2><ul><li>Reading accurate daily, weekly, and monthly Rashifal.</li><li>Checking Shani Sade Sati and Dhaiya periods.</li><li>Calculating Ashtakoota 36 Guna Milan for marriage.</li></ul></section>',
+                'subtitle' => 'Find your Vedic Moon Sign (Janam Rashi) using your date, time, and city of birth—essential for daily Rashifal, Kundli Matching, and Sade Sati.',
+                'html' => <<<'HTML'
+<section class="space-y-6">
+    <div>
+        <h2>What Is Janam Rashi (Moon Sign)?</h2>
+        <p>In Vedic astrology, your <strong>Rashi (Moon Sign)</strong> is the zodiac sign occupied by the Moon at the exact moment of your birth. While your Sun Sign reflects outward identity, your Moon Sign governs your mind, emotions, instincts, daily habits, and how you respond to life changes.</p>
+    </div>
+    <div>
+        <h2>Why Moon Sign Matters in Vedic Astrology</h2>
+        <ul>
+            <li><strong>Daily Rashifal:</strong> Traditional Vedic daily, weekly, monthly, and yearly <a href="/horoscope/daily-horoscope">horoscopes</a> are calculated from your Moon Sign.</li>
+            <li><strong>Marriage Compatibility:</strong> Ashtakoota 36 Guna Milan compares both partners’ Moon Signs and Nakshatras in <a href="/kundli-matching">Kundli Matching</a>.</li>
+            <li><strong>Saturn Transits:</strong> <a href="/shani-sade-sati-calculator">Shani Sade Sati</a> and Small Panoti (Dhaiya) are read directly from your natal Moon Sign.</li>
+            <li><strong>Naming Syllable:</strong> Your Moon’s Nakshatra Pada suggests traditional Vedic starting letters for naming ceremonies.</li>
+        </ul>
+    </div>
+    <div>
+        <h2>12 Vedic Rashis &amp; Their Ruling Planets</h2>
+        <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10 mt-3">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead><tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10"><th class="px-4 py-2 font-semibold">Rashi (English / Hindi)</th><th class="px-4 py-2 font-semibold">Ruling Planet</th><th class="px-4 py-2 font-semibold">Element</th></tr></thead>
+                <tbody class="divide-y divide-stone-100 dark:divide-white/10">
+                    <tr><td class="px-4 py-1.5">Aries (Mesh)</td><td class="px-4 py-1.5">Mars</td><td class="px-4 py-1.5">Fire</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5">Taurus (Vrishabh)</td><td class="px-4 py-1.5">Venus</td><td class="px-4 py-1.5">Earth</td></tr>
+                    <tr><td class="px-4 py-1.5">Gemini (Mithun)</td><td class="px-4 py-1.5">Mercury</td><td class="px-4 py-1.5">Air</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5">Cancer (Kark)</td><td class="px-4 py-1.5">Moon</td><td class="px-4 py-1.5">Water</td></tr>
+                    <tr><td class="px-4 py-1.5">Leo (Singh)</td><td class="px-4 py-1.5">Sun</td><td class="px-4 py-1.5">Fire</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5">Virgo (Kanya)</td><td class="px-4 py-1.5">Mercury</td><td class="px-4 py-1.5">Earth</td></tr>
+                    <tr><td class="px-4 py-1.5">Libra (Tula)</td><td class="px-4 py-1.5">Venus</td><td class="px-4 py-1.5">Air</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5">Scorpio (Vrishchik)</td><td class="px-4 py-1.5">Mars</td><td class="px-4 py-1.5">Water</td></tr>
+                    <tr><td class="px-4 py-1.5">Sagittarius (Dhanu)</td><td class="px-4 py-1.5">Jupiter</td><td class="px-4 py-1.5">Fire</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5">Capricorn (Makar)</td><td class="px-4 py-1.5">Saturn</td><td class="px-4 py-1.5">Earth</td></tr>
+                    <tr><td class="px-4 py-1.5">Aquarius (Kumbh)</td><td class="px-4 py-1.5">Saturn</td><td class="px-4 py-1.5">Air</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5">Pisces (Meen)</td><td class="px-4 py-1.5">Jupiter</td><td class="px-4 py-1.5">Water</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['Should I read my horoscope by Sun Sign or Moon Sign?', 'Traditional Vedic horoscopes are based on your Moon Sign (Janam Rashi).'],
+                    ['Should I read my horoscope by Sun Sign or Moon Sign?', 'Traditional Vedic horoscopes (Rashifal) are read by your Moon Sign (Janam Rashi), because the Moon reflects how daily transits touch your mind and real-life events.'],
+                    ['How often does the Moon change signs?', 'The Moon stays in one zodiac sign for roughly 2.25 days (54 hours), which is why exact birth time matters if you were born on a transition day.'],
+                    ['Can my Moon Sign and Sun Sign be different?', 'Yes, most people have different Sun, Moon, and Rising (Lagna) signs—together they form your core astrological profile.'],
+                    ['Is Moon Sign the same as Janam Rashi?', 'Yes—Janam Rashi is the Sanskrit/Vedic term for the zodiac sign occupied by the Moon at your birth.'],
+                    ['Does birthplace affect my Moon Sign?', 'Birthplace sets your local timezone offset and coordinates, which keeps the Moon’s exact longitude accurate when the Moon is near a sign border.'],
                 ],
             ],
             'dasha-calculator' => [
@@ -562,10 +604,44 @@ HTML,
             ],
             'nakshatra-birth-star-calculator' => [
                 'h1' => 'Nakshatra (Birth Star) Calculator',
-                'subtitle' => 'Discover your Vedic birth Nakshatra, Pada (quarter), ruling planet, presiding deity, and auspicious baby-naming syllables.',
-                'html' => '<section class="space-y-5"><h2>What Is a Nakshatra?</h2><p>In Vedic astrology, the zodiac is divided into <strong>27 Nakshatras (lunar mansions)</strong> of 13°20′ each, further split into 4 Padas. Your birth Nakshatra reveals deep emotional instincts, compatibility traits, auspicious naming letters, and your starting Vimshottari Dasha.</p></section>',
+                'subtitle' => 'Discover your Vedic birth Nakshatra, Pada (quarter), ruling planet, presiding deity, and auspicious naming syllables instantly.',
+                'html' => <<<'HTML'
+<section class="space-y-6">
+    <div>
+        <h2>What Is a Nakshatra (Birth Star)?</h2>
+        <p>In Vedic astrology, the 360° zodiac is divided into <strong>27 Nakshatras (lunar mansions)</strong> of <strong>13°20′</strong> each. Your birth Nakshatra is the lunar mansion occupied by the Moon at birth. It adds deeper psychological precision beyond your Rashi, revealing core instincts, emotional rhythm, and your starting <a href="/dasha-calculator">Vimshottari Dasha</a>.</p>
+    </div>
+    <div>
+        <h2>What Are the 4 Padas of a Nakshatra?</h2>
+        <p>Each Nakshatra is divided into <strong>4 equal quarters (Padas)</strong> of <strong>3°20′</strong> each, totaling 108 Padas across the zodiac. Every Pada maps to a specific Navamsa (D9) sign and an auspicious starting syllable (<em>Akshara</em>) traditionally used in baby naming ceremonies.</p>
+    </div>
+    <div>
+        <h2>9 Planetary Lords &amp; Their Nakshatras</h2>
+        <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10 mt-3">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead><tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10"><th class="px-4 py-2 font-semibold">Ruling Planet</th><th class="px-4 py-2 font-semibold">Nakshatras</th><th class="px-4 py-2 font-semibold">Dasha Years</th></tr></thead>
+                <tbody class="divide-y divide-stone-100 dark:divide-white/10">
+                    <tr><td class="px-4 py-1.5 font-medium">Ketu</td><td class="px-4 py-1.5">Ashwini, Magha, Mula</td><td class="px-4 py-1.5">7 yrs</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-medium">Venus</td><td class="px-4 py-1.5">Bharani, Purva Phalguni, Purva Ashadha</td><td class="px-4 py-1.5">20 yrs</td></tr>
+                    <tr><td class="px-4 py-1.5 font-medium">Sun</td><td class="px-4 py-1.5">Krittika, Uttara Phalguni, Uttara Ashadha</td><td class="px-4 py-1.5">6 yrs</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-medium">Moon</td><td class="px-4 py-1.5">Rohini, Hasta, Shravana</td><td class="px-4 py-1.5">10 yrs</td></tr>
+                    <tr><td class="px-4 py-1.5 font-medium">Mars</td><td class="px-4 py-1.5">Mrigashira, Chitra, Dhanishta</td><td class="px-4 py-1.5">7 yrs</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-medium">Rahu</td><td class="px-4 py-1.5">Ardra, Swati, Shatabhisha</td><td class="px-4 py-1.5">18 yrs</td></tr>
+                    <tr><td class="px-4 py-1.5 font-medium">Jupiter</td><td class="px-4 py-1.5">Punarvasu, Vishakha, Purva Bhadrapada</td><td class="px-4 py-1.5">16 yrs</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-medium">Saturn</td><td class="px-4 py-1.5">Pushya, Anuradha, Uttara Bhadrapada</td><td class="px-4 py-1.5">19 yrs</td></tr>
+                    <tr><td class="px-4 py-1.5 font-medium">Mercury</td><td class="px-4 py-1.5">Ashlesha, Jyeshtha, Revati</td><td class="px-4 py-1.5">17 yrs</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['How many Padas are in each Nakshatra?', 'Every Nakshatra has 4 Padas (quarters), each associated with specific auspicious starting syllables for naming.'],
+                    ['How many Padas are in each Nakshatra?', 'Every Nakshatra has 4 Padas (quarters) of 3°20′ each, giving 108 total Padas across the 27 Nakshatras.'],
+                    ['How do Nakshatras affect Vimshottari Dasha?', 'The ruling planet of your birth Nakshatra sets your starting Mahadasha, and the remaining degree inside that Nakshatra determines its birth balance.'],
+                    ['Is Nakshatra used in marriage matching?', 'Yes—Ashtakoota 36 Guna Milan compares both partners’ birth Nakshatras for emotional harmony, temperament, and Nadi compatibility.'],
+                    ['Can two people share the same Moon Sign but different Nakshatras?', 'Yes! Each Rashi (30°) spans roughly 2.25 Nakshatras, so people with the same Moon Sign can have very different birth stars and traits.'],
+                    ['Do I need exact birth time for my Nakshatra?', 'Exact birth time is recommended because the Moon changes Nakshatra roughly once every 24 hours.'],
                 ],
             ],
             'mangal-dosha-calculator' => [
@@ -706,10 +782,42 @@ HTML,
             ],
             'shani-sade-sati-calculator' => [
                 'h1' => 'Shani Sade Sati Calculator',
-                'subtitle' => 'Check your current 7.5-year Saturn (Shani) Sade Sati phase—Rising, Peak, or Setting—based on your Vedic Moon Sign.',
-                'html' => '<section class="space-y-5"><h2>What Is Shani Sade Sati?</h2><p><strong>Sade Sati</strong> is the 7.5-year period when Saturn transits the 12th, 1st, and 2nd houses from your natal Moon sign. Far from being purely negative, Saturn rewards discipline, patience, honesty, and steady long-term effort.</p><ul><li><strong>Rising Phase (1st Dhaiya):</strong> 12th from Moon — encourages inner clarity and restructuring.</li><li><strong>Peak Phase (2nd Dhaiya):</strong> Over natal Moon — teaches emotional maturity and focus.</li><li><strong>Setting Phase (3rd Dhaiya):</strong> 2nd from Moon — stabilizes finances and family responsibilities.</li></ul></section>',
+                'subtitle' => 'Check your current 7.5-year Saturn (Shani) Sade Sati phase—Rising, Peak, or Setting—and Small Panoti using live Saturn transit data.',
+                'html' => <<<'HTML'
+<section class="space-y-6">
+    <div>
+        <h2>What Is Shani Sade Sati?</h2>
+        <p><strong>Sade Sati</strong> is the 7.5-year transit cycle when Saturn (Shani) moves through the <strong>12th, 1st, and 2nd signs</strong> from your natal <a href="/rashi-moon-sign-calculator">Moon Sign (Janam Rashi)</a>. Because Saturn spends roughly 2.5 years in each sign, three consecutive signs create a 7.5-year period focused on maturity, patience, accountability, and lasting foundations.</p>
+    </div>
+    <div>
+        <h2>The 3 Phases of Shani Sade Sati</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3">
+            <div class="rounded-2xl bg-amber-50/70 dark:bg-white/5 border border-amber-200/70 dark:border-white/10 p-4">
+                <div class="font-bold text-surya-red dark:text-surya-gold">1. Rising Phase (12th)</div>
+                <p class="text-sm mt-1">Encourages clearing wasteful habits, managing expenses carefully, prioritizing sleep, and preparing for change.</p>
+            </div>
+            <div class="rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-800/40 p-4">
+                <div class="font-bold text-rose-700 dark:text-rose-300">2. Peak Phase (1st / Moon)</div>
+                <p class="text-sm mt-1">The most transformative phase—builds resilience, emotional steadiness, honesty, and disciplined self-reliance.</p>
+            </div>
+            <div class="rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/40 p-4">
+                <div class="font-bold text-sky-800 dark:text-sky-300">3. Setting Phase (2nd)</div>
+                <p class="text-sm mt-1">Pressure gradually eases—supports financial stabilization, family responsibility, and steady rewards for honest effort.</p>
+            </div>
+        </div>
+    </div>
+    <div>
+        <h2>What Is Small Panoti (Dhaiya)?</h2>
+        <p>Outside Sade Sati, Saturn also creates two 2.5-year periods called <strong>Dhaiya</strong>: <strong>Kantaka Shani</strong> (4th house from Moon) and <strong>Ashtama Shani</strong> (8th house from Moon). Balanced routines, humility, and ethical work help you navigate both smoothly.</p>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['How long does Shani Sade Sati last?', 'Sade Sati lasts approximately 7.5 years (about 2.5 years in each of the three signs around your natal Moon).'],
+                    ['How long does Shani Sade Sati last?', 'Sade Sati lasts approximately 7.5 years—about 2.5 years in each of the three signs around your natal Moon Sign.'],
+                    ['Is Sade Sati always bad?', 'No. Saturn rewards patience, integrity, and hard work; many people achieve career breakthroughs, property, or marriage during Sade Sati.'],
+                    ['Which phase of Sade Sati is most intense?', 'The Peak (2nd) phase, when Saturn passes directly over your natal Moon, is traditionally considered the most reflective and transformative.'],
+                    ['How often does Sade Sati occur in a lifetime?', 'Since Saturn takes about 29.5 years to orbit the zodiac, most people experience Sade Sati roughly two to three times in a lifetime.'],
+                    ['What are simple everyday remedies during Sade Sati?', 'Practice honesty, punctuality, service to elders or people in need, regular meditation, and avoid impulsive financial shortcuts.'],
                 ],
             ],
             'moon-phase-calculator' => [
@@ -813,10 +921,46 @@ HTML,
             ],
             'birth-natal-chart-calculator' => [
                 'h1' => 'Birth / Natal Chart Calculator',
-                'subtitle' => 'Get an instant overview of your Sun Sign, Moon Sign (Rashi), Rising Sign (Lagna), and birth Nakshatra from your birth details.',
-                'html' => '<section class="space-y-5"><h2>What Is a Birth (Natal) Chart?</h2><p>Your <strong>Birth Chart (Janam Kundli)</strong> maps the exact positions of the Sun, Moon, Ascendant, and planets at the moment you were born. Use this quick tool for your core Big Three + Nakshatra, or open our full <a href="/kundli">Free Janam Kundli</a> for all 12 houses, D9 Navamsa, Dashas, and Doshas.</p></section>',
+                'subtitle' => 'Generate your North Indian sidereal Janam Kundli chart with Sun Sign, Moon Sign, Rising Sign (Lagna), Nakshatra, and all 9 planetary houses.',
+                'html' => <<<'HTML'
+<section class="space-y-6">
+    <div>
+        <h2>What Is a Birth (Natal) Chart?</h2>
+        <p>Your <strong>Birth Chart (Janam Kundli)</strong> is a snapshot of the sky at the exact date, time, and city you were born. In Vedic astrology, it uses the sidereal zodiac (Lahiri ayanamsha) to place the <strong>Ascendant (Lagna)</strong> and all <strong>9 Grahas</strong> across the 12 houses of life.</p>
+    </div>
+    <div>
+        <h2>Understanding Your Big Three &amp; 12 Houses</h2>
+        <ul>
+            <li><strong>Ascendant (Lagna):</strong> Anchors House 1—your vitality, appearance, and first impressions.</li>
+            <li><strong>Moon Sign (Rashi):</strong> Reveals emotional instincts, mind, and inner comfort.</li>
+            <li><strong>Sun Sign (Surya Rashi):</strong> Highlights purpose, confidence, and vitality.</li>
+            <li><strong>Nakshatra:</strong> Pinpoints your lunar mansion and starting <a href="/dasha-calculator">Vimshottari Dasha</a>.</li>
+        </ul>
+    </div>
+    <div>
+        <h2>Quick Guide to the 12 Vedic Houses</h2>
+        <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10 mt-3">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead><tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10"><th class="px-4 py-2 font-semibold">Houses</th><th class="px-4 py-2 font-semibold">Key Life Areas</th></tr></thead>
+                <tbody class="divide-y divide-stone-100 dark:divide-white/10">
+                    <tr><td class="px-4 py-1.5 font-medium">1st, 5th, 9th (Trikona)</td><td class="px-4 py-1.5">Identity, creativity, intellect, dharma, fortune &amp; blessings</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-medium">1st, 4th, 7th, 10th (Kendra)</td><td class="px-4 py-1.5">Self, home/peace, marriage/partnerships, career &amp; reputation</td></tr>
+                    <tr><td class="px-4 py-1.5 font-medium">2nd, 6th, 10th (Artha)</td><td class="px-4 py-1.5">Wealth/speech, daily work/service, public achievement</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-medium">3rd, 7th, 11th (Kama)</td><td class="px-4 py-1.5">Communication/courage, relationships, friendships &amp; gains</td></tr>
+                    <tr><td class="px-4 py-1.5 font-medium">4th, 8th, 12th (Moksha)</td><td class="px-4 py-1.5">Inner peace, transformation, spirituality &amp; release</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="mt-3">For divisional charts (D9 Navamsa), full Dashas, and Dosha checks, open your <a href="/kundli">Free Janam Kundli</a>.</p>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['What is the Big Three in a birth chart?', 'Your Sun Sign (identity), Moon Sign (emotions), and Rising Sign/Ascendant (life direction & outward persona).'],
+                    ['What is the Big Three in a birth chart?', 'Your Sun Sign (identity), Moon Sign (emotions), and Rising Sign/Ascendant (life direction and outward persona).'],
+                    ['Why is exact birth time important for a natal chart?', 'The Ascendant changes roughly every 2 hours, so even a small shift in birth time can move planets into different houses.'],
+                    ['How is a North Indian chart read?', 'House 1 is always the top center diamond; houses count anti-clockwise (1 through 12), and the number inside each box indicates its zodiac sign (1=Aries to 12=Pisces).'],
+                    ['What is the difference between a Birth Chart and a Transit Chart?', 'Your Birth Chart captures planetary positions at your birth, while a Transit Chart compares moving current planets (Gochar) against your natal chart.'],
+                    ['Is this calculator free?', 'Yes—generating your birth chart, SVG diamond diagram, and 9-planet interpretations is 100% free on Surya Path Kundli.'],
                 ],
             ],
             'flames-calculator' => [
@@ -866,10 +1010,40 @@ HTML,
             ],
             'lucky-vehicle-number-calculator' => [
                 'h1' => 'Lucky Vehicle Number Calculator',
-                'subtitle' => 'Check the numerology total and lucky vibration of your car or bike registration number instantly.',
-                'html' => '<section class="space-y-5"><h2>Why Check Vehicle Number Numerology?</h2><p>Many vehicle owners calculate the single-digit sum of their registration plate to align it with their personal lucky number, Mulank, or destiny vibration for smooth, confident journeys.</p></section>',
+                'subtitle' => 'Check the numerology total, ruling planet, and personal DOB compatibility of your car or bike registration number instantly.',
+                'html' => <<<'HTML'
+<section class="space-y-6">
+    <div>
+        <h2>Why Check Vehicle Number Numerology?</h2>
+        <p>Many vehicle owners in India check the single-digit vibration of their car, bike, or scooter registration plate before finalizing a number. Aligning your vehicle’s total with your personal <strong>Driver (Mulank)</strong> and <strong>Destiny (Bhagyank)</strong> numbers supports confidence, calm focus, and harmony on the road.</p>
+    </div>
+    <div>
+        <h2>Vehicle Numbers &amp; Their Planetary Vibrations</h2>
+        <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10 mt-3">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead><tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10"><th class="px-4 py-2 font-semibold">Number</th><th class="px-4 py-2 font-semibold">Planet</th><th class="px-4 py-2 font-semibold">Key Road Energy</th></tr></thead>
+                <tbody class="divide-y divide-stone-100 dark:divide-white/10">
+                    <tr><td class="px-4 py-1.5 font-bold">1</td><td class="px-4 py-1.5">Sun</td><td class="px-4 py-1.5">Leadership, prestige, strong presence</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-bold">2</td><td class="px-4 py-1.5">Moon</td><td class="px-4 py-1.5">Smooth comfort, family rides, calm pace</td></tr>
+                    <tr><td class="px-4 py-1.5 font-bold">3</td><td class="px-4 py-1.5">Jupiter</td><td class="px-4 py-1.5">Luck, expansion, long journeys</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-bold">4</td><td class="px-4 py-1.5">Rahu</td><td class="px-4 py-1.5">Stability, practicality; drive mindfully</td></tr>
+                    <tr><td class="px-4 py-1.5 font-bold">5</td><td class="px-4 py-1.5">Mercury</td><td class="px-4 py-1.5">Agility, travel, business commutes</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-bold">6</td><td class="px-4 py-1.5">Venus</td><td class="px-4 py-1.5">Luxury, comfort, family harmony</td></tr>
+                    <tr><td class="px-4 py-1.5 font-bold">7</td><td class="px-4 py-1.5">Ketu</td><td class="px-4 py-1.5">Quiet solo drives, focus, reflection</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-bold">8</td><td class="px-4 py-1.5">Saturn</td><td class="px-4 py-1.5">Heavy-duty durability, steady discipline</td></tr>
+                    <tr><td class="px-4 py-1.5 font-bold">9</td><td class="px-4 py-1.5">Mars</td><td class="px-4 py-1.5">Dynamic speed, bold energy; stay patient</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['How is a vehicle number calculated?', 'Add all digits in the registration number (and optionally letter values) until reduced to a single digit from 1 to 9.'],
+                    ['How is a vehicle number calculated?', 'Add all digits in your registration plate (for example MH12AB1234 → 1+2+1+2+3+4 = 13 → 1+3 = 4) until reduced to a single digit from 1 to 9.'],
+                    ['How do I check if a vehicle number suits my Date of Birth?', 'Enter your Date of Birth in the optional field above to see whether your vehicle’s single-digit vibration is Compatible, Neutral, or Not Compatible with your Destiny number.'],
+                    ['Which vehicle numbers are widely considered auspicious?', 'Numbers 1, 3, 5, 6, and 9 are popular choices depending on your personal Mulank and Destiny number.'],
+                    ['Does a lucky number replace safe driving?', 'Never—numerology offers symbolic comfort, while safe driving habits, maintenance, and traffic discipline always come first.'],
+                    ['Should I check both the last 4 digits and the full plate?', 'Checking the full numeric sum is standard, though many owners also verify that the last 4 digits form a friendly number.'],
                 ],
             ],
             'friendship-calculator' => [
@@ -934,10 +1108,42 @@ HTML,
             ],
             'kaal-sarp-dosh-calculator' => [
                 'h1' => 'Kaal Sarp Dosh Calculator',
-                'subtitle' => 'Run a quick check for Kaal Sarp Yoga patterns and learn balanced, non-fear-based Vedic guidance and verification steps.',
-                'html' => '<section class="space-y-5"><h2>What Is Kaal Sarp Dosha?</h2><p>In Vedic astrology, <strong>Kaal Sarp Dosha (Yoga)</strong> is described when all 7 classical planets sit on one side of the Rahu–Ketu axis in a birth chart. Many successful achievers carry strong Rahu–Ketu patterns—so proper verification by an experienced astrologer is always essential.</p></section>',
+                'subtitle' => 'Check whether all 7 classical planets fall inside the Rahu–Ketu axis in your Kundli, with all 12 Kaal Sarp Yoga types and calm Vedic guidance.',
+                'html' => <<<'HTML'
+<section class="space-y-6">
+    <div>
+        <h2>What Is Kaal Sarp Dosha?</h2>
+        <p>In Vedic astrology, <strong>Kaal Sarp Dosha (Yoga)</strong> is formed when all 7 classical planets (Sun, Moon, Mars, Mercury, Jupiter, Venus, and Saturn) sit exclusively on one side of the <strong>Rahu–Ketu axis</strong>. Depending on which house Rahu occupies from the Lagna, 12 classical types are described—from <em>Anant</em> (1st house) to <em>Sheshnag</em> (12th house).</p>
+    </div>
+    <div>
+        <h2>12 Types of Kaal Sarp Yoga (By Rahu’s House)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-sm mt-3">
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>H1:</strong> Anant Kaal Sarp</div>
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>H2:</strong> Kulik Kaal Sarp</div>
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>H3:</strong> Vasuki Kaal Sarp</div>
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>H4:</strong> Shankhpal Kaal Sarp</div>
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>H5:</strong> Padma Kaal Sarp</div>
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>H6:</strong> Mahapadma Kaal Sarp</div>
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>H7:</strong> Takshak Kaal Sarp</div>
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>H8:</strong> Karkotak Kaal Sarp</div>
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>H9:</strong> Shankhachud Kaal Sarp</div>
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>H10:</strong> Ghatak Kaal Sarp</div>
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>H11:</strong> Vishdhar Kaal Sarp</div>
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10"><strong>H12:</strong> Sheshnag Kaal Sarp</div>
+        </div>
+    </div>
+    <div>
+        <h2>Balanced Perspective &amp; Next Steps</h2>
+        <p>Many high achievers, leaders, and innovators have strong Rahu–Ketu placements. Rather than fearing a label, always evaluate planetary strength, benefic aspects (especially Jupiter), and your active <a href="/dasha-calculator">Vimshottari Dasha</a> inside a complete <a href="/kundli">Janam Kundli</a>.</p>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['Is Kaal Sarp Dosh always negative?', 'No. Its effects depend heavily on house placements, planetary strengths, yogas, and active Dasha periods.'],
+                    ['Is Kaal Sarp Dosh always negative?', 'No. Its real-life impact depends heavily on house placements, benefic Jupiter/Venus aspects, overall chart strength, and active Dasha periods.'],
+                    ['How is Kaal Sarp Dosha calculated?', 'We compute the sidereal longitudes of all 9 Grahas and check whether every one of the 7 classical planets lies within the same 180° arc between Rahu and Ketu.'],
+                    ['What if even one planet is outside the Rahu–Ketu axis?', 'Then full classical Kaal Sarp Yoga is not formed (some astrologers informally call near-misses partial, though full cancellation applies when planets sit on both sides).'],
+                    ['Does exact birth time matter for Kaal Sarp Yoga?', 'Birth date locks the Rahu–Ketu and planet positions, while exact birth time fixes Rahu’s house number—determining which of the 12 Yoga types applies.'],
+                    ['What are simple, balanced remedies?', 'Regular meditation, ethical consistency, respect for elders, chanting Om Namah Shivaya, and consulting a qualified Vedic astrologer for personalized guidance.'],
                 ],
             ],
             'ishta-devata-calculator' => [
@@ -988,10 +1194,38 @@ HTML,
             ],
             'lo-shu-grid-calculator' => [
                 'h1' => 'Lo Shu Grid Calculator',
-                'subtitle' => 'Generate your 3×3 Chinese Numerology Lo Shu Grid instantly from your date of birth—complete with present planes and missing numbers.',
-                'html' => '<section class="space-y-5"><h2>How the 3×3 Lo Shu Grid Works</h2><p>The ancient Chinese <strong>Lo Shu Grid</strong> places the digits of your date of birth into a magic 3×3 square where every row, column, and diagonal adds up to 15. Repeating digits reveal strong natural gifts, while missing digits highlight growth lessons.</p><div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10"><table class="w-full max-w-xs text-center border-collapse text-sm"><tbody><tr><td class="border p-3 font-bold">4</td><td class="border p-3 font-bold">9</td><td class="border p-3 font-bold">2</td></tr><tr><td class="border p-3 font-bold">3</td><td class="border p-3 font-bold">5</td><td class="border p-3 font-bold">7</td></tr><tr><td class="border p-3 font-bold">8</td><td class="border p-3 font-bold">1</td><td class="border p-3 font-bold">6</td></tr></tbody></table></div></section>',
+                'subtitle' => 'Generate your 3×3 Chinese Numerology Lo Shu Grid with Driver, Conductor, present planes, and missing numbers instantly.',
+                'html' => <<<'HTML'
+<section class="space-y-6">
+    <div>
+        <h2>How the 3×3 Lo Shu Grid Works</h2>
+        <p>The ancient Chinese <strong>Lo Shu Grid</strong> places the digits of your date of birth—plus your <strong>Driver (Mulank)</strong> and <strong>Conductor (Bhagyank)</strong> numbers—into a magic 3×3 square where every row, column, and diagonal sums to <strong>15</strong>. Repeated numbers show amplified natural strengths, while missing numbers point to qualities worth cultivating.</p>
+    </div>
+    <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10">
+        <table class="w-full max-w-md text-center border-collapse text-sm">
+            <thead><tr class="bg-amber-50/90 dark:bg-white/10"><th class="border p-2.5">Mental Plane</th><th class="border p-2.5">4 (Wealth)</th><th class="border p-2.5">9 (Fame)</th><th class="border p-2.5">2 (Love)</th></tr></thead>
+            <tbody>
+                <tr><th class="border p-2.5 bg-amber-50/60 dark:bg-white/5">Emotional Plane</th><td class="border p-2.5 font-bold">3 (Health)</td><td class="border p-2.5 font-bold">5 (Balance)</td><td class="border p-2.5 font-bold">7 (Creativity)</td></tr>
+                <tr><th class="border p-2.5 bg-amber-50/60 dark:bg-white/5">Practical Plane</th><td class="border p-2.5 font-bold">8 (Wisdom)</td><td class="border p-2.5 font-bold">1 (Career)</td><td class="border p-2.5 font-bold">6 (Support)</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div>
+        <h2>The 3 Horizontal Planes</h2>
+        <ul>
+            <li><strong>Mental Plane (4 – 9 – 2):</strong> Logic, planning, memory, and analytical vision.</li>
+            <li><strong>Emotional Plane (3 – 5 – 7):</strong> Empathy, intuition, spirituality, and emotional steadiness.</li>
+            <li><strong>Practical Plane (8 – 1 – 6):</strong> Action, discipline, execution, and material stability.</li>
+        </ul>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['Are missing numbers in a Lo Shu Grid bad?', 'Not at all! Missing numbers simply show qualities you can intentionally cultivate through habits, learning, and mindfulness.'],
+                    ['Are missing numbers in a Lo Shu Grid bad?', 'Not at all! Almost everyone has 2–4 missing numbers—they simply highlight traits you can build through conscious habits and supportive routines.'],
+                    ['Are Driver and Conductor numbers included in the Lo Shu Grid?', 'Yes! Our calculator adds both your Driver (Mulank) and Conductor (Bhagyank) numbers alongside your date-of-birth digits for a complete grid.'],
+                    ['What do repeated numbers mean?', 'Repeating a digit strengthens its theme (for example, double 5 boosts adaptability), while excessive repetition benefits from mindful balance.'],
+                    ['What is the rarest plane to complete?', 'Because every digit from 1–9 has specific placement, completing a full 3-number horizontal plane (like 4-9-2 or 8-1-6) is a strong marker of focused talent.'],
+                    ['Can Lo Shu Grid help with career planning?', 'Yes—many people pair it with their Mulank and full <a href="/kundli">Janam Kundli</a> to recognize natural working strengths.'],
                 ],
             ],
             'transit-chart-calculator' => [
@@ -1058,10 +1292,29 @@ HTML,
             ],
             'name-compatibility-calculator' => [
                 'h1' => 'Name Compatibility Calculator',
-                'subtitle' => 'Compare the numerological compatibility of two names for love, marriage, friendship, or business partnerships.',
-                'html' => '<section class="space-y-5"><h2>How Name Compatibility Works</h2><p>Each name reduces to a core numerology vibration. Comparing both numbers highlights harmony, complementary strengths, and communication dynamics—helpful for couples, co-founders, and collaborators.</p></section>',
+                'subtitle' => 'Compare the Chaldean numerology compatibility of two names for love, marriage, friendship, or business partnerships instantly.',
+                'html' => <<<'HTML'
+<section class="space-y-6">
+    <div>
+        <h2>How Name Compatibility Works</h2>
+        <p>Using the ancient <strong>Chaldean numerology</strong> system, every letter in both names is converted into its vibrational number (1–8) and reduced to a core single digit (1–9). Comparing both core numbers shows whether two names naturally harmonize, balance each other, or require extra patience in communication.</p>
+    </div>
+    <div>
+        <h2>Where Name Compatibility Is Useful</h2>
+        <ul>
+            <li><strong>Couples &amp; Marriage:</strong> Fun snapshot of day-to-day communication harmony—pair with <a href="/kundli-matching">36 Guna Kundli Matching</a> for serious marriage decisions.</li>
+            <li><strong>Friendships:</strong> Spot complementary strengths and pacing differences.</li>
+            <li><strong>Business Partners:</strong> Evaluate how co-founders’ name energies align around leadership, risk, and execution.</li>
+        </ul>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['Can I use Name Compatibility for business partners?', 'Yes! Checking harmony between partner names is a popular numerology practice before launching joint ventures.'],
+                    ['Can I use Name Compatibility for business partners?', 'Yes! Comparing co-founder or brand name vibrations is a popular numerology practice before launching joint ventures.'],
+                    ['Which numerology system does this tool use?', 'It uses the traditional Chaldean (Cheiro) system, widely favored in Indian numerology for its sound-based vibrations.'],
+                    ['What does a lower compatibility score mean?', 'A lower score simply highlights contrasting communication styles—real relationships succeed through empathy, honesty, and mutual respect.'],
+                    ['Does spelling change the result?', 'Yes! Even adding a middle name or changing one letter changes the compound sum and core number.'],
+                    ['How is this different from the Love Calculator?', 'Name Compatibility calculates Chaldean single-digit numerology harmony for any pair (couples, friends, or business partners), while the Love Calculator gives a playful romantic score with 4 sub-scores.'],
                 ],
             ],
             'mulank-calculator' => [
@@ -1132,10 +1385,40 @@ HTML,
             ],
             'destiny-number-calculator' => [
                 'h1' => 'Destiny Number Calculator',
-                'subtitle' => 'Calculate your Destiny Number (Bhagyank / Life Path) from your full date of birth to reveal long-term purpose and direction.',
-                'html' => '<section class="space-y-5"><h2>What Is Destiny Number (Bhagyank)?</h2><p>Your <strong>Destiny Number (Bhagyank)</strong> sums every digit of your complete date of birth (DD + MM + YYYY) and reduces it to 1–9 (or Master Numbers 11, 22, 33). It reflects your broader life purpose, career strengths, and karmic path.</p></section>',
+                'subtitle' => 'Calculate your Destiny Number (Bhagyank / Life Path) from your date of birth to uncover long-term purpose, career strengths, and Master Numbers.',
+                'html' => <<<'HTML'
+<section class="space-y-6">
+    <div>
+        <h2>What Is Destiny Number (Bhagyank)?</h2>
+        <p>Your <strong>Destiny Number (Bhagyank)</strong> sums every digit of your complete date of birth (<strong>DD + MM + YYYY</strong>) and reduces it to a single number from 1 to 9—or preserves the powerful <strong>Master Numbers 11, 22, and 33</strong>. While your <a href="/mulank-calculator">Mulank</a> reflects daily personality, your Destiny Number illuminates your broader life mission and long-term path.</p>
+    </div>
+    <div>
+        <h2>Destiny Numbers 1 to 9 at a Glance</h2>
+        <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10 mt-3">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead><tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10"><th class="px-4 py-2 font-semibold">Number</th><th class="px-4 py-2 font-semibold">Core Theme</th><th class="px-4 py-2 font-semibold">Ruling Planet</th></tr></thead>
+                <tbody class="divide-y divide-stone-100 dark:divide-white/10">
+                    <tr><td class="px-4 py-1.5 font-bold">1</td><td class="px-4 py-1.5">Leadership, independence, initiative</td><td class="px-4 py-1.5">Sun</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-bold">2</td><td class="px-4 py-1.5">Diplomacy, intuition, partnership</td><td class="px-4 py-1.5">Moon</td></tr>
+                    <tr><td class="px-4 py-1.5 font-bold">3</td><td class="px-4 py-1.5">Creativity, expression, wisdom</td><td class="px-4 py-1.5">Jupiter</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-bold">4</td><td class="px-4 py-1.5">Structure, reliability, execution</td><td class="px-4 py-1.5">Rahu</td></tr>
+                    <tr><td class="px-4 py-1.5 font-bold">5</td><td class="px-4 py-1.5">Adaptability, communication, travel</td><td class="px-4 py-1.5">Mercury</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-bold">6</td><td class="px-4 py-1.5">Care, harmony, responsibility</td><td class="px-4 py-1.5">Venus</td></tr>
+                    <tr><td class="px-4 py-1.5 font-bold">7</td><td class="px-4 py-1.5">Analysis, spirituality, truth-seeking</td><td class="px-4 py-1.5">Ketu</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-bold">8</td><td class="px-4 py-1.5">Mastery, discipline, lasting success</td><td class="px-4 py-1.5">Saturn</td></tr>
+                    <tr><td class="px-4 py-1.5 font-bold">9</td><td class="px-4 py-1.5">Compassion, courage, service</td><td class="px-4 py-1.5">Mars</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['What are Master Numbers in Destiny Numerology?', '11, 22, and 33 are considered Master Numbers—carrying intensified intuition, builder mastery, and service vibration.'],
+                    ['What are Master Numbers in Destiny Numerology?', '11, 22, and 33 are Master Numbers—carrying intensified intuition (11), master builder vision (22), and compassionate teaching energy (33).'],
+                    ['How is Destiny Number different from Mulank?', 'Mulank uses only your birth day (1–31) and describes core personality, whereas Destiny Number (Bhagyank) sums your entire date of birth (DDMMYYYY) to describe your long-term path.'],
+                    ['Can my Destiny Number change?', 'No—your Destiny Number is permanently tied to your date of birth, though balancing your name vibration can support smoother alignment.'],
+                    ['Is Destiny Number 11 the same as 2?', '11 carries Master Number intensity alongside the cooperative, intuitive qualities of its reduced base digit 2 (1 + 1 = 2).'],
+                    ['How can I use my Destiny Number in daily life?', 'Use it to reflect on career environments, strengths to invest in, and personal growth habits that align naturally with your temperament.'],
                 ],
             ],
             'age-calculator' => [
@@ -1176,10 +1459,40 @@ HTML,
             ],
             'mobile-number-numerology-calculator' => [
                 'h1' => 'Mobile Number Numerology Calculator',
-                'subtitle' => 'Analyze the numerology sum and vibration of your 10-digit mobile number for career, business, and communication harmony.',
-                'html' => '<section class="space-y-5"><h2>Mobile Number Numerology Explained</h2><p>Because you share your phone number daily for work, relationships, and finances, numerologists check its total reduced digit (1–9) to see whether it supports networking (5), authority (1), growth (3), wealth (6/8), or peace (2).</p></section>',
+                'subtitle' => 'Check the numerology total, ruling planet, lucky vibration, and personal DOB compatibility of your phone number instantly.',
+                'html' => <<<'HTML'
+<section class="space-y-6">
+    <div>
+        <h2>Why Check Mobile Number Numerology?</h2>
+        <p>Your mobile number is dialed, shared, and typed every single day—making its repeating digit vibration one of the most active numbers in modern life. Checking its single-digit total (1–9) alongside your <strong>Date of Birth</strong> reveals whether your phone number supports your career, communication, and peace of mind.</p>
+    </div>
+    <div>
+        <h2>Best Mobile Number Vibrations by Goal</h2>
+        <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10 mt-3">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead><tr class="bg-amber-50/90 dark:bg-white/10 border-b border-stone-200 dark:border-white/10"><th class="px-4 py-2 font-semibold">Total</th><th class="px-4 py-2 font-semibold">Planet</th><th class="px-4 py-2 font-semibold">Best Suited For</th></tr></thead>
+                <tbody class="divide-y divide-stone-100 dark:divide-white/10">
+                    <tr><td class="px-4 py-1.5 font-bold">1</td><td class="px-4 py-1.5">Sun</td><td class="px-4 py-1.5">Entrepreneurs, leaders, executives</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-bold">2</td><td class="px-4 py-1.5">Moon</td><td class="px-4 py-1.5">Counseling, hospitality, arts, diplomacy</td></tr>
+                    <tr><td class="px-4 py-1.5 font-bold">3</td><td class="px-4 py-1.5">Jupiter</td><td class="px-4 py-1.5">Teachers, writers, media, consultants</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-bold">4</td><td class="px-4 py-1.5">Rahu</td><td class="px-4 py-1.5">Tech, engineering, structured operations</td></tr>
+                    <tr><td class="px-4 py-1.5 font-bold">5</td><td class="px-4 py-1.5">Mercury</td><td class="px-4 py-1.5">Sales, trading, marketing, travel, networking</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-bold">6</td><td class="px-4 py-1.5">Venus</td><td class="px-4 py-1.5">Luxury, design, beauty, family harmony</td></tr>
+                    <tr><td class="px-4 py-1.5 font-bold">7</td><td class="px-4 py-1.5">Ketu</td><td class="px-4 py-1.5">Research, IT, spirituality, deep focus</td></tr>
+                    <tr class="bg-stone-50/60 dark:bg-white/5"><td class="px-4 py-1.5 font-bold">8</td><td class="px-4 py-1.5">Saturn</td><td class="px-4 py-1.5">Real estate, finance, long-term authority</td></tr>
+                    <tr><td class="px-4 py-1.5 font-bold">9</td><td class="px-4 py-1.5">Mars</td><td class="px-4 py-1.5">Sports, defense, bold action, social causes</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['Should I include the country code (+91)?', 'Usually calculate your primary 10-digit mobile number as used in daily calls and messaging.'],
+                    ['How is mobile number numerology calculated?', 'Sum all 10 digits of your phone number (excluding country code) and reduce the compound total down to a single digit from 1 to 9.'],
+                    ['Should I include the country code (+91)?', 'No—standard mobile number numerology uses only your core 10-digit subscriber number.'],
+                    ['How do I check compatibility with my Date of Birth?', 'Enter your Date of Birth in the optional field above to compare your phone number’s ruling digit with your personal Destiny and Driver numbers.'],
+                    ['Which mobile number total is best for business?', 'Number 5 (Mercury) for networking/sales, 1 (Sun) for leadership, 6 (Venus) for client goodwill, and 3 (Jupiter) for advisory roles are popular choices.'],
+                    ['Do I have to change my number if it is Not Compatible?', 'No—many people keep long-standing numbers without issue. Use numerology as reflective guidance rather than stress; pair with a verified astrologer if you are selecting a brand-new number.'],
                 ],
             ],
             'lucky-name-numerology-calculator' => [
