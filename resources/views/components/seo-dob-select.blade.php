@@ -24,7 +24,30 @@
     $yearName = $namePrefix . 'year';
 @endphp
 
-<div>
+<div x-data="{
+        syncDays() {
+            const root = this.$el;
+            const dInput = root.querySelector('input[name=&quot;{{ $dayName }}&quot;]');
+            const mInput = root.querySelector('input[name=&quot;{{ $monthName }}&quot;]');
+            const yInput = root.querySelector('input[name=&quot;{{ $yearName }}&quot;]');
+            const m = parseInt(mInput?.value || '0', 10);
+            const y = parseInt(yInput?.value || '2000', 10) || 2000;
+            if (!m) return;
+            const maxDay = new Date(y, m, 0).getDate();
+            const dComp = dInput?.closest('[x-data]');
+            if (dComp && window.Alpine) {
+                const data = Alpine.$data(dComp);
+                if (data) {
+                    data.options = Array.from({ length: maxDay }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }));
+                    if (parseInt(data.value || '0', 10) > maxDay) {
+                        data.value = String(maxDay);
+                    }
+                }
+            }
+        }
+     }"
+     x-init="$nextTick(() => syncDays())"
+     @change="if ($event.target.name === '{{ $monthName }}' || $event.target.name === '{{ $yearName }}') syncDays()">
     @if($label)
         <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">
             {{ $label }}@if($required) <span class="text-rose-500">*</span>@endif

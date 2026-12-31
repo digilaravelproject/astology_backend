@@ -44,7 +44,7 @@ class SeoSchemaBuilderService
             }
         }
 
-        if (in_array('WebApplication', $types, true)) {
+        if (in_array('WebApplication', $types, true) || $page->page_type === 'calculator') {
             $schemas[] = [
                 '@context' => 'https://schema.org',
                 '@type' => 'WebApplication',

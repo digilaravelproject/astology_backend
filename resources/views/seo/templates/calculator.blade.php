@@ -193,9 +193,35 @@
         </div>
 
         <!-- Tier & Interpretation Card -->
-        <div class="bg-white dark:bg-[#25101A]/95 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-6 sm:p-7 shadow-sm text-center space-y-3">
+        <div class="bg-white dark:bg-[#25101A]/95 border border-stone-200/80 dark:border-surya-gold/30 rounded-3xl p-6 sm:p-7 shadow-sm text-center space-y-4">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">{{ $lr['first_name'] }} &amp; {{ $lr['second_name'] }} — Love Compatibility Report</h1>
             <span class="inline-block px-4 py-1.5 rounded-full border text-xs font-extrabold {{ $lrTierClass }}">{{ $lrScore }}% — {{ $lr['tier'] }}</span>
             <p class="text-sm sm:text-[15px] text-slate-700 dark:text-amber-100/85 max-w-2xl mx-auto leading-relaxed">{{ $lr['message'] }}</p>
+
+            @if(!empty($lr['sub_scores']) && is_array($lr['sub_scores']))
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 text-left">
+                @foreach($lr['sub_scores'] as $sub)
+                    <div class="rounded-2xl bg-amber-50/70 dark:bg-white/5 border border-amber-200/70 dark:border-white/10 p-4 space-y-2">
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-amber-100">
+                            <span class="inline-flex items-center gap-1.5"><i class="fa-solid {{ $sub['icon'] ?? 'fa-heart' }} text-surya-red dark:text-surya-gold"></i>{{ $sub['label'] }}</span>
+                            <span class="type-numeric text-surya-red dark:text-surya-gold">{{ $sub['score'] }}%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-stone-200/80 dark:bg-white/10 overflow-hidden">
+                            <div class="h-full rounded-full" style="width: {{ (int) $sub['score'] }}%; background: linear-gradient(90deg, #8B0D31 0%, #C99A5B 100%);"></div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            @endif
+
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2" x-data="{ copied: false }">
+                <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url($baseCalcPath)); const txt = @js($lr['first_name'] . ' & ' . $lr['second_name'] . ' — Love Score: ' . $lrScore . '% (' . $lr['tier'] . ') ') + shareUrl; if (navigator.share) { navigator.share({ title: 'Love Compatibility Report', text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="px-6 py-2.5 rounded-full bg-surya-gold hover:bg-surya-gold-hover text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Link Copied!' : 'Share Result'"></span>
+                </button>
+                <a href="{{ $baseCalcPath }}" class="px-6 py-2.5 rounded-full bg-surya-red hover:bg-surya-red-dark text-white text-xs font-semibold shadow-sm transition">
+                    Calculate Again
+                </a>
+            </div>
             <p class="text-[11px] text-slate-400 dark:text-amber-100/50">{{ $calcResult['disclaimer'] ?? 'For entertainment purposes only.' }}</p>
         </div>
 
@@ -398,7 +424,7 @@
                         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Calculate your Friendship Compatibility here</h2>
                         <div class="space-y-4">
                             <x-seo-text-input name="first_name" label="Your Name" placeholder="Enter your name" :value="old('first_name', request('first_name'))" :required="true" />
-                            <x-seo-text-input name="second_name" label="Your Partner's Name" placeholder="Enter your partner's name" :value="old('second_name', request('second_name'))" :required="true" />
+                            <x-seo-text-input name="second_name" label="Friend's Name" placeholder="Enter your friend's name" :value="old('second_name', request('second_name'))" :required="true" />
                         </div>
                     </div>
                 @elseif($isFlames)
@@ -550,18 +576,27 @@
 
                 <script>
                     document.addEventListener('DOMContentLoaded', function () {
-                        const errEl = document.getElementById('sp-calc-select-error');
-                        const form = errEl ? errEl.closest('form') : null;
+                        const form = document.getElementById('calc-tool');
                         if (!form) return;
+                        const errEl = document.getElementById('sp-calc-select-error');
                         form.addEventListener('submit', function (e) {
                             const missing = Array.from(form.querySelectorAll('input[data-sp-required="1"]'))
                                 .filter(el => !String(el.value || '').trim());
                             if (missing.length > 0) {
                                 e.preventDefault();
-                                errEl.textContent = 'Please select: ' + missing.map(el => el.dataset.spLabel).join(', ') + '.';
-                                errEl.classList.remove('hidden');
-                            } else {
-                                errEl.classList.add('hidden');
+                                if (errEl) {
+                                    errEl.textContent = 'Please select: ' + missing.map(el => el.dataset.spLabel).join(', ') + '.';
+                                    errEl.classList.remove('hidden');
+                                }
+                                return;
+                            }
+                            if (errEl) errEl.classList.add('hidden');
+                            const btn = form.querySelector('button[type="submit"]');
+                            if (btn && !btn.dataset.spLoading && !{{ $isLove ? 'true' : 'false' }}) {
+                                btn.dataset.spLoading = '1';
+                                btn.disabled = true;
+                                btn.classList.add('opacity-80', 'cursor-wait');
+                                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Calculating...';
                             }
                         });
                     });
@@ -651,7 +686,11 @@
                 @elseif(!empty($calcResult['age_report']) && is_array($calcResult['age_report']))
                     @php $agr = $calcResult['age_report']; @endphp
                     <div class="space-y-5">
-                        <div class="bg-white dark:bg-[#25101A]/95 border border-stone-200/80 dark:border-surya-gold/40 rounded-3xl p-6 sm:p-9 shadow-sm">
+                        <div class="text-center space-y-1">
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Your Exact Age Report</h1>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-amber-100/70">Born {{ $agr['dob_label'] ?? '' }} · Calculated as of {{ $agr['as_of_label'] ?? '' }}</p>
+                        </div>
+                        <div class="bg-white dark:bg-[#25101A]/95 border border-stone-200/80 dark:border-surya-gold/40 rounded-3xl p-6 sm:p-9 shadow-sm space-y-5">
                             <div class="grid grid-cols-3 gap-3 sm:gap-5">
                                 <div class="rounded-2xl bg-amber-50/90 dark:bg-surya-gold/15 border border-amber-200/80 dark:border-surya-gold/40 px-3 py-6 sm:py-8 text-center">
                                     <div class="text-3xl sm:text-4xl font-extrabold type-numeric text-surya-red dark:text-surya-gold leading-none">{{ $agr['years'] }}</div>
@@ -665,6 +704,20 @@
                                     <div class="text-3xl sm:text-4xl font-extrabold type-numeric text-surya-red dark:text-surya-gold leading-none">{{ $agr['days'] }}</div>
                                     <div class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-amber-100/80 mt-2">Days</div>
                                 </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                @if(isset($agr['total_days']))
+                                <div class="p-4 rounded-2xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10 text-center">
+                                    <div class="text-[10px] uppercase tracking-wider font-semibold text-surya-gold">Total Days Lived</div>
+                                    <div class="text-lg font-extrabold type-numeric text-slate-900 dark:text-white mt-1">{{ number_format((int) $agr['total_days']) }} days</div>
+                                </div>
+                                @endif
+                                @if(!empty($agr['next_birthday_date']))
+                                <div class="p-4 rounded-2xl bg-stone-50 dark:bg-white/5 border border-stone-200/70 dark:border-white/10 text-center">
+                                    <div class="text-[10px] uppercase tracking-wider font-semibold text-surya-gold">Next Birthday</div>
+                                    <div class="text-sm font-bold text-slate-900 dark:text-white mt-1">{{ $agr['next_birthday_date'] }} ({{ $agr['next_birthday_weekday'] ?? '' }}) · <span class="text-surya-red dark:text-surya-gold">{{ (int) ($agr['days_remaining'] ?? 0) }} days left</span></div>
+                                </div>
+                                @endif
                             </div>
                         </div>
 
@@ -1191,18 +1244,81 @@
                                 </div>
                             </div>
 
+                            @if(!empty($mr['cancellations']) && is_array($mr['cancellations']))
+                            <div class="rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 p-5 space-y-2">
+                                <h4 class="type-subheading-14 text-emerald-900 dark:text-emerald-200 flex items-center gap-2"><i class="fa-solid fa-circle-check"></i> Dosha Bhang (Cancellation Factors)</h4>
+                                <ul class="list-disc pl-5 text-xs sm:text-sm text-emerald-900/90 dark:text-emerald-100/85 space-y-1">
+                                    @foreach($mr['cancellations'] as $cancelNote)
+                                        <li>{{ $cancelNote }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                            @endif
+
                             <div class="flex flex-wrap items-center gap-3 pt-1" x-data="{ copied: false }">
-                                <button type="button" @click="const txt = '{{ addslashes($mrTitle . ' — ' . $mr['status_label'] . '. ' . $mr['summary_text']) }} ' + window.location.href; if (navigator.share) { navigator.share({ title: '{{ addslashes($mrTitle) }}', text: txt }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="px-5 py-2.5 rounded-full bg-surya-gold text-slate-950 text-xs font-bold hover:bg-surya-gold-hover transition cursor-pointer">
+                                <button type="button" @click="const shareUrl = @js($reportShareUrl ?? url($baseCalcPath)); const txt = @js($mrTitle . ' — ' . $mr['status_label'] . '. ' . $mr['summary_text'] . ' ') + shareUrl; if (navigator.share) { navigator.share({ title: @js($mrTitle), text: txt, url: shareUrl }); } else if (navigator.clipboard) { navigator.clipboard.writeText(txt); copied = true; setTimeout(() => copied = false, 2000); }" class="px-5 py-2.5 rounded-full bg-surya-gold text-slate-950 text-xs font-bold hover:bg-surya-gold-hover transition cursor-pointer">
                                     <i class="fa-solid fa-share-nodes mr-1.5"></i><span x-text="copied ? 'Copied!' : 'Share Result'"></span>
                                 </button>
                                 <a href="{{ $baseCalcPath }}" class="px-5 py-2.5 rounded-full border border-stone-300 dark:border-white/20 text-slate-700 dark:text-amber-100 text-xs font-semibold hover:border-surya-gold transition">Calculate Again</a>
                                 <a href="/kundli-matching" class="px-5 py-2.5 rounded-full bg-surya-red text-white text-xs font-semibold hover:bg-surya-red-dark transition">Check Kundli Matching &rarr;</a>
                             </div>
                         </div>
+                    @elseif(!empty($calcResult['ascendant_report']) && is_array($calcResult['ascendant_report']))
+                        @php $ar = $calcResult['ascendant_report']; @endphp
+                        <div class="space-y-5" x-data="{ activeTab: 'about' }">
+                            <div class="rounded-2xl bg-gradient-to-br from-amber-50/80 via-white to-rose-50/40 dark:from-[#2e101c] dark:to-[#1e0c15] border border-amber-200/80 dark:border-surya-gold/30 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <div class="text-[10px] font-bold uppercase tracking-wider text-surya-gold">Vedic Rising Sign (Lagna)</div>
+                                    <h3 class="text-2xl sm:text-3xl font-extrabold text-surya-red dark:text-surya-gold">{{ $ar['rising_sign'] }} <span class="text-lg font-semibold text-slate-600 dark:text-amber-100/80">({{ $ar['hindi_lagna'] }})</span></h3>
+                                    <p class="text-xs text-slate-500 dark:text-amber-100/70">{{ $ar['dob_label'] }} · {{ $ar['time_label'] }}@if(!empty($ar['place'])) · {{ $ar['place'] }}@endif</p>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 text-center">
+                                    <div class="px-3 py-2 rounded-xl bg-white dark:bg-[#16080f] border border-stone-200/70 dark:border-white/10">
+                                        <div class="text-[9px] uppercase text-surya-gold font-semibold">Degree</div>
+                                        <div class="text-xs font-bold type-numeric text-slate-900 dark:text-white">{{ $ar['degree'] }}</div>
+                                    </div>
+                                    <div class="px-3 py-2 rounded-xl bg-white dark:bg-[#16080f] border border-stone-200/70 dark:border-white/10">
+                                        <div class="text-[9px] uppercase text-surya-gold font-semibold">Planet</div>
+                                        <div class="text-xs font-bold text-slate-900 dark:text-white">{{ $ar['ruling_planet'] }}</div>
+                                    </div>
+                                    <div class="px-3 py-2 rounded-xl bg-white dark:bg-[#16080f] border border-stone-200/70 dark:border-white/10">
+                                        <div class="text-[9px] uppercase text-surya-gold font-semibold">Element</div>
+                                        <div class="text-xs font-bold text-slate-900 dark:text-white">{{ $ar['element'] }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach($ar['tabs'] as $tab)
+                                    <button type="button" @click="activeTab = '{{ $tab['key'] }}'"
+                                            :class="activeTab === '{{ $tab['key'] }}' ? 'bg-surya-red text-white border-surya-red' : 'bg-stone-50 dark:bg-white/5 text-slate-700 dark:text-amber-100 border-stone-200 dark:border-white/15 hover:border-surya-gold'"
+                                            class="px-4 py-1.5 rounded-full border text-xs font-semibold transition cursor-pointer">
+                                        {{ $tab['label'] }}
+                                    </button>
+                                @endforeach
+                            </div>
+                            <div class="rounded-2xl bg-stone-50/70 dark:bg-white/5 border border-stone-200/70 dark:border-white/10 p-5">
+                                @foreach($ar['tabs'] as $tab)
+                                    <p x-show="activeTab === '{{ $tab['key'] }}'" x-cloak class="type-body-14 text-slate-700 dark:text-amber-100/90 leading-relaxed">{{ $tab['text'] }}</p>
+                                @endforeach
+                            </div>
+                        </div>
                     @else
+                        @if(!empty($calcResult['letter_breakdown']) && is_array($calcResult['letter_breakdown']))
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-surya-gold">Letter-by-Letter Breakdown</div>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach($calcResult['letter_breakdown'] as $lb)
+                                    <div class="w-11 h-12 rounded-xl bg-amber-50/80 dark:bg-surya-gold/15 border border-amber-200/80 dark:border-surya-gold/40 flex flex-col items-center justify-center">
+                                        <span class="text-xs font-extrabold text-slate-900 dark:text-white leading-none">{{ $lb['letter'] }}</span>
+                                        <span class="text-[11px] font-bold type-numeric text-surya-red dark:text-surya-gold mt-1">{{ $lb['value'] }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                        @endif
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             @foreach($calcResult as $rk => $rv)
-                                @if(!is_array($rv) && !in_array($rk, ['calculator', 'disclaimer', 'success', 'is_mock'], true))
+                                @if(!is_array($rv) && !in_array($rk, ['calculator', 'disclaimer', 'success', 'is_mock'], true) && !($rk === 'single_digit' && isset($calcResult['core_number'])))
                                     <div class="p-4 rounded-2xl bg-amber-50/40 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
                                         <div class="type-small-10 uppercase text-surya-gold">{{ $labelMap[$rk] ?? ucwords(str_replace('_', ' ', $rk)) }}</div>
                                         <div class="type-subheading-14 text-slate-900 dark:text-white mt-1">{{ is_bool($rv) ? ($rv ? 'Yes' : 'No') : $rv }}</div>

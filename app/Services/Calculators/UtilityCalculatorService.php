@@ -37,6 +37,12 @@ final class UtilityCalculatorService implements CalculatorInterface
         return [
             'dob' => ['required', 'date'],
             'as_of' => ['nullable', 'date'],
+            'day' => ['nullable', 'integer', 'min:1', 'max:31'],
+            'month' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'year' => ['nullable', 'integer', 'min:1900', 'max:2101'],
+            'as_of_day' => ['nullable', 'integer', 'min:1', 'max:31'],
+            'as_of_month' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'as_of_year' => ['nullable', 'integer', 'min:1900', 'max:2101'],
         ];
     }
 
@@ -61,7 +67,7 @@ final class UtilityCalculatorService implements CalculatorInterface
         if ($asOfRaw === '' && !empty($input['as_of_day']) && !empty($input['as_of_month']) && !empty($input['as_of_year'])) {
             $asOfRaw = sprintf('%04d-%02d-%02d', (int) $input['as_of_year'], (int) $input['as_of_month'], (int) $input['as_of_day']);
         }
-        $asOf = $asOfRaw !== '' ? $this->parseDate($asOfRaw, 'as_of') : new DateTimeImmutable('today');
+        $asOf = $asOfRaw !== '' ? $this->parseDate($asOfRaw, 'as_of') : new DateTimeImmutable('today', new \DateTimeZone('Asia/Kolkata'));
 
         if ($dob > $asOf) {
             throw new InvalidArgumentException('Date of birth cannot be after the reference date.');
@@ -88,15 +94,19 @@ final class UtilityCalculatorService implements CalculatorInterface
                 'years' => $diff->y,
                 'months' => $diff->m,
                 'days' => $diff->d,
+                'total_days' => (int) $diff->format('%a'),
                 'dob_label' => $dob->format('d M Y'),
                 'as_of_label' => $asOf->format('d M Y'),
+                'next_birthday_date' => $nextBirthday->format('d M Y'),
+                'next_birthday_weekday' => $nextBirthday->format('l'),
+                'days_remaining' => $daysUntilBirthday,
             ],
             'next_birthday' => [
                 'date' => $nextBirthday->format('Y-m-d'),
                 'weekday' => $nextBirthday->format('l'),
                 'days_remaining' => $daysUntilBirthday,
             ],
-            'disclaimer' => 'Calculated using standard Gregorian calendar dates.',
+            'disclaimer' => 'Calculated using standard Gregorian calendar dates (IST).',
         ];
     }
 
@@ -179,7 +189,7 @@ final class UtilityCalculatorService implements CalculatorInterface
         }
 
         try {
-            return (new DateTimeImmutable($trimmed))->setTime(0, 0, 0);
+            return (new DateTimeImmutable($trimmed, new \DateTimeZone('Asia/Kolkata')))->setTime(0, 0, 0);
         } catch (Throwable $e) {
             throw new InvalidArgumentException("Invalid {$field} date format.", 0, $e);
         }

@@ -105,6 +105,13 @@ final class LoveCompatibilityService implements CalculatorInterface
             ? strtolower((string) ($input['g2'] ?? 'female'))
             : 'female';
 
+        $subScores = [
+            ['label' => 'Chemistry',     'score' => $this->deterministicScore($first, $second, 'love:chemistry',     max(40, $score - 12), min(99, $score + 10)), 'icon' => 'fa-fire'],
+            ['label' => 'Trust',         'score' => $this->deterministicScore($first, $second, 'love:trust',         max(40, $score - 10), min(99, $score + 10)), 'icon' => 'fa-shield-heart'],
+            ['label' => 'Communication', 'score' => $this->deterministicScore($first, $second, 'love:communication', max(40, $score - 10), min(99, $score + 12)), 'icon' => 'fa-comments'],
+            ['label' => 'Longevity',     'score' => $this->deterministicScore($first, $second, 'love:longevity',     max(40, $score - 14), min(99, $score + 8)),  'icon' => 'fa-infinity'],
+        ];
+
         return [
             'success' => true,
             'calculator' => 'love',
@@ -120,6 +127,7 @@ final class LoveCompatibilityService implements CalculatorInterface
                 'tier' => $tier['label'],
                 'tone' => $tier['tone'],
                 'message' => $tier['message'],
+                'sub_scores' => $subScores,
             ],
             'disclaimer' => 'For entertainment purposes only. Real relationships are built on trust, communication, and respect.',
         ];

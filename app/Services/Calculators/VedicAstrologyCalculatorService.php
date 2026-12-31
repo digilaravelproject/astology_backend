@@ -97,24 +97,47 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
     }
 
     /**
-     * Approximate sidereal Moon longitude (0–360°) using mean lunar motion (Lahiri ayanamsha offset).
+     * Compute true Julian Day (UT) and geographic coordinates from input.
+     *
+     * @param array<string, mixed> $input
+     * @return array{dob: CarbonImmutable, utc: CarbonImmutable, jd: float, lat: float, lng: float, tz: string, time: ?string, unknown_time: bool}
      */
-    private function approxMoonLongitude(CarbonImmutable $dob, ?string $time = null): float
+    private function buildContext(array $input): array
     {
-        $hour = 12.0;
-        if ($time && str_contains($time, ':')) {
-            [$h, $m] = array_pad(explode(':', $time), 2, '0');
-            $hour = (float) $h + ((float) $m / 60.0);
+        $loc = VedicEphemerisHelper::extractLocation($input);
+        $rawDob = (string) ($input['dob'] ?? $input['birth_date'] ?? '2000-01-01');
+        try {
+            $dob = CarbonImmutable::parse($rawDob, $loc['tz']);
+        } catch (\Throwable) {
+            $dob = CarbonImmutable::create(2000, 1, 1, 12, 0, 0, $loc['tz']);
         }
-        $dt = $dob->setTime((int) floor($hour), (int) round(($hour - floor($hour)) * 60));
-        $epoch = CarbonImmutable::create(2000, 1, 1, 12, 0, 0, 'UTC');
-        $days = ($dt->utc()->getTimestamp() - $epoch->getTimestamp()) / 86400.0;
-        $tropical = fmod(218.316 + 13.176396 * $days, 360.0);
-        if ($tropical < 0) {
-            $tropical += 360.0;
-        }
-        $sidereal = fmod($tropical - 23.85, 360.0);
-        return $sidereal < 0 ? $sidereal + 360.0 : $sidereal;
+        $unknownTime = !empty($input['unknown_time']);
+        $rawTime = !$unknownTime ? trim((string) ($input['time'] ?? '')) : '';
+        $time = $rawTime !== '' ? $rawTime : null;
+        $utc = VedicEphemerisHelper::toUtc($dob, $time, $loc['tz']);
+        $jd = VedicEphemerisHelper::julianDay($utc);
+
+        return [
+            'dob' => $dob,
+            'utc' => $utc,
+            'jd' => $jd,
+            'lat' => $loc['lat'],
+            'lng' => $loc['lng'],
+            'tz' => $loc['tz'],
+            'time' => $time,
+            'unknown_time' => $unknownTime,
+        ];
+    }
+
+    /**
+     * Sidereal Moon longitude (0–360°) via Meeus Ch. 47 + Lahiri ayanamsha.
+     */
+    private function approxMoonLongitude(CarbonImmutable $dob, ?string $time = null, string $tz = VedicEphemerisHelper::DEFAULT_TZ): float
+    {
+        $utc = VedicEphemerisHelper::toUtc($dob, $time, $tz);
+        $jd = VedicEphemerisHelper::julianDay($utc);
+
+        return VedicEphemerisHelper::siderealLongitudes($jd)['Moon'];
     }
 
     private function approxSunSignIndex(CarbonImmutable $dob): int
@@ -138,8 +161,8 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
 
     public function calculateRashi(array $input): array
     {
-        $dob = $this->parseDob($input);
-        $lon = $this->approxMoonLongitude($dob, $input['time'] ?? null);
+        $ctx = $this->buildContext($input);
+        $lon = VedicEphemerisHelper::siderealLongitudes($ctx['jd'])['Moon'];
         $idx = ((int) floor($lon / 30.0)) % 12;
         $r = self::RASHIS[$idx];
 
@@ -150,25 +173,24 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
             'ruling_planet' => $r['lord'],
             'element' => $r['element'],
             'traits' => $r['traits'],
-            'disclaimer' => 'Estimated from mean Vedic lunar longitude. Consult an astrologer for exact birth-chart degrees.',
+            'disclaimer' => 'Computed using Meeus geocentric lunar longitude and Lahiri ayanamsha.',
         ];
     }
 
     public function calculateAscendant(array $input): array
     {
-        $dob = $this->parseDob($input);
-        $unknownTime = !empty($input['unknown_time']);
-        $time = $unknownTime ? '12:00' : (string) ($input['time'] ?? '06:00');
-        $hour = 6.0;
-        if (str_contains($time, ':')) {
-            [$h, $m] = array_pad(explode(':', $time), 2, '0');
-            $hour = (float) $h + ((float) $m / 60.0);
-        }
-        $sunIdx = $this->approxSunSignIndex($dob);
-        $offset = (int) floor((fmod($hour - 6.0 + 24.0, 24.0)) / 2.0);
-        $ascIdx = ($sunIdx + $offset) % 12;
+        $ctx = $this->buildContext($input);
+        $ascLon = VedicEphemerisHelper::siderealAscendant($ctx['jd'], $ctx['lat'], $ctx['lng']);
+        $ascIdx = ((int) floor($ascLon / 30.0)) % 12;
+        $ascDeg = round(fmod($ascLon, 30.0), 2);
         $r = self::RASHIS[$ascIdx];
 
+        $modalityMap = [
+            0 => 'Cardinal (Chara)', 1 => 'Fixed (Sthira)', 2 => 'Mutable (Dwiswabhava)',
+            3 => 'Cardinal (Chara)', 4 => 'Fixed (Sthira)', 5 => 'Mutable (Dwiswabhava)',
+            6 => 'Cardinal (Chara)', 7 => 'Fixed (Sthira)', 8 => 'Mutable (Dwiswabhava)',
+            9 => 'Cardinal (Chara)', 10 => 'Fixed (Sthira)', 11 => 'Mutable (Dwiswabhava)',
+        ];
         $careerByEl = [
             'Fire'  => 'Leadership, entrepreneurship, sports, defense, media, and pioneering roles.',
             'Earth' => 'Finance, real estate, engineering, architecture, management, and grounded businesses.',
@@ -187,20 +209,52 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
             'Air'   => 'Active mind; calm the nervous system with breathwork, screen breaks, and steady meals.',
             'Water' => 'Sensitive energy; protect emotional boundaries, digestion, and restorative evening rest.',
         ];
+        $physicalByEl = [
+            'Fire'  => 'Dynamic posture, expressive eyes, warm presence, and energetic stride.',
+            'Earth' => 'Balanced, well-grounded frame, calm facial expression, and composed bearing.',
+            'Air'   => 'Agile build, quick expressive gestures, alert gaze, and youthful appearance.',
+            'Water' => 'Soft, approachable features, luminous eyes, and gentle, fluid demeanor.',
+        ];
+
+        $modality = $modalityMap[$ascIdx];
+        $about = "With {$r['sign']} ({$r['hindi']}) rising at {$ascDeg}° on the eastern horizon, your Lagna is ruled by {$r['lord']} ({$r['element']} element, {$modality} quality). This shapes your first impression, vitality, and core approach to life.";
 
         $result = [
             'calculator' => 'ascendant',
             'rising_sign' => $r['sign'],
             'hindi_lagna' => $r['hindi'],
+            'ascendant_degree' => "{$ascDeg}°",
             'ruling_planet' => $r['lord'],
             'element' => $r['element'],
+            'modality' => $modality,
             'personality_traits' => $r['traits'],
             'career_path' => $careerByEl[$r['element']] ?? '',
             'relationships' => $relByEl[$r['element']] ?? '',
             'health_insights' => $healthByEl[$r['element']] ?? '',
-            'disclaimer' => $unknownTime
+            'ascendant_report' => [
+                'name' => trim((string) ($input['name'] ?? '')),
+                'has_name' => trim((string) ($input['name'] ?? '')) !== '',
+                'rising_sign' => $r['sign'],
+                'hindi_lagna' => $r['hindi'],
+                'degree' => "{$ascDeg}°",
+                'ruling_planet' => $r['lord'],
+                'element' => $r['element'],
+                'modality' => $modality,
+                'dob_label' => $ctx['dob']->format('d M Y'),
+                'time_label' => $ctx['time'] ? $ctx['time'] : '12:00 (default)',
+                'place' => trim((string) ($input['place'] ?? '')),
+                'tabs' => [
+                    ['key' => 'about',       'label' => 'About',       'text' => $about],
+                    ['key' => 'personality', 'label' => 'Personality', 'text' => $r['traits']],
+                    ['key' => 'physical',    'label' => 'Physical',    'text' => $physicalByEl[$r['element']] ?? ''],
+                    ['key' => 'health',      'label' => 'Health',      'text' => $healthByEl[$r['element']] ?? ''],
+                    ['key' => 'career',      'label' => 'Career',      'text' => $careerByEl[$r['element']] ?? ''],
+                    ['key' => 'love',        'label' => 'Love',        'text' => $relByEl[$r['element']] ?? ''],
+                ],
+            ],
+            'disclaimer' => $ctx['unknown_time']
                 ? 'Birth time marked unknown — shown as a noon reference estimate. Consult an astrologer for birth-time rectification.'
-                : 'Approximate Lagna based on birth date & time (~6:00 AM sunrise baseline). Exact city coordinates refine degree accuracy.',
+                : 'Sidereal Lagna computed via Local Sidereal Time (Lahiri ayanamsha) for your birth coordinates.',
         ];
 
         if (!empty($input['name'])) {
@@ -215,8 +269,8 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
 
     public function calculateNakshatra(array $input): array
     {
-        $dob = $this->parseDob($input);
-        $lon = $this->approxMoonLongitude($dob, $input['time'] ?? null);
+        $ctx = $this->buildContext($input);
+        $lon = VedicEphemerisHelper::siderealLongitudes($ctx['jd'])['Moon'];
         $nakSpan = 360.0 / 27.0;
         $idx = ((int) floor($lon / $nakSpan)) % 27;
         $pada = ((int) floor(fmod($lon, $nakSpan) / ($nakSpan / 4.0))) + 1;
@@ -229,20 +283,18 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
             'ruling_planet' => $n['lord'],
             'deity' => $n['deity'],
             'lucky_letters' => $n['letters'],
-            'disclaimer' => 'Estimated from mean Vedic lunar position. Consult an astrologer for exact birth-star timing.',
+            'disclaimer' => 'Computed using Meeus geocentric lunar longitude and Lahiri ayanamsha.',
         ];
     }
 
     public function calculateDasha(array $input): array
     {
-        $dob = $this->parseDob($input);
-        $unknownTime = !empty($input['unknown_time']);
-        $time = $unknownTime ? null : ($input['time'] ?? null);
-        $lon = $this->approxMoonLongitude($dob, $time);
+        $ctx = $this->buildContext($input);
+        $lon = VedicEphemerisHelper::siderealLongitudes($ctx['jd'])['Moon'];
         $nakSpan = 360.0 / 27.0;
         $idx = ((int) floor($lon / $nakSpan)) % 27;
         $fracElapsed = fmod($lon, $nakSpan) / $nakSpan;
-        $fracRemaining = max(0.05, 1.0 - $fracElapsed);
+        $fracRemaining = max(0.0, 1.0 - $fracElapsed);
         $birthNak = self::NAKSHATRAS[$idx];
 
         $sequence = [
@@ -264,8 +316,8 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
             }
         }
 
-        $cursor = $dob;
-        $now = CarbonImmutable::now('Asia/Kolkata');
+        $cursor = $ctx['dob'];
+        $now = CarbonImmutable::now($ctx['tz']);
         $currentDasha = $sequence[$startPos][0];
         $dashaTimeline = [];
         for ($k = 0; $k < 9; $k++) {
@@ -306,29 +358,12 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
 
     public function calculateMoonPhase(array $input): array
     {
-        $dob = $this->parseDob($input);
-        $unknownTime = !empty($input['unknown_time']);
-        $rawTime = !$unknownTime ? trim((string) ($input['time'] ?? '')) : '';
-
-        $hour = 12;
-        $minute = 0;
-        if ($rawTime !== '' && str_contains($rawTime, ':')) {
-            [$h, $m] = array_pad(explode(':', $rawTime), 2, '0');
-            $hour = max(0, min(23, (int) $h));
-            $minute = max(0, min(59, (int) $m));
-        }
-
-        // Convert birth moment (assumed Asia/Kolkata when entered by user) to UTC
-        $birthLocal = CarbonImmutable::create(
-            $dob->year,
-            $dob->month,
-            $dob->day,
-            $hour,
-            $minute,
-            0,
-            'Asia/Kolkata'
-        );
-        $birthUtc = $birthLocal->utc();
+        $ctx = $this->buildContext($input);
+        $birthUtc = $ctx['utc'];
+        $birthLocal = $birthUtc->setTimezone($ctx['tz']);
+        $dob = $ctx['dob'];
+        $unknownTime = $ctx['unknown_time'];
+        $rawTime = $ctx['time'] ?? '';
 
         $ref = CarbonImmutable::create(2000, 1, 6, 18, 14, 0, 'UTC');
         $synodic = 29.53058867;
@@ -526,31 +561,20 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
 
     public function calculateMangalDosh(array $input): array
     {
-        $dob = $this->parseDob($input);
-        $unknownTime = !empty($input['unknown_time']);
-        $time = $unknownTime ? null : (string) ($input['time'] ?? '');
+        $ctx = $this->buildContext($input);
+        $unknownTime = $ctx['unknown_time'];
         $name = trim((string) ($input['name'] ?? ''));
 
-        // Sidereal positions
-        $moonLon = $this->approxMoonLongitude($dob, $time ?: null);
-        $moonIdx = ((int) floor($moonLon / 30.0)) % 12;
+        $sid = VedicEphemerisHelper::siderealLongitudes($ctx['jd']);
+        $moonIdx = ((int) floor($sid['Moon'] / 30.0)) % 12;
         $moonRashi = self::RASHIS[$moonIdx];
 
-        $marsLon = $this->approxMarsLongitude($dob, $time ?: null);
-        $marsIdx = ((int) floor($marsLon / 30.0)) % 12;
+        $marsIdx = ((int) floor($sid['Mars'] / 30.0)) % 12;
         $marsRashi = self::RASHIS[$marsIdx];
 
-        // Lagna index (mirrors calculateAscendant)
-        $hour = 12.0;
-        if (!$unknownTime && $time !== '' && str_contains($time, ':')) {
-            [$h, $m] = array_pad(explode(':', $time), 2, '0');
-            $hour = (float) $h + ((float) $m / 60.0);
-        } elseif (!$unknownTime) {
-            $hour = 6.0;
-        }
-        $sunIdx = $this->approxSunSignIndex($dob);
-        $offset = (int) floor((fmod($hour - 6.0 + 24.0, 24.0)) / 2.0);
-        $ascIdx = ($sunIdx + $offset) % 12;
+        $jupIdx = ((int) floor($sid['Jupiter'] / 30.0)) % 12;
+        $ascLon = VedicEphemerisHelper::siderealAscendant($ctx['jd'], $ctx['lat'], $ctx['lng']);
+        $ascIdx = ((int) floor($ascLon / 30.0)) % 12;
 
         // Houses (1-indexed) where Mars sits from Lagna & Moon
         $marsHouseFromLagna = (($marsIdx - $ascIdx + 12) % 12) + 1;
@@ -560,13 +584,30 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
         $inLagna = in_array($marsHouseFromLagna, $manglikHouses, true);
         $inMoon = in_array($marsHouseFromMoon, $manglikHouses, true);
 
-        // Classic Parashari cancellation check (Mars in own/exalted sign: Aries=0, Scorpio=7, Capricorn=9)
-        $cancelledBySign = in_array($marsIdx, [0, 7, 9], true)
-            || ($marsHouseFromLagna === 2 && in_array($marsIdx, [2, 5], true)) // Gemini/Virgo in 2nd
-            || ($marsHouseFromLagna === 12 && in_array($marsIdx, [1, 6], true)); // Taurus/Libra in 12th
+        // Classic Parashari Dosha Bhang (cancellation) checks
+        $cancellations = [];
+        if (in_array($marsIdx, [0, 7, 9], true)) {
+            $cancellations[] = "Mars is placed in its own/exalted sign ({$marsRashi['sign']}).";
+        }
+        if ($marsHouseFromLagna === 1 && in_array($marsIdx, [0, 4, 5, 10], true)) {
+            $cancellations[] = "Mars in the 1st house in {$marsRashi['sign']} softens or cancels Mangal Dosha per classical exceptions.";
+        }
+        if ($marsHouseFromLagna === 2 && in_array($marsIdx, [2, 5], true)) {
+            $cancellations[] = "Mars in the 2nd house in Mercury's sign ({$marsRashi['sign']}) cancels Dosha.";
+        }
+        if ($marsHouseFromLagna === 12 && in_array($marsIdx, [1, 6], true)) {
+            $cancellations[] = "Mars in the 12th house in Venus's sign ({$marsRashi['sign']}) cancels Dosha.";
+        }
+        $jupToMarsDiff = ($marsIdx - $jupIdx + 12) % 12;
+        if (in_array($jupToMarsDiff, [0, 4, 6, 8], true)) {
+            $cancellations[] = "Benefic Jupiter aspects/conjoins Mars (from {$this->ordinal((($jupIdx - $ascIdx + 12) % 12) + 1)} house), mitigating Dosha.";
+        }
+        if ($marsHouseFromLagna === 8 && in_array($marsIdx, [8, 11], true)) {
+            $cancellations[] = "Mars in the 8th house in Jupiter's sign ({$marsRashi['sign']}) cancels Dosha.";
+        }
 
         $rawDosha = $inLagna || $inMoon;
-        $cancelled = $rawDosha && $cancelledBySign;
+        $cancelled = $rawDosha && !empty($cancellations);
         $isManglik = $rawDosha && !$cancelled;
 
         if (!$rawDosha) {
@@ -575,7 +616,7 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
             $tone = 'safe';
         } elseif ($cancelled) {
             $statusLabel = 'Non Manglik';
-            $naturalDosha = 'Not Present (Cancelled)';
+            $naturalDosha = 'Cancelled (Dosha Bhang)';
             $tone = 'safe';
         } elseif ($inLagna && $inMoon) {
             $statusLabel = 'Double Manglik';
@@ -593,15 +634,15 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
         $moonSignNum = $moonIdx + 1;
 
         if ($cancelled) {
-            $summary = "Mars is placed in the {$houseOrd} house in {$marsRashi['sign']} ({$marsRashi['hindi']}) sign, where traditional Vedic rules indicate natural cancellation of Mangal Dosha. Hence this quick check reads as Non Manglik.";
+            $summary = "Mars is placed in the {$houseOrd} house in {$marsRashi['sign']} ({$marsRashi['hindi']}) sign. Traditional Parashari Dosha Bhang rules apply, so this check reads as Non Manglik.";
         } elseif ($isManglik) {
-            $summary = "Mars is placed in the {$houseOrd} house from Lagna ({$moonHouseOrd} from Moon) in {$marsRashi['sign']} ({$marsRashi['hindi']}) sign, which falls inside the classical Manglik houses (1, 2, 4, 7, 8, 12). Verify benefic aspects (Jupiter/Venus) in a full Janam Kundli.";
+            $summary = "Mars is placed in the {$houseOrd} house from Lagna ({$moonHouseOrd} from Moon) in {$marsRashi['sign']} ({$marsRashi['hindi']}) sign, which falls inside the classical Manglik houses (1, 2, 4, 7, 8, 12).";
         } else {
-            $summary = "Since Mars sits in the {$houseOrd} house in {$marsRashi['sign']} ({$marsRashi['hindi']}) sign (outside the Manglik houses), this quick check reads as Non Manglik.";
+            $summary = "Since Mars sits in the {$houseOrd} house in {$marsRashi['sign']} ({$marsRashi['hindi']}) sign (outside the Manglik houses), this check reads as Non Manglik.";
         }
 
         $moonChartStatus = ($inMoon && !$cancelled) ? 'Manglik' : 'Non-Manglik';
-        $recommendation = 'This is a computer-generated result based on mean planetary longitudes. Always consult a qualified Vedic astrologer with exact city coordinates before making marriage decisions.';
+        $recommendation = 'This result uses geocentric sidereal longitudes (Lahiri ayanamsha) and classical Parashari cancellation rules. Always consult a qualified Vedic astrologer before making marriage decisions.';
 
         return [
             'calculator' => 'mangal-dosh',
@@ -621,10 +662,11 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
                 'moon_rashi' => "{$this->ordinal($moonSignNum)} Sign ({$moonRashi['sign']} / {$moonRashi['hindi']})",
                 'mars_rashi' => "{$this->ordinal($marsSignNum)} Sign ({$marsRashi['sign']} / {$marsRashi['hindi']})",
                 'mars_house_label' => "{$houseOrd} House (Lagna) · {$moonHouseOrd} (Moon)",
+                'cancellations' => $cancellations,
             ],
             'disclaimer' => $unknownTime
                 ? 'Birth time marked unknown — noon estimate used for Lagna. Consult an astrologer for birth-time rectification.'
-                : 'Estimated from mean Vedic sidereal longitudes (Lahiri ayanamsha). Confirm exact degrees via Free Janam Kundli.',
+                : 'Geocentric sidereal longitudes (Lahiri ayanamsha) with Parashari Dosha Bhang evaluation.',
         ];
     }
 
@@ -675,29 +717,67 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
 
     public function calculateAtmakaraka(array $input): array
     {
-        $dob = $this->parseDob($input);
-        $day = (int) $dob->format('j');
-        $ak = self::PLANET_DEITY[$day % 7];
-        $dk = self::PLANET_DEITY[($day + 3) % 7];
+        $ctx = $this->buildContext($input);
+        $sid = VedicEphemerisHelper::siderealLongitudes($ctx['jd']);
+        $seven = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+        $degs = [];
+        foreach ($seven as $p) {
+            $degs[$p] = fmod($sid[$p], 30.0);
+        }
+        arsort($degs);
+        $akPlanet = array_key_first($degs);
+        $akDeg = round($degs[$akPlanet], 2);
+        $dkPlanet = array_key_last($degs);
+        $dkDeg = round($degs[$dkPlanet], 2);
+
+        $byPlanet = [];
+        foreach (self::PLANET_DEITY as $pd) {
+            $byPlanet[$pd['planet']] = $pd;
+        }
+        $ak = $byPlanet[$akPlanet] ?? self::PLANET_DEITY[0];
+        $dk = $byPlanet[$dkPlanet] ?? self::PLANET_DEITY[1];
 
         return [
             'calculator' => 'atmakaraka',
-            'atmakaraka_planet' => $ak['planet'],
+            'atmakaraka_planet' => "{$ak['planet']} ({$akDeg}°)",
             'soul_purpose' => $ak['focus'],
-            'darakaraka_planet' => $dk['planet'],
+            'darakaraka_planet' => "{$dk['planet']} ({$dkDeg}°)",
             'partner_theme' => $dk['focus'],
-            'disclaimer' => 'Quick Jaimini estimate. Exact degree-based Atmakaraka & Darakaraka require a full birth chart.',
+            'disclaimer' => 'Degree-based Jaimini Atmakaraka (highest degree) & Darakaraka (lowest degree) among the 7 classical grahas.',
         ];
     }
 
     public function calculateIshtaDevata(array $input): array
     {
-        $dob = $this->parseDob($input);
-        $unknownTime = !empty($input['unknown_time']);
-        $rawTime = !$unknownTime ? trim((string) ($input['time'] ?? '')) : '';
-        $lon = $this->approxMoonLongitude($dob, $rawTime !== '' ? $rawTime : null);
+        $ctx = $this->buildContext($input);
+        $dob = $ctx['dob'];
+        $sid = VedicEphemerisHelper::siderealLongitudes($ctx['jd']);
+        $lon = $sid['Moon'];
         $nakIdx = (int) floor($lon / (360.0 / 27.0)) % 27;
         $nak = self::NAKSHATRAS[$nakIdx];
+
+        // True Jaimini Karakamsha: Navamsa (D9) sign of the Atmakaraka (highest degree among 7 classical grahas)
+        $seven = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+        $degs = [];
+        foreach ($seven as $p) {
+            $degs[$p] = fmod($sid[$p], 30.0);
+        }
+        arsort($degs);
+        $akPlanet = (string) array_key_first($degs);
+        $karakamshaIdx = VedicEphemerisHelper::navamsaSignIndex($sid[$akPlanet]);
+        $twelfthIdx = ($karakamshaIdx + 11) % 12;
+        $twelfthSign = self::RASHIS[$twelfthIdx];
+        $jaiminiLord = $twelfthSign['lord'];
+        $jaiminiDeityMap = [
+            'Sun' => 'Lord Shiva / Lord Surya',
+            'Moon' => 'Goddess Parvati / Gauri',
+            'Mars' => 'Lord Hanuman / Kartikeya',
+            'Mercury' => 'Lord Vishnu / Lord Krishna',
+            'Jupiter' => 'Lord Dakshinamurthy / Lord Shiva',
+            'Venus' => 'Goddess Lakshmi / Devi',
+            'Saturn' => 'Lord Vishnu / Lord Narayana',
+        ];
+        $jaiminiDeity = $jaiminiDeityMap[$jaiminiLord] ?? 'Lord Vishnu';
 
         $deityTraditions = [
             ['Ashwini Kumar', 'The twin Vedic healers famed for swiftness, vitality, and restoration. Invoked for rapid recovery, renewed vigor, and youthful energy.', 'Asvini Devargal', 'Celebrated in Southern traditions as swift divine physicians who bring healing blessings, resilience, and vital life force.'],
@@ -737,11 +817,15 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
             : null;
         $place = trim((string) ($input['place'] ?? ''));
 
+        $karakamshaSignName = self::RASHIS[$karakamshaIdx]['sign'];
+        $karakamshaOrd = $this->ordinal($karakamshaIdx + 1);
         return [
             'calculator' => 'ishta-devata',
             'birth_nakshatra' => $nak['name'],
-            'guiding_planet' => $nak['lord'],
-            'recommended_ishta_devata' => $northName,
+            'guiding_planet' => $jaiminiLord,
+            'atmakaraka' => $akPlanet,
+            'karakamsha_sign' => $karakamshaSignName,
+            'recommended_ishta_devata' => $jaiminiDeity,
             'ishta_devata_report' => [
                 'has_name' => $name !== '',
                 'name' => $name !== '' ? $name : 'Your',
@@ -750,20 +834,24 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
                 'dob_label' => $dob->format('d M Y'),
                 'nakshatra' => $nak['name'],
                 'lord' => $nak['lord'],
+                'atmakaraka' => $akPlanet,
+                'karakamsha' => $karakamshaSignName,
+                'twelfth_sign' => $twelfthSign['sign'],
+                'jaimini_deity' => $jaiminiDeity,
                 'north' => [
-                    'region' => 'NORTH',
-                    'title' => $nak['name'] . ' - ' . $northName,
-                    'deity' => $northName,
-                    'description' => $northDesc,
+                    'region' => 'JAIMINI (KARAKAMSHA)',
+                    'title' => "{$twelfthSign['sign']} (12th) - {$jaiminiDeity}",
+                    'deity' => $jaiminiDeity,
+                    'description' => "Your Atmakaraka is {$akPlanet}, placing Karakamsha in {$karakamshaOrd} sign ({$karakamshaSignName}). The 12th house from Karakamsha falls in {$twelfthSign['sign']} (lord: {$jaiminiLord}), indicating {$jaiminiDeity} as your primary Jaimini Ishta Devata.",
                 ],
                 'south' => [
-                    'region' => 'SOUTH',
+                    'region' => 'NAKSHATRA TRADITION',
                     'title' => $nak['name'] . ' - ' . $southName,
                     'deity' => $southName,
                     'description' => $southDesc,
                 ],
             ],
-            'disclaimer' => 'Traditional estimate based on your birth Nakshatra tradition (North & South India). Consult a Vedic Acharya for exact Karakamsa placement.',
+            'disclaimer' => 'Computed from true Jaimini Karakamsha (Navamsa D9 of Atmakaraka, 12th house) alongside your birth Nakshatra deity.',
         ];
     }
 
@@ -788,80 +876,27 @@ final class VedicAstrologyCalculatorService implements CalculatorInterface
 
     public function calculateTransitChart(array $input): array
     {
-        $dob = $this->parseDob($input);
-        $unknownTime = !empty($input['unknown_time']);
-        $rawTime = !$unknownTime ? trim((string) ($input['time'] ?? '')) : '';
+        $ctx = $this->buildContext($input);
+        $dob = $ctx['dob'];
+        $unknownTime = $ctx['unknown_time'];
+        $rawTime = $ctx['time'] ?? '';
+        $birthLocal = $ctx['utc']->setTimezone($ctx['tz']);
 
-        $hour = 12.0;
-        if ($rawTime !== '' && str_contains($rawTime, ':')) {
-            [$h, $m] = array_pad(explode(':', $rawTime), 2, '0');
-            $hour = max(0, min(23, (int) $h)) + (max(0, min(59, (int) $m)) / 60.0);
-        }
-
-        $birthLocal = CarbonImmutable::create(
-            $dob->year,
-            $dob->month,
-            $dob->day,
-            (int) floor($hour),
-            (int) round(($hour - floor($hour)) * 60),
-            0,
-            'Asia/Kolkata'
-        );
-        $epoch = CarbonImmutable::create(2000, 1, 1, 12, 0, 0, 'UTC');
-        $days = ($birthLocal->utc()->getTimestamp() - $epoch->getTimestamp()) / 86400.0;
-        $ayanamsha = 23.85 + ($days / 365.25) * 0.01396;
-
-        $norm = static fn (float $deg): float => fmod(fmod($deg, 360.0) + 360.0, 360.0);
-
-        // Approximate tropical planetary longitudes (J2000 mean elements + main equation of center)
-        $sunMean = $norm(280.460 + 0.9856474 * $days);
-        $sunAnom = deg2rad($norm(357.528 + 0.9856003 * $days));
-        $sunTrop = $norm($sunMean + 1.915 * sin($sunAnom) + 0.020 * sin(2 * $sunAnom));
-
-        $moonSid = $this->approxMoonLongitude($dob, $rawTime !== '' ? $rawTime : null);
-        $marsSid = $this->approxMarsLongitude($dob, $rawTime !== '' ? $rawTime : null);
-
-        $mercAnom = deg2rad($norm(174.796 + 4.09233445 * $days));
-        $mercTrop = $norm($sunTrop + 22.0 * sin($mercAnom));
-
-        $venusAnom = deg2rad($norm(50.115 + 1.60213034 * $days));
-        $venusTrop = $norm($sunTrop + 45.0 * sin($venusAnom));
-
-        $jupMean = $norm(34.351 + 0.08309121 * $days);
-        $jupAnom = deg2rad($norm(20.020 + 0.08308529 * $days));
-        $jupTrop = $norm($jupMean + 5.55 * sin($jupAnom));
-
-        $satMean = $norm(50.077 + 0.03345965 * $days);
-        $satAnom = deg2rad($norm(317.020 + 0.03344414 * $days));
-        $satTrop = $norm($satMean + 6.40 * sin($satAnom));
-
-        $rahuTrop = $norm(125.04452 - 0.05295376 * $days);
-        $ketuTrop = $norm($rahuTrop + 180.0);
-
-        $sunSid = $norm($sunTrop - $ayanamsha);
-        $mercSid = $norm($mercTrop - $ayanamsha);
-        $venusSid = $norm($venusTrop - $ayanamsha);
-        $jupSid = $norm($jupTrop - $ayanamsha);
-        $satSid = $norm($satTrop - $ayanamsha);
-        $rahuSid = $norm($rahuTrop - $ayanamsha);
-        $ketuSid = $norm($ketuTrop - $ayanamsha);
-
-        // Ascendant (Whole Sign index + approximate degree inside sign)
-        $sunSignIdx = (int) floor($sunSid / 30.0) % 12;
-        $ascOffset = fmod($hour - 6.0 + 24.0, 24.0) / 2.0; // 12 signs across 24 hours
-        $ascIdx = ($sunSignIdx + (int) floor($ascOffset)) % 12;
-        $ascDeg = round(($ascOffset - floor($ascOffset)) * 30.0, 1);
+        $sid = VedicEphemerisHelper::siderealLongitudes($ctx['jd']);
+        $ascLon = VedicEphemerisHelper::siderealAscendant($ctx['jd'], $ctx['lat'], $ctx['lng']);
+        $ascIdx = ((int) floor($ascLon / 30.0)) % 12;
+        $ascDeg = round(fmod($ascLon, 30.0), 1);
 
         $planetDefs = [
-            ['abbr' => 'Su', 'symbol' => '☉', 'name' => 'Sun',     'lon' => $sunSid,   'retro' => false, 'theme' => 'vitality, confidence, purpose, and self-expression'],
-            ['abbr' => 'Mo', 'symbol' => '☽', 'name' => 'Moon',    'lon' => $moonSid,  'retro' => false, 'theme' => 'emotions, intuition, comfort, and inner peace'],
-            ['abbr' => 'Me', 'symbol' => '☿', 'name' => 'Mercury', 'lon' => $mercSid,  'retro' => false, 'theme' => 'communication, learning, clarity, and analytical skill'],
-            ['abbr' => 'Ve', 'symbol' => '♀', 'name' => 'Venus',   'lon' => $venusSid, 'retro' => false, 'theme' => 'love, harmony, creativity, and refined enjoyment'],
-            ['abbr' => 'Ma', 'symbol' => '♂', 'name' => 'Mars',    'lon' => $marsSid,  'retro' => false, 'theme' => 'courage, drive, ambition, and decisive action'],
-            ['abbr' => 'Ju', 'symbol' => '♃', 'name' => 'Jupiter', 'lon' => $jupSid,   'retro' => false, 'theme' => 'wisdom, growth, abundance, and supportive guidance'],
-            ['abbr' => 'Sa', 'symbol' => '♄', 'name' => 'Saturn',  'lon' => $satSid,   'retro' => false, 'theme' => 'discipline, responsibility, patience, and lasting structure'],
-            ['abbr' => 'Ra', 'symbol' => '☊', 'name' => 'Rahu',    'lon' => $rahuSid,  'retro' => true,  'theme' => 'ambition, unconventional paths, and evolutionary curiosity'],
-            ['abbr' => 'Ke', 'symbol' => '☋', 'name' => 'Ketu',    'lon' => $ketuSid,  'retro' => true,  'theme' => 'detachment, spiritual insight, and letting go of excess'],
+            ['abbr' => 'Su', 'symbol' => '☉', 'name' => 'Sun',     'lon' => $sid['Sun'],     'retro' => false, 'theme' => 'vitality, confidence, purpose, and self-expression'],
+            ['abbr' => 'Mo', 'symbol' => '☽', 'name' => 'Moon',    'lon' => $sid['Moon'],    'retro' => false, 'theme' => 'emotions, intuition, comfort, and inner peace'],
+            ['abbr' => 'Me', 'symbol' => '☿', 'name' => 'Mercury', 'lon' => $sid['Mercury'], 'retro' => false, 'theme' => 'communication, learning, clarity, and analytical skill'],
+            ['abbr' => 'Ve', 'symbol' => '♀', 'name' => 'Venus',   'lon' => $sid['Venus'],   'retro' => false, 'theme' => 'love, harmony, creativity, and refined enjoyment'],
+            ['abbr' => 'Ma', 'symbol' => '♂', 'name' => 'Mars',    'lon' => $sid['Mars'],    'retro' => false, 'theme' => 'courage, drive, ambition, and decisive action'],
+            ['abbr' => 'Ju', 'symbol' => '♃', 'name' => 'Jupiter', 'lon' => $sid['Jupiter'], 'retro' => false, 'theme' => 'wisdom, growth, abundance, and supportive guidance'],
+            ['abbr' => 'Sa', 'symbol' => '♄', 'name' => 'Saturn',  'lon' => $sid['Saturn'],  'retro' => false, 'theme' => 'discipline, responsibility, patience, and lasting structure'],
+            ['abbr' => 'Ra', 'symbol' => '☊', 'name' => 'Rahu',    'lon' => $sid['Rahu'],    'retro' => true,  'theme' => 'ambition, unconventional paths, and evolutionary curiosity'],
+            ['abbr' => 'Ke', 'symbol' => '☋', 'name' => 'Ketu',    'lon' => $sid['Ketu'],    'retro' => true,  'theme' => 'detachment, spiritual insight, and letting go of excess'],
         ];
 
         $houseThemes = [

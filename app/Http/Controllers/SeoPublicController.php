@@ -334,6 +334,23 @@ class SeoPublicController extends Controller
             return redirect('/' . $slug);
         }
 
+        if (empty($reportInput['dob']) && !empty($reportInput['day']) && !empty($reportInput['month']) && !empty($reportInput['year'])) {
+            $d = (int) $reportInput['day'];
+            $m = (int) $reportInput['month'];
+            $y = (int) $reportInput['year'];
+            if (checkdate($m, $d, $y)) {
+                $reportInput['dob'] = sprintf('%04d-%02d-%02d', $y, $m, $d);
+            }
+        }
+        if (empty($reportInput['as_of']) && !empty($reportInput['as_of_day']) && !empty($reportInput['as_of_month']) && !empty($reportInput['as_of_year'])) {
+            $ad = (int) $reportInput['as_of_day'];
+            $am = (int) $reportInput['as_of_month'];
+            $ay = (int) $reportInput['as_of_year'];
+            if (checkdate($am, $ad, $ay)) {
+                $reportInput['as_of'] = sprintf('%04d-%02d-%02d', $ay, $am, $ad);
+            }
+        }
+
         $request->merge($reportInput);
         $request->attributes->set('calculator_report_page', true);
         $request->attributes->set(
@@ -416,6 +433,9 @@ class SeoPublicController extends Controller
                 $viewData['calcResult'] = null;
                 $viewData['isReportPage'] = (bool) $request->attributes->get('calculator_report_page', false);
                 $viewData['reportShareUrl'] = $request->attributes->get('calculator_report_share_url');
+                if ($viewData['isReportPage']) {
+                    $viewData['meta']['robots'] = 'noindex,follow';
+                }
                 if ($viewData['calcSupported'] && ($request->isMethod('post') || $viewData['isReportPage'])) {
                     $target = $this->calculatorRegistry->resolve($handlerKey);
                     $calcInstance = app($target['class']);
@@ -428,7 +448,14 @@ class SeoPublicController extends Controller
                         $viewData['calcErrors'] = $validator->errors();
                     } else {
                         try {
-                            $viewData['calcResult'] = $this->calculatorRegistry->dispatch($handlerKey, $request->all());
+                            $dispatchInput = $request->all();
+                            if (!empty($dispatchInput['place']) && is_string($dispatchInput['place'])) {
+                                $coords = $this->resolveCityCoordinates($dispatchInput['place']);
+                                $dispatchInput['lat'] = $coords['lat'];
+                                $dispatchInput['lng'] = $coords['lng'];
+                                $dispatchInput['timezone'] = $coords['timezone'];
+                            }
+                            $viewData['calcResult'] = $this->calculatorRegistry->dispatch($handlerKey, $dispatchInput);
                         } catch (\InvalidArgumentException $e) {
                             if ($viewData['isReportPage']) {
                                 return redirect('/' . ltrim($path, '/'))
@@ -543,12 +570,22 @@ class SeoPublicController extends Controller
         $viewName = view()->exists($page->template_view) ? $page->template_view : 'seo.templates.page';
         if (in_array($viewName, ['seo.templates.kundli', 'seo.templates.matchmaking', 'seo.templates.compatibility', 'seo.templates.tarot', 'seo.templates.calculator', 'seo.templates.blog'], true) && empty($viewData['sidebarAstrologers'])) {
             try {
-                $viewData['sidebarAstrologers'] = Astrologer::with('user')
+                $candidates = Astrologer::with('user')
                     ->where('status', 'approved')
                     ->orderByDesc('is_online')
                     ->orderByDesc('created_at')
-                    ->take(5)
+                    ->take(20)
                     ->get();
+                $filtered = $candidates->filter(function ($a) {
+                    $n = strtolower((string) ($a->display_name ?? $a->user?->name ?? ''));
+                    foreach (['test', 'real me', 'realme', 'poco', 'redmi', 'samsung', 'google pixel', 'motorola', 's-tab', 'dummy', 'qa '] as $kw) {
+                        if (str_contains($n, $kw)) {
+                            return false;
+                        }
+                    }
+                    return true;
+                })->values();
+                $viewData['sidebarAstrologers'] = $filtered->isNotEmpty() ? $filtered->take(5) : $candidates->take(5);
             } catch (\Throwable $e) {
                 $viewData['sidebarAstrologers'] = collect();
             }

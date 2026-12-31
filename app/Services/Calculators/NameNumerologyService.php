@@ -77,6 +77,10 @@ final class NameNumerologyService implements CalculatorInterface
         return [
             'name' => ['required', 'string', 'min:1', 'max:120'],
             'system' => ['nullable', 'string', 'in:cheiro,chaldean,pythagorean,sepharial,modern'],
+            'dob' => ['nullable', 'date'],
+            'day' => ['nullable', 'integer', 'min:1', 'max:31'],
+            'month' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'year' => ['nullable', 'integer', 'min:1900', 'max:2101'],
         ];
     }
 
@@ -106,12 +110,25 @@ final class NameNumerologyService implements CalculatorInterface
         $tableKey = $rawSystem === 'pythagorean' ? 'pythagorean' : 'chaldean';
         $table = self::MAPPINGS[$tableKey];
 
-        // Resolve DOB from dob or day/month/year
+        // Resolve DOB strictly from dob or day/month/year
         $dobRaw = trim((string) ($input['dob'] ?? ''));
         if ($dobRaw === '' && !empty($input['day']) && !empty($input['month']) && !empty($input['year'])) {
-            $dobRaw = sprintf('%04d-%02d-%02d', (int) $input['year'], (int) $input['month'], (int) $input['day']);
+            $d = (int) $input['day'];
+            $m = (int) $input['month'];
+            $y = (int) $input['year'];
+            if (!checkdate($m, $d, $y)) {
+                throw new \InvalidArgumentException('Please enter a valid date of birth.');
+            }
+            $dobRaw = sprintf('%04d-%02d-%02d', $y, $m, $d);
         }
-        $date = $dobRaw !== '' ? new \DateTimeImmutable($dobRaw) : new \DateTimeImmutable('today');
+        if ($dobRaw === '') {
+            throw new \InvalidArgumentException('Date of birth is required for Lucky Name Numerology.');
+        }
+        try {
+            $date = new \DateTimeImmutable($dobRaw, new \DateTimeZone('Asia/Kolkata'));
+        } catch (\Throwable $e) {
+            throw new \InvalidArgumentException('Please enter a valid date of birth.', 0, $e);
+        }
 
         $reduceSingle = static function (int $n): int {
             $n = abs($n);
@@ -140,6 +157,9 @@ final class NameNumerologyService implements CalculatorInterface
             } else {
                 $consonantsSum += $val;
             }
+        }
+        if ($totalSum === 0) {
+            throw new \InvalidArgumentException('Please enter your name using English letters (A–Z).');
         }
 
         $destiny = $reduceSingle($totalSum);
@@ -255,6 +275,10 @@ final class NameNumerologyService implements CalculatorInterface
                 'letter' => $char,
                 'value' => $value,
             ];
+        }
+
+        if ($compoundSum === 0) {
+            throw new \InvalidArgumentException('Please enter a name using English letters (A–Z).');
         }
 
         $coreNumber = $this->reduceNumber($compoundSum, true);

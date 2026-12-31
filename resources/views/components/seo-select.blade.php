@@ -33,6 +33,7 @@
 <div class="relative w-full"
      x-data="{
         open: false,
+        activeIdx: -1,
         value: @js((string) $value),
         options: @js($normalized),
         placeholder: @js($placeholder),
@@ -47,8 +48,25 @@
                 const input = this.$refs.hiddenInput;
                 if (input) input.dispatchEvent(new Event('change', { bubbles: true }));
             });
+        },
+        move(delta) {
+            if (!this.open) {
+                this.open = true;
+                this.activeIdx = Math.max(0, this.options.findIndex(o => o.value === String(this.value)));
+                return;
+            }
+            if (!this.options.length) return;
+            this.activeIdx = (this.activeIdx + delta + this.options.length) % this.options.length;
+        },
+        commitActive() {
+            if (this.open && this.activeIdx >= 0 && this.options[this.activeIdx]) {
+                this.choose(this.options[this.activeIdx].value);
+            }
         }
      }"
+     @keydown.arrow-down.prevent="move(1)"
+     @keydown.arrow-up.prevent="move(-1)"
+     @keydown.enter.prevent="if (open) { commitActive(); } else { open = true; }"
      @click.outside="open = false"
      @keydown.escape.window="open = false">
     <input type="hidden" x-ref="hiddenInput" name="{{ $name }}" :value="value" @if($required) data-sp-required="1" data-sp-label="{{ $label ?: $placeholder }}" @endif>
