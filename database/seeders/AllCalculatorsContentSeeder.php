@@ -302,11 +302,113 @@ HTML,
                 ],
             ],
             'sun-sign-calculator' => [
-                'h1' => 'Sun Sign Calculator',
-                'subtitle' => 'Find your Western zodiac Sun Sign instantly from your date of birth, along with your ruling element, traits, and compatibility.',
-                'html' => '<section class="space-y-5"><h2>What Is Your Sun Sign?</h2><p>Your <strong>Sun Sign</strong> reflects the zodiac sign the Sun occupied on the day you were born. It represents core identity, willpower, vitality, and how you express confidence in everyday life. Compare with your Vedic Moon Sign using our <a href="/rashi-calculator">Rashi Calculator</a>.</p><h2>The 12 Sun Signs at a Glance</h2><p>Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpio, Sagittarius, Capricorn, Aquarius, and Pisces are grouped into 4 elements: <strong>Fire, Earth, Air, and Water</strong>.</p></section>',
+                'h1' => 'Sun Sign Calculator - Zodiac Sign Calculator',
+                'subtitle' => 'Find your Western zodiac Sun Sign instantly from your date of birth, along with your ruling planet, element, strengths, growth traits, and cusp guidance.',
+                'html' => <<<'HTML'
+<section class="space-y-7">
+    <div>
+        <h2>How Does a Sun Sign Calculator Work?</h2>
+        <p>A <strong>Sun Sign Calculator</strong> uses your date of birth to identify which of the 12 zodiac constellations the Sun occupied in the tropical (Western) solar calendar. Simply select your birth date using the calendar above and get your Sun Sign, ruling planet, element, and core personality traits instantly.</p>
+    </div>
+
+    <div>
+        <h2>What Is a Sun Sign?</h2>
+        <p>Your <strong>Sun Sign</strong> represents your core identity, willpower, confidence, and natural way of expressing yourself in everyday life. While your Vedic Moon Sign (Rashi) reflects your inner emotional world, your Sun Sign highlights what motivates you and how you shine. Compare both using our <a href="/rashi-moon-sign-calculator">Rashi (Moon Sign) Calculator</a>.</p>
+    </div>
+
+    <div>
+        <h2>Why Is Your Sun Sign Important?</h2>
+        <p>Knowing your Sun Sign offers a simple, practical lens for self-awareness:</p>
+        <ul class="list-disc pl-5 space-y-1.5 mt-2">
+            <li><strong>Self-Discovery:</strong> Spot your natural leadership style, core strengths, and blind spots.</li>
+            <li><strong>Career Direction:</strong> Understand work environments where your energy naturally thrives.</li>
+            <li><strong>Relationships:</strong> Recognize how different elements (Fire, Earth, Air, Water) communicate and bond.</li>
+        </ul>
+    </div>
+
+    <div>
+        <h2>What Are the 12 Sun Signs in Astrology?</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-3 text-sm">
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
+                <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1">♈ Aries (March 21 – April 19)</h3>
+                <p class="text-xs text-slate-500 dark:text-amber-200/70 mb-2">Fire · Ruled by Mars</p>
+                <p><strong>Positive:</strong> Bold, energetic, pioneering, honest.<br><strong>Growth:</strong> Patience, listening before reacting.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
+                <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1">♉ Taurus (April 20 – May 20)</h3>
+                <p class="text-xs text-slate-500 dark:text-amber-200/70 mb-2">Earth · Ruled by Venus</p>
+                <p><strong>Positive:</strong> Loyal, grounded, patient, artistic.<br><strong>Growth:</strong> Flexibility, embracing change.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
+                <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1">♊ Gemini (May 21 – June 20)</h3>
+                <p class="text-xs text-slate-500 dark:text-amber-200/70 mb-2">Air · Ruled by Mercury</p>
+                <p><strong>Positive:</strong> Curious, witty, adaptable, expressive.<br><strong>Growth:</strong> Consistency, deeper focus.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
+                <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1">♋ Cancer (June 21 – July 22)</h3>
+                <p class="text-xs text-slate-500 dark:text-amber-200/70 mb-2">Water · Ruled by the Moon</p>
+                <p><strong>Positive:</strong> Caring, intuitive, protective, loyal.<br><strong>Growth:</strong> Healthy emotional boundaries.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
+                <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1">♌ Leo (July 23 – August 22)</h3>
+                <p class="text-xs text-slate-500 dark:text-amber-200/70 mb-2">Fire · Ruled by the Sun</p>
+                <p><strong>Positive:</strong> Confident, generous, creative, warm.<br><strong>Growth:</strong> Humility, sharing the spotlight.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
+                <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1">♍ Virgo (August 23 – September 22)</h3>
+                <p class="text-xs text-slate-500 dark:text-amber-200/70 mb-2">Earth · Ruled by Mercury</p>
+                <p><strong>Positive:</strong> Analytical, helpful, organized, sincere.<br><strong>Growth:</strong> Letting go of perfectionism.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
+                <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1">♎ Libra (September 23 – October 22)</h3>
+                <p class="text-xs text-slate-500 dark:text-amber-200/70 mb-2">Air · Ruled by Venus</p>
+                <p><strong>Positive:</strong> Diplomatic, charming, fair, social.<br><strong>Growth:</strong> Decisiveness, speaking needs clearly.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
+                <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1">♏ Scorpio (October 23 – November 21)</h3>
+                <p class="text-xs text-slate-500 dark:text-amber-200/70 mb-2">Water · Ruled by Mars / Pluto</p>
+                <p><strong>Positive:</strong> Focused, passionate, resilient, insightful.<br><strong>Growth:</strong> Trust, forgiveness, openness.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
+                <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1">♐ Sagittarius (November 22 – December 21)</h3>
+                <p class="text-xs text-slate-500 dark:text-amber-200/70 mb-2">Fire · Ruled by Jupiter</p>
+                <p><strong>Positive:</strong> Optimistic, adventurous, wise, candid.<br><strong>Growth:</strong> Tact, following through on details.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
+                <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1">♑ Capricorn (December 22 – January 19)</h3>
+                <p class="text-xs text-slate-500 dark:text-amber-200/70 mb-2">Earth · Ruled by Saturn</p>
+                <p><strong>Positive:</strong> Disciplined, ambitious, reliable, practical.<br><strong>Growth:</strong> Rest, emotional warmth, joy.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
+                <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1">♒ Aquarius (January 20 – February 18)</h3>
+                <p class="text-xs text-slate-500 dark:text-amber-200/70 mb-2">Air · Ruled by Saturn / Uranus</p>
+                <p><strong>Positive:</strong> Original, humanitarian, independent, inventive.<br><strong>Growth:</strong> Emotional presence in close bonds.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50/80 dark:bg-white/5 border border-stone-200/70 dark:border-white/10">
+                <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1">♓ Pisces (February 19 – March 20)</h3>
+                <p class="text-xs text-slate-500 dark:text-amber-200/70 mb-2">Water · Ruled by Jupiter / Neptune</p>
+                <p><strong>Positive:</strong> Compassionate, imaginative, soulful, gentle.<br><strong>Growth:</strong> Grounded boundaries, clarity.</p>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <h2>Born on a Cusp</h2>
+        <p>If your birthday falls within 1–2 days of a sign transition (for example, March 20–21 or September 22–23), the exact degree of the Sun depends on your birth year, time, and city. For degree-exact confirmation across both Western and Vedic charts, generate your free <a href="/kundli">Janam Kundli</a> or <a href="/chat-with-astrologer">consult a verified Vedic astrologer</a>.</p>
+    </div>
+
+    <div>
+        <h2>Conclusion</h2>
+        <p>Your Sun Sign is an inviting first step into astrology—capturing your core spirit and natural strengths. Pair it with your Vedic <a href="/rashi-moon-sign-calculator">Moon Sign (Rashi)</a> and <a href="/rising-ascendant-sign-calculator">Rising Sign (Lagna)</a> for a complete, balanced picture of your life path.</p>
+    </div>
+</section>
+HTML,
                 'faqs' => [
-                    ['Is Sun Sign different from Moon Sign (Rashi)?', 'Yes! Sun Sign depends on your birth date (solar calendar), while Moon Sign (Rashi) depends on the Moon’s exact position at your birth time.'],
+                    ['Is Sun Sign different from Moon Sign (Rashi)?', 'Yes! Your Sun Sign is based on your birth date in the solar calendar, while your Vedic Moon Sign (Rashi) depends on the exact position of the Moon at your birth time and place.'],
+                    ['Can my Sun Sign help me choose the right career?', 'Your Sun Sign highlights natural strengths, communication style, and leadership traits—helpful for exploring careers where you feel energized. Pair it with your 10th house and Dasha for deeper career insight.'],
+                    ['Are certain Sun Signs more compatible for relationships?', 'Signs sharing the same element (Fire with Air, Earth with Water) often feel effortless harmony, though full birth-chart compatibility (Venus, Moon, and Ashtakoota matching) gives a much fuller picture.'],
+                    ['How does my Sun Sign affect family relationships?', 'It shapes how you express care, resolve disagreements, and take responsibility at home—helping family members appreciate each other’s communication styles.'],
+                    ['Can knowing someone’s Sun Sign help understand their love behavior?', 'Yes, it offers a helpful snapshot of their core values and emotional expression, though real relationship understanding always grows through empathy and honest conversation.'],
                 ],
             ],
             'rising-ascendant-sign-calculator' => [
