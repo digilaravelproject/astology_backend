@@ -327,6 +327,14 @@
                     @php
                         $todayIst = now('Asia/Kolkata');
                         $lnMonths = [1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December'];
+                        $lnDayOptions = collect(range(1, 31))->map(fn ($d) => ['value' => (string) $d, 'label' => (string) $d])->all();
+                        $lnMonthOptions = collect($lnMonths)->map(fn ($mName, $mNum) => ['value' => (string) $mNum, 'label' => $mName])->values()->all();
+                        $lnYearOptions = collect(range((int) $todayIst->year, 1927))->map(fn ($y) => ['value' => (string) $y, 'label' => (string) $y])->all();
+                        $lnSystemOptions = [
+                            ['value' => 'cheiro', 'label' => 'Cheiro'],
+                            ['value' => 'chaldean', 'label' => 'Chaldean'],
+                            ['value' => 'pythagorean', 'label' => 'Pythagorean'],
+                        ];
                     @endphp
                     <div class="space-y-4">
                         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Calculate your Lucky Name Numerology here</h2>
@@ -337,35 +345,35 @@
                         <div>
                             <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Date of Birth <span class="text-rose-500">*</span></label>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <select name="day" aria-label="Birth Day" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                                    <option value="">Select Day</option>
-                                    @for($d = 1; $d <= 31; $d++)
-                                        <option value="{{ $d }}" @selected((int) old('day', request('day')) === $d)>{{ $d }}</option>
-                                    @endfor
-                                </select>
-                                <select name="month" aria-label="Birth Month" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                                    <option value="">Select Month</option>
-                                    @foreach($lnMonths as $mNum => $mName)
-                                        <option value="{{ $mNum }}" @selected((int) old('month', request('month')) === $mNum)>{{ $mName }}</option>
-                                    @endforeach
-                                </select>
-                                <select name="year" aria-label="Birth Year" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                                    <option value="">Select Year</option>
-                                    @for($y = (int) $todayIst->year; $y >= 1927; $y--)
-                                        <option value="{{ $y }}" @selected((int) old('year', request('year')) === $y)>{{ $y }}</option>
-                                    @endfor
-                                </select>
+                                <x-seo-select name="day" label="Birth Day" placeholder="Select Day" :options="$lnDayOptions" :value="old('day', request('day', ''))" :required="true" />
+                                <x-seo-select name="month" label="Birth Month" placeholder="Select Month" :options="$lnMonthOptions" :value="old('month', request('month', ''))" :required="true" />
+                                <x-seo-select name="year" label="Birth Year" placeholder="Select Year" :options="$lnYearOptions" :value="old('year', request('year', ''))" :required="true" />
                             </div>
                         </div>
                         <div>
                             <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Numerology Type <span class="text-rose-500">*</span></label>
-                            <select name="system" aria-label="Numerology Type" required class="w-full h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                                <option value="cheiro" @selected(old('system', request('system', 'cheiro')) === 'cheiro')>Cheiro</option>
-                                <option value="chaldean" @selected(old('system', request('system')) === 'chaldean')>Chaldean</option>
-                                <option value="pythagorean" @selected(old('system', request('system')) === 'pythagorean')>Pythagorean</option>
-                            </select>
+                            <x-seo-select name="system" label="Numerology Type" placeholder="Select Type" :options="$lnSystemOptions" :value="old('system', request('system', 'cheiro'))" :required="true" />
                         </div>
+                        <p id="sp-lucky-name-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400" role="alert"></p>
                     </div>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function () {
+                            const errEl = document.getElementById('sp-lucky-name-error');
+                            const form = errEl ? errEl.closest('form') : null;
+                            if (!form) return;
+                            form.addEventListener('submit', function (e) {
+                                const missing = Array.from(form.querySelectorAll('input[data-sp-required="1"]'))
+                                    .filter(el => !String(el.value || '').trim());
+                                if (missing.length > 0) {
+                                    e.preventDefault();
+                                    errEl.textContent = 'Please select: ' + missing.map(el => el.dataset.spLabel).join(', ') + '.';
+                                    errEl.classList.remove('hidden');
+                                } else {
+                                    errEl.classList.add('hidden');
+                                }
+                            });
+                        });
+                    </script>
                 @elseif($isNameCalc)
                     <div class="space-y-4" x-data="{ sys: '{{ old('system', request('system', 'chaldean')) }}' }">
                         <div>
