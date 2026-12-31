@@ -481,14 +481,31 @@ class CallController extends Controller
                 'candidate'       => $request->candidate,
             ]);
 
+            $broadcastOk = true;
             try {
                 broadcast(new IceCandidateSent($session, $request->candidate, $receiverId, $userId, $iceRow->id))->toOthers();
             } catch (\Throwable $bcEx) {
+                $broadcastOk = false;
                 \Illuminate\Support\Facades\Log::warning('IceCandidateSent broadcast failed', [
                     'session_id' => $sessionId,
                     'error'      => $bcEx->getMessage(),
                 ]);
             }
+
+            $candStr = (string) $request->candidate;
+            $candType = preg_match('/\btyp\s+(host|srflx|prflx|relay)\b/i', $candStr, $mType) ? strtolower($mType[1]) : 'unknown';
+            $candProto = preg_match('/\bcandidate:\S+\s+\d+\s+(udp|tcp)\b/i', $candStr, $mProto) ? strtolower($mProto[1]) : 'unknown';
+
+            \Illuminate\Support\Facades\Log::info('ICE candidate relayed', [
+                'session_id'     => (int) $sessionId,
+                'ice_row_id'     => (int) $iceRow->id,
+                'sender_id'      => (int) $userId,
+                'sender_role'    => $session->consumer_id == $userId ? 'consumer' : 'provider',
+                'receiver_id'    => (int) $receiverId,
+                'candidate_type' => $candType,
+                'protocol'       => $candProto,
+                'broadcast_ok'   => $broadcastOk,
+            ]);
 
             return ApiResponse::success(['seq' => (int) $iceRow->id], 'Candidate sent');
 
