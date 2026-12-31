@@ -326,11 +326,6 @@
                 @endif
                 @if($isLuckyName)
                     @php
-                        $todayIst = now('Asia/Kolkata');
-                        $lnMonths = [1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December'];
-                        $lnDayOptions = collect(range(1, 31))->map(fn ($d) => ['value' => (string) $d, 'label' => (string) $d])->all();
-                        $lnMonthOptions = collect($lnMonths)->map(fn ($mName, $mNum) => ['value' => (string) $mNum, 'label' => $mName])->values()->all();
-                        $lnYearOptions = collect(range((int) $todayIst->year, 1927))->map(fn ($y) => ['value' => (string) $y, 'label' => (string) $y])->all();
                         $lnSystemOptions = [
                             ['value' => 'cheiro', 'label' => 'Cheiro'],
                             ['value' => 'chaldean', 'label' => 'Chaldean'],
@@ -339,42 +334,14 @@
                     @endphp
                     <div class="space-y-4">
                         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Calculate your Lucky Name Numerology here</h2>
-                        <div>
-                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Full Name <span class="text-rose-500">*</span></label>
-                            <input type="text" name="name" value="{{ old('name', request('name')) }}" required placeholder="Enter your full name" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                        </div>
-                        <div>
-                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Date of Birth <span class="text-rose-500">*</span></label>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <x-seo-select name="day" label="Birth Day" placeholder="Select Day" :options="$lnDayOptions" :value="old('day', request('day', ''))" :required="true" />
-                                <x-seo-select name="month" label="Birth Month" placeholder="Select Month" :options="$lnMonthOptions" :value="old('month', request('month', ''))" :required="true" />
-                                <x-seo-select name="year" label="Birth Year" placeholder="Select Year" :options="$lnYearOptions" :value="old('year', request('year', ''))" :required="true" />
-                            </div>
-                        </div>
+                        <x-seo-text-input name="name" label="Full Name" placeholder="Enter your full name" :value="old('name', request('name'))" :required="true" />
+                        <x-seo-dob-select label="Date of Birth" :day-value="old('day', request('day', ''))" :month-value="old('month', request('month', ''))" :year-value="old('year', request('year', ''))" :required="true" :min-year="1927" />
                         <div>
                             <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Numerology Type <span class="text-rose-500">*</span></label>
                             <x-seo-select name="system" label="Numerology Type" placeholder="Select Type" :options="$lnSystemOptions" :value="old('system', request('system', 'cheiro'))" :required="true" />
                         </div>
-                        <p id="sp-lucky-name-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400" role="alert"></p>
+                        <p id="sp-calc-select-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400" role="alert"></p>
                     </div>
-                    <script>
-                        document.addEventListener('DOMContentLoaded', function () {
-                            const errEl = document.getElementById('sp-lucky-name-error');
-                            const form = errEl ? errEl.closest('form') : null;
-                            if (!form) return;
-                            form.addEventListener('submit', function (e) {
-                                const missing = Array.from(form.querySelectorAll('input[data-sp-required="1"]'))
-                                    .filter(el => !String(el.value || '').trim());
-                                if (missing.length > 0) {
-                                    e.preventDefault();
-                                    errEl.textContent = 'Please select: ' + missing.map(el => el.dataset.spLabel).join(', ') + '.';
-                                    errEl.classList.remove('hidden');
-                                } else {
-                                    errEl.classList.add('hidden');
-                                }
-                            });
-                        });
-                    </script>
                 @elseif($isNameCalc)
                     <div class="space-y-4" x-data="{ sys: '{{ old('system', request('system', 'chaldean')) }}' }">
                         <div>
@@ -411,120 +378,38 @@
                         <input type="text" name="value" value="{{ old('value', request('value')) }}" required placeholder="{{ $calculatorKey === 'mobile-number' ? '9876543210' : 'MH12AB1234' }}" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
                     </div>
                 @elseif($isAge)
-                    @php
-                        $todayIst = now('Asia/Kolkata');
-                        $ageMonths = [1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December'];
-                    @endphp
+                    @php $todayIst = now('Asia/Kolkata'); @endphp
                     <div class="space-y-5">
                         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Calculate your Age here</h2>
-                        <div>
-                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Date of Birth <span class="text-rose-500">*</span></label>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <select name="day" aria-label="Birth Day" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                                    <option value="">Select Day</option>
-                                    @for($d = 1; $d <= 31; $d++)
-                                        <option value="{{ $d }}" @selected((int) old('day', request('day')) === $d)>{{ $d }}</option>
-                                    @endfor
-                                </select>
-                                <select name="month" aria-label="Birth Month" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                                    <option value="">Select Month</option>
-                                    @foreach($ageMonths as $mNum => $mName)
-                                        <option value="{{ $mNum }}" @selected((int) old('month', request('month')) === $mNum)>{{ $mName }}</option>
-                                    @endforeach
-                                </select>
-                                <select name="year" aria-label="Birth Year" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                                    <option value="">Select Year</option>
-                                    @for($y = (int) $todayIst->year; $y >= 1900; $y--)
-                                        <option value="{{ $y }}" @selected((int) old('year', request('year')) === $y)>{{ $y }}</option>
-                                    @endfor
-                                </select>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Current Age or Age as of <span class="text-rose-500">*</span></label>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <select name="as_of_day" aria-label="Reference Day" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                                    <option value="">Select Day</option>
-                                    @for($d = 1; $d <= 31; $d++)
-                                        <option value="{{ $d }}" @selected((int) old('as_of_day', request('as_of_day', $todayIst->day)) === $d)>{{ $d }}</option>
-                                    @endfor
-                                </select>
-                                <select name="as_of_month" aria-label="Reference Month" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                                    <option value="">Select Month</option>
-                                    @foreach($ageMonths as $mNum => $mName)
-                                        <option value="{{ $mNum }}" @selected((int) old('as_of_month', request('as_of_month', $todayIst->month)) === $mNum)>{{ $mName }}</option>
-                                    @endforeach
-                                </select>
-                                <select name="as_of_year" aria-label="Reference Year" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                                    <option value="">Select Year</option>
-                                    @for($y = 2101; $y >= 1900; $y--)
-                                        <option value="{{ $y }}" @selected((int) old('as_of_year', request('as_of_year', $todayIst->year)) === $y)>{{ $y }}</option>
-                                    @endfor
-                                </select>
-                            </div>
-                        </div>
+                        <x-seo-dob-select label="Date of Birth" :day-value="old('day', request('day', ''))" :month-value="old('month', request('month', ''))" :year-value="old('year', request('year', ''))" :required="true" :min-year="1900" :max-year="(int) $todayIst->year" />
+                        <x-seo-dob-select label="Current Age or Age as of" name-prefix="as_of_" :day-value="old('as_of_day', request('as_of_day', $todayIst->day))" :month-value="old('as_of_month', request('as_of_month', $todayIst->month))" :year-value="old('as_of_year', request('as_of_year', $todayIst->year))" :required="true" :min-year="1900" :max-year="2101" />
+                        <p id="sp-calc-select-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400" role="alert"></p>
                     </div>
                 @elseif($isMulank)
                     <div class="space-y-4">
                         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Enter Your Details</h2>
-                        <div>
-                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Name <span class="text-rose-500">*</span></label>
-                            <input type="text" name="name" value="{{ old('name', request('name')) }}" required placeholder="Enter Name in English Only" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                        </div>
-                        <div>
-                            <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Date (DD/MM/YYYY) <span class="text-rose-500">*</span></label>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <select name="day" aria-label="Day" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                                    <option value="">Enter your birth date</option>
-                                    @for($d = 1; $d <= 31; $d++)
-                                        <option value="{{ $d }}" @selected((int) old('day', request('day')) === $d)>{{ $d }}</option>
-                                    @endfor
-                                </select>
-                                <select name="month" aria-label="Month" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                                    <option value="">Enter your birth month</option>
-                                    @foreach([1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December'] as $mNum => $mName)
-                                        <option value="{{ $mNum }}" @selected((int) old('month', request('month')) === $mNum)>{{ $mName }}</option>
-                                    @endforeach
-                                </select>
-                                <select name="year" aria-label="Year" required class="h-11 appearance-none rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-3 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                                    <option value="">Enter your birth year</option>
-                                    @for($y = (int) date('Y'); $y >= 1900; $y--)
-                                        <option value="{{ $y }}" @selected((int) old('year', request('year')) === $y)>{{ $y }}</option>
-                                    @endfor
-                                </select>
-                            </div>
-                        </div>
+                        <x-seo-text-input name="name" label="Name" placeholder="Enter Name in English Only" :value="old('name', request('name'))" :required="true" />
+                        <x-seo-dob-select label="Date (DD/MM/YYYY)" :day-value="old('day', request('day', ''))" :month-value="old('month', request('month', ''))" :year-value="old('year', request('year', ''))" :required="true" :min-year="1900" />
+                        <p id="sp-calc-select-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400" role="alert"></p>
                     </div>
                 @elseif($isFriendship)
                     <div class="space-y-4">
                         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Calculate your Friendship Compatibility here</h2>
                         <div class="space-y-4">
-                            <div>
-                                <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Your Name <span class="text-rose-500">*</span></label>
-                                <input type="text" name="first_name" value="{{ old('first_name', request('first_name')) }}" required placeholder="Enter your name" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                            </div>
-                            <div>
-                                <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Your Partner's Name <span class="text-rose-500">*</span></label>
-                                <input type="text" name="second_name" value="{{ old('second_name', request('second_name')) }}" required placeholder="Enter your partner's name" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                            </div>
+                            <x-seo-text-input name="first_name" label="Your Name" placeholder="Enter your name" :value="old('first_name', request('first_name'))" :required="true" />
+                            <x-seo-text-input name="second_name" label="Your Partner's Name" placeholder="Enter your partner's name" :value="old('second_name', request('second_name'))" :required="true" />
                         </div>
                     </div>
                 @elseif($isFlames)
                     <div class="space-y-4">
                         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Calculate your FLAMES here</h2>
                         <div class="space-y-4">
-                            <div>
-                                <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Your Name <span class="text-rose-500">*</span></label>
-                                <input type="text" name="first_name" value="{{ old('first_name', request('first_name')) }}" required placeholder="Enter your name" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                            </div>
-                            <div>
-                                <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Your Partner's Name <span class="text-rose-500">*</span></label>
-                                <input type="text" name="second_name" value="{{ old('second_name', request('second_name')) }}" required placeholder="Enter your partner's name" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                            </div>
+                            <x-seo-text-input name="first_name" label="Your Name" placeholder="Enter your name" :value="old('first_name', request('first_name'))" :required="true" />
+                            <x-seo-text-input name="second_name" label="Your Partner's Name" placeholder="Enter your partner's name" :value="old('second_name', request('second_name'))" :required="true" />
                         </div>
                     </div>
                 @elseif($isPairCalc)
-                    <div x-data="{ g1: 'male', g2: 'female' }" class="space-y-4">
+                    <div class="space-y-4">
                         <div class="flex items-center gap-2 text-surya-red dark:text-surya-gold font-semibold text-sm">
                             <i class="fa-solid fa-heart"></i>
                             <span>{{ $calculatorKey === 'friendship' ? 'Check Your Friendship Bond' : ($calculatorKey === 'flames' ? 'Play the Classic FLAMES Game' : 'Check Your Love Compatibility') }}</span>
@@ -532,15 +417,8 @@
                         <div class="grid grid-cols-1 md:grid-cols-11 gap-3 items-center">
                             <!-- Person 1 -->
                             <div class="md:col-span-5 rounded-2xl bg-rose-50/50 dark:bg-white/5 border border-rose-200/60 dark:border-white/10 p-4 space-y-3">
-                                <div>
-                                    <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Your Name</label>
-                                    <input type="text" name="first_name" value="{{ old('first_name', request('first_name')) }}" required placeholder="Enter your name, e.g. Aarav" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-rose-300/60">
-                                </div>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <input type="hidden" name="g1" :value="g1">
-                                    <button type="button" @click="g1='male'" :class="g1==='male' ? 'bg-surya-red text-white border-surya-red' : 'bg-white dark:bg-[#120A0E] text-slate-600 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-9 rounded-full border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-mars mr-1"></i> Male</button>
-                                    <button type="button" @click="g1='female'" :class="g1==='female' ? 'bg-surya-red text-white border-surya-red' : 'bg-white dark:bg-[#120A0E] text-slate-600 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-9 rounded-full border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-venus mr-1"></i> Female</button>
-                                </div>
+                                <x-seo-text-input name="first_name" label="Your Name" placeholder="Enter your name, e.g. Aarav" :value="old('first_name', request('first_name'))" :required="true" />
+                                <x-seo-gender-toggle name="g1" label="" value="male" :pill="true" />
                             </div>
 
                             <!-- Heart Divider -->
@@ -552,45 +430,22 @@
 
                             <!-- Person 2 -->
                             <div class="md:col-span-5 rounded-2xl bg-rose-50/50 dark:bg-white/5 border border-rose-200/60 dark:border-white/10 p-4 space-y-3">
-                                <div>
-                                    <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Partner's Name</label>
-                                    <input type="text" name="second_name" value="{{ old('second_name', request('second_name')) }}" required placeholder="Enter partner's name, e.g. Diya" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-rose-300/60">
-                                </div>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <input type="hidden" name="g2" :value="g2">
-                                    <button type="button" @click="g2='male'" :class="g2==='male' ? 'bg-surya-red text-white border-surya-red' : 'bg-white dark:bg-[#120A0E] text-slate-600 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-9 rounded-full border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-mars mr-1"></i> Male</button>
-                                    <button type="button" @click="g2='female'" :class="g2==='female' ? 'bg-surya-red text-white border-surya-red' : 'bg-white dark:bg-[#120A0E] text-slate-600 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-9 rounded-full border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-venus mr-1"></i> Female</button>
-                                </div>
+                                <x-seo-text-input name="second_name" label="Partner's Name" placeholder="Enter partner's name, e.g. Diya" :value="old('second_name', request('second_name'))" :required="true" />
+                                <x-seo-gender-toggle name="g2" label="" value="female" :pill="true" />
                             </div>
                         </div>
                     </div>
                 @else
-                    <div class="space-y-4" x-data="{ vGender: '{{ old('gender', 'male') }}', unknownTime: {{ old('unknown_time') ? 'true' : 'false' }} }">
+                    <div class="space-y-4" x-data="{ unknownTime: {{ old('unknown_time') ? 'true' : 'false' }} }">
                         @if($needsTime)
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Full Name</label>
-                                <input type="text" name="name" value="{{ old('name', request('name')) }}" placeholder="Enter your full name" maxlength="60" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                            </div>
-                            <div>
-                                <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Gender</label>
-                                <input type="hidden" name="gender" :value="vGender">
-                                <div class="grid grid-cols-2 gap-2">
-                                    <button type="button" @click="vGender='male'" :aria-pressed="vGender==='male'" :class="vGender==='male' ? 'bg-surya-red text-white border-surya-red' : 'bg-stone-50 dark:bg-[#120A0E] text-slate-700 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-11 rounded-xl border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-mars mr-1"></i> Male</button>
-                                    <button type="button" @click="vGender='female'" :aria-pressed="vGender==='female'" :class="vGender==='female' ? 'bg-surya-red text-white border-surya-red' : 'bg-stone-50 dark:bg-[#120A0E] text-slate-700 dark:text-amber-100 border-stone-200 dark:border-white/15'" class="h-11 rounded-xl border text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-venus mr-1"></i> Female</button>
-                                </div>
-                            </div>
+                            <x-seo-text-input name="name" label="Full Name" placeholder="Enter your full name" :value="old('name', request('name'))" :maxlength="60" />
+                            <x-seo-gender-toggle name="gender" label="Gender" :value="old('gender', 'male')" />
                         </div>
                         @endif
 
                         <div class="grid grid-cols-1 {{ $needsTime ? 'sm:grid-cols-2' : '' }} gap-4">
-                            <div>
-                                <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Date of Birth <span class="text-rose-500">*</span></label>
-                                <div class="relative">
-                                    <input type="text" id="calc-dob" name="dob" value="{{ old('dob', request('dob')) }}" required readonly placeholder="Select date of birth" class="w-full h-11 cursor-pointer rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-4 pr-10 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                                    <i class="fa-regular fa-calendar text-surya-gold pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"></i>
-                                </div>
-                            </div>
+                            <x-seo-date-picker id="calc-dob" name="dob" label="Date of Birth" placeholder="Select date of birth" :value="old('dob', request('dob'))" :required="true" />
                             @if($needsTime)
                             <div class="relative" :class="open ? 'z-50' : 'z-10'" x-data="{
                                 open: false, hour: '12', minute: '00', ampm: 'PM',
@@ -667,60 +522,7 @@
 
                         @if($needsTime)
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                            @if($usesCityAutocomplete)
-                            <div class="relative" :class="open ? 'z-50' : 'z-10'" x-data="{
-                                query: @js(old('place', request('place', ''))),
-                                items: [],
-                                open: false,
-                                loading: false,
-                                timer: null,
-                                search() {
-                                    clearTimeout(this.timer);
-                                    const q = this.query.trim();
-                                    if (q.length < 2) { this.items = []; this.open = false; return; }
-                                    this.timer = setTimeout(async () => {
-                                        this.loading = true;
-                                        try {
-                                            const res = await fetch('/api/v1/location/search?query=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } });
-                                            const json = await res.json();
-                                            this.items = Array.isArray(json.data) ? json.data.slice(0, 6) : [];
-                                            this.open = this.items.length > 0;
-                                        } catch (_) {
-                                            this.items = [];
-                                            this.open = false;
-                                        } finally {
-                                            this.loading = false;
-                                        }
-                                    }, 280);
-                                },
-                                pick(item) {
-                                    this.query = item.formatted_address || item.display_name || item.name || [item.city, item.state, item.country].filter(Boolean).join(', ');
-                                    this.open = false;
-                                    this.items = [];
-                                }
-                            }" @click.outside="open = false">
-                                <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Place of Birth <span class="text-rose-500">*</span></label>
-                                <div class="relative">
-                                    <i class="fa-solid fa-location-dot text-surya-gold pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs"></i>
-                                    <input type="text" name="place" x-model="query" @input="search()" @focus="if(items.length) open = true" autocomplete="off" placeholder="Start typing a city" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white pl-9 pr-9 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                                    <button type="button" x-show="query.length > 0" @click="query=''; items=[]; open=false" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-sm cursor-pointer" aria-label="Clear place">&times;</button>
-                                </div>
-                                <div x-show="open" x-cloak class="absolute left-0 right-0 mt-1.5 rounded-2xl bg-white dark:bg-[#1e0c15] border border-amber-200 dark:border-surya-gold/40 shadow-xl overflow-hidden z-40">
-                                    <template x-for="(item, idx) in items" :key="idx">
-                                        <button type="button" @click="pick(item)" class="w-full text-left px-3.5 py-2.5 text-xs text-slate-700 dark:text-amber-100 hover:bg-amber-50 dark:hover:bg-white/10 border-b border-stone-100 dark:border-white/5 last:border-b-0 flex items-center gap-2 cursor-pointer">
-                                            <i class="fa-solid fa-location-dot text-surya-gold/80 text-[10px] shrink-0"></i>
-                                            <span class="truncate" x-text="item.formatted_address || item.display_name || item.name || [item.city, item.state, item.country].filter(Boolean).join(', ')"></span>
-                                        </button>
-                                    </template>
-                                </div>
-                                <p x-show="loading" x-cloak class="text-[10px] text-slate-400 mt-1">Searching cities...</p>
-                            </div>
-                            @else
-                            <div>
-                                <label class="block type-caption-12-600 text-slate-700 dark:text-amber-100 mb-1.5">Place of Birth <span class="font-normal text-slate-400">(City, Country)</span></label>
-                                <input type="text" name="place" value="{{ old('place', request('place')) }}" placeholder="e.g. Mumbai, Maharashtra, India" class="w-full h-11 rounded-xl border border-stone-300 dark:border-surya-gold/30 bg-white dark:bg-[#120A0E] text-slate-900 dark:text-white px-4 type-body-14 focus:outline-none focus:ring-2 focus:ring-surya-gold/40">
-                            </div>
-                            @endif
+                            <x-seo-city-picker name="place" label="Place of Birth" placeholder="Start typing a city" :value="old('place', request('place', ''))" :required="$usesCityAutocomplete" />
                             <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-amber-100/80 cursor-pointer sm:pt-5">
                                 <input type="checkbox" name="unknown_time" value="1" x-model="unknownTime" class="rounded border-stone-300 text-surya-red focus:ring-surya-gold">
                                 <span>I don't know my exact birth time</span>
@@ -743,38 +545,26 @@
                         </p>
                         @endif
                     </div>
-                    <style>
-                        .flatpickr-calendar { background: #ffffff !important; background-color: #ffffff !important; opacity: 1 !important; z-index: 9999 !important; border-radius: 16px; border: 1px solid rgba(201,154,91,0.35); box-shadow: 0 18px 40px -12px rgba(28,19,4,0.22); overflow: hidden; }
-                        .flatpickr-calendar.open { opacity: 1 !important; visibility: visible !important; }
-                        .flatpickr-calendar .flatpickr-innerContainer,
-                        .flatpickr-calendar .flatpickr-rContainer,
-                        .flatpickr-calendar .flatpickr-days,
-                        .flatpickr-calendar .dayContainer,
-                        .flatpickr-calendar .flatpickr-weekdays { background: #ffffff !important; opacity: 1 !important; }
-                        .flatpickr-calendar .flatpickr-months { background: #8B0D31 !important; }
-                        .flatpickr-calendar .flatpickr-months .flatpickr-month,
-                        .flatpickr-calendar .flatpickr-months .flatpickr-prev-month,
-                        .flatpickr-calendar .flatpickr-months .flatpickr-next-month { color: #ffffff !important; fill: #ffffff !important; }
-                        .flatpickr-day.selected, .flatpickr-day.selected:hover { background: #8B0D31 !important; border-color: #8B0D31 !important; color: #ffffff !important; }
-                        .dark .flatpickr-calendar,
-                        .dark .flatpickr-calendar .flatpickr-innerContainer,
-                        .dark .flatpickr-calendar .flatpickr-rContainer,
-                        .dark .flatpickr-calendar .flatpickr-days,
-                        .dark .flatpickr-calendar .dayContainer,
-                        .dark .flatpickr-calendar .flatpickr-weekdays { background: #1e0c15 !important; color: #fef3c7; border-color: rgba(201,154,91,0.45); }
-                        .dark .flatpickr-calendar .flatpickr-weekday { color: #fde68a !important; }
-                        .dark .flatpickr-day { color: #fef3c7; }
-                        .dark .flatpickr-day:hover { background: rgba(201,154,91,0.2); }
-                    </style>
-                    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-                    <script>
-                        document.addEventListener('DOMContentLoaded', function () {
-                            if (typeof flatpickr !== 'undefined' && document.getElementById('calc-dob')) {
-                                flatpickr('#calc-dob', { dateFormat: 'Y-m-d', altInput: true, altFormat: 'd F, Y', maxDate: 'today', disableMobile: true, allowInput: false });
+                @endif
+
+                <script>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        const errEl = document.getElementById('sp-calc-select-error');
+                        const form = errEl ? errEl.closest('form') : null;
+                        if (!form) return;
+                        form.addEventListener('submit', function (e) {
+                            const missing = Array.from(form.querySelectorAll('input[data-sp-required="1"]'))
+                                .filter(el => !String(el.value || '').trim());
+                            if (missing.length > 0) {
+                                e.preventDefault();
+                                errEl.textContent = 'Please select: ' + missing.map(el => el.dataset.spLabel).join(', ') + '.';
+                                errEl.classList.remove('hidden');
+                            } else {
+                                errEl.classList.add('hidden');
                             }
                         });
-                    </script>
-                @endif
+                    });
+                </script>
 
                 @if($isFlames || $isFriendship || $isMulank || $isAge || $isLuckyName)
                     <div class="pt-1">
