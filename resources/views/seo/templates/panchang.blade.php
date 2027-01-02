@@ -1588,7 +1588,7 @@
                         </div>
                         <div class="px-4 py-3.5">
                             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Weekday</div>
-                            <div id="el-karana-weekday" class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">{{ $weekday }}</div>
+                            <div id="el-karana-weekday" class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">{{ $pd['weekday'] ?? $weekdayName }}</div>
                         </div>
                     </div>
 
