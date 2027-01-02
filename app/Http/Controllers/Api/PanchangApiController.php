@@ -154,6 +154,7 @@ final class PanchangApiController extends Controller
     {
         $validated = $request->validate([
             'city' => 'nullable|string|max:100',
+            'state' => 'nullable|string|max:100',
             'lat' => 'nullable|numeric|between:-90,90',
             'lng' => 'nullable|numeric|between:-180,180',
             'lon' => 'nullable|numeric|between:-180,180',
@@ -183,7 +184,7 @@ final class PanchangApiController extends Controller
             return $explicitDate ?: CarbonImmutable::now($tz)->toDateString();
         };
 
-        // Explicit coordinates take priority when supplied by mobile GPS
+        // Explicit coordinates take priority when supplied by mobile GPS or Google Maps autocomplete
         $lat = $validated['lat'] ?? null;
         $lng = $validated['lng'] ?? ($validated['lon'] ?? null);
         if ($lat !== null && $lng !== null) {
@@ -196,10 +197,19 @@ final class PanchangApiController extends Controller
                 $date,
                 $locale
             );
+            $cityName = trim((string) ($validated['city'] ?? ''));
+            $stateName = trim((string) ($validated['state'] ?? ''));
 
             return [
                 'result' => $result,
-                'city' => null,
+                'city' => $cityName !== '' ? [
+                    'name' => $cityName,
+                    'state' => $stateName !== '' ? $stateName : null,
+                    'label' => $stateName !== '' ? "{$cityName}, {$stateName}" : $cityName,
+                    'lat' => (float) $lat,
+                    'lng' => (float) $lng,
+                    'timezone' => $timezone,
+                ] : null,
                 'date' => $date,
             ];
         }

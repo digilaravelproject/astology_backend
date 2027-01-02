@@ -410,6 +410,15 @@ class SeoPublicController extends Controller
                 $viewData['cities'] = $cities;
                 $viewData['canonicalPanchangBase'] = '/' . ltrim($canonicalPath, '/');
                 $viewData['panchang'] = $city ? $this->panchangService->getForCityAndDate($city, $date, $localeCode) : null;
+                try {
+                    $viewData['sidebarAstrologers'] = Astrologer::with('user')
+                        ->where('status', 'approved')
+                        ->orderByDesc('created_at')
+                        ->take(3)
+                        ->get();
+                } catch (\Throwable $e) {
+                    $viewData['sidebarAstrologers'] = collect();
+                }
                 break;
 
             case 'horoscope':

@@ -37,23 +37,23 @@ class PanchangCacheService
         $lng = (float) $city->longitude;
 
         if (! $forceRefresh) {
-            // L1 Cache (Redis / seo_failover)
+            // L1 Cache (Redis / seo_failover) — NEVER return mock/stale fake rows
             try {
                 $cached = $store->get($cacheKey);
-                if (is_array($cached) && ! empty($cached['success'])) {
+                if (! $this->isMockOrInvalidPayload($cached)) {
                     return $this->enrichPanchangPayload($cached, $safeDate, $city->timezone ?: 'Asia/Kolkata', $lat, $lng);
                 }
             } catch (\Throwable) {
             }
 
-            // L2 Cache (MySQL seo_panchang_cache)
+            // L2 Cache (MySQL seo_panchang_cache) — NEVER return mock rows
             $dbRow = SeoPanchangCache::where('city_id', $city->id)
                 ->whereDate('date', $safeDate)
                 ->where('language_code', $safeLocale)
                 ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
                 ->first();
 
-            if ($dbRow && is_array($dbRow->payload_json) && ! empty($dbRow->payload_json['success'])) {
+            if ($dbRow && ! $this->isMockOrInvalidPayload($dbRow->payload_json, $dbRow->source)) {
                 $enriched = $this->enrichPanchangPayload($dbRow->payload_json, $safeDate, $city->timezone ?: 'Asia/Kolkata', $lat, $lng);
                 $l1Ttl = $this->computeL1Ttl($enriched, $safeDate, $city->timezone ?: 'Asia/Kolkata');
                 try {
@@ -125,7 +125,7 @@ class PanchangCacheService
 
         try {
             $cached = $store->get($cacheKey);
-            if (is_array($cached) && ! empty($cached['success'])) {
+            if (! $this->isMockOrInvalidPayload($cached)) {
                 return $this->enrichPanchangPayload($cached, $safeDate, $safeTz, $rLat, $rLng);
             }
         } catch (\Throwable) {
@@ -189,6 +189,33 @@ class PanchangCacheService
             $locale,
             isFallback: $liveAttempted
         );
+    }
+
+    protected function isMockOrInvalidPayload(mixed $payload, ?string $dbSource = null): bool
+    {
+        if (! is_array($payload) || empty($payload['success'])) {
+            return true;
+        }
+        $nested = is_array($payload['data'] ?? null) ? $payload['data'] : [];
+        if (! empty($payload['is_mock']) || ! empty($nested['is_mock'])) {
+            return true;
+        }
+        $src = strtolower(trim((string) ($payload['source'] ?? '')));
+        if ($src === 'mock' || $src === 'null' || $src === 'fake') {
+            return true;
+        }
+        $nestedSrc = strtolower(trim((string) ($nested['source'] ?? '')));
+        if ($nestedSrc === 'mock' || $nestedSrc === 'null' || $nestedSrc === 'fake') {
+            return true;
+        }
+        if ($dbSource !== null) {
+            $dbSrc = strtolower(trim($dbSource));
+            if ($dbSrc === 'mock' || $dbSrc === 'null' || $dbSrc === 'fake') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected function computeL2Ttl(array $data, string $date, string $timezone = 'Asia/Kolkata'): int
@@ -285,8 +312,14 @@ class PanchangCacheService
             }
         }
 
-        // Fill missing ends_at (tithi/nakshatra/yoga/karana) and karana.next from LocalPanchangCalculator
+        // Fill missing ends_at (tithi/nakshatra/yoga/karana), karana.next, and extended Vedic fields from LocalPanchangCalculator
         $limbs = ['tithi', 'nakshatra', 'yoga', 'karana'];
+        $extendedKeys = [
+            'next_sunrise', 'shaka_samvat', 'vikram_samvat', 'samvatsara', 'ritu',
+            'maasa_amanta', 'maasa_purnimanta', 'disha_shool', 'moon_sign', 'sun_sign',
+            'brahma_muhurat', 'kulika_kaal', 'yamaghanta', 'kaalvela_ardhayaam', 'kantaka_mrityu',
+            'planetary_positions', 'lagna_chart_houses', 'tarabalam', 'chandrabalam', 'do_ghati_muhurta',
+        ];
         $needsLimbEnrich = false;
         foreach ($limbs as $limb) {
             $val = $data[$limb] ?? null;
@@ -307,6 +340,14 @@ class PanchangCacheService
                 }
             }
         }
+        if (! $needsLimbEnrich) {
+            foreach ($extendedKeys as $extKey) {
+                if (empty($data[$extKey])) {
+                    $needsLimbEnrich = true;
+                    break;
+                }
+            }
+        }
 
         if ($needsLimbEnrich) {
             try {
@@ -314,6 +355,12 @@ class PanchangCacheService
                 $coordLng = (float) ($payload['coordinates']['longitude'] ?? $lng);
                 $localCalc = $this->localCalculator->calculate($coordLat, $coordLng, $safeTz, $localDate->toDateString(), 'en');
                 $localData = is_array($localCalc['data'] ?? null) ? $localCalc['data'] : [];
+
+                foreach ($extendedKeys as $extKey) {
+                    if (empty($data[$extKey]) && isset($localData[$extKey])) {
+                        $data[$extKey] = $localData[$extKey];
+                    }
+                }
 
                 foreach ($limbs as $limb) {
                     $existing = $data[$limb] ?? null;

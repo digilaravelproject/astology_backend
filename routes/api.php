@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\{
     KundliController,
     LiveKitWebhookController,
     LiveSessionController,
+    LocationApiController,
     LocationController,
     MatrimonyController,
     NoticeController,
@@ -512,10 +513,14 @@ Route::post('/{sessionId}/media-status',    [CallController::class, 'mediaStatus
 
     /*
     |--------------------------------------------------------------------------
-    | Location & Geocoding Search
+    | Location & Geocoding Search (Cached City+State API for Web & Mobile)
     |--------------------------------------------------------------------------
     */
     Route::get('/location/search',          [LocationController::class, 'search'])->middleware('throttle:general');
+    Route::prefix('locations')->middleware(['throttle:general'])->group(function () {
+        Route::get('/search',               [LocationApiController::class, 'search']);
+        Route::get('/reverse',              [LocationApiController::class, 'reverse']);
+    });
 
     /*
     |--------------------------------------------------------------------------

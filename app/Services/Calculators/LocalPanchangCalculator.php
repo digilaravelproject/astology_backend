@@ -71,6 +71,92 @@ final class LocalPanchangCalculator
     private const RAHU_SLOT = [7, 1, 6, 4, 5, 3, 2];
     private const GULIKA_SLOT = [6, 5, 4, 3, 2, 1, 0];
     private const YAMAGANDA_SLOT = [4, 3, 2, 1, 0, 6, 5];
+    private const KAALVELA_SLOT = [3, 2, 1, 0, 6, 5, 4];
+    private const KANTAKA_SLOT = [2, 1, 0, 6, 5, 4, 3];
+
+    private const RASHIS = [
+        'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+        'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces',
+    ];
+
+    private const PLANET_SHORTS = [
+        'Sun' => 'Su',
+        'Moon' => 'Mo',
+        'Mercury' => 'Me',
+        'Venus' => 'Ve',
+        'Mars' => 'Ma',
+        'Jupiter' => 'Ju',
+        'Saturn' => 'Sa',
+        'Rahu' => 'Ra',
+        'Ketu' => 'Ke',
+    ];
+
+    private const MAASAS = [
+        'Chaitra', 'Vaishakha', 'Jyeshtha', 'Ashadha', 'Shravana', 'Bhadrapada',
+        'Ashwina', 'Kartika', 'Margashirsha', 'Pausha', 'Magha', 'Phalguna',
+    ];
+
+    private const SAMVATSARAS = [
+        'Prabhava', 'Vibhava', 'Shukla', 'Pramoda', 'Prajothpatti', 'Angirasa',
+        'Shrimukha', 'Bhava', 'Yuva', 'Dhatri', 'Ishwara', 'Bahudhanya',
+        'Pramathi', 'Vikrama', 'Vrisha', 'Chitrabhanu', 'Svabhanu', 'Tarana',
+        'Parthiva', 'Vyaya', 'Sarvajit', 'Sarvadhari', 'Virodhi', 'Vikriti',
+        'Khara', 'Nandana', 'Vijaya', 'Jaya', 'Manmatha', 'Durmukhi',
+        'Hevilambi', 'Vilambi', 'Vikari', 'Sharvari', 'Plava', 'Shubhakrit',
+        'Shobhakrit', 'Krodhi', 'Vishwavasu', 'Parabhava', 'Plavanga', 'Kilaka',
+        'Saumya', 'Sadharana', 'Virodhikrit', 'Paridhavi', 'Pramadicha', 'Ananda',
+        'Rakshasa', 'Nala', 'Pingala', 'Kalayukti', 'Siddharthi', 'Raudra',
+        'Durmati', 'Dundubhi', 'Rudhirodgari', 'Raktaksha', 'Krodhana', 'Akshaya',
+    ];
+
+    private const DISHA_SHOOL = [
+        0 => 'West',
+        1 => 'East',
+        2 => 'North',
+        3 => 'North',
+        4 => 'South',
+        5 => 'West',
+        6 => 'East',
+    ];
+
+    private const DO_GHATI_DAY = [
+        ['name' => 'Rudra', 'favourable' => false],
+        ['name' => 'Ahi', 'favourable' => false],
+        ['name' => 'Mitra', 'favourable' => true],
+        ['name' => 'Pitri', 'favourable' => false],
+        ['name' => 'Vasu', 'favourable' => true],
+        ['name' => 'Varaha', 'favourable' => true],
+        ['name' => 'Vishvedeva', 'favourable' => true],
+        ['name' => 'Abhijit', 'favourable' => true],
+        ['name' => 'Vidhi', 'favourable' => true],
+        ['name' => 'Sutamukhi', 'favourable' => true],
+        ['name' => 'Puruhuta', 'favourable' => false],
+        ['name' => 'Vahini', 'favourable' => false],
+        ['name' => 'Naktanachara', 'favourable' => false],
+        ['name' => 'Varuna', 'favourable' => true],
+        ['name' => 'Aryama', 'favourable' => true],
+    ];
+
+    private const DO_GHATI_NIGHT = [
+        ['name' => 'Girisha', 'favourable' => false],
+        ['name' => 'Ajapada', 'favourable' => false],
+        ['name' => 'Ahirbudhnya', 'favourable' => true],
+        ['name' => 'Pushan', 'favourable' => true],
+        ['name' => 'Ashwini', 'favourable' => true],
+        ['name' => 'Yama', 'favourable' => false],
+        ['name' => 'Agni', 'favourable' => false],
+        ['name' => 'Vidhatri', 'favourable' => true],
+        ['name' => 'Chanda', 'favourable' => true],
+        ['name' => 'Aditi', 'favourable' => true],
+        ['name' => 'Jiva', 'favourable' => true],
+        ['name' => 'Vishnu', 'favourable' => true],
+        ['name' => 'Dyumadgadyuti', 'favourable' => false],
+        ['name' => 'Brahma', 'favourable' => true],
+        ['name' => 'Samudra', 'favourable' => true],
+    ];
+
+    private const DAY_PERIODS = ['Pratah', 'Sangava', 'Madhyahna', 'Aparahna', 'Sayahna'];
+    private const NIGHT_PERIODS = ['Sayam', 'Pradosha', 'Nishita', 'Ratri', 'Usha'];
 
     // Chaldean order for Hora
     private const CHALDEAN_ORDER = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars'];
@@ -215,17 +301,53 @@ final class LocalPanchangCalculator
 
         // Muhurat timings from daylight duration
         $daySeconds = max(3600, $sunset->getTimestamp() - $sunrise->getTimestamp());
+        $nightSeconds = max(3600, $nextSunrise->getTimestamp() - $sunset->getTimestamp());
         $partSeconds = $daySeconds / 8.0;
         $weekdayIdx = $localDate->dayOfWeek; // 0=Sun..6=Sat
 
         $rahuKaal = $this->slotRange($sunrise, $partSeconds, self::RAHU_SLOT[$weekdayIdx]);
         $gulikaKaal = $this->slotRange($sunrise, $partSeconds, self::GULIKA_SLOT[$weekdayIdx]);
         $yamagandaKaal = $this->slotRange($sunrise, $partSeconds, self::YAMAGANDA_SLOT[$weekdayIdx]);
+        $kulikaKaal = $gulikaKaal;
+        $yamaghanta = $yamagandaKaal;
+        $kaalvelaArdhayaam = $this->slotRange($sunrise, $partSeconds, self::KAALVELA_SLOT[$weekdayIdx]);
+        $kantakaMrityu = $this->slotRange($sunrise, $partSeconds, self::KANTAKA_SLOT[$weekdayIdx]);
+
+        // Brahma Muhurat (2 night muhurtas before sunrise, ~48-52 min each)
+        $nightMuhurtaSec = $nightSeconds / 15.0;
+        $brahmaStart = $sunrise->subSeconds((int) round(2 * $nightMuhurtaSec));
+        $brahmaEnd = $sunrise->subSeconds((int) round(1 * $nightMuhurtaSec));
 
         // Abhijit Muhurat (8th of 15 muhurtas centered at solar noon)
         $muhurtaSec = $daySeconds / 15.0;
         $abhijitStart = $sunrise->addSeconds((int) round(7 * $muhurtaSec));
         $abhijitEnd = $sunrise->addSeconds((int) round(8 * $muhurtaSec));
+
+        // Calendar metadata: Samvat, Samvatsara, Ritu, Amanta & Purnimanta Maasa
+        $calendarMeta = $this->computeVedicCalendarMeta($localDate, $jdSunrise, $sunLon, $diff, $tithiIdx);
+
+        // Planetary positions (Ascendant + 9 Grahas) & North Indian Lagna Chart houses
+        $ascLon = VedicEphemerisHelper::siderealAscendant($jdSunrise, $lat, $lng);
+        $planetaryData = $this->buildPlanetaryPositionsAndChart($ascLon, $sid);
+
+        // Moon sign & Sun sign
+        $moonSignIdx = (int) floor($moonLon / 30.0) % 12;
+        $sunSignIdx = (int) floor($sunLon / 30.0) % 12;
+        $moonSignEnd = $this->findEndTime(
+            $sunriseUtc,
+            ($moonSignIdx + 1) * 30.0,
+            static fn (float $jd): float => VedicEphemerisHelper::siderealLongitudes($jd)['Moon'],
+            $safeTz,
+            30.0
+        );
+        $moonSignEndDisplay = str_starts_with($moonSignEnd, $localDate->toDateString()) ? $moonSignEnd : null;
+
+        // Tarabalam (favoured nakshatras) & Chandrabalam (favoured signs)
+        $tarabalam = $this->buildTarabalam($nakIdx);
+        $chandrabalam = $this->buildChandrabalam($moonSignIdx);
+
+        // Do Ghati Muhurta (15 Day + 15 Night)
+        $doGhati = $this->buildDoGhatiMuhurta($sunrise, $sunset, $nextSunrise, $weekdayIdx);
 
         $choghadiya = $this->buildChoghadiya($sunrise, $sunset, $nextSunrise, $weekdayIdx);
         $hora = $this->buildHora($sunrise, $sunset, $nextSunrise, $weekdayIdx);
@@ -250,9 +372,26 @@ final class LocalPanchangCalculator
                 'vaar_deity' => self::WEEKDAY_DEITIES[$weekdayIdx],
                 'sunrise' => $sunrise->format('H:i'),
                 'sunset' => $sunset->format('H:i'),
+                'next_sunrise' => $nextSunrise->format('H:i'),
                 'moonrise' => $moonrise ?? 'No Moonrise',
                 'moonset' => $moonset ?? 'No Moonset',
                 'paksha' => $paksha,
+                'shaka_samvat' => $calendarMeta['shaka_samvat'],
+                'vikram_samvat' => $calendarMeta['vikram_samvat'],
+                'samvatsara' => $calendarMeta['samvatsara'],
+                'ritu' => $calendarMeta['ritu'],
+                'maasa_amanta' => $calendarMeta['maasa_amanta'],
+                'maasa_purnimanta' => $calendarMeta['maasa_purnimanta'],
+                'disha_shool' => self::DISHA_SHOOL[$weekdayIdx] ?? 'East',
+                'moon_sign' => [
+                    'name' => self::RASHIS[$moonSignIdx],
+                    'rashi_index' => $moonSignIdx,
+                    'ends_at' => $moonSignEndDisplay,
+                ],
+                'sun_sign' => [
+                    'name' => self::RASHIS[$sunSignIdx],
+                    'rashi_index' => $sunSignIdx,
+                ],
                 'tithi' => [
                     'name' => $tithiName,
                     'number' => ($tithiIdx % 15) + 1,
@@ -278,9 +417,22 @@ final class LocalPanchangCalculator
                     'start' => $abhijitStart->format('H:i'),
                     'end' => $abhijitEnd->format('H:i'),
                 ],
+                'brahma_muhurat' => [
+                    'start' => $brahmaStart->format('H:i'),
+                    'end' => $brahmaEnd->format('H:i'),
+                ],
                 'rahu_kaal' => $rahuKaal,
                 'gulika_kaal' => $gulikaKaal,
                 'yamaganda_kaal' => $yamagandaKaal,
+                'kulika_kaal' => $kulikaKaal,
+                'yamaghanta' => $yamaghanta,
+                'kaalvela_ardhayaam' => $kaalvelaArdhayaam,
+                'kantaka_mrityu' => $kantakaMrityu,
+                'planetary_positions' => $planetaryData['positions'],
+                'lagna_chart_houses' => $planetaryData['houses'],
+                'tarabalam' => $tarabalam,
+                'chandrabalam' => $chandrabalam,
+                'do_ghati_muhurta' => $doGhati,
                 'choghadiya' => $choghadiya,
                 'hora' => $hora,
                 'gowri_panchangam' => $gowri,
@@ -289,6 +441,235 @@ final class LocalPanchangCalculator
                 ? 'Calculated using Surya Path Astronomical Ephemeris (live API temporarily unavailable).'
                 : 'Calculated using Surya Path Astronomical Ephemeris (Lahiri Ayanamsha).',
         ];
+    }
+
+    /**
+     * Compute Shaka/Vikram Samvat, Samvatsara, Ritu, Amanta & Purnimanta Maasa.
+     *
+     * @return array{shaka_samvat: int, vikram_samvat: int, samvatsara: string, ritu: string, maasa_amanta: string, maasa_purnimanta: string}
+     */
+    private function computeVedicCalendarMeta(
+        CarbonImmutable $localDate,
+        float $jdSunrise,
+        float $sunLon,
+        float $moonMinusSunDiff,
+        int $tithiIdx
+    ): array {
+        $year = $localDate->year;
+        $sunSign = (int) floor($sunLon / 30.0) % 12;
+
+        // Approximate Julian day of preceding Amavasya (New Moon)
+        $daysSinceAmavasya = $moonMinusSunDiff / 12.190749;
+        $jdPrevAmavasya = $jdSunrise - $daysSinceAmavasya;
+        $sunAtPrevAmavasya = VedicEphemerisHelper::siderealLongitudes($jdPrevAmavasya)['Sun'];
+        $amavasyaSign = (int) floor($sunAtPrevAmavasya / 30.0) % 12;
+
+        // Amanta lunar month index: Pisces(11) -> Chaitra(0), Aries(0) -> Vaishakha(1), ..., Scorpio(7) -> Margashirsha(8)
+        $amantaIdx = ($amavasyaSign + 1) % 12;
+        // Purnimanta month is 1 month ahead during Krishna Paksha (tithiIdx >= 15)
+        $purnimantaIdx = $tithiIdx >= 15 ? ($amantaIdx + 1) % 12 : $amantaIdx;
+
+        // Ritu (6 Vedic seasons, 2 solar signs each)
+        $ritu = match ($sunSign) {
+            11, 0 => 'Vasanta',
+            1, 2 => 'Grishma',
+            3, 4 => 'Varsha',
+            5, 6 => 'Sharad',
+            7, 8 => 'Hemant',
+            default => 'Shishira',
+        };
+
+        // Shaka & Vikram Samvat transition at Chaitra Shukla Pratipada (approx late March / April)
+        $beforeNewYear = $localDate->month <= 3 && $amantaIdx >= 8;
+        $shaka = $year - ($beforeNewYear ? 79 : 78);
+        $vikram = $year + ($beforeNewYear ? 56 : 57);
+
+        // 60-year Jovian cycle (1-indexed: Shaka 1948 -> 39 Vishwavasu)
+        $samvatsaraIdx = (($shaka + 11) % 60);
+        if ($samvatsaraIdx < 0) {
+            $samvatsaraIdx += 60;
+        }
+        $samvatsara = self::SAMVATSARAS[$samvatsaraIdx > 0 ? $samvatsaraIdx - 1 : 59];
+
+        return [
+            'shaka_samvat' => $shaka,
+            'vikram_samvat' => $vikram,
+            'samvatsara' => $samvatsara,
+            'ritu' => $ritu,
+            'maasa_amanta' => self::MAASAS[$amantaIdx],
+            'maasa_purnimanta' => self::MAASAS[$purnimantaIdx],
+        ];
+    }
+
+    /**
+     * Format a sidereal longitude (0..360) into sign-relative DMS string like 17°10'26".
+     */
+    private function formatDms(float $lon): string
+    {
+        $inSign = fmod(VedicEphemerisHelper::norm($lon), 30.0);
+        $deg = (int) floor($inSign);
+        $minFloat = ($inSign - $deg) * 60.0;
+        $min = (int) floor($minFloat);
+        $sec = (int) round(($minFloat - $min) * 60.0);
+        if ($sec >= 60) {
+            $sec -= 60;
+            $min++;
+        }
+        if ($min >= 60) {
+            $min -= 60;
+            $deg++;
+        }
+
+        return sprintf("%02d°%02d'%02d\"", $deg, $min, $sec);
+    }
+
+    /**
+     * Build Planetary Positions table (Ascendant + 9 Grahas) and 12 whole-sign houses for Lagna SVG.
+     *
+     * @param  array<string, float>  $sidLongitudes
+     * @return array{positions: array<int, array<string, mixed>>, houses: array<int, array<string, mixed>>}
+     */
+    private function buildPlanetaryPositionsAndChart(float $ascLon, array $sidLongitudes): array
+    {
+        $nakSpan = 360.0 / 27.0;
+        $ascSignIdx = (int) floor(VedicEphemerisHelper::norm($ascLon) / 30.0) % 12;
+
+        $houses = [];
+        for ($h = 1; $h <= 12; $h++) {
+            $rIdx = ($ascSignIdx + ($h - 1)) % 12;
+            $houses[] = [
+                'house' => $h,
+                'rashi_index' => $rIdx,
+                'rashi_num' => $rIdx + 1,
+                'rashi' => self::RASHIS[$rIdx],
+                'planets' => [],
+            ];
+        }
+
+        $buildRow = function (string $name, string $short, float $lon) use ($nakSpan, $ascSignIdx): array {
+            $normLon = VedicEphemerisHelper::norm($lon);
+            $rIdx = (int) floor($normLon / 30.0) % 12;
+            $nIdx = (int) floor($normLon / $nakSpan) % 27;
+            $pada = ((int) floor(fmod($normLon, $nakSpan) / ($nakSpan / 4.0))) + 1;
+            $house = (($rIdx - $ascSignIdx + 12) % 12) + 1;
+
+            return [
+                'name' => $name,
+                'short' => $short,
+                'rashi' => self::RASHIS[$rIdx],
+                'rashi_index' => $rIdx,
+                'longitude_deg' => round($normLon, 4),
+                'longitude_dms' => $this->formatDms($normLon),
+                'nakshatra' => self::NAKSHATRAS[$nIdx],
+                'pada' => $pada,
+                'house' => $house,
+            ];
+        };
+
+        $positions = [];
+        $positions[] = $buildRow('Ascendant', 'Asc', $ascLon);
+
+        foreach (['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Rahu', 'Ketu'] as $planet) {
+            if (! isset($sidLongitudes[$planet])) {
+                continue;
+            }
+            $short = self::PLANET_SHORTS[$planet];
+            $row = $buildRow($planet, $short, $sidLongitudes[$planet]);
+            $positions[] = $row;
+            $houses[$row['house'] - 1]['planets'][] = $short;
+        }
+
+        return [
+            'positions' => $positions,
+            'houses' => $houses,
+        ];
+    }
+
+    /**
+     * Favoured birth nakshatras for today's Moon nakshatra (Tarabalam).
+     *
+     * @return array<int, string>
+     */
+    private function buildTarabalam(int $todayNakIdx): array
+    {
+        $favourable = [];
+        // Auspicious Tara offsets from birth nakshatra: 2(Sampat), 4(Kshema), 6(Sadhaka), 8(Mitra), 9(Parama Mitra)
+        $goodOffsets = [1, 3, 5, 7, 8];
+        for ($birth = 0; $birth < 27; $birth++) {
+            $tara = (($todayNakIdx - $birth + 27) % 27) % 9;
+            if (in_array($tara, $goodOffsets, true)) {
+                $favourable[] = self::NAKSHATRAS[$birth];
+            }
+        }
+
+        return $favourable;
+    }
+
+    /**
+     * Favoured Moon signs for today's Moon transit (Chandrabalam: 1, 3, 6, 7, 10, 11).
+     *
+     * @return array<int, string>
+     */
+    private function buildChandrabalam(int $todayMoonSignIdx): array
+    {
+        $favourable = [];
+        $goodHouses = [0, 2, 5, 6, 9, 10]; // 1, 3, 6, 7, 10, 11 (0-based)
+        for ($birth = 0; $birth < 12; $birth++) {
+            $dist = ($todayMoonSignIdx - $birth + 12) % 12;
+            if (in_array($dist, $goodHouses, true)) {
+                $favourable[] = self::RASHIS[$birth];
+            }
+        }
+
+        return $favourable;
+    }
+
+    /**
+     * Build 15 Day & 15 Night Do Ghati Muhurtas.
+     *
+     * @return array{day: array<int, array<string, mixed>>, night: array<int, array<string, mixed>>}
+     */
+    private function buildDoGhatiMuhurta(
+        CarbonImmutable $sunrise,
+        CarbonImmutable $sunset,
+        CarbonImmutable $nextSunrise,
+        int $weekdayIdx
+    ): array {
+        $dayPart = max(300.0, ($sunset->getTimestamp() - $sunrise->getTimestamp()) / 15.0);
+        $nightPart = max(300.0, ($nextSunrise->getTimestamp() - $sunset->getTimestamp()) / 15.0);
+
+        $day = [];
+        foreach (self::DO_GHATI_DAY as $i => $meta) {
+            $range = $this->slotRange($sunrise, $dayPart, $i);
+            $fav = $meta['favourable'];
+            // Abhijit Muhurta is traditionally avoided on Wednesdays
+            if ($meta['name'] === 'Abhijit' && $weekdayIdx === 3) {
+                $fav = false;
+            }
+            $day[] = [
+                'index' => sprintf('%02d', $i + 1),
+                'name' => $meta['name'],
+                'period' => self::DAY_PERIODS[min(4, intdiv($i, 3))],
+                'favourable' => $fav,
+                'start' => $range['start'],
+                'end' => $range['end'],
+            ];
+        }
+
+        $night = [];
+        foreach (self::DO_GHATI_NIGHT as $i => $meta) {
+            $range = $this->slotRange($sunset, $nightPart, $i);
+            $night[] = [
+                'index' => sprintf('%02d', $i + 1),
+                'name' => $meta['name'],
+                'period' => self::NIGHT_PERIODS[min(4, intdiv($i, 3))],
+                'favourable' => $meta['favourable'],
+                'start' => $range['start'],
+                'end' => $range['end'],
+            ];
+        }
+
+        return ['day' => $day, 'night' => $night];
     }
 
     /**
