@@ -363,38 +363,9 @@
             grid-template-columns: minmax(0, 1fr) 248px;
         }
     }
-    /* ===== Panchang pages: desktop split-pane layout =====
-       On desktop (>= 1024px), the right sidebar stays fixed in its column
-       while only the left main column scrolls independently. Both panes hide
-       visible scrollbars for a clean look. `overscroll-behavior: auto` lets
-       scrolling continue smoothly to the author strip/footer after reaching
-       the end of the left column. Mobile/tablet keep normal single-column flow. */
+    /* Normal full-page scroll: right sidebar renders at full natural height (nothing clipped or hidden). */
     .pc-right-pane {
         align-self: start;
-    }
-    @media (min-width: 1024px) {
-        .pc-split-root {
-            height: calc(100vh - 108px);
-            min-height: 620px;
-            align-items: stretch;
-            overflow: hidden;
-        }
-        .pc-left-pane,
-        .pc-right-pane {
-            height: 100%;
-            overflow-y: auto;
-            overscroll-behavior: auto;
-            padding-bottom: 1.5rem;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-        .pc-left-pane {
-            padding-right: 0.375rem;
-        }
-        .pc-left-pane::-webkit-scrollbar,
-        .pc-right-pane::-webkit-scrollbar {
-            display: none;
-        }
     }
     .pc-card {
         background: #ffffff;
@@ -478,9 +449,9 @@
     </div>
 </header>
 
-<div id="pc-root" class="pc-split-root grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-    {{-- LEFT MAIN COLUMN (8 cols — scrolls independently on desktop) --}}
-    <div class="lg:col-span-8 min-w-0 space-y-6 pc-left-pane">
+<div id="pc-root" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+    {{-- LEFT MAIN COLUMN (8 cols) --}}
+    <div class="lg:col-span-8 min-w-0 space-y-6">
 
         {{-- SCREENSHOT 2: Single-Row Pill Control Bar (NO hardcoded dropdown list, NO query params in URL) --}}
         <section class="pc-card pc-control-bar p-2.5 rounded-2xl sm:rounded-full shadow-sm" aria-label="Panchang location and date controls">
@@ -1831,7 +1802,7 @@
         @endif
     </div>
 
-    {{-- RIGHT SIDEBAR (4 cols — stays in place on desktop) --}}
+    {{-- RIGHT SIDEBAR (4 cols — full height, normal page scroll) --}}
     <aside class="lg:col-span-4 space-y-5 pc-right-pane">
         {{-- Panchang Elements Nav --}}
         <div class="pc-card p-5">
