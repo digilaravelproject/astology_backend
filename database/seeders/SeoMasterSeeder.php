@@ -560,15 +560,39 @@ HTML,
                 ],
             ],
             'panchang.karana' => [
-                'subtitle' => 'Today’s Karana (half-Tithi), end time, next Karana, and guidance on movable vs fixed Karanas.',
+                'subtitle' => 'Half a lunar day, the most precise limb of the Panchang, and a window into personality and timing.',
                 'body_html' => <<<'HTML'
 <h2>What Is Karana in Panchang?</h2>
-<p>A <strong>Karana</strong> is exactly half of a Tithi, completing every <strong>6°</strong> of angular separation between the Moon and the Sun. Every lunar month contains 60 Karanas drawn from <strong>11 types</strong>: 7 movable (<em>Chara</em>) Karanas that repeat in cycle and 4 fixed (<em>Sthira</em>) Karanas that occur once per month near Amavasya.</p>
-<p>Checking Karana helps refine daily muhurat—for instance, <strong>Bava, Balava, Kaulava, Taitila, Gara, and Vanija</strong> are generally supportive, whereas <strong>Vishti (Bhadra)</strong> is traditionally avoided for auspicious new beginnings.</p>
+<p>A <strong>Karana</strong> is exactly half of a Tithi, completing every <strong>6°</strong> of angular separation between the Moon and the Sun. Because each Tithi spans 12°, every lunar day contains two Karanas—making Karana the sharpest, shortest limb of the five-part Vedic Panchang.</p>
+<p>Across a full lunar month of 30 Tithis there are <strong>60 Karanas</strong> drawn from <strong>11 types</strong>: <strong>7 movable (<em>Chara</em>) Karanas</strong> that repeat eight times each cycle, and <strong>4 fixed (<em>Sthira</em>) Karanas</strong> that occur only once near Amavasya.</p>
+
+<h3>The 7 Movable (Chara) Karanas</h3>
+<ul>
+    <li><strong>Bava (Lion):</strong> Bold, courageous, spiritual, and resourceful. Favourable for steady new ventures and sacred duties.</li>
+    <li><strong>Balava (Tiger):</strong> Energetic, righteous, and action-oriented. Supportive for religious work, learning, and physical pursuits.</li>
+    <li><strong>Kaulava (Boar):</strong> Friendly, expressive, and socially gifted. Good for teamwork, partnerships, and relationship building.</li>
+    <li><strong>Taitila (Donkey):</strong> Patient, authoritative, and respected. Helpful for administrative tasks, home, and long-term responsibilities.</li>
+    <li><strong>Gara (Elephant):</strong> Powerful, persistent, and practical. Favourable for agriculture, construction, and resource-building work.</li>
+    <li><strong>Vanija (Bull):</strong> Sharp, business-minded, and decisive. Ideal for trade, contracts, commerce, and financial planning.</li>
+    <li><strong>Vishti / Bhadra (Bird):</strong> Intense and cautious. Traditionally <strong>avoided</strong> for weddings, griha pravesh, business launches, and auspicious travel.</li>
+</ul>
+
+<h3>The 4 Fixed (Sthira) Karanas</h3>
+<ul>
+    <li><strong>Shakuni (Bird):</strong> Intuitive, strategic, and insightful. Best used for research, healing, and spiritual remedies rather than major launches.</li>
+    <li><strong>Chatushpada (Cattle):</strong> Grounded, caring, and duty-bound. Suited for charity, ancestral rites (<em>Shraddha</em>), and community service.</li>
+    <li><strong>Naga (Snake):</strong> Transformative, focused, and disciplined. Supports meditation, inner study, and resolving hidden obstacles.</li>
+    <li><strong>Kimstughna (Breeze):</strong> Optimistic and fresh-start energy. Occurs right after Amavasya and supports auspicious beginnings and charity.</li>
+</ul>
+
+<h3>Why Check Karana Before Important Work?</h3>
+<p>While Tithi sets the overall tone of the lunar day, Karana refines the timing down to roughly 6 hours. Pairing a supportive Karana (<em>Bava, Balava, Kaulava, Taitila, Gara, Vanija</em>) with a favourable Nakshatra and Muhurat helps align effort with smoother outcomes.</p>
 HTML,
                 'faqs_json' => [
-                    ['q' => 'How many Karanas are there in a Tithi?', 'a' => 'There are 2 Karanas in every Tithi, each spanning 6° of Sun–Moon separation.'],
-                    ['q' => 'Which Karana should be avoided for new work?', 'a' => 'Vishti Karana (also called Bhadra) is traditionally avoided for auspicious beginnings such as weddings, griha pravesh, or business launches.'],
+                    ['q' => 'How many Karanas are there in a Tithi?', 'a' => 'There are 2 Karanas in every Tithi, each spanning 6° of angular separation between the Moon and the Sun.'],
+                    ['q' => 'What is the difference between Movable (Chara) and Fixed (Sthira) Karanas?', 'a' => 'The 7 movable Karanas (Bava, Balava, Kaulava, Taitila, Gara, Vanija, Vishti) repeat 8 times across a lunar month, while the 4 fixed Karanas (Shakuni, Chatushpada, Naga, Kimstughna) appear once per month around Amavasya.'],
+                    ['q' => 'Which Karana should be avoided for new beginnings?', 'a' => 'Vishti Karana (also called Bhadra) is traditionally avoided for weddings, griha pravesh, signing major contracts, or launching new ventures.'],
+                    ['q' => 'Can birth Karana indicate personality traits?', 'a' => 'Yes. In traditional Vedic astrology, the Karana active at birth is studied alongside Lagna, Moon sign, and Nakshatra to reflect temperament, work style, and natural strengths.'],
                 ],
             ],
             'panchang.yoga' => [

@@ -104,7 +104,7 @@
     $pakshaRaw = (string) ($pd['paksha'] ?? ($pd['tithi']['paksha'] ?? 'Shukla Paksha'));
     $pakshaShort = str_contains(strtolower($pakshaRaw), 'krishna') ? 'Krishna' : 'Shukla';
     $pakshaFull = $pakshaShort === 'Krishna' ? 'Krishna · waning Moon' : 'Shukla · waxing Moon';
-    $tithiBaseName = trim((string) preg_replace('/^(krishna|shukla)\s+/i', '', trim($tithiName)));
+    $tithiBaseName = trim((string) preg_replace('/^(krishna|shukla)(\s+paksha)?\s+/i', '', trim($tithiName)));
     $tithiDisplay = $tithiBaseName !== '' && $tithiBaseName !== '—'
         ? "{$pakshaShort} {$tithiBaseName}"
         : $tithiName;
@@ -1137,7 +1137,7 @@
                 {{-- 1. Top 2-col Currently Running + Legend --}}
                 <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div id="chog-now-card" class="rounded-2xl border p-5 sm:p-6 shadow-sm {{ $cCardTint }}">
-                        <div id="chog-now-label" class="text-[10px] font-bold uppercase tracking-[0.12em] {{ $cLabelTint }}">Currently Running</div>
+                        <div id="chog-now-label" class="text-[10px] font-bold uppercase tracking-[0.12em] {{ $cLabelTint }}">{{ $isViewingToday ? 'Currently Running' : 'First Slot of Day' }}</div>
                         <div class="mt-1.5 flex flex-wrap items-baseline gap-2">
                             <span id="chog-now-name" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">{{ $activeChog['name'] ?? '—' }}</span>
                             <span id="chog-now-short" class="text-sm font-bold {{ $cLabelTint }}">{{ $activeChog ? $cShort($activeChog) : '' }}</span>
@@ -1358,7 +1358,7 @@
                 @endphp
                 <div
                     x-data='{
-                        days: @json(array_values($vaarDetails)),
+                        days: {!! json_encode(array_values($vaarDetails), JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) !!},
                         todayIdx: {{ $weekdayIdx }},
                         selectedIdx: {{ $weekdayIdx }},
                         get current() { return this.days[this.selectedIdx] || this.days[0]; }
@@ -1508,18 +1508,159 @@
                     </div>
                 </section>
             @elseif($activeElement === 'karana')
-                <section class="pc-card p-5 sm:p-6 space-y-4">
-                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Karana Timings</h2>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="p-5 rounded-2xl bg-amber-50/70 dark:bg-surya-gold/10 border border-amber-200/80 dark:border-surya-gold/30">
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Current Karana</div>
-                            <div id="el-karana-name" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">{{ $karanaName }}</div>
-                            @if($karanaEnd)<div id="el-karana-end" class="text-xs text-slate-500 mt-1">Till {{ $fmtTime($karanaEnd) }}</div>@endif
+                @php
+                    $tithiBare = trim(preg_replace('/^(krishna|shukla)\s+/i', '', (string) $tithiName));
+                    $karanaRefList = [
+                        ['name' => 'Bava', 'type' => 'Movable (Chara)', 'symbol' => 'Lion', 'nature' => 'Auspicious', 'note' => 'Bold, courageous, spiritual, good for steady new beginnings'],
+                        ['name' => 'Balava', 'type' => 'Movable (Chara)', 'symbol' => 'Tiger', 'nature' => 'Auspicious', 'note' => 'Energetic, righteous, favourable for religious & creative work'],
+                        ['name' => 'Kaulava', 'type' => 'Movable (Chara)', 'symbol' => 'Boar', 'nature' => 'Auspicious', 'note' => 'Sociable, friendly, supportive for teamwork & relationships'],
+                        ['name' => 'Taitila', 'type' => 'Movable (Chara)', 'symbol' => 'Donkey', 'nature' => 'Auspicious', 'note' => 'Patient, respected, good for authority & property matters'],
+                        ['name' => 'Gara', 'type' => 'Movable (Chara)', 'symbol' => 'Elephant', 'nature' => 'Auspicious', 'note' => 'Determined, resourceful, supportive for agriculture & building'],
+                        ['name' => 'Vanija', 'type' => 'Movable (Chara)', 'symbol' => 'Bull', 'nature' => 'Auspicious', 'note' => 'Trade-minded, practical, ideal for business & commerce'],
+                        ['name' => 'Vishti', 'type' => 'Movable (Chara)', 'symbol' => 'Bird / Bhadra', 'nature' => 'Avoid', 'note' => 'Also called Bhadra — avoid weddings, launches & travel'],
+                        ['name' => 'Shakuni', 'type' => 'Fixed (Sthira)', 'symbol' => 'Bird', 'nature' => 'Neutral', 'note' => 'Intuitive, strategic, suited for remedies & research'],
+                        ['name' => 'Chatushpada', 'type' => 'Fixed (Sthira)', 'symbol' => 'Cattle', 'nature' => 'Neutral', 'note' => 'Grounded, charitable, suited for ancestral rites & service'],
+                        ['name' => 'Naga', 'type' => 'Fixed (Sthira)', 'symbol' => 'Snake', 'nature' => 'Neutral', 'note' => 'Transformative, disciplined, suited for tantra/inner study'],
+                        ['name' => 'Kimstughna', 'type' => 'Fixed (Sthira)', 'symbol' => 'Worm / Breeze', 'nature' => 'Auspicious', 'note' => 'Optimistic, fresh-start energy, supports auspicious beginnings'],
+                    ];
+                    $activeKaranaKey = strtolower((string) $karanaName);
+                    if ($activeKaranaKey === 'vashti' || $activeKaranaKey === 'bhadra') $activeKaranaKey = 'vishti';
+                @endphp
+
+                {{-- Karana Main Hero Card (Astrotalk Screenshot Parity) --}}
+                <section class="pc-card p-5 sm:p-6 space-y-5">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider {{ $activeKaranaKey === 'vishti' ? 'text-rose-600 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300' }}">
+                                <span class="w-2 h-2 rounded-full {{ $activeKaranaKey === 'vishti' ? 'bg-rose-500' : 'bg-emerald-500' }}"></span>
+                                Karana
+                            </div>
+                            <div id="el-karana-name" class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1.5">{{ $karanaName }}</div>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-amber-100/70 mt-1.5">
+                                <span id="el-karana-end">{{ $karanaEnd ? 'Till ' . $fmtTime($karanaEnd) : 'Active through solar day' }}</span>
+                                <span class="text-slate-300 dark:text-white/20">·</span>
+                                <span>Next: <strong id="el-karana-next" class="text-slate-800 dark:text-amber-100">{{ $karanaNext ?: '—' }}</strong></span>
+                            </div>
                         </div>
-                        <div class="p-5 rounded-2xl bg-stone-50 dark:bg-white/5 border border-stone-200 dark:border-white/10">
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Next Karana</div>
-                            <div id="el-karana-next" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">{{ $karanaNext ?: '—' }}</div>
+                        @if($activeKaranaKey === 'vishti')
+                            <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-200 border border-rose-200 dark:border-rose-500/40">
+                                <i class="fa-solid fa-triangle-exclamation mr-1"></i> Bhadra — Avoid New Starts
+                            </span>
+                        @else
+                            <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-500/40">
+                                <i class="fa-solid fa-check-circle mr-1"></i> Supportive Karana
+                            </span>
+                        @endif
+                    </div>
+
+                    {{-- 3-Column Summary Strip --}}
+                    <div class="rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50/50 dark:bg-white/[0.03] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-stone-200 dark:divide-white/10">
+                        <div class="px-4 py-3.5">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tithi</div>
+                            <div id="el-karana-tithi" class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
+                                {{ $tithiBare ?: $tithiName }}
+                                @if($pakshaShort)<span class="font-normal text-slate-500 dark:text-amber-100/60">({{ $pakshaShort }})</span>@endif
+                            </div>
                         </div>
+                        <div class="px-4 py-3.5">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nakshatra</div>
+                            <div id="el-karana-nak" class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">{{ $nakName }}</div>
+                        </div>
+                        <div class="px-4 py-3.5">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Weekday</div>
+                            <div id="el-karana-weekday" class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">{{ $weekday }}</div>
+                        </div>
+                    </div>
+
+                    {{-- Movable vs Fixed Footer Legend --}}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs text-slate-600 dark:text-amber-100/75">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                            <span><strong class="text-slate-900 dark:text-white">7 movable</strong> (chara) repeat through the month</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                            <span><strong class="text-slate-900 dark:text-white">4 fixed</strong> (sthira) occur once each cycle</span>
+                        </div>
+                    </div>
+                </section>
+
+                {{-- Rise / Set 4-Card Strip --}}
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-sun text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sunrise</div>
+                            <div id="el-karana-sr" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['sunrise'] ?? null) }}</div>
+                        </div>
+                    </div>
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-cloud-sun text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sunset</div>
+                            <div id="el-karana-ss" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['sunset'] ?? null) }}</div>
+                        </div>
+                    </div>
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-moon text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Moonrise</div>
+                            <div id="el-karana-mr" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['moonrise'] ?? null) }}</div>
+                        </div>
+                    </div>
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0"><i class="fa-regular fa-moon text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Moonset</div>
+                            <div id="el-karana-ms" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['moonset'] ?? null) }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- 11 Karanas Reference Table --}}
+                <section class="pc-card min-w-0 p-5 sm:p-6 space-y-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">All 11 Karanas in Vedic Astrology</h2>
+                        <p class="text-xs text-slate-500 dark:text-amber-100/70 mt-0.5">7 movable (Chara) Karanas repeat 8 times per lunar month; 4 fixed (Sthira) Karanas appear once near Amavasya.</p>
+                    </div>
+                    <div class="min-w-0 overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10">
+                        <table class="w-full min-w-[520px] text-xs sm:text-sm text-left">
+                            <thead class="bg-stone-50 dark:bg-white/5 text-[11px] uppercase tracking-wider text-slate-500 dark:text-amber-200/70">
+                                <tr>
+                                    <th class="px-3.5 py-2.5">Karana</th>
+                                    <th class="px-3 py-2.5">Type</th>
+                                    <th class="px-3 py-2.5">Symbol</th>
+                                    <th class="px-3 py-2.5">Nature</th>
+                                    <th class="px-3 py-2.5">Significance</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-stone-100 dark:divide-white/5">
+                                @foreach($karanaRefList as $kr)
+                                    @php
+                                        $isCurrKarana = strtolower($kr['name']) === $activeKaranaKey;
+                                        $krBadge = $kr['nature'] === 'Avoid'
+                                            ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-200 dark:border-rose-500/40'
+                                            : ($kr['nature'] === 'Auspicious'
+                                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-200 dark:border-emerald-500/40'
+                                                : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-200 dark:border-amber-500/40');
+                                    @endphp
+                                    <tr class="{{ $isCurrKarana ? 'bg-amber-50/70 dark:bg-surya-gold/10' : 'hover:bg-stone-50/70 dark:hover:bg-white/5' }}">
+                                        <td class="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                                            {{ $kr['name'] }}
+                                            @if($isCurrKarana)
+                                                <span class="ml-1.5 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-500 text-white">Today</span>
+                                            @endif
+                                        </td>
+                                        <td class="px-3 py-2.5 text-slate-600 dark:text-amber-100/75 whitespace-nowrap">{{ $kr['type'] }}</td>
+                                        <td class="px-3 py-2.5 text-slate-600 dark:text-amber-100/75 whitespace-nowrap">{{ $kr['symbol'] }}</td>
+                                        <td class="px-3 py-2.5 whitespace-nowrap">
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $krBadge }}">{{ $kr['nature'] }}</span>
+                                        </td>
+                                        <td class="px-3 py-2.5 text-slate-600 dark:text-amber-100/75">{{ $kr['note'] }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
                 </section>
             @elseif($activeElement === 'gowri-panchangam')
@@ -2017,9 +2158,10 @@
 
         const pakshaShort = /krishna/i.test(d.paksha || (d.tithi && d.tithi.paksha) || '') ? 'Krishna' : 'Shukla';
         const tName = (d.tithi && d.tithi.name) || '—';
-        const tDisplay = /^(krishna|shukla)\b/i.test(String(tName).trim())
-            ? String(tName).trim()
-            : (tName !== '—' ? `${pakshaShort} ${tName}` : tName);
+        const tBaseName = String(tName).trim().replace(/^(krishna|shukla)(\s+paksha)?\s+/i, '').trim();
+        const tDisplay = (tBaseName !== '' && tBaseName !== '—')
+            ? `${pakshaShort} ${tBaseName}`
+            : tName;
         const nName = (d.nakshatra && d.nakshatra.name) || '—';
         const yName = (d.yoga && d.yoga.name) || '—';
         const kName = (d.karana && d.karana.name) || '—';
@@ -2135,7 +2277,15 @@
         set('el-yama', fmtRange(d.yamaganda_kaal));
         set('el-gulika', fmtRange(d.gulika_kaal));
         set('el-karana-name', kName);
+        set('el-karana-end', (d.karana && d.karana.ends_at) ? 'Till ' + fmtTime(d.karana.ends_at) : 'Active through solar day');
         set('el-karana-next', (d.karana && d.karana.next) || '—');
+        set('el-karana-tithi', (tName.replace(/^(krishna|shukla)\s+/i, '').trim() || tName) + (pakshaShort ? ' (' + pakshaShort + ')' : ''));
+        set('el-karana-nak', nName);
+        set('el-karana-weekday', d.weekday || '—');
+        set('el-karana-sr', fmtTime(d.sunrise));
+        set('el-karana-ss', fmtTime(d.sunset));
+        set('el-karana-mr', fmtTime(d.moonrise));
+        set('el-karana-ms', fmtTime(d.moonset));
         set('el-vaar', d.weekday || '—');
         set('el-vaar-lord', d.vaar_lord || '—');
         set('el-vaar-deity', d.vaar_deity || '—');
@@ -2163,14 +2313,14 @@
         const TITHI_KRISHNA = ['Pratipada', 'Dwitiya', 'Tritiya', 'Chaturthi', 'Panchami', 'Shashthi', 'Saptami', 'Ashtami', 'Navami', 'Dashami', 'Ekadashi', 'Dwadashi', 'Trayodashi', 'Chaturdashi', 'Amavasya'];
         const dtObj = new Date(STATE.date + 'T12:00:00');
         const wIdx = dtObj.getDay();
-        const isTodayDate = (() => {
+        const todayIso = (() => {
             try {
-                const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: STATE.location.timezone || 'Asia/Kolkata' }).format(new Date());
-                return STATE.date === todayIso;
+                return new Intl.DateTimeFormat('en-CA', { timeZone: STATE.location.timezone || 'Asia/Kolkata' }).format(new Date());
             } catch (e) {
-                return false;
+                return '';
             }
         })();
+        const isTodayDate = todayIso !== '' && STATE.date === todayIso;
         const fmtDurJs = (mins) => {
             const m = Math.max(0, Math.round(mins));
             const h = Math.floor(m / 60), r = m % 60;
@@ -2247,7 +2397,7 @@
                         guidance = 'Complete or schedule important launches before this window begins, or after it concludes.';
                     }
                 } else {
-                    stText = dtObj > new Date() ? 'UPCOMING' : 'PAST DATE';
+                    stText = (todayIso && STATE.date > todayIso) ? 'UPCOMING' : 'PAST DATE';
                     stBadge = dtObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
                     dotCls = 'bg-rose-400';
                     pillCls = 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-200 dark:border-rose-700/40';
@@ -2262,15 +2412,25 @@
 
             // Timeline bar
             const rBar = $('rk-bar-rahu'), aBar = $('rk-bar-abhijit'), nBar = $('rk-bar-now');
-            if (rBar && rkS !== null && rkE !== null) {
-                const l = Math.max(0, Math.min(100, ((rkS - srM) / dayLenM) * 100));
-                const w = Math.max(2, Math.min(100 - l, ((rkE - rkS) / dayLenM) * 100));
-                rBar.style.left = l + '%'; rBar.style.width = w + '%';
+            if (rBar) {
+                if (rkS !== null && rkE !== null) {
+                    const l = Math.max(0, Math.min(100, ((rkS - srM) / dayLenM) * 100));
+                    const w = Math.max(2, Math.min(100 - l, ((rkE - rkS) / dayLenM) * 100));
+                    rBar.style.left = l + '%'; rBar.style.width = w + '%';
+                    rBar.classList.remove('hidden');
+                } else {
+                    rBar.classList.add('hidden');
+                }
             }
-            if (aBar && abS !== null && abE !== null) {
-                const l = Math.max(0, Math.min(100, ((abS - srM) / dayLenM) * 100));
-                const w = Math.max(2, Math.min(100 - l, ((abE - abS) / dayLenM) * 100));
-                aBar.style.left = l + '%'; aBar.style.width = w + '%';
+            if (aBar) {
+                if (abS !== null && abE !== null) {
+                    const l = Math.max(0, Math.min(100, ((abS - srM) / dayLenM) * 100));
+                    const w = Math.max(2, Math.min(100 - l, ((abE - abS) / dayLenM) * 100));
+                    aBar.style.left = l + '%'; aBar.style.width = w + '%';
+                    aBar.classList.remove('hidden');
+                } else {
+                    aBar.classList.add('hidden');
+                }
             }
             if (nBar) {
                 const show = isTodayDate && nowMin >= srM && nowMin <= ssM;
@@ -2308,11 +2468,14 @@
                     ? 'rounded-2xl border p-5 sm:p-6 shadow-sm bg-amber-50/80 border-amber-200 dark:bg-amber-950/35 dark:border-amber-700/40'
                     : 'rounded-2xl border p-5 sm:p-6 shadow-sm bg-rose-50/80 border-rose-200 dark:bg-rose-950/35 dark:border-rose-700/40');
             const lblTint = (q) => q === 'auspicious' ? 'text-emerald-700 dark:text-emerald-300' : (q === 'neutral' ? 'text-amber-700 dark:text-amber-300' : 'text-rose-700 dark:text-rose-300');
-            const runningChog = findNow(allChog) || allChog[0];
+            const runningChog = (isTodayDate ? findNow(allChog) : null) || allChog[0];
             if (runningChog) {
                 const q = runningChog.quality || 'neutral';
                 $('chog-now-card').className = cardTint(q);
-                if ($('chog-now-label')) $('chog-now-label').className = `text-[10px] font-bold uppercase tracking-[0.12em] ${lblTint(q)}`;
+                if ($('chog-now-label')) {
+                    $('chog-now-label').className = `text-[10px] font-bold uppercase tracking-[0.12em] ${lblTint(q)}`;
+                    $('chog-now-label').textContent = isTodayDate ? 'Currently Running' : 'First Slot of Day';
+                }
                 set('chog-now-name', runningChog.name || '—');
                 if ($('chog-now-short')) {
                     $('chog-now-short').className = `text-sm font-bold ${lblTint(q)}`;
