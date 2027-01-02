@@ -104,9 +104,136 @@
     $pakshaRaw = (string) ($pd['paksha'] ?? ($pd['tithi']['paksha'] ?? 'Shukla Paksha'));
     $pakshaShort = str_contains(strtolower($pakshaRaw), 'krishna') ? 'Krishna' : 'Shukla';
     $pakshaFull = $pakshaShort === 'Krishna' ? 'Krishna · waning Moon' : 'Shukla · waxing Moon';
-    $tithiDisplay = preg_match('/^(krishna|shukla)\b/i', trim($tithiName))
-        ? trim($tithiName)
-        : ($tithiName !== '—' ? "{$pakshaShort} {$tithiName}" : $tithiName);
+    $tithiBaseName = trim((string) preg_replace('/^(krishna|shukla)\s+/i', '', trim($tithiName)));
+    $tithiDisplay = $tithiBaseName !== '' && $tithiBaseName !== '—'
+        ? "{$pakshaShort} {$tithiBaseName}"
+        : $tithiName;
+
+    $tithiSeqShukla = ['Pratipada', 'Dwitiya', 'Tritiya', 'Chaturthi', 'Panchami', 'Shashthi', 'Saptami', 'Ashtami', 'Navami', 'Dashami', 'Ekadashi', 'Dwadashi', 'Trayodashi', 'Chaturdashi', 'Purnima'];
+    $tithiSeqKrishna = ['Pratipada', 'Dwitiya', 'Tritiya', 'Chaturthi', 'Panchami', 'Shashthi', 'Saptami', 'Ashtami', 'Navami', 'Dashami', 'Ekadashi', 'Dwadashi', 'Trayodashi', 'Chaturdashi', 'Amavasya'];
+    $tithiAbsIdx = ($pakshaShort === 'Krishna' ? 15 : 0) + ($tithiPakshaNum - 1);
+    $tithiNextAbsIdx = ($tithiAbsIdx + 1) % 30;
+    $tithiNextName = $tithiNextAbsIdx < 15 ? $tithiSeqShukla[$tithiNextAbsIdx] : $tithiSeqKrishna[$tithiNextAbsIdx - 15];
+    $tithiPhaseAngle = $pakshaShort === 'Shukla'
+        ? ($tithiPakshaNum / 15.0) * M_PI
+        : M_PI + ($tithiPakshaNum / 15.0) * M_PI;
+    $tithiLitPct = (int) round(((1 - cos($tithiPhaseAngle)) / 2) * 100);
+    $tithiPhaseFrac = $pakshaShort === 'Shukla' ? ($tithiPakshaNum / 30.0) : (0.5 + ($tithiPakshaNum / 30.0));
+
+    $renderMoonSvg = function (float $phaseFrac, int $size = 56, string $idSuffix = 'a'): string {
+        $f = fmod(fmod($phaseFrac, 1.0) + 1.0, 1.0);
+        $r = 44;
+        $cx = 50;
+        $cy = 50;
+        $rx = abs(cos(2 * M_PI * $f)) * $r;
+        $waxing = $f <= 0.5;
+        $rightSweep = $waxing ? 1 : 0;
+        $termSweep = $waxing ? ($f < 0.25 ? 0 : 1) : ($f < 0.75 ? 0 : 1);
+        $d = sprintf(
+            'M %.2f %.2f A %.2f %.2f 0 0 %d %.2f %.2f A %.2f %.2f 0 0 %d %.2f %.2f Z',
+            $cx, $cy - $r,
+            $r, $r, $rightSweep, $cx, $cy + $r,
+            max(0.01, $rx), $r, $termSweep, $cx, $cy - $r
+        );
+        return '<svg width="' . $size . '" height="' . $size . '" viewBox="0 0 100 100" role="img" aria-label="Moon phase" class="shrink-0">'
+            . '<defs><radialGradient id="mp-lit-' . $idSuffix . '" cx="38%" cy="35%" r="68%">'
+            . '<stop offset="0%" stop-color="#fff8d6"/><stop offset="65%" stop-color="#f5e3a3"/><stop offset="100%" stop-color="#d9bd6e"/>'
+            . '</radialGradient></defs>'
+            . '<circle cx="50" cy="50" r="44" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/>'
+            . ($f > 0.008 && $f < 0.992 ? '<path d="' . $d . '" fill="url(#mp-lit-' . $idSuffix . ')"/>' : '')
+            . '</svg>';
+    };
+
+    // Rahu Kaal weekday slot helpers (1-indexed part of 8 daylight segments)
+    $rahuSlotParts = [0 => 8, 1 => 2, 2 => 7, 3 => 5, 4 => 6, 5 => 4, 6 => 3];
+    $weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    $srMinSsr = $toMinutes($pd['sunrise'] ?? null) ?? 360;
+    $ssMinSsr = $toMinutes($pd['sunset'] ?? null) ?? 1080;
+    $dayLenMinSsr = max(60, $ssMinSsr - $srMinSsr);
+    $partLenMinSsr = $dayLenMinSsr / 8.0;
+    $fmtMin12 = function (float $m): string {
+        $total = ((int) round($m) % 1440 + 1440) % 1440;
+        $h = intdiv($total, 60);
+        $min = $total % 60;
+        $ap = $h >= 12 ? 'PM' : 'AM';
+        $h12 = $h % 12 ?: 12;
+        return sprintf('%02d:%02d %s', $h12, $min, $ap);
+    };
+    $fmtDur = function (int $mins): string {
+        $m = max(0, $mins);
+        $h = intdiv($m, 60);
+        $r = $m % 60;
+        if ($h > 0 && $r > 0) return "{$h}h {$r}m";
+        if ($h > 0) return "{$h}h";
+        return "{$r}m";
+    };
+    $rkStartMin = $toMinutes($pd['rahu_kaal']['start'] ?? null);
+    $rkEndMin = $toMinutes($pd['rahu_kaal']['end'] ?? null);
+    $rkDurMin = ($rkStartMin !== null && $rkEndMin !== null) ? max(0, $rkEndMin - $rkStartMin) : (int) round($partLenMinSsr);
+    $abhStartMin = $toMinutes($pd['abhijit_muhurat']['start'] ?? null);
+    $abhEndMin = $toMinutes($pd['abhijit_muhurat']['end'] ?? null);
+    $abhDurMin = ($abhStartMin !== null && $abhEndMin !== null) ? max(0, $abhEndMin - $abhStartMin) : 48;
+    $rkPartNum = $rahuSlotParts[$weekdayIdx] ?? 3;
+    $rkStatus = 'UPCOMING';
+    $rkBadge = '';
+    $rkDotClass = 'bg-amber-500';
+    $rkPillClass = 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/40 dark:text-amber-200 dark:border-amber-700/40';
+    $rkGuidance = 'Plan major new beginnings outside this window, or use Abhijit Muhurat for important work.';
+    if ($rkStartMin !== null && $rkEndMin !== null) {
+        if ($isViewingToday) {
+            if ($nowMinutes >= $rkStartMin && $nowMinutes < $rkEndMin) {
+                $rkStatus = 'ACTIVE NOW';
+                $rkBadge = 'Ends in ' . $fmtDur($rkEndMin - $nowMinutes);
+                $rkDotClass = 'bg-rose-500 animate-pulse';
+                $rkPillClass = 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-900/40 dark:text-rose-200 dark:border-rose-700/40';
+                $rkGuidance = 'Routine work and prayers are fine; avoid starting new ventures, contracts, or important travel right now.';
+            } elseif ($nowMinutes >= $rkEndMin) {
+                $rkStatus = 'OVER FOR TODAY';
+                $rkBadge = 'Ended ' . $fmtDur($nowMinutes - $rkEndMin) . ' ago';
+                $rkDotClass = 'bg-slate-400';
+                $rkPillClass = 'bg-stone-100 text-slate-700 border-stone-200 dark:bg-white/10 dark:text-slate-200 dark:border-white/15';
+                $rkGuidance = 'Rahu Kaal has passed for today — regular auspicious windows are open for new starts.';
+            } else {
+                $rkStatus = 'UPCOMING';
+                $rkBadge = 'Starts in ' . $fmtDur($rkStartMin - $nowMinutes);
+                $rkDotClass = 'bg-amber-500';
+                $rkPillClass = 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/40 dark:text-amber-200 dark:border-amber-700/40';
+                $rkGuidance = 'Complete or schedule important launches before this window begins, or after it concludes.';
+            }
+        } else {
+            $rkStatus = $date > $todayStr ? 'UPCOMING' : 'PAST DATE';
+            $rkBadge = $dateObj->format('j M');
+            $rkDotClass = 'bg-rose-400';
+            $rkPillClass = 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-200 dark:border-rose-700/40';
+        }
+    }
+    $rkSegLeft = $rkStartMin !== null ? max(0, min(100, (($rkStartMin - $srMinSsr) / $dayLenMinSsr) * 100)) : 25;
+    $rkSegWidth = $rkStartMin !== null && $rkEndMin !== null ? max(2, min(100 - $rkSegLeft, (($rkEndMin - $rkStartMin) / $dayLenMinSsr) * 100)) : 12.5;
+    $abhSegLeft = $abhStartMin !== null ? max(0, min(100, (($abhStartMin - $srMinSsr) / $dayLenMinSsr) * 100)) : 47;
+    $abhSegWidth = $abhStartMin !== null && $abhEndMin !== null ? max(2, min(100 - $abhSegLeft, (($abhEndMin - $abhStartMin) / $dayLenMinSsr) * 100)) : 6;
+    $nowBarLeft = ($isViewingToday && $nowMinutes >= $srMinSsr && $nowMinutes <= $ssMinSsr)
+        ? max(0, min(100, (($nowMinutes - $srMinSsr) / $dayLenMinSsr) * 100))
+        : null;
+
+    $chogShortLabel = [
+        'Amrit' => 'Best',
+        'Shubh' => 'Good',
+        'Labh' => 'Gain',
+        'Char' => 'Neutral',
+        'Rog' => 'Bad',
+        'Kaal' => 'Loss',
+        'Udveg' => 'Evil',
+    ];
+
+    $vaarDetails = [
+        0 => ['en' => 'Sunday', 'hi' => 'Ravivar', 'glyph' => '☉', 'planet' => 'Sun', 'color' => 'bg-amber-100 text-amber-800 border-amber-300', 'summary' => 'A bright day of vitality, leadership, honour, and spiritual clarity under Surya Dev.', 'do' => ['Offer water (Arghya) to the rising Sun', 'Meet mentors, elders, or authorities', 'Plan leadership goals and health routines', 'Wear warm shades like gold, orange, or copper'], 'avoid' => ['Starting heated arguments with elders', 'Neglecting rest, eyes, or hydration', 'Overcommitting out of pride or ego']],
+        1 => ['en' => 'Monday', 'hi' => 'Somwar', 'glyph' => '☽', 'planet' => 'Moon', 'color' => 'bg-slate-100 text-slate-700 border-slate-300', 'summary' => 'A gentle, intuitive day for emotional balance, family harmony, and Lord Shiva worship.', 'do' => ['Pray to Lord Shiva or chant Om Namah Shivaya', 'Spend time with family and loved ones', 'Start creative, healing, or travel plans', 'Keep surroundings calm, neat, and peaceful'], 'avoid' => ['Making impulsive decisions while upset', 'Skipping sleep or ignoring emotional stress', 'Unnecessary disputes at home']],
+        2 => ['en' => 'Tuesday', 'hi' => 'Mangalwar', 'glyph' => '♂', 'planet' => 'Mars', 'color' => 'bg-rose-100 text-rose-800 border-rose-300', 'summary' => 'An energetic day for courage, discipline, physical effort, and overcoming obstacles.', 'do' => ['Visit a Hanuman temple or recite Hanuman Chalisa', 'Tackle physically demanding or delayed tasks', 'Exercise, train, or focus on strength routines', 'Handle technical, property, or courage-based work'], 'avoid' => ['Lending money casually or taking hasty loans', 'Speaking harshly or picking arguments', 'Rushing into risky physical activities']],
+        3 => ['en' => 'Wednesday', 'hi' => 'Budhwar', 'glyph' => '☿', 'planet' => 'Mercury', 'color' => 'bg-emerald-100 text-emerald-800 border-emerald-300', 'summary' => 'A sharp, adaptable day ideal for learning, communication, accounts, and trade.', 'do' => ['Review contracts, accounts, and budgets', 'Begin new courses, writing, or study plans', 'Hold meetings, pitches, and negotiations', 'Offer green moong or pray to Lord Ganesha'], 'avoid' => ['Spreading rumours or speaking carelessly', 'Signing documents without reading the fine print', 'Leaving important messages unanswered']],
+        4 => ['en' => 'Thursday', 'hi' => 'Guruwar', 'glyph' => '♃', 'planet' => 'Jupiter', 'color' => 'bg-yellow-100 text-yellow-800 border-yellow-300', 'summary' => 'One of the most auspicious weekdays for wisdom, dharma, education, and financial growth.', 'do' => ['Start education, spiritual study, or mentorship', 'Plan long-term investments, marriage, or charity', 'Seek blessings from teachers and elders', 'Chant Brihaspati or Vishnu mantras'], 'avoid' => ['Disrespecting teachers, elders, or commitments', 'Wasting money on fleeting indulgences', 'Procrastinating on righteous duties']],
+        5 => ['en' => 'Friday', 'hi' => 'Shukrawar', 'glyph' => '♀', 'planet' => 'Venus', 'color' => 'bg-pink-100 text-pink-800 border-pink-300', 'summary' => 'A harmonious day for creativity, beauty, relationships, comfort, and Goddess Lakshmi grace.', 'do' => ['Appreciate art, music, design, and loved ones', 'Shop for garments, decor, or quality essentials', 'Worship Goddess Lakshmi or practice gratitude', 'Nurture partnerships and social bonds'], 'avoid' => ['Excessive spending or luxury impulse buys', 'Ignoring practical budgets for appearances', 'Letting jealousy spoil close relationships']],
+        6 => ['en' => 'Saturday', 'hi' => 'Shanivar', 'glyph' => '♄', 'planet' => 'Saturn', 'color' => 'bg-indigo-100 text-indigo-800 border-indigo-300', 'summary' => 'A grounded day for patience, discipline, clearing pending work, and humble service.', 'do' => ['Finish pending chores and long-term maintenance', 'Donate food, oil, or help those in need', 'Light a sesame oil lamp near a Peepal tree', 'Practice patience, structure, and honest effort'], 'avoid' => ['Cutting corners or acting impatiently', 'Starting frivolous or high-risk ventures', 'Speaking unkindly to helpers or workers']],
+    ];
 
     $nakName = $valText($pd['nakshatra'] ?? null);
     $nakEnd = is_array($pd['nakshatra'] ?? null) ? ($pd['nakshatra']['ends_at'] ?? null) : null;
@@ -181,6 +308,14 @@
         'choghadiya' => [
             ['q' => 'Which Choghadiya is best for new beginnings?', 'a' => 'Amrit (Best), Shubh (Good), and Labh (Gain) are the most auspicious Choghadiyas for starting businesses, purchases, and ceremonies. Char is favorable for travel.'],
             ['q' => 'How many Choghadiya slots are in a day?', 'a' => 'There are 8 Day Choghadiya slots (sunrise to sunset) and 8 Night Choghadiya slots (sunset to next sunrise), each roughly 90 minutes long.'],
+        ],
+        'tithi' => [
+            ['q' => 'What is a Tithi in the Hindu calendar?', 'a' => 'A Tithi is a lunar day measured by every 12° of angular separation between the Moon and the Sun. There are 15 Tithis in Shukla Paksha (waxing) and 15 in Krishna Paksha (waning).'],
+            ['q' => 'What is the difference between Shukla Paksha and Krishna Paksha?', 'a' => 'Shukla Paksha is the bright waxing fortnight from after Amavasya to Purnima, traditionally favored for growth and auspicious starts. Krishna Paksha is the waning fortnight from after Purnima to Amavasya, often used for reflection, completion, and ancestral rites.'],
+        ],
+        'vaar' => [
+            ['q' => 'What is Vaar in Panchang?', 'a' => 'Vaar is the Vedic weekday running from one local sunrise to the next. Each of the 7 Vaars is ruled by one of the seven classical planets (Sun through Saturn).'],
+            ['q' => 'How does the Vedic weekday differ from midnight-to-midnight?', 'a' => 'In the Hindu calendar, a new Vaar begins at local sunrise rather than 12:00 AM midnight. So early morning hours before sunrise still belong to the previous Vaar.'],
         ],
         'hora' => [
             ['q' => 'What is Hora in Vedic astrology?', 'a' => 'Hora divides daytime and nighttime into 12 planetary hours each, ruled sequentially in Chaldean order starting from the weekday lord at sunrise.'],
@@ -312,6 +447,9 @@
                 <span>·</span>
                 <span id="pc-meta-date">{{ $dateLabel }}</span>
             </p>
+            @if(!empty($translation->subtitle))
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-amber-100/75 mt-1 max-w-2xl">{{ $translation->subtitle }}</p>
+            @endif
         </div>
         <div id="pc-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-surya-gold/10 border border-amber-200 dark:border-surya-gold/30 text-[11px] font-semibold text-amber-900 dark:text-amber-200">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -372,7 +510,7 @@
         {{-- Dynamic Main Content Container --}}
         <div id="pc-dynamic-content" class="space-y-6">
 
-            @if($activeElement === null || $activeElement === 'tithi' || $activeElement === 'yoga')
+            @if($activeElement === null || $activeElement === 'yoga')
                 {{-- SCREENSHOT 1: VEDIC CLOCK CARD --}}
                 <section id="pc-vedic-clock" class="pc-card p-5 sm:p-6 space-y-4">
                     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -755,52 +893,601 @@
                 </section>
             @endif
 
-            {{-- SPECIALIZED ELEMENT SECTIONS (Rahu Kaal / Choghadiya / Hora / Karana / Vaar / Gowri) --}}
+            {{-- SPECIALIZED ELEMENT SECTIONS (Rahu Kaal / Choghadiya / Tithi / Vaar / Hora / Karana / Gowri) --}}
             @if($activeElement === 'rahu-kaal')
-                <section class="pc-card p-5 sm:p-6 space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Rahu Kaal, Gulika &amp; Yamaganda</h2>
-                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Avoid New Work</span>
+                {{-- 1. Top 2-col Hero Cards --}}
+                <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {{-- Left Card: Rahu Kaal --}}
+                    <div class="pc-card border-t-4 border-t-rose-500 p-5 sm:p-6 flex flex-col justify-between gap-4">
+                        <div class="space-y-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="rk-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider {{ $rkPillClass }}">
+                                    <span id="rk-status-dot" class="w-1.5 h-1.5 rounded-full {{ $rkDotClass }}"></span>
+                                    <span id="rk-status-text">{{ $rkStatus }}</span>
+                                </span>
+                                <span id="rk-badge-text" class="px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-white/10 text-[11px] font-semibold text-slate-600 dark:text-amber-100/80 {{ $rkBadge === '' ? 'hidden' : '' }}">{{ $rkBadge }}</span>
+                            </div>
+
+                            <div>
+                                <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-rose-600 dark:text-rose-400">Rahu Kaal</div>
+                                <div class="mt-1 flex flex-wrap items-baseline gap-2 tabular-nums">
+                                    <div class="min-w-0">
+                                        <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400">From</span>
+                                        <span id="rk-from" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">{{ $fmtTime($pd['rahu_kaal']['start'] ?? null) }}</span>
+                                    </div>
+                                    <span class="text-slate-300 dark:text-slate-600 text-lg font-bold">→</span>
+                                    <div class="min-w-0">
+                                        <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400">To</span>
+                                        <span id="rk-to" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">{{ $fmtTime($pd['rahu_kaal']['end'] ?? null) }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="rounded-xl border border-stone-200/80 dark:border-white/10 bg-stone-50/70 dark:bg-white/5 px-2.5 py-2">
+                                    <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Duration</div>
+                                    <div id="rk-duration" class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtDur($rkDurMin) }}</div>
+                                </div>
+                                <div class="rounded-xl border border-stone-200/80 dark:border-white/10 bg-stone-50/70 dark:bg-white/5 px-2.5 py-2">
+                                    <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Day Part</div>
+                                    <div id="rk-day-part" class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">Part {{ $rkPartNum }} of 8</div>
+                                </div>
+                                <div class="rounded-xl border border-stone-200/80 dark:border-white/10 bg-stone-50/70 dark:bg-white/5 px-2.5 py-2">
+                                    <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Weekday</div>
+                                    <div id="rk-weekday" class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5">{{ $pd['weekday'] ?? $weekdayName }}</div>
+                                </div>
+                            </div>
+
+                            <p id="rk-guidance" class="text-xs text-slate-600 dark:text-amber-100/80 leading-relaxed">{{ $rkGuidance }}</p>
+                        </div>
+
+                        {{-- Mini Horizontal Daylight Timeline Bar --}}
+                        <div class="pt-3 border-t border-stone-100 dark:border-white/10 space-y-2">
+                            <div class="flex items-center justify-between text-[10px] text-slate-400 font-medium tabular-nums">
+                                <span>Sunrise <strong id="rk-bar-sr" class="text-slate-700 dark:text-amber-100">{{ $fmtTime($pd['sunrise'] ?? null) }}</strong></span>
+                                <span>Sunset <strong id="rk-bar-ss" class="text-slate-700 dark:text-amber-100">{{ $fmtTime($pd['sunset'] ?? null) }}</strong></span>
+                            </div>
+                            <div class="relative h-3 rounded-full bg-amber-100/80 dark:bg-white/10 overflow-visible">
+                                <div id="rk-bar-rahu" class="absolute top-0 bottom-0 rounded-full bg-rose-500" style="left: {{ number_format($rkSegLeft, 2) }}%; width: {{ number_format($rkSegWidth, 2) }}%;" title="Rahu Kaal"></div>
+                                <div id="rk-bar-abhijit" class="absolute top-0 bottom-0 rounded-full bg-emerald-500" style="left: {{ number_format($abhSegLeft, 2) }}%; width: {{ number_format($abhSegWidth, 2) }}%;" title="Abhijit Muhurat"></div>
+                                <div id="rk-bar-now" class="absolute -top-1 -bottom-1 w-0.5 bg-slate-900 dark:bg-white rounded-full {{ $nowBarLeft === null ? 'hidden' : '' }}" style="left: {{ number_format($nowBarLeft ?? 0, 2) }}%;" title="Now">
+                                    <span class="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-slate-900 dark:bg-white"></span>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] font-medium text-slate-500 dark:text-amber-100/70">
+                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Rahu Kaal</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Abhijit Muhurat (Shubh)</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-900 dark:bg-white"></span>Now</span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="p-5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40">
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Rahu Kaal</div>
-                            <div id="el-rahu" class="text-2xl font-extrabold text-rose-900 dark:text-rose-100 tabular-nums mt-1">{{ $fmtRange($pd['rahu_kaal'] ?? null) }}</div>
+
+                    {{-- Right Card: Abhijit Muhurat (Best Window) --}}
+                    <div class="pc-card border-t-4 border-t-emerald-500 p-5 sm:p-6 flex flex-col justify-between gap-4">
+                        <div class="space-y-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/35 border border-emerald-200 dark:border-emerald-700/40 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                                    <i class="fa-solid fa-check text-[9px]"></i> Best Window
+                                </span>
+                                <span id="rk-abh-dur" class="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-900/20 text-[11px] font-semibold text-emerald-800 dark:text-emerald-200 tabular-nums">{{ $fmtDur($abhDurMin) }}</span>
+                            </div>
+
+                            <div>
+                                <div class="text-sm font-bold text-slate-900 dark:text-white">Abhijit Muhurat (Shubh)</div>
+                                <div class="mt-1.5 flex flex-wrap items-baseline gap-2 tabular-nums">
+                                    <div class="min-w-0">
+                                        <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400">From</span>
+                                        <span id="rk-abh-from" class="text-xl sm:text-2xl font-extrabold text-emerald-800 dark:text-emerald-200">{{ $fmtTime($pd['abhijit_muhurat']['start'] ?? null) }}</span>
+                                    </div>
+                                    <span class="text-slate-300 dark:text-slate-600 text-lg font-bold">→</span>
+                                    <div class="min-w-0">
+                                        <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400">To</span>
+                                        <span id="rk-abh-to" class="text-xl sm:text-2xl font-extrabold text-emerald-800 dark:text-emerald-200">{{ $fmtTime($pd['abhijit_muhurat']['end'] ?? null) }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2">
+                                @foreach(['Signing', 'Launching', 'Puja', 'Starting travel'] as $chip)
+                                    <span class="px-3 py-1 rounded-full bg-emerald-50/70 dark:bg-emerald-900/25 border border-emerald-200/70 dark:border-emerald-700/40 text-[11px] font-semibold text-emerald-800 dark:text-emerald-200">{{ $chip }}</span>
+                                @endforeach
+                            </div>
                         </div>
-                        <div class="p-5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40">
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Abhijit Muhurat</div>
-                            <div id="el-abhijit" class="text-2xl font-extrabold text-emerald-900 dark:text-emerald-100 tabular-nums mt-1">{{ $fmtRange($pd['abhijit_muhurat'] ?? null) }}</div>
+
+                        <div class="pt-3 border-t border-stone-100 dark:border-white/10 space-y-2">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Other Windows to Avoid</div>
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <span class="text-slate-600 dark:text-amber-100/75">Yamaganda</span>
+                                <strong id="rk-other-yama" class="text-slate-900 dark:text-white tabular-nums">{{ $fmtRange($pd['yamaganda_kaal'] ?? null) }}</strong>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <span class="text-slate-600 dark:text-amber-100/75">Gulika Kaal</span>
+                                <strong id="rk-other-gulika" class="text-slate-900 dark:text-white tabular-nums">{{ $fmtRange($pd['gulika_kaal'] ?? null) }}</strong>
+                            </div>
                         </div>
-                        <div class="p-4 rounded-2xl bg-stone-50 dark:bg-white/5 border border-stone-200 dark:border-white/10">
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Yamaganda Kaal</div>
-                            <div id="el-yama" class="text-lg font-bold text-slate-900 dark:text-white tabular-nums mt-1">{{ $fmtRange($pd['yamaganda_kaal'] ?? null) }}</div>
+                    </div>
+                </section>
+
+                {{-- 2. 4-Card Rise/Set Strip --}}
+                <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-sun text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sunrise</div>
+                            <div id="rs-sunrise" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['sunrise'] ?? null) }}</div>
                         </div>
-                        <div class="p-4 rounded-2xl bg-stone-50 dark:bg-white/5 border border-stone-200 dark:border-white/10">
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Gulika Kaal</div>
-                            <div id="el-gulika" class="text-lg font-bold text-slate-900 dark:text-white tabular-nums mt-1">{{ $fmtRange($pd['gulika_kaal'] ?? null) }}</div>
+                    </div>
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-cloud-sun text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sunset</div>
+                            <div id="rs-sunset" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['sunset'] ?? null) }}</div>
+                        </div>
+                    </div>
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-moon text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Moonrise</div>
+                            <div id="rs-moonrise" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['moonrise'] ?? null) }}</div>
+                        </div>
+                    </div>
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0"><i class="fa-regular fa-moon text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Moonset</div>
+                            <div id="rs-moonset" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['moonset'] ?? null) }}</div>
+                        </div>
+                    </div>
+                </section>
+
+                {{-- 3. Rahu Kaal & Inauspicious Timings (2-col) --}}
+                <section class="pc-card p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Rahu Kaal &amp; inauspicious timings</h2>
+                        <span class="text-xs text-slate-500 dark:text-amber-100/65">Based on local sunrise to sunset</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        {{-- Left: 7-day Sun–Sat list --}}
+                        <div class="rounded-2xl border border-stone-200 dark:border-white/10 overflow-hidden">
+                            <div class="px-4 py-2.5 bg-stone-50 dark:bg-white/5 border-b border-stone-200 dark:border-white/10 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-amber-200/70">
+                                Rahu Kaal by Weekday
+                            </div>
+                            <div id="rk-week-list" class="divide-y divide-stone-100 dark:divide-white/5">
+                                @foreach($rahuSlotParts as $dIdx => $pNum)
+                                    @php
+                                        $wStart = $srMinSsr + (($pNum - 1) * $partLenMinSsr);
+                                        $wEnd = $wStart + $partLenMinSsr;
+                                        $isDayMatch = $dIdx === $weekdayIdx;
+                                    @endphp
+                                    <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs sm:text-[13px] {{ $isDayMatch ? 'bg-rose-50/80 dark:bg-rose-950/35' : 'bg-white dark:bg-transparent' }}">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="font-semibold {{ $isDayMatch ? 'text-rose-800 dark:text-rose-200' : 'text-slate-800 dark:text-white' }}">{{ $weekdayNames[$dIdx] }}</span>
+                                            @if($isDayMatch)
+                                                <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold uppercase">{{ $isViewingToday ? 'TODAY' : 'ACTIVE' }}</span>
+                                            @endif
+                                        </div>
+                                        <div class="text-right shrink-0">
+                                            <span class="font-mono text-xs {{ $isDayMatch ? 'font-bold text-rose-900 dark:text-rose-100' : 'text-slate-600 dark:text-amber-100/80' }}">{{ $fmtMin12($wStart) }} – {{ $fmtMin12($wEnd) }}</span>
+                                            <span class="hidden sm:inline text-[10px] text-slate-400 ml-1">· P{{ $pNum }}</span>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        {{-- Right: 7 inauspicious rows --}}
+                        <div class="rounded-2xl border border-stone-200 dark:border-white/10 overflow-hidden">
+                            <div class="px-4 py-2.5 bg-stone-50 dark:bg-white/5 border-b border-stone-200 dark:border-white/10 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-amber-200/70">
+                                Inauspicious Windows (Ashubha)
+                            </div>
+                            <div class="divide-y divide-stone-100 dark:divide-white/5 text-xs sm:text-[13px]">
+                                <div class="px-4 py-2.5 flex items-center justify-between gap-3 bg-rose-50/50 dark:bg-rose-950/20">
+                                    <span class="font-semibold text-rose-800 dark:text-rose-200">Rahu Kaal</span>
+                                    <strong id="rk-list-rahu" class="font-mono text-xs text-rose-900 dark:text-rose-100 tabular-nums">{{ $fmtRange($pd['rahu_kaal'] ?? null) }}</strong>
+                                </div>
+                                <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                                    <span class="text-slate-700 dark:text-amber-100/80">Yamaganda</span>
+                                    <strong id="rk-list-yamaganda" class="font-mono text-xs text-slate-900 dark:text-white tabular-nums">{{ $fmtRange($pd['yamaganda_kaal'] ?? null) }}</strong>
+                                </div>
+                                <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                                    <span class="text-slate-700 dark:text-amber-100/80">Gulika Kaal</span>
+                                    <strong id="rk-list-gulika" class="font-mono text-xs text-slate-900 dark:text-white tabular-nums">{{ $fmtRange($pd['gulika_kaal'] ?? null) }}</strong>
+                                </div>
+                                <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                                    <span class="text-slate-700 dark:text-amber-100/80">Kulika Kaal</span>
+                                    <strong id="rk-list-kulika" class="font-mono text-xs text-slate-900 dark:text-white tabular-nums">{{ $fmtRange($pd['kulika_kaal'] ?? ($pd['gulika_kaal'] ?? null)) }}</strong>
+                                </div>
+                                <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                                    <span class="text-slate-700 dark:text-amber-100/80">Yamaghanta</span>
+                                    <strong id="rk-list-yamaghanta" class="font-mono text-xs text-slate-900 dark:text-white tabular-nums">{{ $fmtRange($pd['yamaghanta'] ?? ($pd['yamaganda_kaal'] ?? null)) }}</strong>
+                                </div>
+                                <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                                    <span class="text-slate-700 dark:text-amber-100/80">Kaalvela / Ardhayaam</span>
+                                    <strong id="rk-list-kaalvela" class="font-mono text-xs text-slate-900 dark:text-white tabular-nums">{{ $fmtRange($pd['kaalvela_ardhayaam'] ?? null) }}</strong>
+                                </div>
+                                <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                                    <span class="text-slate-700 dark:text-amber-100/80">Kantaka / Mrityu</span>
+                                    <strong id="rk-list-kantaka" class="font-mono text-xs text-slate-900 dark:text-white tabular-nums">{{ $fmtRange($pd['kantaka_mrityu'] ?? null) }}</strong>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </section>
             @elseif($activeElement === 'choghadiya')
-                <section class="pc-card p-5 sm:p-6 space-y-4">
-                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Day &amp; Night Choghadiya</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        @foreach([['Day Choghadiya', $choghadiyaDay, 'el-chog-day'], ['Night Choghadiya', $choghadiyaNight, 'el-chog-night']] as [$ct, $cRows, $cid])
-                            <div class="rounded-2xl border border-stone-200 dark:border-white/10 overflow-hidden">
-                                <div class="px-4 py-2.5 bg-surya-red text-white text-xs font-bold">{{ $ct }}</div>
-                                <div id="{{ $cid }}" class="divide-y divide-stone-100 dark:divide-white/5">
-                                    @foreach($cRows as $slot)
-                                        <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
-                                            <span class="font-semibold text-slate-900 dark:text-white">{{ $slot['name'] }}</span>
-                                            <span class="font-mono text-slate-600 dark:text-amber-100/80">{{ $fmtTime($slot['start']) }} – {{ $fmtTime($slot['end']) }}</span>
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $qualityBadge($slot['quality'] ?? 'neutral') }}">{{ $slot['nature'] ?? ucfirst($slot['quality'] ?? '') }}</span>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endforeach
+                @php
+                    $cQual = $activeChog['quality'] ?? 'neutral';
+                    $cCardTint = match ($cQual) {
+                        'auspicious' => 'bg-emerald-50/80 border-emerald-200 dark:bg-emerald-950/35 dark:border-emerald-700/40',
+                        'neutral' => 'bg-amber-50/80 border-amber-200 dark:bg-amber-950/35 dark:border-amber-700/40',
+                        default => 'bg-rose-50/80 border-rose-200 dark:bg-rose-950/35 dark:border-rose-700/40',
+                    };
+                    $cLabelTint = match ($cQual) {
+                        'auspicious' => 'text-emerald-700 dark:text-emerald-300',
+                        'neutral' => 'text-amber-700 dark:text-amber-300',
+                        default => 'text-rose-700 dark:text-rose-300',
+                    };
+                    $cDot = fn (string $q): string => match ($q) {
+                        'auspicious' => 'bg-emerald-500',
+                        'neutral' => 'bg-amber-500',
+                        default => 'bg-rose-500',
+                    };
+                    $cShort = fn (array $s): string => $chogShortLabel[$s['name'] ?? ''] ?? ($s['nature'] ?? ucfirst($s['quality'] ?? ''));
+                @endphp
+
+                {{-- 1. Top 2-col Currently Running + Legend --}}
+                <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div id="chog-now-card" class="rounded-2xl border p-5 sm:p-6 shadow-sm {{ $cCardTint }}">
+                        <div id="chog-now-label" class="text-[10px] font-bold uppercase tracking-[0.12em] {{ $cLabelTint }}">Currently Running</div>
+                        <div class="mt-1.5 flex flex-wrap items-baseline gap-2">
+                            <span id="chog-now-name" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">{{ $activeChog['name'] ?? '—' }}</span>
+                            <span id="chog-now-short" class="text-sm font-bold {{ $cLabelTint }}">{{ $activeChog ? $cShort($activeChog) : '' }}</span>
+                        </div>
+                        <div id="chog-now-meta" class="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-amber-100/80 tabular-nums">
+                            @if($activeChog)
+                                Ruled by {{ $activeChog['ruler'] ?? '—' }} · {{ $fmtTime($activeChog['start'] ?? null) }} – {{ $fmtTime($activeChog['end'] ?? null) }}
+                            @else
+                                —
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="pc-card p-5 sm:p-6 flex flex-col justify-center gap-2.5">
+                        <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 dark:text-amber-200/60">Legend</div>
+                        <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-amber-100/85">
+                            <li class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span><span><strong>Auspicious:</strong> Amrit, Shubh, Labh</span></li>
+                            <li class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span><span><strong>Neutral:</strong> Char</span></li>
+                            <li class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span><span><strong>Inauspicious:</strong> Udveg, Kaal, Rog</span></li>
+                        </ul>
                     </div>
                 </section>
+
+                {{-- 2. Side-by-side Day & Night Choghadiya (8 slots each) --}}
+                <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    @foreach([['Day Choghadiya', 'Sunrise to Sunset', $choghadiyaDay, 'el-chog-day'], ['Night Choghadiya', 'Sunset to Next Sunrise', $choghadiyaNight, 'el-chog-night']] as [$ct, $cSub, $cRows, $cid])
+                        <div class="pc-card overflow-hidden min-w-0">
+                            <div class="px-4 py-3 bg-surya-red text-white flex items-center justify-between gap-2">
+                                <span class="text-sm font-bold">{{ $ct }}</span>
+                                <span class="text-[10px] font-medium text-white/80">{{ $cSub }}</span>
+                            </div>
+                            <div id="{{ $cid }}" class="divide-y divide-stone-100 dark:divide-white/5">
+                                @foreach($cRows as $slot)
+                                    @php
+                                        $slotNow = $isSlotActive($slot['start'] ?? null, $slot['end'] ?? null);
+                                        $sq = $slot['quality'] ?? 'neutral';
+                                    @endphp
+                                    <div class="px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2 min-w-0 {{ $slotNow ? 'bg-emerald-50/80 dark:bg-emerald-950/30' : 'bg-white dark:bg-transparent' }}">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="w-2.5 h-2.5 rounded-full shrink-0 {{ $cDot($sq) }}"></span>
+                                            <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">{{ $slot['name'] }}</span>
+                                            <span class="text-[11px] font-medium text-slate-400 shrink-0">{{ $cShort($slot) }}</span>
+                                            @if($slotNow)
+                                                <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold uppercase shrink-0">NOW</span>
+                                            @endif
+                                        </div>
+                                        <span class="font-mono text-[11px] sm:text-xs text-slate-600 dark:text-amber-100/80 whitespace-nowrap tabular-nums shrink-0">{{ $fmtTime($slot['start']) }} – {{ $fmtTime($slot['end']) }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                </section>
+
+                {{-- 3. 4-Card Rise/Set Strip --}}
+                <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-sun text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sunrise</div>
+                            <div id="rs-sunrise" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['sunrise'] ?? null) }}</div>
+                        </div>
+                    </div>
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-cloud-sun text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sunset</div>
+                            <div id="rs-sunset" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['sunset'] ?? null) }}</div>
+                        </div>
+                    </div>
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-moon text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Moonrise</div>
+                            <div id="rs-moonrise" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['moonrise'] ?? null) }}</div>
+                        </div>
+                    </div>
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0"><i class="fa-regular fa-moon text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Moonset</div>
+                            <div id="rs-moonset" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['moonset'] ?? null) }}</div>
+                        </div>
+                    </div>
+                </section>
+            @elseif($activeElement === 'tithi')
+                {{-- 1. Top 2-col Tithi + Paksha Cards --}}
+                <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {{-- Left Card: TITHI --}}
+                    <div class="pc-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+                        <div class="flex items-start gap-4">
+                            <div id="tithi-svg-sm" class="shrink-0">{!! $renderMoonSvg($tithiPhaseFrac, 56, 't1') !!}</div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 dark:text-amber-200/60">Tithi</div>
+                                <div id="ti-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight mt-0.5">{{ $tithiDisplay }}</div>
+                                <div id="ti-samvat" class="text-xs text-slate-500 dark:text-amber-100/70 mt-1">Vikram Samvat {{ $pd['vikram_samvat'] ?? '2083' }} · {{ $pd['samvatsara'] ?? 'Vishwavasu' }}</div>
+                                <div id="ti-sub" class="text-xs font-medium text-slate-700 dark:text-amber-100/85 mt-1">lunar day {{ $tithiPakshaNum }} of 15 · After it ends, {{ $tithiNextName }}</div>
+                                @if($tithiEnd)
+                                    <div id="ti-end" class="text-[11px] text-amber-700 dark:text-amber-300 font-semibold mt-0.5">Ends at {{ $fmtTime($tithiEnd) }}</div>
+                                @else
+                                    <div id="ti-end" class="text-[11px] text-amber-700 dark:text-amber-300 font-semibold mt-0.5 hidden"></div>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="h-2 rounded-full bg-stone-100 dark:bg-white/10 overflow-hidden">
+                                <div id="ti-bar" class="h-full rounded-full bg-surya-red dark:bg-surya-gold transition-all" style="width: {{ $tithiProgressPct }}%;"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] font-medium text-slate-400">
+                                <span>Pratipada</span>
+                                <span id="ti-bar-label" class="font-semibold text-slate-600 dark:text-amber-100/80">{{ $tithiPakshaNum }} of 15 in this paksha</span>
+                                <span id="ti-bar-end">{{ $pakshaShort === 'Krishna' ? 'Amavasya' : 'Purnima' }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Right Card: PAKSHA --}}
+                    <div class="pc-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 dark:text-amber-200/60">Paksha</div>
+                                <div id="pk-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight mt-0.5">{{ $pakshaShort }}</div>
+                                <div class="mt-1.5">
+                                    <span id="pk-pill" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-surya-gold/15 border border-amber-200 dark:border-surya-gold/30 text-[11px] font-semibold text-amber-800 dark:text-amber-200">
+                                        {{ $pakshaShort === 'Krishna' ? 'Waning Moon' : 'Waxing Moon' }} · ~{{ $tithiLitPct }}% lit
+                                    </span>
+                                </div>
+                                <p id="pk-desc" class="text-xs text-slate-600 dark:text-amber-100/80 leading-relaxed mt-2">
+                                    {{ $pakshaShort === 'Krishna'
+                                        ? 'The dark fortnight as the Moon wanes from Purnima toward Amavasya — suited for reflection, completion, and letting go.'
+                                        : 'The bright fortnight as the Moon waxes from Amavasya toward Purnima — traditionally favoured for growth and auspicious starts.' }}
+                                </p>
+                            </div>
+                            <div id="tithi-svg-lg" class="shrink-0">{!! $renderMoonSvg($tithiPhaseFrac, 72, 't2') !!}</div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="h-2 rounded-full bg-stone-100 dark:bg-white/10 overflow-hidden">
+                                <div id="pk-bar" class="h-full rounded-full bg-indigo-500 dark:bg-indigo-400 transition-all" style="width: {{ $tithiProgressPct }}%;"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] font-medium text-slate-400">
+                                <span id="pk-bar-start">{{ $pakshaShort === 'Krishna' ? 'Purnima' : 'Amavasya' }}</span>
+                                <span id="pk-bar-label" class="font-semibold text-slate-600 dark:text-amber-100/80">Tithi {{ $tithiPakshaNum }} of 15</span>
+                                <span id="pk-bar-end">{{ $pakshaShort === 'Krishna' ? 'Amavasya' : 'Purnima' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {{-- 2. 4-Card Rise/Set Strip --}}
+                <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-sun text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sunrise</div>
+                            <div id="rs-sunrise" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['sunrise'] ?? null) }}</div>
+                        </div>
+                    </div>
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-cloud-sun text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sunset</div>
+                            <div id="rs-sunset" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['sunset'] ?? null) }}</div>
+                        </div>
+                    </div>
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-moon text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Moonrise</div>
+                            <div id="rs-moonrise" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['moonrise'] ?? null) }}</div>
+                        </div>
+                    </div>
+                    <div class="pc-card p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0"><i class="fa-regular fa-moon text-sm"></i></span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Moonset</div>
+                            <div id="rs-moonset" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['moonset'] ?? null) }}</div>
+                        </div>
+                    </div>
+                </section>
+
+                {{-- 3. The 30 Tithis of a Lunar Month --}}
+                <section class="pc-card p-5 sm:p-6 space-y-4">
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">The 30 tithis of a lunar month</h2>
+                    <div class="overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10">
+                        <table class="w-full text-xs sm:text-sm text-left" style="border-collapse: collapse;">
+                            <thead class="bg-stone-50 dark:bg-white/5 text-[11px] uppercase tracking-wider text-slate-500 dark:text-amber-200/70">
+                                <tr>
+                                    <th class="px-3 py-2.5 w-10 text-center">#</th>
+                                    <th class="px-3.5 py-2.5">Shukla Paksha · Waxing</th>
+                                    <th class="px-3.5 py-2.5">Krishna Paksha · Waning</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ti-month-body" class="divide-y divide-stone-100 dark:divide-white/5">
+                                @for($ti = 0; $ti < 15; $ti++)
+                                    @php
+                                        $isShuklaCur = $pakshaShort === 'Shukla' && $tithiPakshaNum === ($ti + 1);
+                                        $isKrishnaCur = $pakshaShort === 'Krishna' && $tithiPakshaNum === ($ti + 1);
+                                    @endphp
+                                    <tr>
+                                        <td class="px-3 py-2.5 text-center font-mono text-xs text-slate-400">{{ $ti + 1 }}</td>
+                                        <td class="px-3.5 py-2.5 {{ $isShuklaCur ? 'bg-amber-50/90 dark:bg-surya-gold/15 font-bold text-surya-red dark:text-surya-gold' : 'text-slate-700 dark:text-amber-100/85' }}">
+                                            <span>{{ $tithiSeqShukla[$ti] }}</span>
+                                            @if($isShuklaCur)<span class="ml-2 px-1.5 py-0.5 rounded bg-surya-red text-white text-[9px] font-bold uppercase align-middle">CURRENT</span>@endif
+                                        </td>
+                                        <td class="px-3.5 py-2.5 {{ $isKrishnaCur ? 'bg-amber-50/90 dark:bg-surya-gold/15 font-bold text-surya-red dark:text-surya-gold' : 'text-slate-700 dark:text-amber-100/85' }}">
+                                            <span>{{ $tithiSeqKrishna[$ti] }}</span>
+                                            @if($isKrishnaCur)<span class="ml-2 px-1.5 py-0.5 rounded bg-surya-red text-white text-[9px] font-bold uppercase align-middle">CURRENT</span>@endif
+                                        </td>
+                                    </tr>
+                                @endfor
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            @elseif($activeElement === 'vaar')
+                @php
+                    $todayVaar = $vaarDetails[$weekdayIdx] ?? $vaarDetails[0];
+                @endphp
+                <div
+                    x-data='{
+                        days: @json(array_values($vaarDetails)),
+                        todayIdx: {{ $weekdayIdx }},
+                        selectedIdx: {{ $weekdayIdx }},
+                        get current() { return this.days[this.selectedIdx] || this.days[0]; }
+                    }'
+                    @pc-vaar-updated.window="todayIdx = $event.detail.weekdayIdx; selectedIdx = $event.detail.weekdayIdx;"
+                    class="space-y-6"
+                >
+                    {{-- 1. Warm Cream Hero Card --}}
+                    <section class="rounded-2xl border border-amber-200/90 bg-gradient-to-br from-amber-50/90 via-[#fffbf0] to-orange-50/60 dark:from-[#2c1520] dark:via-[#25101a] dark:to-[#1f0e16] dark:border-surya-gold/30 p-5 sm:p-6 space-y-4 shadow-sm">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="vr-hero-badge" class="px-2.5 py-0.5 rounded-full bg-surya-red text-white text-[10px] font-bold uppercase tracking-wider">{{ $isViewingToday ? 'TODAY' : 'SELECTED DAY' }}</span>
+                            <span id="vr-hero-date" class="text-xs font-medium text-slate-600 dark:text-amber-100/75">{{ $dateLabel }}</span>
+                        </div>
+                        <div>
+                            <h2 id="vr-hero-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">{{ $todayVaar['en'] }} ({{ $todayVaar['hi'] }})</h2>
+                            <p id="vr-hero-sub" class="text-xs sm:text-sm text-slate-600 dark:text-amber-100/80 mt-1">{{ $pakshaShort }} · Vikram Samvat {{ $pd['vikram_samvat'] ?? '2083' }}</p>
+                        </div>
+                        <div class="pt-4 border-t border-amber-200/70 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800/70 dark:text-amber-300/70">Tithi</div>
+                                <div id="vr-hero-tithi" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5">{{ $tithiDisplay }}@if($tithiEnd) <span class="text-xs font-normal text-slate-500">till {{ $fmtTime($tithiEnd) }}</span>@endif</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800/70 dark:text-amber-300/70">Nakshatra</div>
+                                <div id="vr-hero-nak" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5">{{ $nakName }}@if($nakEnd) <span class="text-xs font-normal text-slate-500">till {{ $fmtTime($nakEnd) }}</span>@endif</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {{-- 2. Interactive Weekday Detail Card --}}
+                    <section class="pc-card p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-wrap items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl border flex items-center justify-center text-2xl font-bold shrink-0" :class="current.color" x-text="current.glyph"></div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white" x-text="current.en + ' (' + current.hi + ')'"></h3>
+                                    <span x-show="selectedIdx === todayIdx" class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-surya-gold/20 border border-amber-300/70 text-amber-900 dark:text-amber-200 text-[9px] font-bold uppercase tracking-wider">TODAY</span>
+                                </div>
+                                <div class="text-xs sm:text-sm font-medium text-slate-500 dark:text-amber-100/70" x-text="'Ruled by ' + current.planet"></div>
+                            </div>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-700 dark:text-amber-100/85 leading-relaxed" x-text="current.summary"></p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/40 p-4 space-y-2">
+                                <div class="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-check"></i> What to do
+                                </div>
+                                <ul class="space-y-1.5 text-xs text-slate-700 dark:text-emerald-100/85">
+                                    <template x-for="item in current.do" :key="item">
+                                        <li class="flex items-start gap-2">
+                                            <span class="text-emerald-600 mt-0.5">•</span>
+                                            <span x-text="item"></span>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </div>
+
+                            <div class="rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-800/40 p-4 space-y-2">
+                                <div class="text-xs font-bold text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-xmark"></i> What to avoid
+                                </div>
+                                <ul class="space-y-1.5 text-xs text-slate-700 dark:text-rose-100/85">
+                                    <template x-for="item in current.avoid" :key="item">
+                                        <li class="flex items-start gap-2">
+                                            <span class="text-rose-600 mt-0.5">•</span>
+                                            <span x-text="item"></span>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    {{-- 3. Every Weekday and its Ruling Planet (7 clickable tiles) --}}
+                    <section class="pc-card p-5 sm:p-6 space-y-3.5">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Every weekday and its ruling planet</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5">
+                            <template x-for="(day, idx) in days" :key="day.en">
+                                <button
+                                    type="button"
+                                    @click="selectedIdx = idx"
+                                    class="rounded-2xl border p-3 text-center transition cursor-pointer flex flex-col items-center gap-1"
+                                    :class="selectedIdx === idx
+                                        ? 'bg-amber-50/90 dark:bg-surya-gold/15 border-surya-red dark:border-surya-gold ring-2 ring-surya-red/15'
+                                        : 'bg-stone-50/60 dark:bg-white/5 border-stone-200 dark:border-white/10 hover:border-amber-300'"
+                                >
+                                    <span class="text-xl leading-none" x-text="day.glyph"></span>
+                                    <span class="text-xs font-bold text-slate-900 dark:text-white" x-text="day.en"></span>
+                                    <span class="text-[10px] text-slate-500 dark:text-amber-100/70" x-text="day.planet"></span>
+                                    <span x-show="idx === todayIdx" class="mt-0.5 px-1.5 py-0.5 rounded bg-surya-red text-white text-[8px] font-bold uppercase tracking-wider">TODAY</span>
+                                </button>
+                            </template>
+                        </div>
+                    </section>
+
+                    {{-- 4. 4-Card Rise/Set Strip --}}
+                    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="pc-card p-4 flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-sun text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sunrise</div>
+                                <div id="rs-sunrise" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['sunrise'] ?? null) }}</div>
+                            </div>
+                        </div>
+                        <div class="pc-card p-4 flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-cloud-sun text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sunset</div>
+                                <div id="rs-sunset" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['sunset'] ?? null) }}</div>
+                            </div>
+                        </div>
+                        <div class="pc-card p-4 flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-moon text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Moonrise</div>
+                                <div id="rs-moonrise" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['moonrise'] ?? null) }}</div>
+                            </div>
+                        </div>
+                        <div class="pc-card p-4 flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0"><i class="fa-regular fa-moon text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Moonset</div>
+                                <div id="rs-moonset" class="text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{{ $fmtTime($pd['moonset'] ?? null) }}</div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
             @elseif($activeElement === 'hora')
                 <section class="pc-card p-5 sm:p-6 space-y-4">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">Day &amp; Night Hora (Planetary Hours)</h2>
@@ -835,24 +1522,6 @@
                         </div>
                     </div>
                 </section>
-            @elseif($activeElement === 'vaar')
-                <section class="pc-card p-5 sm:p-6 space-y-4">
-                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Vaar (Vedic Weekday)</h2>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Weekday</div>
-                            <div id="el-vaar" class="text-lg font-bold text-slate-900 mt-1">{{ $pd['weekday'] ?? $weekdayName }}</div>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Ruling Planet</div>
-                            <div id="el-vaar-lord" class="text-lg font-bold text-slate-900 mt-1">{{ $pd['vaar_lord'] ?? '—' }}</div>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Presiding Deity</div>
-                            <div id="el-vaar-deity" class="text-sm font-bold text-slate-900 mt-1">{{ $pd['vaar_deity'] ?? '—' }}</div>
-                        </div>
-                    </div>
-                </section>
             @elseif($activeElement === 'gowri-panchangam')
                 <section class="pc-card p-5 sm:p-6 space-y-4">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">Gowri Panchangam (Day &amp; Night)</h2>
@@ -877,9 +1546,94 @@
         </div>
 
         {{-- SCREENSHOT 7: EDUCATIONAL ARTICLE --}}
-        <article class="pc-card p-6 sm:p-7 space-y-3 sp-seo-guide">
+        <article class="pc-card p-6 sm:p-7 space-y-4 sp-seo-guide">
             @if(!empty($translation->body_html))
                 {!! $translation->body_html !!}
+            @elseif($activeElement === 'rahu-kaal')
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">How to Calculate Rahu Kal Today in My Location?</h2>
+                <p class="text-sm text-slate-600 dark:text-amber-100/80 leading-relaxed">
+                    Rahu Kaal is calculated locally from your city’s sunrise and sunset. Because daylight length shifts by latitude and season, the exact start and end times change slightly every day.
+                </p>
+                <ol class="list-decimal pl-5 space-y-1.5 text-sm text-slate-700 dark:text-amber-100/85">
+                    <li><strong>Find local sunrise and sunset</strong> for your city and date.</li>
+                    <li><strong>Calculate total daylight duration</strong> (Sunset minus Sunrise).</li>
+                    <li><strong>Divide daylight into 8 equal parts</strong> (each part is ~90 minutes on an equinox).</li>
+                    <li><strong>Pick the weekday’s assigned part</strong> from the Sunday–Saturday table below.</li>
+                </ol>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white pt-1">Rahu Kaal Part by Weekday</h3>
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sm text-slate-700 dark:text-amber-100/85">
+                    <li><strong>Sunday:</strong> 8th part (4:30 PM – 6:00 PM)</li>
+                    <li><strong>Monday:</strong> 2nd part (7:30 AM – 9:00 AM)</li>
+                    <li><strong>Tuesday:</strong> 7th part (3:00 PM – 4:30 PM)</li>
+                    <li><strong>Wednesday:</strong> 5th part (12:00 PM – 1:30 PM)</li>
+                    <li><strong>Thursday:</strong> 6th part (1:30 PM – 3:00 PM)</li>
+                    <li><strong>Friday:</strong> 4th part (10:30 AM – 12:00 PM)</li>
+                    <li><strong>Saturday:</strong> 3rd part (9:00 AM – 10:30 AM)</li>
+                </ul>
+                <div class="rounded-xl bg-amber-50/70 dark:bg-white/5 border border-amber-200/70 dark:border-white/10 p-4 text-xs sm:text-sm text-slate-700 dark:text-amber-100/85">
+                    <strong>Worked Example (Saturday):</strong> Suppose Sunrise is 6:00 AM and Sunset is 6:00 PM (12 hours = 720 min). Divide by 8 → <strong>90 minutes per part</strong>. For Saturday, Rahu Kaal is the <strong>3rd part</strong>: 6:00 AM + 2 × 90 min = <strong>9:00 AM to 10:30 AM</strong>.
+                </div>
+            @elseif($activeElement === 'choghadiya')
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">How to Calculate Choghadiya?</h2>
+                <p class="text-sm text-slate-600 dark:text-amber-100/80 leading-relaxed">
+                    Choghadiya divides both daytime (sunrise to sunset) and nighttime (sunset to next sunrise) into <strong>8 equal time slots</strong>, each roughly 90 minutes (4 Ghati) long.
+                </p>
+                <ol class="list-decimal pl-5 space-y-1.5 text-sm text-slate-700 dark:text-amber-100/85">
+                    <li>Note the exact local <strong>sunrise</strong> and <strong>sunset</strong> times.</li>
+                    <li>Subtract sunrise from sunset to get total <strong>daylight duration</strong>.</li>
+                    <li>Divide the daylight duration by <strong>8</strong> to find the length of one Day Choghadiya.</li>
+                    <li>Start from the <strong>weekday’s opening Choghadiya</strong> at sunrise and cycle in standard order.</li>
+                    <li>Repeat the same process from sunset to next sunrise for the 8 <strong>Night Choghadiya</strong> slots.</li>
+                </ol>
+                <div class="rounded-xl bg-amber-50/70 dark:bg-white/5 border border-amber-200/70 dark:border-white/10 p-4 text-xs sm:text-sm text-slate-700 dark:text-amber-100/85">
+                    <strong>Monday Worked Example:</strong> With Sunrise at 6:00 AM and Sunset at 6:00 PM (12 hrs ÷ 8 = 90 min/slot), Monday begins with <strong>Amrit</strong> (6:00–7:30 AM), followed by <strong>Kaal</strong> (7:30–9:00 AM), <strong>Shubh</strong> (9:00–10:30 AM), <strong>Rog</strong> (10:30 AM–12:00 PM), and so on.
+                </div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white pt-1">What Are Different Types of Choghadiya?</h3>
+                <ul class="space-y-1.5 text-sm text-slate-700 dark:text-amber-100/85">
+                    <li><strong>Amrit (Best · Moon):</strong> Most auspicious for vital work, ceremonies, and new ventures.</li>
+                    <li><strong>Shubh (Good · Jupiter):</strong> Favourable for marriages, education, religious rites, and auspicious beginnings.</li>
+                    <li><strong>Labh (Gain · Mercury):</strong> Ideal for business, trade, investments, and learning.</li>
+                    <li><strong>Char (Neutral · Venus):</strong> Supportive for travel, relocation, and movement-related tasks.</li>
+                    <li><strong>Udveg (Evil · Sun):</strong> Generally avoided for peaceful starts; routine or government work is okay.</li>
+                    <li><strong>Kaal (Loss · Saturn):</strong> Avoid wealth-building ventures or major purchases.</li>
+                    <li><strong>Rog (Bad · Mars):</strong> Unfavourable for health procedures or new agreements; avoid if possible.</li>
+                </ul>
+            @elseif($activeElement === 'tithi')
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">What Is Hindu Tithi Today and Why Is It Important?</h2>
+                <p class="text-sm text-slate-600 dark:text-amber-100/80 leading-relaxed">
+                    A <strong>Tithi</strong> is a lunar day in the traditional Vedic calendar. Astronomically, one Tithi completes each time the angular distance between the Moon and the Sun increases by <strong>12°</strong>. Because the Moon moves at varying speeds along its elliptical orbit, a Tithi can last between roughly 19 and 26 hours.
+                </p>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white pt-1">Role in the Hindu Calendar</h3>
+                <p class="text-sm text-slate-600 dark:text-amber-100/80 leading-relaxed">
+                    Unlike the Gregorian calendar based strictly on solar dates, Hindu festivals, fasting days (<em>vrats</em>), and sacred observances follow the Tithi. For example, <strong>Ekadashi</strong> (11th Tithi), <strong>Purnima</strong> (full moon), and <strong>Amavasya</strong> (new moon) are determined directly by the Tithi prevailing at sunrise or the specified festival window.
+                </p>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white pt-1">Determining Muhurat</h3>
+                <p class="text-sm text-slate-600 dark:text-amber-100/80 leading-relaxed">
+                    In electional astrology (<em>Muhurta</em>), Tithi is combined with Vaar, Nakshatra, Yoga, and Karana to pick auspicious windows for weddings, griha pravesh, business launches, and travel. Certain Tithis (like Dwitiya, Tritiya, Panchami, Saptami, Dashami, Ekadashi, and Trayodashi) are widely praised for constructive beginnings.
+                </p>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white pt-1">Shukla Paksha vs Krishna Paksha</h3>
+                <p class="text-sm text-slate-600 dark:text-amber-100/80 leading-relaxed">
+                    Every lunar month has <strong>30 Tithis</strong> split into two 15-day fortnights. <strong>Shukla Paksha</strong> (waxing, bright half) runs from Pratipada after Amavasya to Purnima and symbolises growth and vitality. <strong>Krishna Paksha</strong> (waning, dark half) runs from Pratipada after Purnima to Amavasya and supports introspection, completion, and ancestral remembrance.
+                </p>
+            @elseif($activeElement === 'vaar')
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Today Vaar in Hindu Calendar</h2>
+                <p class="text-sm text-slate-600 dark:text-amber-100/80 leading-relaxed">
+                    <strong>Vaar</strong> refers to the Vedic weekday running from one local sunrise to the next. Unlike midnight-to-midnight civil days, early morning hours before sunrise still belong to the previous Vaar in traditional Panchang calculations.
+                </p>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white pt-1">What Is Vaar in Panchang?</h3>
+                <p class="text-sm text-slate-600 dark:text-amber-100/80 leading-relaxed">
+                    Vaar is one of the five limbs (<em>Panchanga</em>) alongside Tithi, Nakshatra, Yoga, and Karana. Each weekday carries the energy of its ruling planet (<em>Navagraha</em>) and sets the first planetary hour (<strong>Hora</strong>) and opening <strong>Choghadiya</strong> at sunrise.
+                </p>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white pt-1">A Complete Guide to All 7 Vaars of the Week</h3>
+                <ul class="space-y-1.5 text-sm text-slate-700 dark:text-amber-100/85">
+                    <li><strong>Somwar (Monday · Moon):</strong> Dedicated to Lord Shiva; favourable for peace, family, travel, and creative work.</li>
+                    <li><strong>Mangalwar (Tuesday · Mars):</strong> Dedicated to Lord Hanuman; ideal for courage, discipline, and resolving pending tasks.</li>
+                    <li><strong>Budhwar (Wednesday · Mercury):</strong> Dedicated to Lord Ganesha; supports business, accounts, learning, and communication.</li>
+                    <li><strong>Guruwar (Thursday · Jupiter):</strong> Dedicated to Lord Vishnu / Brihaspati; highly auspicious for education, wisdom, and finance.</li>
+                    <li><strong>Shukrawar (Friday · Venus):</strong> Dedicated to Goddess Lakshmi; suited for arts, relationships, comfort, and celebrations.</li>
+                    <li><strong>Shanivar (Saturday · Saturn):</strong> Dedicated to Lord Shani; good for patience, charity, service, and clearing overdue work.</li>
+                    <li><strong>Raviwar (Sunday · Sun):</strong> Dedicated to Surya Dev; great for leadership, vitality, honour, and spiritual clarity.</li>
+                </ul>
             @else
                 <h2 class="text-lg font-bold text-slate-900 dark:text-white">Understanding Today's Panchang</h2>
                 <p class="text-sm text-slate-600 dark:text-amber-100/80 leading-relaxed">
@@ -927,9 +1681,10 @@
                     ['/panchang/tomorrow-panchang', 'Tomorrow Panchang', null, 'tomorrow'],
                     ['/panchang/rahu-kaal', 'Rahu Kaal', 'rahu-kaal', 'element'],
                     ['/panchang/choghadiya', 'Choghadiya', 'choghadiya', 'element'],
+                    ['/panchang/tithi', 'Tithi', 'tithi', 'element'],
+                    ['/panchang/vaar', 'Vaar', 'vaar', 'element'],
                     ['/panchang/hora', 'Hora', 'hora', 'element'],
                     ['/panchang/karana', 'Karana', 'karana', 'element'],
-                    ['/panchang/vaar', 'Vaar', 'vaar', 'element'],
                     ['/panchang/gowri-panchangam', 'Gowri Panchangam', 'gowri-panchangam', 'element'],
                 ] as [$pUrl, $pLbl, $pEl, $pMode])
                     @php
@@ -1394,12 +2149,260 @@
                 ${s.quality ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${qualityClass(s.quality)}">${esc(s.nature || s.quality)}</span>` : ''}
             </div>`).join('');
         };
-        renderSlots('el-chog-day', d.choghadiya && d.choghadiya.day, 'name');
-        renderSlots('el-chog-night', d.choghadiya && d.choghadiya.night, 'name');
         renderSlots('el-hora-day', d.hora && d.hora.day, 'planet');
         renderSlots('el-hora-night', d.hora && d.hora.night, 'planet');
         renderSlots('el-gowri-day', d.gowri_panchangam && d.gowri_panchangam.day, 'name');
         renderSlots('el-gowri-night', d.gowri_panchangam && d.gowri_panchangam.night, 'name');
+
+        // Subpage live renderers
+        const CHOG_SHORT = { Amrit: 'Best', Shubh: 'Good', Labh: 'Gain', Char: 'Neutral', Rog: 'Bad', Kaal: 'Loss', Udveg: 'Evil' };
+        const RAHU_PARTS = [8, 2, 7, 5, 6, 4, 3];
+        const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const WEEKDAY_HI = ['Ravivar', 'Somwar', 'Mangalwar', 'Budhwar', 'Guruwar', 'Shukrawar', 'Shanivar'];
+        const TITHI_SHUKLA = ['Pratipada', 'Dwitiya', 'Tritiya', 'Chaturthi', 'Panchami', 'Shashthi', 'Saptami', 'Ashtami', 'Navami', 'Dashami', 'Ekadashi', 'Dwadashi', 'Trayodashi', 'Chaturdashi', 'Purnima'];
+        const TITHI_KRISHNA = ['Pratipada', 'Dwitiya', 'Tritiya', 'Chaturthi', 'Panchami', 'Shashthi', 'Saptami', 'Ashtami', 'Navami', 'Dashami', 'Ekadashi', 'Dwadashi', 'Trayodashi', 'Chaturdashi', 'Amavasya'];
+        const dtObj = new Date(STATE.date + 'T12:00:00');
+        const wIdx = dtObj.getDay();
+        const isTodayDate = (() => {
+            try {
+                const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: STATE.location.timezone || 'Asia/Kolkata' }).format(new Date());
+                return STATE.date === todayIso;
+            } catch (e) {
+                return false;
+            }
+        })();
+        const fmtDurJs = (mins) => {
+            const m = Math.max(0, Math.round(mins));
+            const h = Math.floor(m / 60), r = m % 60;
+            if (h > 0 && r > 0) return `${h}h ${r}m`;
+            if (h > 0) return `${h}h`;
+            return `${r}m`;
+        };
+        const fmtMin12Js = (m) => {
+            const total = ((Math.round(m) % 1440) + 1440) % 1440;
+            const h = Math.floor(total / 60), min = total % 60;
+            const ap = h >= 12 ? 'PM' : 'AM';
+            const h12 = h % 12 || 12;
+            return `${String(h12).padStart(2, '0')}:${String(min).padStart(2, '0')} ${ap}`;
+        };
+        const moonSvgJs = (frac, size, suffix) => {
+            const f = ((frac % 1) + 1) % 1;
+            const r = 44, cx = 50, cy = 50;
+            const rx = Math.max(0.01, Math.abs(Math.cos(2 * Math.PI * f)) * r);
+            const waxing = f <= 0.5;
+            const rs = waxing ? 1 : 0;
+            const ts = waxing ? (f < 0.25 ? 0 : 1) : (f < 0.75 ? 0 : 1);
+            const path = `M ${cx} ${cy - r} A ${r} ${r} 0 0 ${rs} ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${ts} ${cx} ${cy - r} Z`;
+            return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="Moon phase" class="shrink-0"><defs><radialGradient id="mp-lit-${suffix}" cx="38%" cy="35%" r="68%"><stop offset="0%" stop-color="#fff8d6"/><stop offset="65%" stop-color="#f5e3a3"/><stop offset="100%" stop-color="#d9bd6e"/></radialGradient></defs><circle cx="50" cy="50" r="44" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/>${f > 0.008 && f < 0.992 ? `<path d="${path}" fill="url(#mp-lit-${suffix})"/>` : ''}</svg>`;
+        };
+
+        // 1. Rahu Kaal subpage
+        if ($('rk-from')) {
+            const srM = parseMin(d.sunrise) ?? 360;
+            const ssM = parseMin(d.sunset) ?? 1080;
+            const dayLenM = Math.max(60, ssM - srM);
+            const partM = dayLenM / 8;
+            const rkS = parseMin(d.rahu_kaal && d.rahu_kaal.start);
+            const rkE = parseMin(d.rahu_kaal && d.rahu_kaal.end);
+            const abS = parseMin(d.abhijit_muhurat && d.abhijit_muhurat.start);
+            const abE = parseMin(d.abhijit_muhurat && d.abhijit_muhurat.end);
+            const rkPart = RAHU_PARTS[wIdx] || 3;
+
+            set('rk-from', fmt12(d.rahu_kaal && d.rahu_kaal.start));
+            set('rk-to', fmt12(d.rahu_kaal && d.rahu_kaal.end));
+            set('rk-duration', fmtDurJs(rkS !== null && rkE !== null ? rkE - rkS : partM));
+            set('rk-day-part', `Part ${rkPart} of 8`);
+            set('rk-weekday', d.weekday || WEEKDAYS[wIdx]);
+            set('rk-bar-sr', fmt12(d.sunrise));
+            set('rk-bar-ss', fmt12(d.sunset));
+            set('rk-abh-from', fmt12(d.abhijit_muhurat && d.abhijit_muhurat.start));
+            set('rk-abh-to', fmt12(d.abhijit_muhurat && d.abhijit_muhurat.end));
+            set('rk-abh-dur', fmtDurJs(abS !== null && abE !== null ? abE - abS : 48));
+            set('rk-other-yama', fmtRange(d.yamaganda_kaal));
+            set('rk-other-gulika', fmtRange(d.gulika_kaal));
+            set('rk-list-rahu', fmtRange(d.rahu_kaal));
+            set('rk-list-yamaganda', fmtRange(d.yamaganda_kaal));
+            set('rk-list-gulika', fmtRange(d.gulika_kaal));
+            set('rk-list-kulika', fmtRange(d.kulika_kaal || d.gulika_kaal));
+            set('rk-list-yamaghanta', fmtRange(d.yamaghanta || d.yamaganda_kaal));
+            set('rk-list-kaalvela', fmtRange(d.kaalvela_ardhayaam));
+            set('rk-list-kantaka', fmtRange(d.kantaka_mrityu));
+
+            // Status pill & countdown
+            let stText = 'UPCOMING', stBadge = '', dotCls = 'bg-amber-500', pillCls = 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/40 dark:text-amber-200 dark:border-amber-700/40', guidance = 'Plan major new beginnings outside this window, or use Abhijit Muhurat for important work.';
+            if (rkS !== null && rkE !== null) {
+                if (isTodayDate) {
+                    if (nowMin >= rkS && nowMin < rkE) {
+                        stText = 'ACTIVE NOW'; stBadge = 'Ends in ' + fmtDurJs(rkE - nowMin);
+                        dotCls = 'bg-rose-500 animate-pulse';
+                        pillCls = 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-900/40 dark:text-rose-200 dark:border-rose-700/40';
+                        guidance = 'Routine work and prayers are fine; avoid starting new ventures, contracts, or important travel right now.';
+                    } else if (nowMin >= rkE) {
+                        stText = 'OVER FOR TODAY'; stBadge = 'Ended ' + fmtDurJs(nowMin - rkE) + ' ago';
+                        dotCls = 'bg-slate-400';
+                        pillCls = 'bg-stone-100 text-slate-700 border-stone-200 dark:bg-white/10 dark:text-slate-200 dark:border-white/15';
+                        guidance = 'Rahu Kaal has passed for today — regular auspicious windows are open for new starts.';
+                    } else {
+                        stText = 'UPCOMING'; stBadge = 'Starts in ' + fmtDurJs(rkS - nowMin);
+                        guidance = 'Complete or schedule important launches before this window begins, or after it concludes.';
+                    }
+                } else {
+                    stText = dtObj > new Date() ? 'UPCOMING' : 'PAST DATE';
+                    stBadge = dtObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+                    dotCls = 'bg-rose-400';
+                    pillCls = 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-200 dark:border-rose-700/40';
+                }
+            }
+            const pillEl = $('rk-status-pill'), dotEl = $('rk-status-dot'), badgeEl = $('rk-badge-text');
+            if (pillEl) pillEl.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider ${pillCls}`;
+            if (dotEl) dotEl.className = `w-1.5 h-1.5 rounded-full ${dotCls}`;
+            set('rk-status-text', stText);
+            if (badgeEl) { badgeEl.textContent = stBadge; badgeEl.classList.toggle('hidden', !stBadge); }
+            set('rk-guidance', guidance);
+
+            // Timeline bar
+            const rBar = $('rk-bar-rahu'), aBar = $('rk-bar-abhijit'), nBar = $('rk-bar-now');
+            if (rBar && rkS !== null && rkE !== null) {
+                const l = Math.max(0, Math.min(100, ((rkS - srM) / dayLenM) * 100));
+                const w = Math.max(2, Math.min(100 - l, ((rkE - rkS) / dayLenM) * 100));
+                rBar.style.left = l + '%'; rBar.style.width = w + '%';
+            }
+            if (aBar && abS !== null && abE !== null) {
+                const l = Math.max(0, Math.min(100, ((abS - srM) / dayLenM) * 100));
+                const w = Math.max(2, Math.min(100 - l, ((abE - abS) / dayLenM) * 100));
+                aBar.style.left = l + '%'; aBar.style.width = w + '%';
+            }
+            if (nBar) {
+                const show = isTodayDate && nowMin >= srM && nowMin <= ssM;
+                nBar.classList.toggle('hidden', !show);
+                if (show) nBar.style.left = Math.max(0, Math.min(100, ((nowMin - srM) / dayLenM) * 100)) + '%';
+            }
+
+            // 7-day weekday list
+            const wkList = $('rk-week-list');
+            if (wkList) {
+                wkList.innerHTML = RAHU_PARTS.map((pNum, i) => {
+                    const ws = srM + (pNum - 1) * partM;
+                    const we = ws + partM;
+                    const active = i === wIdx;
+                    return `<div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs sm:text-[13px] ${active ? 'bg-rose-50/80 dark:bg-rose-950/35' : 'bg-white dark:bg-transparent'}">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="font-semibold ${active ? 'text-rose-800 dark:text-rose-200' : 'text-slate-800 dark:text-white'}">${WEEKDAYS[i]}</span>
+                            ${active ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold uppercase">${isTodayDate ? 'TODAY' : 'ACTIVE'}</span>` : ''}
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="font-mono text-xs ${active ? 'font-bold text-rose-900 dark:text-rose-100' : 'text-slate-600 dark:text-amber-100/80'}">${fmtMin12Js(ws)} – ${fmtMin12Js(we)}</span>
+                            <span class="hidden sm:inline text-[10px] text-slate-400 ml-1">· P${pNum}</span>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+        }
+
+        // 2. Choghadiya subpage
+        if ($('chog-now-card')) {
+            const dotCls = (q) => q === 'auspicious' ? 'bg-emerald-500' : (q === 'neutral' ? 'bg-amber-500' : 'bg-rose-500');
+            const cardTint = (q) => q === 'auspicious'
+                ? 'rounded-2xl border p-5 sm:p-6 shadow-sm bg-emerald-50/80 border-emerald-200 dark:bg-emerald-950/35 dark:border-emerald-700/40'
+                : (q === 'neutral'
+                    ? 'rounded-2xl border p-5 sm:p-6 shadow-sm bg-amber-50/80 border-amber-200 dark:bg-amber-950/35 dark:border-amber-700/40'
+                    : 'rounded-2xl border p-5 sm:p-6 shadow-sm bg-rose-50/80 border-rose-200 dark:bg-rose-950/35 dark:border-rose-700/40');
+            const lblTint = (q) => q === 'auspicious' ? 'text-emerald-700 dark:text-emerald-300' : (q === 'neutral' ? 'text-amber-700 dark:text-amber-300' : 'text-rose-700 dark:text-rose-300');
+            const runningChog = findNow(allChog) || allChog[0];
+            if (runningChog) {
+                const q = runningChog.quality || 'neutral';
+                $('chog-now-card').className = cardTint(q);
+                if ($('chog-now-label')) $('chog-now-label').className = `text-[10px] font-bold uppercase tracking-[0.12em] ${lblTint(q)}`;
+                set('chog-now-name', runningChog.name || '—');
+                if ($('chog-now-short')) {
+                    $('chog-now-short').className = `text-sm font-bold ${lblTint(q)}`;
+                    $('chog-now-short').textContent = CHOG_SHORT[runningChog.name] || runningChog.nature || q;
+                }
+                set('chog-now-meta', `Ruled by ${runningChog.ruler || '—'} · ${fmt12(runningChog.start)} – ${fmt12(runningChog.end)}`);
+            }
+            const renderChogTable = (id, rows) => {
+                const box = $(id);
+                if (!box || !Array.isArray(rows)) return;
+                box.innerHTML = rows.map(s => {
+                    const sm = parseMin(s.start), em = parseMin(s.end);
+                    const isNow = isTodayDate && sm !== null && em !== null && (em < sm ? (nowMin >= sm || nowMin < em) : (nowMin >= sm && nowMin < em));
+                    const q = s.quality || 'neutral';
+                    return `<div class="px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2 min-w-0 ${isNow ? 'bg-emerald-50/80 dark:bg-emerald-950/30' : 'bg-white dark:bg-transparent'}">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0 ${dotCls(q)}"></span>
+                            <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">${esc(s.name)}</span>
+                            <span class="text-[11px] font-medium text-slate-400 shrink-0">${esc(CHOG_SHORT[s.name] || s.nature || q)}</span>
+                            ${isNow ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold uppercase shrink-0">NOW</span>' : ''}
+                        </div>
+                        <span class="font-mono text-[11px] sm:text-xs text-slate-600 dark:text-amber-100/80 whitespace-nowrap tabular-nums shrink-0">${esc(fmt12(s.start))} – ${esc(fmt12(s.end))}</span>
+                    </div>`;
+                }).join('');
+            };
+            renderChogTable('el-chog-day', d.choghadiya && d.choghadiya.day);
+            renderChogTable('el-chog-night', d.choghadiya && d.choghadiya.night);
+        }
+
+        // 3. Tithi subpage
+        if ($('ti-title')) {
+            const absIdx = (pakshaShort === 'Krishna' ? 15 : 0) + (tPakshaNum - 1);
+            const nextIdx = (absIdx + 1) % 30;
+            const nextName = nextIdx < 15 ? TITHI_SHUKLA[nextIdx] : TITHI_KRISHNA[nextIdx - 15];
+            const phaseAngle = pakshaShort === 'Shukla' ? (tPakshaNum / 15) * Math.PI : Math.PI + (tPakshaNum / 15) * Math.PI;
+            const litPct = Math.round(((1 - Math.cos(phaseAngle)) / 2) * 100);
+            const frac = pakshaShort === 'Shukla' ? (tPakshaNum / 30) : (0.5 + (tPakshaNum / 30));
+            const pct = Math.min(100, Math.max(5, Math.round((tPakshaNum / 15) * 100)));
+
+            set('ti-title', tDisplay);
+            set('ti-samvat', `Vikram Samvat ${d.vikram_samvat || '2083'} · ${d.samvatsara || ''}`);
+            set('ti-sub', `lunar day ${tPakshaNum} of 15 · After it ends, ${nextName}`);
+            const tiEnd = $('ti-end');
+            if (tiEnd) {
+                if (d.tithi && d.tithi.ends_at) {
+                    tiEnd.textContent = `Ends at ${fmt12(d.tithi.ends_at)}`;
+                    tiEnd.classList.remove('hidden');
+                } else {
+                    tiEnd.classList.add('hidden');
+                }
+            }
+            if ($('ti-bar')) $('ti-bar').style.width = pct + '%';
+            set('ti-bar-label', `${tPakshaNum} of 15 in this paksha`);
+            set('ti-bar-end', pakshaShort === 'Krishna' ? 'Amavasya' : 'Purnima');
+            set('pk-title', pakshaShort);
+            set('pk-pill', `${pakshaShort === 'Krishna' ? 'Waning Moon' : 'Waxing Moon'} · ~${litPct}% lit`);
+            set('pk-desc', pakshaShort === 'Krishna'
+                ? 'The dark fortnight as the Moon wanes from Purnima toward Amavasya — suited for reflection, completion, and letting go.'
+                : 'The bright fortnight as the Moon waxes from Amavasya toward Purnima — traditionally favoured for growth and auspicious starts.');
+            if ($('pk-bar')) $('pk-bar').style.width = pct + '%';
+            set('pk-bar-start', pakshaShort === 'Krishna' ? 'Purnima' : 'Amavasya');
+            set('pk-bar-label', `Tithi ${tPakshaNum} of 15`);
+            set('pk-bar-end', pakshaShort === 'Krishna' ? 'Amavasya' : 'Purnima');
+            if ($('tithi-svg-sm')) $('tithi-svg-sm').innerHTML = moonSvgJs(frac, 56, 't1');
+            if ($('tithi-svg-lg')) $('tithi-svg-lg').innerHTML = moonSvgJs(frac, 72, 't2');
+            const mBody = $('ti-month-body');
+            if (mBody) {
+                mBody.innerHTML = TITHI_SHUKLA.map((sName, i) => {
+                    const kNameRow = TITHI_KRISHNA[i];
+                    const sc = pakshaShort === 'Shukla' && tPakshaNum === (i + 1);
+                    const kc = pakshaShort === 'Krishna' && tPakshaNum === (i + 1);
+                    return `<tr>
+                        <td class="px-3 py-2.5 text-center font-mono text-xs text-slate-400">${i + 1}</td>
+                        <td class="px-3.5 py-2.5 ${sc ? 'bg-amber-50/90 dark:bg-surya-gold/15 font-bold text-surya-red dark:text-surya-gold' : 'text-slate-700 dark:text-amber-100/85'}"><span>${esc(sName)}</span>${sc ? '<span class="ml-2 px-1.5 py-0.5 rounded bg-surya-red text-white text-[9px] font-bold uppercase align-middle">CURRENT</span>' : ''}</td>
+                        <td class="px-3.5 py-2.5 ${kc ? 'bg-amber-50/90 dark:bg-surya-gold/15 font-bold text-surya-red dark:text-surya-gold' : 'text-slate-700 dark:text-amber-100/85'}"><span>${esc(kNameRow)}</span>${kc ? '<span class="ml-2 px-1.5 py-0.5 rounded bg-surya-red text-white text-[9px] font-bold uppercase align-middle">CURRENT</span>' : ''}</td>
+                    </tr>`;
+                }).join('');
+            }
+        }
+
+        // 4. Vaar subpage
+        if ($('vr-hero-title')) {
+            set('vr-hero-badge', isTodayDate ? 'TODAY' : 'SELECTED DAY');
+            set('vr-hero-date', fmtLongDate(STATE.date));
+            set('vr-hero-title', `${WEEKDAYS[wIdx]} (${WEEKDAY_HI[wIdx]})`);
+            set('vr-hero-sub', `${pakshaShort} · Vikram Samvat ${d.vikram_samvat || '2083'}`);
+            set('vr-hero-tithi', `${esc(tDisplay)}${d.tithi && d.tithi.ends_at ? ` <span class="text-xs font-normal text-slate-500">till ${esc(fmt12(d.tithi.ends_at))}</span>` : ''}`, false);
+            set('vr-hero-nak', `${esc(nName)}${d.nakshatra && d.nakshatra.ends_at ? ` <span class="text-xs font-normal text-slate-500">till ${esc(fmt12(d.nakshatra.ends_at))}</span>` : ''}`, false);
+            window.dispatchEvent(new CustomEvent('pc-vaar-updated', { detail: { weekdayIdx: wIdx } }));
+        }
 
         renderDoGhati();
         updateVedicClock();

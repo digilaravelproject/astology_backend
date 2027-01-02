@@ -273,6 +273,8 @@ class SeoMasterSeeder extends Seeder
         }
         $makePage('panchang.gowri-panchangam', 'panchang', 'kn/panchang/gowri-panchangam', 'Gowri Panchangam', 'P2', 'seo.templates.panchang', 'panchang', $panchangHub->id, ['mode' => 'element', 'element' => 'gowri-panchangam', 'city' => 'mumbai']);
 
+        $this->seedPanchangContent($pages, $enId);
+
         foreach ($cities as [$name, $slug]) {
             $makePage("panchang.city.{$slug}", 'panchang', "panchang/today/{$slug}", "Today Panchang {$name} {date}", 'P1', 'seo.templates.panchang', 'panchang', $panchangToday->id, ['mode' => 'today', 'city' => $slug], ['Organization', 'BreadcrumbList'], [
                 'hi' => ['path' => "hi/panchang/aaj-ka-panchang/{$slug}", 'title' => "आज का पंचांग {$name}"],
@@ -397,6 +399,216 @@ class SeoMasterSeeder extends Seeder
 
         // 12. Seed Header & Footer Dynamic Navigation Menus
         $this->seedNavigation($pages);
+    }
+
+    protected function seedPanchangContent(array $pages, int $enId): void
+    {
+        $content = [
+            'panchang.today' => [
+                'subtitle' => 'Daily Vedic almanac with Tithi, Nakshatra, Yoga, Karana, Rahu Kaal, Choghadiya, and Shubh Muhurat calculated for your city.',
+                'body_html' => <<<'HTML'
+<h2>Understanding Today's Panchang</h2>
+<p><em>Panchang</em> literally means "five limbs" in Sanskrit: <strong>Tithi</strong> (lunar day), <strong>Vaar</strong> (weekday), <strong>Nakshatra</strong> (lunar mansion), <strong>Yoga</strong> (Sun–Moon combination), and <strong>Karana</strong> (half of a Tithi). Every Vedic day begins at local sunrise, so timings vary smoothly across cities.</p>
+<h3>How to Use Panchang Daily</h3>
+<ul>
+  <li><strong>Check Shubh Muhurat:</strong> Prioritize <em>Abhijit Muhurat</em>, <em>Brahma Muhurat</em>, and auspicious <em>Choghadiya</em> or <em>Do Ghati</em> slots for new beginnings.</li>
+  <li><strong>Avoid Ashubha Windows:</strong> Defer major launches, contracts, or journeys during <em>Rahu Kaal</em>, <em>Yamaganda</em>, and <em>Gulika Kaal</em>.</li>
+  <li><strong>Match with Tithi &amp; Nakshatra:</strong> Use <em>Tarabalam</em> and <em>Chandrabalam</em> to align important decisions with your birth star and Moon sign.</li>
+</ul>
+HTML,
+                'faqs_json' => [
+                    ['q' => 'What are the five limbs of Today Panchang?', 'a' => 'Panchang comprises Tithi (lunar day), Vaar (weekday), Nakshatra (lunar star), Yoga (Sun–Moon combination), and Karana (half-Tithi).'],
+                    ['q' => 'Why do Panchang timings differ by city?', 'a' => 'Every Vedic day starts at local sunrise. Because sunrise, sunset, moonrise, and moonset depend on latitude and longitude, all timings are computed for your selected city.'],
+                    ['q' => 'What is the Vedic Clock (Ghati, Pala, Vipala)?', 'a' => 'A full Vedic day from sunrise to next sunrise is divided into 60 Ghati (1 Ghati = 24 minutes), each Ghati into 60 Pala (24 seconds), and each Pala into 60 Vipala (0.4 seconds).'],
+                    ['q' => 'What is Abhijit Muhurat?', 'a' => 'Abhijit Muhurat is the 8th of 15 daylight muhurtas centered around solar noon (~44–48 minutes), considered one of the most auspicious daily windows for important tasks.'],
+                ],
+            ],
+            'panchang.tomorrow' => [
+                'subtitle' => 'Plan ahead with tomorrow’s Tithi, Nakshatra, Rahu Kaal, Choghadiya, and auspicious Shubh Muhurat for your location.',
+                'body_html' => <<<'HTML'
+<h2>Planning with Tomorrow's Panchang</h2>
+<p>Checking tomorrow's Panchang in advance helps you schedule meetings, travel, pujas, and purchases during favourable windows while steering clear of Rahu Kaal and Yamaganda.</p>
+<h3>What to Review Before Tomorrow</h3>
+<ul>
+  <li><strong>Sunrise &amp; Sunset:</strong> All Vedic timings—including Hora, Choghadiya, and Rahu Kaal—are anchored to tomorrow's local sunrise.</li>
+  <li><strong>Tithi &amp; Nakshatra Transitions:</strong> Note exact end times if a Tithi or Nakshatra changes mid-day so fasts and ceremonies stay properly aligned.</li>
+  <li><strong>Best Window:</strong> Reserve important starts for <em>Abhijit Muhurat</em> or <em>Amrit / Shubh / Labh</em> Choghadiya.</li>
+</ul>
+HTML,
+                'faqs_json' => [
+                    ['q' => 'How is Tomorrow Panchang calculated?', 'a' => 'It uses the same local astronomical ephemeris (Lahiri Ayanamsha) anchored to tomorrow’s exact sunrise and sunset for your selected city.'],
+                    ['q' => 'When does tomorrow’s Vedic day actually begin?', 'a' => 'In the Hindu calendar, a new weekday (Vaar) starts at local sunrise rather than midnight.'],
+                ],
+            ],
+            'panchang.rahu-kaal' => [
+                'subtitle' => 'Exact daily Rahu Kaal, Abhijit Muhurat, Yamaganda, and Gulika Kaal timings computed from your city’s sunrise and sunset.',
+                'body_html' => <<<'HTML'
+<h2>How to Calculate Rahu Kal Today in My Location?</h2>
+<p>Rahu Kaal is calculated locally from your city’s sunrise and sunset. Because daylight length shifts by latitude and season, the exact start and end times change slightly every day.</p>
+<ol>
+  <li><strong>Find local sunrise and sunset</strong> for your city and date.</li>
+  <li><strong>Calculate total daylight duration</strong> (Sunset minus Sunrise).</li>
+  <li><strong>Divide daylight into 8 equal parts</strong> (each part is ~90 minutes on an equinox).</li>
+  <li><strong>Pick the weekday’s assigned part</strong> from the Sunday–Saturday list below.</li>
+</ol>
+<h3>Rahu Kaal Part by Weekday</h3>
+<ul>
+  <li><strong>Sunday:</strong> 8th part (4:30 PM – 6:00 PM)</li>
+  <li><strong>Monday:</strong> 2nd part (7:30 AM – 9:00 AM)</li>
+  <li><strong>Tuesday:</strong> 7th part (3:00 PM – 4:30 PM)</li>
+  <li><strong>Wednesday:</strong> 5th part (12:00 PM – 1:30 PM)</li>
+  <li><strong>Thursday:</strong> 6th part (1:30 PM – 3:00 PM)</li>
+  <li><strong>Friday:</strong> 4th part (10:30 AM – 12:00 PM)</li>
+  <li><strong>Saturday:</strong> 3rd part (9:00 AM – 10:30 AM)</li>
+</ul>
+<p><strong>Worked Example (Saturday):</strong> With Sunrise at 6:00 AM and Sunset at 6:00 PM (720 minutes ÷ 8 = 90 minutes per part), Saturday’s Rahu Kaal is the 3rd part: <strong>9:00 AM to 10:30 AM</strong>.</p>
+HTML,
+                'faqs_json' => [
+                    ['q' => 'What is Rahu Kaal and why is it avoided?', 'a' => 'Rahu Kaal is an approximately 90-minute daily window ruled by Rahu. Starting new ventures, weddings, agreements, or important journeys during Rahu Kaal is traditionally avoided to prevent obstacles or delays.'],
+                    ['q' => 'Does Rahu Kaal change for every city?', 'a' => 'Yes. Rahu Kaal is one-eighth of the daylight duration between local sunrise and sunset, so it shifts slightly for every city and season.'],
+                    ['q' => 'What can I do during Rahu Kaal?', 'a' => 'Routine work, completing ongoing tasks, prayers, meditation, and chanting are completely fine during Rahu Kaal.'],
+                ],
+            ],
+            'panchang.choghadiya' => [
+                'subtitle' => 'Live Day & Night Choghadiya timings showing auspicious Amrit, Shubh, Labh, neutral Char, and inauspicious slots for your city.',
+                'body_html' => <<<'HTML'
+<h2>How to Calculate Choghadiya?</h2>
+<p>Choghadiya divides both daytime (sunrise to sunset) and nighttime (sunset to next sunrise) into <strong>8 equal time slots</strong>, each roughly 90 minutes (4 Ghati) long.</p>
+<ol>
+  <li>Note the exact local <strong>sunrise</strong> and <strong>sunset</strong> times.</li>
+  <li>Subtract sunrise from sunset to get total <strong>daylight duration</strong>.</li>
+  <li>Divide the daylight duration by <strong>8</strong> to find the length of one Day Choghadiya.</li>
+  <li>Start from the <strong>weekday’s opening Choghadiya</strong> at sunrise and cycle in standard order.</li>
+  <li>Repeat the same process from sunset to next sunrise for the 8 <strong>Night Choghadiya</strong> slots.</li>
+</ol>
+<p><strong>Monday Worked Example:</strong> With Sunrise at 6:00 AM and Sunset at 6:00 PM (12 hrs ÷ 8 = 90 min/slot), Monday begins with <strong>Amrit</strong> (6:00–7:30 AM), followed by <strong>Kaal</strong> (7:30–9:00 AM), <strong>Shubh</strong> (9:00–10:30 AM), <strong>Rog</strong> (10:30 AM–12:00 PM), and so on.</p>
+<h3>What Are Different Types of Choghadiya?</h3>
+<ul>
+  <li><strong>Amrit (Best · Moon):</strong> Most auspicious for vital work, ceremonies, and new ventures.</li>
+  <li><strong>Shubh (Good · Jupiter):</strong> Favourable for marriages, education, religious rites, and auspicious beginnings.</li>
+  <li><strong>Labh (Gain · Mercury):</strong> Ideal for business, trade, investments, and learning.</li>
+  <li><strong>Char (Neutral · Venus):</strong> Supportive for travel, relocation, and movement-related tasks.</li>
+  <li><strong>Udveg (Evil · Sun):</strong> Generally avoided for peaceful starts; routine or government work is okay.</li>
+  <li><strong>Kaal (Loss · Saturn):</strong> Avoid wealth-building ventures or major purchases.</li>
+  <li><strong>Rog (Bad · Mars):</strong> Unfavourable for health procedures or new agreements; avoid if possible.</li>
+</ul>
+HTML,
+                'faqs_json' => [
+                    ['q' => 'Which Choghadiya is best for new beginnings?', 'a' => 'Amrit (Best), Shubh (Good), and Labh (Gain) are the most auspicious Choghadiyas for starting businesses, purchases, and ceremonies. Char is favorable for travel.'],
+                    ['q' => 'How many Choghadiya slots are in a day?', 'a' => 'There are 8 Day Choghadiya slots (sunrise to sunset) and 8 Night Choghadiya slots (sunset to next sunrise), each roughly 90 minutes long.'],
+                ],
+            ],
+            'panchang.tithi' => [
+                'subtitle' => 'Today’s lunar day (Tithi), Paksha phase, Moon illumination, exact end time, and full 30-tithi lunar month chart.',
+                'body_html' => <<<'HTML'
+<h2>What Is Hindu Tithi Today and Why Is It Important?</h2>
+<p>A <strong>Tithi</strong> is a lunar day in the traditional Vedic calendar. Astronomically, one Tithi completes each time the angular distance between the Moon and the Sun increases by <strong>12°</strong>. Because the Moon moves at varying speeds along its elliptical orbit, a Tithi can last between roughly 19 and 26 hours.</p>
+<h3>Hindu Calendar</h3>
+<p>Hindu festivals, fasting days (<em>vrats</em>), and sacred observances follow the Tithi. For example, <strong>Ekadashi</strong> (11th Tithi), <strong>Purnima</strong> (full moon), and <strong>Amavasya</strong> (new moon) are determined directly by the Tithi prevailing at sunrise or the specified festival window.</p>
+<h3>Determining Muhurat</h3>
+<p>In electional astrology (<em>Muhurta</em>), Tithi is combined with Vaar, Nakshatra, Yoga, and Karana to pick auspicious windows for weddings, griha pravesh, business launches, and travel.</p>
+<h3>Shukla Paksha vs Krishna Paksha</h3>
+<p>Every lunar month has <strong>30 Tithis</strong> split into two 15-day fortnights. <strong>Shukla Paksha</strong> (waxing, bright half) runs from Pratipada after Amavasya to Purnima and symbolises growth and vitality. <strong>Krishna Paksha</strong> (waning, dark half) runs from Pratipada after Purnima to Amavasya and supports introspection, completion, and ancestral remembrance.</p>
+HTML,
+                'faqs_json' => [
+                    ['q' => 'What is a Tithi in the Hindu calendar?', 'a' => 'A Tithi is a lunar day measured by every 12° of angular separation between the Moon and the Sun. There are 15 Tithis in Shukla Paksha (waxing) and 15 in Krishna Paksha (waning).'],
+                    ['q' => 'What is the difference between Shukla Paksha and Krishna Paksha?', 'a' => 'Shukla Paksha is the bright waxing fortnight from after Amavasya to Purnima, traditionally favored for growth and auspicious starts. Krishna Paksha is the waning fortnight from after Purnima to Amavasya.'],
+                ],
+            ],
+            'panchang.vaar' => [
+                'subtitle' => 'Interactive guide to today’s Vedic weekday (Vaar), ruling planet, presiding deity, and what to do or avoid on each day.',
+                'body_html' => <<<'HTML'
+<h2>Today Vaar in Hindu Calendar</h2>
+<p><strong>Vaar</strong> refers to the Vedic weekday running from one local sunrise to the next. Unlike midnight-to-midnight civil days, early morning hours before sunrise still belong to the previous Vaar in traditional Panchang calculations.</p>
+<h3>What Is Vaar in Panchang?</h3>
+<p>Vaar is one of the five limbs (<em>Panchanga</em>) alongside Tithi, Nakshatra, Yoga, and Karana. Each weekday carries the energy of its ruling planet (<em>Navagraha</em>) and sets the first planetary hour (<strong>Hora</strong>) and opening <strong>Choghadiya</strong> at sunrise.</p>
+<h3>A Complete Guide to All 7 Vaars of the Week</h3>
+<ul>
+  <li><strong>Somwar (Monday · Moon):</strong> Dedicated to Lord Shiva; favourable for peace, family, travel, and creative work.</li>
+  <li><strong>Mangalwar (Tuesday · Mars):</strong> Dedicated to Lord Hanuman; ideal for courage, discipline, and resolving pending tasks.</li>
+  <li><strong>Budhwar (Wednesday · Mercury):</strong> Dedicated to Lord Ganesha; supports business, accounts, learning, and communication.</li>
+  <li><strong>Guruwar (Thursday · Jupiter):</strong> Dedicated to Lord Vishnu / Brihaspati; highly auspicious for education, wisdom, and finance.</li>
+  <li><strong>Shukrawar (Friday · Venus):</strong> Dedicated to Goddess Lakshmi; suited for arts, relationships, comfort, and celebrations.</li>
+  <li><strong>Shanivar (Saturday · Saturn):</strong> Dedicated to Lord Shani; good for patience, charity, service, and clearing overdue work.</li>
+  <li><strong>Raviwar (Sunday · Sun):</strong> Dedicated to Surya Dev; great for leadership, vitality, honour, and spiritual clarity.</li>
+</ul>
+HTML,
+                'faqs_json' => [
+                    ['q' => 'What is Vaar in Panchang?', 'a' => 'Vaar is the Vedic weekday running from one local sunrise to the next. Each of the 7 Vaars is ruled by one of the seven classical planets (Sun through Saturn).'],
+                    ['q' => 'How does the Vedic weekday differ from midnight-to-midnight?', 'a' => 'In the Hindu calendar, a new Vaar begins at local sunrise rather than 12:00 AM midnight. So early morning hours before sunrise still belong to the previous Vaar.'],
+                ],
+            ],
+            'panchang.hora' => [
+                'subtitle' => 'Daily Day & Night Hora (planetary hours) in Chaldean order starting from the weekday lord at local sunrise.',
+                'body_html' => <<<'HTML'
+<h2>Understanding Planetary Hora</h2>
+<p><strong>Hora</strong> divides the daytime (sunrise to sunset) and nighttime (sunset to next sunrise) into <strong>12 equal planetary hours</strong> each. The first Hora of the day is always ruled by the weekday lord (e.g. Sun on Sunday, Moon on Monday), followed sequentially in Chaldean order: Sun → Venus → Mercury → Moon → Saturn → Jupiter → Mars.</p>
+<h3>Best Hora for Common Activities</h3>
+<ul>
+  <li><strong>Jupiter Hora:</strong> Finance, education, marriage talks, and auspicious launches.</li>
+  <li><strong>Mercury Hora:</strong> Business, contracts, communication, and accounts.</li>
+  <li><strong>Venus Hora:</strong> Arts, purchases, celebrations, and relationships.</li>
+  <li><strong>Sun Hora:</strong> Leadership, government work, and authority matters.</li>
+  <li><strong>Moon Hora:</strong> Travel, food, nurturing, and creative inspiration.</li>
+  <li><strong>Mars Hora:</strong> Property, competition, courage, and technical tasks.</li>
+  <li><strong>Saturn Hora:</strong> Long-term planning, maintenance, discipline, and service.</li>
+</ul>
+HTML,
+                'faqs_json' => [
+                    ['q' => 'What is Hora in Vedic astrology?', 'a' => 'Hora divides daytime and nighttime into 12 planetary hours each, ruled sequentially in Chaldean order starting from the weekday lord at sunrise.'],
+                    ['q' => 'Which Hora is best for finance or business?', 'a' => 'Jupiter Hora supports finance, education, and auspicious starts, while Mercury Hora favors business, contracts, and communication.'],
+                ],
+            ],
+            'panchang.karana' => [
+                'subtitle' => 'Today’s Karana (half-Tithi), end time, next Karana, and guidance on movable vs fixed Karanas.',
+                'body_html' => <<<'HTML'
+<h2>What Is Karana in Panchang?</h2>
+<p>A <strong>Karana</strong> is exactly half of a Tithi, completing every <strong>6°</strong> of angular separation between the Moon and the Sun. Every lunar month contains 60 Karanas drawn from <strong>11 types</strong>: 7 movable (<em>Chara</em>) Karanas that repeat in cycle and 4 fixed (<em>Sthira</em>) Karanas that occur once per month near Amavasya.</p>
+<p>Checking Karana helps refine daily muhurat—for instance, <strong>Bava, Balava, Kaulava, Taitila, Gara, and Vanija</strong> are generally supportive, whereas <strong>Vishti (Bhadra)</strong> is traditionally avoided for auspicious new beginnings.</p>
+HTML,
+                'faqs_json' => [
+                    ['q' => 'How many Karanas are there in a Tithi?', 'a' => 'There are 2 Karanas in every Tithi, each spanning 6° of Sun–Moon separation.'],
+                    ['q' => 'Which Karana should be avoided for new work?', 'a' => 'Vishti Karana (also called Bhadra) is traditionally avoided for auspicious beginnings such as weddings, griha pravesh, or business launches.'],
+                ],
+            ],
+            'panchang.yoga' => [
+                'subtitle' => 'Today’s Vedic Yoga calculated from the combined sidereal longitudes of the Sun and Moon with exact end time.',
+                'body_html' => <<<'HTML'
+<h2>Understanding Yoga in Today's Panchang</h2>
+<p><strong>Yoga</strong> is the fourth limb of Panchang, computed by adding the sidereal longitudes of the Sun and Moon and dividing by <strong>13°20′</strong> (360° ÷ 27). Each of the 27 Yogas carries a distinct quality—many like <em>Priti, Ayushman, Saubhagya, Shobhana, Sukarma, Vriddhi, Siddhi, and Shubha</em> are favourable for constructive work, while Yogas such as <em>Vyatipata, Vaidhriti, Ganda, and Atiganda</em> are used with caution for major launches.</p>
+HTML,
+                'faqs_json' => [
+                    ['q' => 'How many Yogas are in Vedic Panchang?', 'a' => 'There are 27 Nithya Yogas based on the combined sidereal longitudes of the Sun and the Moon.'],
+                    ['q' => 'Does Panchang Yoga mean physical yoga?', 'a' => 'No. In Panchang, Yoga means an astronomical “union” or angular sum between the Sun and the Moon that colours the energy of the day.'],
+                ],
+            ],
+            'panchang.gowri-panchangam' => [
+                'subtitle' => 'Traditional South Indian Gowri Panchangam (Day & Night) timings showing Amirtham, Labam, Dhanam, Sugam, and inauspicious slots.',
+                'body_html' => <<<'HTML'
+<h2>What Is Gowri Panchangam?</h2>
+<p><strong>Gowri Panchangam</strong> is the widely followed South Indian daily muhurta system that divides both daytime and nighttime into <strong>8 equal periods</strong>. Favourable slots include <strong>Amirtham, Labam, Dhanam, and Sugam</strong>; <strong>Uthi</strong> is neutral; and <strong>Rogam, Soram, and Visham</strong> are traditionally avoided for auspicious starts.</p>
+HTML,
+                'faqs_json' => [
+                    ['q' => 'Which Gowri Panchangam timings are auspicious?', 'a' => 'Amirtham, Labam, Dhanam, and Sugam are considered auspicious in Gowri Panchangam for new ventures, travel, and ceremonies.'],
+                    ['q' => 'How many Gowri slots are in a day?', 'a' => 'There are 8 Day Gowri slots from sunrise to sunset and 8 Night Gowri slots from sunset to next sunrise.'],
+                ],
+            ],
+        ];
+
+        foreach ($content as $pageKey => $data) {
+            $page = $pages[$pageKey] ?? null;
+            if (!$page) {
+                continue;
+            }
+            SeoPageTranslation::updateOrCreate(
+                ['seo_page_id' => $page->id, 'language_id' => $enId],
+                [
+                    'subtitle' => $data['subtitle'],
+                    'body_html' => $data['body_html'],
+                    'faqs_json' => $data['faqs_json'],
+                ]
+            );
+        }
     }
 
     protected function seedNavigation(array $pages): void
