@@ -14,6 +14,13 @@ return [
         'driver' => env('ASTROLOGY_ENGINE_DRIVER', 'null'),
     ],
 
+    'astrologyapi' => [
+        'user_id' => env('ASTROLOGYAPI_USER_ID', ''),
+        'api_key' => env('ASTROLOGYAPI_API_KEY', ''),
+        'access_token' => env('ASTROLOGYAPI_ACCESS_TOKEN', ''),
+        'base_url' => rtrim((string) env('ASTROLOGYAPI_BASE_URL', 'https://json.astrologyapi.com'), '/'),
+    ],
+
     'prokerala' => [
         'client_id' => env('PROKERALA_CLIENT_ID', ''),
         'client_secret' => env('PROKERALA_CLIENT_SECRET', ''),

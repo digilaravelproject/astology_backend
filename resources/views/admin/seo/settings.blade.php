@@ -15,19 +15,63 @@
     </div>
 </div>
 
-<form method="POST" action="{{ route('admin.seo.settings.update') }}" class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-4 mb-6">
+<form method="POST" action="{{ route('admin.seo.settings.update') }}" class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-6 mb-6">
     @csrf
+
+    {{-- Hybrid Astrology Engine / AstrologyAPI Configuration --}}
+    <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 class="text-base font-bold text-gray-800">Hybrid Astrology Engine (AstrologyAPI + Local Ephemeris)</h2>
+                <p class="text-xs text-gray-500">Keys are encrypted server-side and never sent to mobile apps or browsers. Leave key fields blank to keep existing saved values.</p>
+            </div>
+            @if(!empty($engineStatus['astrologyapi_ready']) && ($engineStatus['resolved_driver'] ?? '') === 'astrologyapi')
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Live: AstrologyAPI + Fallback</span>
+            @else
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Mode: Local Ephemeris Fallback</span>
+            @endif
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @foreach($engineSettings ?? [] as $es)
+                <div class="{{ $es['key'] === 'astrology_engine_driver' ? 'md:col-span-2' : '' }}">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">
+                        {{ $es['key'] }}
+                        <span class="font-normal text-gray-400">({{ $es['group'] }})</span>
+                        @if($es['is_secret'] && $es['has_saved'])
+                            <span class="ml-1 px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-100 text-emerald-700">Saved ({{ $es['value'] }})</span>
+                        @endif
+                    </label>
+                    @if($es['key'] === 'astrology_engine_driver')
+                        <select name="settings[{{ $es['key'] }}]" class="w-full border bg-white rounded-lg px-3 py-2 text-sm">
+                            @foreach([
+                                'astrologyapi' => 'AstrologyAPI (Hybrid: Live API + Local Ephemeris Fallback)',
+                                'null' => 'Local Ephemeris Only (Zero API Cost)',
+                                'prokerala' => 'Prokerala API (Kundli + Matching + Panchang)',
+                                'divineapi' => 'DivineAPI (Daily Panchang)',
+                                'panchangclick' => 'Panchang.click API',
+                            ] as $drv => $lbl)
+                                <option value="{{ $drv }}" @selected(($es['value'] ?? 'null') === $drv)>{{ $lbl }}</option>
+                            @endforeach
+                        </select>
+                    @elseif($es['is_secret'])
+                        <input type="password" name="settings[{{ $es['key'] }}]" autocomplete="new-password" placeholder="{{ $es['has_saved'] ? 'Saved — leave blank to keep unchanged' : 'Enter secret value' }}" class="w-full border bg-white rounded-lg px-3 py-2 text-sm">
+                    @else
+                        <input type="text" name="settings[{{ $es['key'] }}]" value="{{ $es['value'] }}" class="w-full border bg-white rounded-lg px-3 py-2 text-sm">
+                    @endif
+                    @if(!empty($es['description']))
+                        <p class="text-xs text-gray-500 mt-0.5">{{ $es['description'] }}</p>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+    </div>
+
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         @foreach($settings as $s)
         <div>
             <label class="block text-xs font-bold text-gray-700 mb-1">{{ $s->key }} <span class="font-normal text-gray-400">({{ $s->group }})</span></label>
-            @if($s->key === 'astrology_engine_driver')
-                <select name="settings[{{ $s->key }}]" class="w-full border rounded-lg px-3 py-2 text-sm">
-                    @foreach(['null' => 'Mock / Safe Preview (No API key)', 'prokerala' => 'Prokerala API (Kundli + Matching + Panchang)', 'divineapi' => 'DivineAPI (Daily Panchang)', 'panchangclick' => 'Panchang.click API'] as $drv => $lbl)
-                        <option value="{{ $drv }}" @selected($s->value === $drv)>{{ $lbl }}</option>
-                    @endforeach
-                </select>
-            @elseif($s->key === 'global_noindex')
+            @if($s->key === 'global_noindex')
                 <select name="settings[{{ $s->key }}]" class="w-full border rounded-lg px-3 py-2 text-sm font-semibold {{ $s->value === '1' ? 'border-rose-400 bg-rose-50 text-rose-800' : 'border-emerald-400 bg-emerald-50 text-emerald-800' }}">
                     <option value="1" @selected($s->value === '1' || $s->value === 'true')>ON — Block Search Indexing (noindex, nofollow + Empty Sitemap)</option>
                     <option value="0" @selected($s->value === '0' || $s->value === 'false')>OFF — Allow Normal Indexing (Use Per-Page Robots)</option>

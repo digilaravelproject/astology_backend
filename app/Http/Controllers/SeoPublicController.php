@@ -359,11 +359,15 @@ class SeoPublicController extends Controller
                 $citySlug = $request->query('city', $config['city'] ?? 'mumbai');
                 $city = SeoPanchangCity::where('slug', $citySlug)->first()
                     ?? SeoPanchangCity::where('is_active', true)->orderBy('sort_order')->first();
-                $date = $request->query('date', ($config['mode'] ?? '') === 'tomorrow'
+                $panchangMode = (string) ($config['mode'] ?? 'today');
+                $panchangElement = isset($config['element']) ? (string) $config['element'] : null;
+                $date = $request->query('date', $panchangMode === 'tomorrow'
                     ? now('Asia/Kolkata')->addDay()->toDateString()
                     : now('Asia/Kolkata')->toDateString());
                 $viewData['city'] = $city;
                 $viewData['date'] = $date;
+                $viewData['panchangMode'] = $panchangMode;
+                $viewData['panchangElement'] = $panchangElement;
                 $viewData['cities'] = SeoPanchangCity::where('is_active', true)->orderBy('sort_order')->get();
                 $viewData['panchang'] = $city ? $this->panchangService->getForCityAndDate($city, $date, $localeCode) : null;
                 break;

@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\{
     NoticeController,
     NotificationController,
     PackageSessionController,
+    PanchangApiController,
     PlanController,
     PresenceController,
     RemedyController,
@@ -546,6 +547,21 @@ Route::post('/{sessionId}/media-status',    [CallController::class, 'mediaStatus
         Route::get('/{id}',     [KundliController::class, 'show'])->middleware('throttle:general');
         Route::put('/{id}',     [KundliController::class, 'update'])->middleware('throttle:general');
         Route::delete('/{id}',  [KundliController::class, 'destroy'])->middleware('throttle:general');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | 8. HYBRID PANCHANG (Cached & Rate-Limited — Keeps API Keys Server-Side)
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('panchang')->middleware(['throttle:general'])->group(function () {
+        Route::get('/',             [PanchangApiController::class, 'show']);
+        Route::get('/today',        [PanchangApiController::class, 'today']);
+        Route::get('/tomorrow',     [PanchangApiController::class, 'tomorrow']);
+        Route::get('/rahu-kaal',    [PanchangApiController::class, 'rahuKaal']);
+        Route::get('/choghadiya',   [PanchangApiController::class, 'choghadiya']);
+        Route::get('/hora',         [PanchangApiController::class, 'hora']);
+        Route::get('/cities',       [PanchangApiController::class, 'cities']);
     });
 
 });

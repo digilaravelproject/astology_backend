@@ -244,12 +244,74 @@ class SeoManagerController extends Controller
 
     public function settings()
     {
-        $settings = SeoSetting::orderBy('group')->orderBy('key')->get();
+        $engineKeys = [
+            'astrology_engine_driver' => [
+                'group' => 'engine',
+                'default' => (string) config('seo.engine.driver', 'null'),
+                'description' => 'Active astrology provider. Select AstrologyAPI for live hybrid mode (falls back automatically to local ephemeris if unreachable).',
+            ],
+            'astrologyapi_user_id' => [
+                'group' => 'astrologyapi',
+                'default' => '',
+                'description' => 'AstrologyAPI User ID (stored server-side only, never exposed to app).',
+            ],
+            'astrologyapi_api_key' => [
+                'group' => 'astrologyapi',
+                'default' => '',
+                'description' => 'AstrologyAPI Key (encrypted at rest; leave blank to keep existing key).',
+            ],
+            'astrologyapi_base_url' => [
+                'group' => 'astrologyapi',
+                'default' => 'https://json.astrologyapi.com',
+                'description' => 'AstrologyAPI base URL (default: https://json.astrologyapi.com).',
+            ],
+            'astrologyapi_access_token' => [
+                'group' => 'astrologyapi',
+                'default' => '',
+                'description' => 'Optional AstrologyAPI Access Token (x-astrologyapi-key header; encrypted at rest).',
+            ],
+        ];
+
+        $existingSettings = SeoSetting::orderBy('group')->orderBy('key')->get();
+        $byKey = $existingSettings->keyBy('key');
+
+        $engineSettings = [];
+        foreach ($engineKeys as $k => $meta) {
+            $row = $byKey->get($k);
+            $rawValue = $row ? $row->value : $meta['default'];
+            $isSecret = SeoSetting::isSecretKey($k);
+            $hasSaved = false;
+            $displayValue = $rawValue;
+
+            if ($isSecret) {
+                $decrypted = SeoSetting::getDecryptedValue($k);
+                $hasSaved = is_string($decrypted) && $decrypted !== '';
+                $displayValue = $hasSaved ? SeoSetting::maskSecret($decrypted) : '';
+            }
+
+            $engineSettings[$k] = [
+                'key' => $k,
+                'group' => $meta['group'],
+                'value' => $displayValue,
+                'is_secret' => $isSecret,
+                'has_saved' => $hasSaved,
+                'description' => $row?->description ?: $meta['description'],
+            ];
+        }
+
+        $settings = $existingSettings->reject(fn ($s) => array_key_exists($s->key, $engineKeys))->values();
+        $engineManager = app(\App\Services\AstrologyEngine\AstrologyEngineManager::class);
+        $engineStatus = [
+            'selected_driver' => (string) ($engineSettings['astrology_engine_driver']['value'] ?: 'null'),
+            'resolved_driver' => $engineManager->resolveDriverName(),
+            'astrologyapi_ready' => $engineManager->hasCredentials('astrologyapi'),
+        ];
+
         $cities = SeoPanchangCity::orderBy('sort_order')->get();
         $authors = SeoAuthor::orderBy('name')->get();
         $horoscopes = SeoHoroscopeEntry::with('language')->latest()->take(30)->get();
         $languages = Language::where('is_active', true)->orderBy('id')->get();
-        return view('admin.seo.settings', compact('settings', 'cities', 'authors', 'horoscopes', 'languages'));
+        return view('admin.seo.settings', compact('settings', 'engineSettings', 'engineStatus', 'cities', 'authors', 'horoscopes', 'languages'));
     }
 
     public function storeCity(Request $request)
@@ -371,11 +433,43 @@ class SeoManagerController extends Controller
 
     public function updateSettings(Request $request)
     {
+        $engineGroups = [
+            'astrology_engine_driver' => 'engine',
+            'astrologyapi_user_id' => 'astrologyapi',
+            'astrologyapi_api_key' => 'astrologyapi',
+            'astrologyapi_base_url' => 'astrologyapi',
+            'astrologyapi_access_token' => 'astrologyapi',
+        ];
+
         foreach ($request->input('settings', []) as $key => $value) {
-            SeoSetting::setValue((string) $key, is_string($value) ? trim($value) : null);
+            $k = (string) $key;
+            $val = is_string($value) ? trim($value) : null;
+
+            // Never wipe encrypted secret keys on blank or masked submit
+            if (SeoSetting::isSecretKey($k) && ($val === null || $val === '' || SeoSetting::isMaskedValue($val))) {
+                continue;
+            }
+
+            // Never wipe existing non-empty settings if a totally empty array value was sent accidentally
+            if ($val === null) {
+                continue;
+            }
+
+            if ($k === 'astrologyapi_base_url' && $val !== '') {
+                $val = rtrim($val, '/');
+                $scheme = strtolower((string) parse_url($val, PHP_URL_SCHEME));
+                $host = (string) parse_url($val, PHP_URL_HOST);
+                if (! in_array($scheme, ['https', 'http'], true) || $host === '' || filter_var($val, FILTER_VALIDATE_URL) === false) {
+                    return back()->withErrors(['settings.astrologyapi_base_url' => 'AstrologyAPI base URL must be a valid https:// or http:// URL.']);
+                }
+            }
+
+            $group = $engineGroups[$k] ?? 'general';
+            SeoSetting::setValue($k, $val, $group);
         }
+
         $this->clearSeoCaches();
-        return back()->with('success', 'SEO settings updated & cache cleared.');
+        return back()->with('success', 'SEO & AstrologyAPI engine settings updated safely.');
     }
 
     public function clearCache()
