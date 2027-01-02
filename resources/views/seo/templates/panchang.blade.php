@@ -217,6 +217,30 @@
 @endphp
 
 <style>
+    .pc-planets-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: start;
+    }
+    @media (min-width: 1280px) {
+        .pc-planets-grid {
+            grid-template-columns: minmax(0, 1fr) 248px;
+        }
+    }
+    @media (min-width: 1024px) {
+        .pc-sticky-aside {
+            position: sticky;
+            top: 96px;
+            align-self: start;
+            max-height: calc(100vh - 112px);
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+        .pc-sticky-aside::-webkit-scrollbar {
+            display: none;
+        }
+    }
     .pc-card {
         background: #ffffff;
         border: 1px solid #e7e5e4;
@@ -604,34 +628,35 @@
                 {{-- SCREENSHOT 4: PLANETARY POSITIONS + NORTH INDIAN LAGNA CHART SVG --}}
                 <section class="pc-card min-w-0 p-5 sm:p-6 space-y-4">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">Planetary Positions</h2>
-                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start min-w-0">
-                        <div class="xl:col-span-7 min-w-0 overflow-x-auto -mx-1 px-1 rounded-2xl border border-stone-200 dark:border-white/10">
-                            <table class="w-full min-w-[400px] text-xs sm:text-sm text-left">
+                    <div class="grid grid-cols-1 gap-5 items-start min-w-0" style="grid-template-columns: minmax(0, 1fr);">
+                        <div class="pc-planets-grid">
+                        <div class="min-w-0 overflow-x-auto xl:overflow-x-visible rounded-2xl border border-stone-200 dark:border-white/10">
+                            <table class="w-full text-xs sm:text-[13px] text-left" style="border-collapse: collapse;">
                                 <thead class="bg-stone-50 dark:bg-white/5 text-[11px] uppercase tracking-wider text-slate-500 dark:text-amber-200/70">
                                     <tr>
-                                        <th class="px-3.5 py-2.5">Planet</th>
-                                        <th class="px-3 py-2.5">Rashi</th>
-                                        <th class="px-3 py-2.5">Longitude</th>
-                                        <th class="px-3 py-2.5">Nakshatra</th>
-                                        <th class="px-3 py-2.5 text-center">Pada</th>
+                                        <th class="px-3 py-2.5">Planet</th>
+                                        <th class="px-2.5 py-2.5">Rashi</th>
+                                        <th class="px-2.5 py-2.5">Longitude</th>
+                                        <th class="px-2.5 py-2.5">Nakshatra</th>
+                                        <th class="px-2 py-2.5 text-center">Pada</th>
                                     </tr>
                                 </thead>
                                 <tbody id="pc-planets-body" class="divide-y divide-stone-100 dark:divide-white/5">
                                     @foreach($planetaryPositions as $p)
                                         <tr class="hover:bg-amber-50/40 dark:hover:bg-white/5">
-                                            <td class="px-3.5 py-2.5 font-semibold text-slate-900 dark:text-white whitespace-nowrap">{{ $p['name'] }}</td>
-                                            <td class="px-3 py-2.5 text-slate-700 dark:text-amber-100/85 whitespace-nowrap">{{ $p['rashi'] }}</td>
-                                            <td class="px-3 py-2.5 font-mono text-xs text-slate-600 dark:text-amber-100/75 whitespace-nowrap">{{ $p['longitude_dms'] }}</td>
-                                            <td class="px-3 py-2.5 text-slate-700 dark:text-amber-100/85 whitespace-nowrap">{{ $p['nakshatra'] }}</td>
-                                            <td class="px-3 py-2.5 text-center text-slate-600 dark:text-amber-100/75">{{ $p['pada'] }}</td>
+                                            <td class="px-3 py-2.5 font-semibold text-slate-900 dark:text-white whitespace-nowrap">{{ $p['name'] }}</td>
+                                            <td class="px-2.5 py-2.5 text-slate-700 dark:text-amber-100/85 whitespace-nowrap">{{ $p['rashi'] }}</td>
+                                            <td class="px-2.5 py-2.5 font-mono text-xs text-slate-600 dark:text-amber-100/75 whitespace-nowrap">{{ $p['longitude_dms'] }}</td>
+                                            <td class="px-2.5 py-2.5 text-slate-700 dark:text-amber-100/85 whitespace-nowrap">{{ $p['nakshatra'] }}</td>
+                                            <td class="px-2.5 py-2.5 text-center text-slate-600 dark:text-amber-100/75">{{ $p['pada'] }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
                             </table>
                         </div>
-                        <div class="xl:col-span-5 flex flex-col items-center">
+                        <div class="flex flex-col items-center">
                             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">North Indian Lagna Chart</div>
-                            <svg id="pc-lagna-svg" viewBox="0 0 320 320" class="w-full max-w-[290px] aspect-square rounded-2xl bg-amber-50/40 dark:bg-[#1C1217] border border-amber-200/80 dark:border-surya-gold/35" role="img" aria-label="North Indian Lagna Chart">
+                            <svg id="pc-lagna-svg" viewBox="0 0 320 320" class="w-full max-w-[260px] aspect-square rounded-2xl bg-amber-50/40 dark:bg-[#1C1217] border border-amber-200/80 dark:border-surya-gold/35" role="img" aria-label="North Indian Lagna Chart">
                                 <rect x="8" y="8" width="304" height="304" fill="none" stroke="#b45309" stroke-width="1.5"/>
                                 <line x1="8" y1="8" x2="312" y2="312" stroke="#b45309" stroke-width="1.2"/>
                                 <line x1="312" y1="8" x2="8" y2="312" stroke="#b45309" stroke-width="1.2"/>
@@ -650,6 +675,7 @@
                                     @endforeach
                                 </g>
                             </svg>
+                        </div>
                         </div>
                     </div>
                 </section>
@@ -891,7 +917,7 @@
     </div>
 
     {{-- RIGHT SIDEBAR (4 cols — SCREENSHOT 7) --}}
-    <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+    <aside class="lg:col-span-4 space-y-5 pc-sticky-aside">
         {{-- Panchang Elements Nav --}}
         <div class="pc-card p-5">
             <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-amber-200/60 mb-3">Panchang Elements</h3>
@@ -1321,11 +1347,11 @@
         if (pBody && Array.isArray(d.planetary_positions)) {
             pBody.innerHTML = d.planetary_positions.map(p =>
                 `<tr class="hover:bg-amber-50/40 dark:hover:bg-white/5">
-                    <td class="px-3.5 py-2.5 font-semibold text-slate-900 dark:text-white whitespace-nowrap">${esc(p.name)}</td>
-                    <td class="px-3 py-2.5 text-slate-700 dark:text-amber-100/85 whitespace-nowrap">${esc(p.rashi)}</td>
-                    <td class="px-3 py-2.5 font-mono text-xs text-slate-600 dark:text-amber-100/75 whitespace-nowrap">${esc(p.longitude_dms)}</td>
-                    <td class="px-3 py-2.5 text-slate-700 dark:text-amber-100/85 whitespace-nowrap">${esc(p.nakshatra)}</td>
-                    <td class="px-3 py-2.5 text-center text-slate-600 dark:text-amber-100/75">${esc(p.pada)}</td>
+                    <td class="px-3 py-2.5 font-semibold text-slate-900 dark:text-white whitespace-nowrap">${esc(p.name)}</td>
+                    <td class="px-2.5 py-2.5 text-slate-700 dark:text-amber-100/85 whitespace-nowrap">${esc(p.rashi)}</td>
+                    <td class="px-2.5 py-2.5 font-mono text-xs text-slate-600 dark:text-amber-100/75 whitespace-nowrap">${esc(p.longitude_dms)}</td>
+                    <td class="px-2.5 py-2.5 text-slate-700 dark:text-amber-100/85 whitespace-nowrap">${esc(p.nakshatra)}</td>
+                    <td class="px-2.5 py-2.5 text-center text-slate-600 dark:text-amber-100/75">${esc(p.pada)}</td>
                 </tr>`
             ).join('');
         }
