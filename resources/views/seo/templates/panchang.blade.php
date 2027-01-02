@@ -363,20 +363,14 @@
             grid-template-columns: minmax(0, 1fr) 248px;
         }
     }
-    @media (min-width: 1024px) {
-        .pc-sticky-aside {
-            position: sticky;
-            top: 96px;
-            align-self: start;
-            max-height: calc(100vh - 112px);
-            overflow-y: auto;
-            scrollbar-width: none;
-        }
-        .pc-sticky-aside::-webkit-scrollbar {
-            display: none;
-        }
-    }
-    .pc-card {
+    /* ===== Panchang page: natural page scroll =====
+       The right sidebar is NOT pinned; it keeps its natural height and
+       scrolls away with the page while the longer left column keeps the page
+       scrolling. The parent grid already uses items-start so the column
+       doesn't stretch, and a small spacer keeps whitespace balanced. */
+    .pc-aside {
+        align-self: start;
+    }    .pc-card {
         background: #ffffff;
         border: 1px solid #e7e5e4;
         border-radius: 1.25rem;
@@ -1812,7 +1806,7 @@
     </div>
 
     {{-- RIGHT SIDEBAR (4 cols — SCREENSHOT 7) --}}
-    <aside class="lg:col-span-4 space-y-5 pc-sticky-aside">
+    <aside class="lg:col-span-4 space-y-5 pc-aside">
         {{-- Panchang Elements Nav --}}
         <div class="pc-card p-5">
             <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-amber-200/60 mb-3">Panchang Elements</h3>
