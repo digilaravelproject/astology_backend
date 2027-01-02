@@ -350,6 +350,18 @@ class SeoPublicController extends Controller
         return redirect($url, 301);
     }
 
+    public function showNumerologyIntroduction(Request $request)
+    {
+        $request->attributes->set('panchang_canonical_path', 'numerology-introduction');
+        $request->attributes->set('skip_seo_redirect', true);
+
+        $targetPath = $this->resolver->resolve('numerology-introduction', true)
+            ? 'numerology-introduction'
+            : 'numerology';
+
+        return $this->show($request, $targetPath);
+    }
+
     public function show(Request $request, string $path)
     {
         $skipRedirects = (bool) $request->attributes->get('skip_seo_redirect', false);

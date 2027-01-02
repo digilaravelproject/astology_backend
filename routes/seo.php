@@ -46,6 +46,8 @@ Route::get('/panchang/today', [SeoPublicController::class, 'redirectPanchangCano
 Route::get('/panchang/tomorrow', [SeoPublicController::class, 'redirectPanchangCanonical'])
     ->defaults('targetPath', '/panchang/tomorrow-panchang');
 Route::redirect('/numerology/name-numerology-calculator', '/name-numerology-calculator', 301);
+Route::get('/numerology-introduction', [SeoPublicController::class, 'showNumerologyIntroduction'])
+    ->name('seo.numerology.introduction');
 Route::redirect('/astrology-blog', '/blog', 301);
 Route::redirect('/blogs', '/blog', 301);
 Route::redirect('/blogs/{slug}', '/blog/{slug}', 301)->where('slug', '[A-Za-z0-9\-]+');

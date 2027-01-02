@@ -1839,14 +1839,15 @@
             <ul class="space-y-1 text-sm">
                 @foreach([
                     ['/panchang/today-panchang', 'Today Panchang', null, 'today'],
-                    ['/panchang/tomorrow-panchang', 'Tomorrow Panchang', null, 'tomorrow'],
                     ['/panchang/rahu-kaal', 'Rahu Kaal', 'rahu-kaal', 'element'],
                     ['/panchang/choghadiya', 'Choghadiya', 'choghadiya', 'element'],
                     ['/panchang/tithi', 'Tithi', 'tithi', 'element'],
                     ['/panchang/vaar', 'Vaar', 'vaar', 'element'],
                     ['/panchang/hora', 'Hora', 'hora', 'element'],
                     ['/panchang/karana', 'Karana', 'karana', 'element'],
-                    ['/panchang/gowri-panchangam', 'Gowri Panchangam', 'gowri-panchangam', 'element'],
+                    ['/panchang/tomorrow-panchang', 'Tomorrow Panchang', null, 'tomorrow'],
+                    ['/shubh-muhurat', 'Shubh Muhurat', null, 'link'],
+                    ['/numerology-introduction', 'Numerology Introduction', null, 'link'],
                 ] as [$pUrl, $pLbl, $pEl, $pMode])
                     @php
                         $isActiveLink = ($pMode === 'element' && $activeElement === $pEl)

@@ -372,17 +372,17 @@
                     ['label' => 'FLAMES Calculator', 'url' => '/flames-calculator'],
                     ['label' => 'Age Calculator', 'url' => '/age-calculator'],
                 ]],
-                ['label' => 'Panchang', 'url' => '/panchang/today', 'children' => [
-                    ['label' => 'Today Panchang', 'url' => '/panchang/today'],
-                    ['label' => 'Tomorrow Panchang', 'url' => '/panchang/tomorrow'],
+                ['label' => 'Panchang', 'url' => '/panchang/today-panchang', 'children' => [
+                    ['label' => 'Today Panchang', 'url' => '/panchang/today-panchang'],
                     ['label' => 'Rahu Kaal', 'url' => '/panchang/rahu-kaal'],
                     ['label' => 'Choghadiya', 'url' => '/panchang/choghadiya'],
                     ['label' => 'Tithi', 'url' => '/panchang/tithi'],
                     ['label' => 'Vaar', 'url' => '/panchang/vaar'],
                     ['label' => 'Hora', 'url' => '/panchang/hora'],
                     ['label' => 'Karana', 'url' => '/panchang/karana'],
-                    ['label' => 'Yoga', 'url' => '/panchang/yoga'],
+                    ['label' => 'Tomorrow Panchang', 'url' => '/panchang/tomorrow-panchang'],
                     ['label' => 'Shubh Muhurat', 'url' => '/shubh-muhurat'],
+                    ['label' => 'Numerology Introduction', 'url' => '/numerology-introduction'],
                 ]],
                 ['label' => 'Blog', 'url' => '/blog', 'children' => []],
             ];
