@@ -37,6 +37,10 @@ Route::get('/panchang/tomorrow-panchang', [SeoPublicController::class, 'showPanc
     ->defaults('sourcePath', 'panchang/tomorrow')
     ->defaults('canonicalPath', 'panchang/tomorrow-panchang')
     ->name('seo.panchang.tomorrow-panchang');
+Route::get('/panchang/gowri-panchangam', [SeoPublicController::class, 'showPanchangCanonical'])
+    ->defaults('sourcePath', 'kn/panchang/gowri-panchangam')
+    ->defaults('canonicalPath', 'panchang/gowri-panchangam')
+    ->name('seo.panchang.gowri-panchangam');
 Route::get('/panchang/today', [SeoPublicController::class, 'redirectPanchangCanonical'])
     ->defaults('targetPath', '/panchang/today-panchang');
 Route::get('/panchang/tomorrow', [SeoPublicController::class, 'redirectPanchangCanonical'])

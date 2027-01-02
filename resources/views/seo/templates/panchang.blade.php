@@ -9,14 +9,11 @@
         -webkit-appearance: none !important;
         -moz-appearance: none !important;
         appearance: none !important;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B0D31' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
-        background-repeat: no-repeat !important;
-        background-position: right 0.9rem center !important;
-        background-size: 13px 13px !important;
-        padding-right: 2.4rem !important;
+        background-image: none !important;
+        padding-right: 2.5rem !important;
     }
-    .dark #panchang-filter select {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23C99A5B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    #panchang-filter select::-ms-expand {
+        display: none !important;
     }
 </style>
 @php
@@ -329,7 +326,11 @@
             @endif
         </div>
         <h1 class="type-h1 text-slate-900 dark:text-white leading-tight">
-            {{ $hFirst }} @if($hRest)<span class="surya-headline-gradient">{{ $hRest }}</span>@endif
+            @if($hRest)
+                {{ $hFirst }} <span class="surya-headline-gradient">{{ $hRest }}</span>
+            @else
+                <span class="surya-headline-gradient">{{ $hFirst }}</span>
+            @endif
         </h1>
         @if($heroSubtitle !== '')
             <p class="type-body-13 text-slate-600 dark:text-amber-100/80 mt-2 leading-snug line-clamp-2">{{ $heroSubtitle }}</p>
@@ -346,13 +347,16 @@
             <form method="GET" action="{{ $currentBase }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                 <div class="sm:col-span-5">
                     <label for="panchang-city" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-amber-200/70 mb-1">City</label>
-                    <select id="panchang-city" name="city" class="w-full rounded-xl px-4 py-2.5 text-sm font-semibold bg-stone-50 dark:bg-[#1C1217] text-slate-900 dark:text-white border border-stone-200 dark:border-surya-gold/30 focus:border-surya-red focus:outline-none">
-                        @foreach($cities as $c)
-                            @if(strtolower($c->name) !== 'odisha' && strtolower($c->slug) !== 'odisha')
-                                <option value="{{ $c->slug }}" @selected($city && $city->id === $c->id)>{{ $c->name }}</option>
-                            @endif
-                        @endforeach
-                    </select>
+                    <div class="relative">
+                        <select id="panchang-city" name="city" style="-webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: none;" class="w-full appearance-none rounded-xl pl-4 pr-10 py-2.5 text-sm font-semibold bg-stone-50 dark:bg-[#1C1217] text-slate-900 dark:text-white border border-stone-200 dark:border-surya-gold/30 focus:border-surya-red focus:outline-none">
+                            @foreach($cities as $c)
+                                @if(strtolower($c->name) !== 'odisha' && strtolower($c->slug) !== 'odisha')
+                                    <option value="{{ $c->slug }}" @selected($city && $city->id === $c->id)>{{ $c->name }}</option>
+                                @endif
+                            @endforeach
+                        </select>
+                        <i class="fa-solid fa-chevron-down text-[11px] text-surya-red dark:text-surya-gold pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
+                    </div>
                 </div>
                 <div class="sm:col-span-4">
                     <label for="panchang-date" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-amber-200/70 mb-1">Date</label>
@@ -506,30 +510,32 @@
                                     <span class="flex items-center gap-2"><i class="fa-solid {{ $cIcon }} text-surya-gold"></i> {{ $cTitle }}</span>
                                     <span class="text-[11px] text-amber-100/85">{{ count($cRows) }} Slots</span>
                                 </div>
-                                <table class="w-full text-sm">
-                                    <tbody>
-                                        @forelse($cRows as $slot)
-                                            @php $isActiveSlot = $isSlotActive($slot['start'] ?? null, $slot['end'] ?? null); @endphp
-                                            <tr class="border-t border-stone-100 dark:border-white/5 transition {{ $isActiveSlot ? 'bg-amber-50 dark:bg-surya-gold/20 ring-1 ring-inset ring-surya-gold/60' : 'hover:bg-stone-50/70 dark:hover:bg-white/5' }}">
-                                                <td class="px-3.5 py-2.5 font-semibold text-slate-900 dark:text-white">
-                                                    <span class="flex items-center gap-1.5">
-                                                        {{ $slot['name'] }}
-                                                        @if($isActiveSlot)<span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-surya-red text-white">Now</span>@endif
-                                                    </span>
-                                                    <span class="block text-[11px] font-normal text-slate-400">{{ $slot['ruler'] ?? '' }}</span>
-                                                </td>
-                                                <td class="px-2 py-2.5 text-xs text-slate-700 dark:text-amber-100/85 whitespace-nowrap type-numeric font-medium">
-                                                    {{ $fmtTime($slot['start'] ?? null) }} – {{ $fmtTime($slot['end'] ?? null) }}
-                                                </td>
-                                                <td class="px-3 py-2.5 text-right">
-                                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $qualityBadge($slot['quality'] ?? 'neutral') }}">{{ $slot['nature'] ?? ucfirst($slot['quality'] ?? '') }}</span>
-                                                </td>
-                                            </tr>
-                                        @empty
-                                            <tr><td colspan="3" class="px-4 py-6 text-center text-xs text-slate-500">Choghadiya timings unavailable for this date.</td></tr>
-                                        @endforelse
-                                    </tbody>
-                                </table>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full min-w-[300px] text-sm">
+                                        <tbody>
+                                            @forelse($cRows as $slot)
+                                                @php $isActiveSlot = $isSlotActive($slot['start'] ?? null, $slot['end'] ?? null); @endphp
+                                                <tr class="border-t border-stone-100 dark:border-white/5 transition {{ $isActiveSlot ? 'bg-amber-50 dark:bg-surya-gold/20 ring-1 ring-inset ring-surya-gold/60' : 'hover:bg-stone-50/70 dark:hover:bg-white/5' }}">
+                                                    <td class="px-3 py-2.5 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                                                        <span class="flex items-center gap-1.5">
+                                                            {{ $slot['name'] }}
+                                                            @if($isActiveSlot)<span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-surya-red text-white">Now</span>@endif
+                                                        </span>
+                                                        <span class="block text-[11px] font-normal text-slate-400">{{ $slot['ruler'] ?? '' }}</span>
+                                                    </td>
+                                                    <td class="px-2 py-2.5 text-xs text-slate-700 dark:text-amber-100/85 whitespace-nowrap type-numeric font-medium">
+                                                        {{ $fmtTime($slot['start'] ?? null) }} – {{ $fmtTime($slot['end'] ?? null) }}
+                                                    </td>
+                                                    <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                                                        <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $qualityBadge($slot['quality'] ?? 'neutral') }}">{{ $slot['nature'] ?? ucfirst($slot['quality'] ?? '') }}</span>
+                                                    </td>
+                                                </tr>
+                                            @empty
+                                                <tr><td colspan="3" class="px-4 py-6 text-center text-xs text-slate-500">Choghadiya timings unavailable for this date.</td></tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         @endforeach
                     </div>
@@ -570,25 +576,27 @@
                                     <span class="flex items-center gap-2"><i class="fa-solid {{ $hIcon }} text-surya-gold"></i> {{ $hTitle }}</span>
                                     <span class="text-[11px] text-amber-100/85">{{ count($hRows) }} Hours</span>
                                 </div>
-                                <table class="w-full text-sm">
-                                    <tbody>
-                                        @forelse($hRows as $slot)
-                                            @php $isActiveSlot = $isSlotActive($slot['start'] ?? null, $slot['end'] ?? null); @endphp
-                                            <tr class="border-t border-stone-100 dark:border-white/5 transition {{ $isActiveSlot ? 'bg-amber-50 dark:bg-surya-gold/20 ring-1 ring-inset ring-surya-gold/60' : 'hover:bg-stone-50/70 dark:hover:bg-white/5' }}">
-                                                <td class="px-3.5 py-2.5 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
-                                                    {{ $slot['planet'] }}
-                                                    @if($isActiveSlot)<span class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-surya-red text-white">Now</span>@endif
-                                                </td>
-                                                <td class="px-2 py-2.5 text-xs text-slate-700 dark:text-amber-100/85 whitespace-nowrap type-numeric">
-                                                    {{ $fmtTime($slot['start'] ?? null) }} – {{ $fmtTime($slot['end'] ?? null) }}
-                                                </td>
-                                                <td class="px-3 py-2.5 text-[11px] text-slate-500 dark:text-amber-100/70 leading-snug">{{ $slot['guidance'] ?? '' }}</td>
-                                            </tr>
-                                        @empty
-                                            <tr><td colspan="3" class="px-4 py-6 text-center text-xs text-slate-500">Hora timings unavailable for this date.</td></tr>
-                                        @endforelse
-                                    </tbody>
-                                </table>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full min-w-[300px] text-sm">
+                                        <tbody>
+                                            @forelse($hRows as $slot)
+                                                @php $isActiveSlot = $isSlotActive($slot['start'] ?? null, $slot['end'] ?? null); @endphp
+                                                <tr class="border-t border-stone-100 dark:border-white/5 transition {{ $isActiveSlot ? 'bg-amber-50 dark:bg-surya-gold/20 ring-1 ring-inset ring-surya-gold/60' : 'hover:bg-stone-50/70 dark:hover:bg-white/5' }}">
+                                                    <td class="px-3 py-2.5 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                                                        {{ $slot['planet'] }}
+                                                        @if($isActiveSlot)<span class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-surya-red text-white">Now</span>@endif
+                                                    </td>
+                                                    <td class="px-2 py-2.5 text-xs text-slate-700 dark:text-amber-100/85 whitespace-nowrap type-numeric">
+                                                        {{ $fmtTime($slot['start'] ?? null) }} – {{ $fmtTime($slot['end'] ?? null) }}
+                                                    </td>
+                                                    <td class="px-3 py-2.5 text-[11px] text-slate-500 dark:text-amber-100/70 leading-snug">{{ $slot['guidance'] ?? '' }}</td>
+                                                </tr>
+                                            @empty
+                                                <tr><td colspan="3" class="px-4 py-6 text-center text-xs text-slate-500">Hora timings unavailable for this date.</td></tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         @endforeach
                     </div>
@@ -770,19 +778,21 @@
                             @foreach([['Day', $gowriDay], ['Night', $gowriNight]] as [$gLabel, $gRows])
                                 <div class="rounded-2xl border border-stone-200 dark:border-white/10 overflow-hidden">
                                     <div class="px-4 py-2.5 bg-surya-red text-white font-semibold text-sm">{{ $gLabel }} Gowri</div>
-                                    <table class="w-full text-sm">
-                                        <tbody>
-                                            @foreach($gRows as $slot)
-                                                <tr class="border-t border-stone-100 dark:border-white/5">
-                                                    <td class="px-4 py-2 font-semibold text-slate-900 dark:text-white">{{ $slot['name'] }}</td>
-                                                    <td class="px-2 py-2 text-xs text-slate-600 dark:text-amber-100/80 whitespace-nowrap type-numeric">{{ $fmtTime($slot['start'] ?? null) }} – {{ $fmtTime($slot['end'] ?? null) }}</td>
-                                                    <td class="px-3 py-2 text-right">
-                                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $qualityBadge($slot['quality'] ?? 'neutral') }}">{{ ucfirst($slot['quality'] ?? 'neutral') }}</span>
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full min-w-[300px] text-sm">
+                                            <tbody>
+                                                @foreach($gRows as $slot)
+                                                    <tr class="border-t border-stone-100 dark:border-white/5">
+                                                        <td class="px-3 py-2 font-semibold text-slate-900 dark:text-white whitespace-nowrap">{{ $slot['name'] }}</td>
+                                                        <td class="px-2 py-2 text-xs text-slate-600 dark:text-amber-100/80 whitespace-nowrap type-numeric">{{ $fmtTime($slot['start'] ?? null) }} – {{ $fmtTime($slot['end'] ?? null) }}</td>
+                                                        <td class="px-3 py-2 text-right whitespace-nowrap">
+                                                            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $qualityBadge($slot['quality'] ?? 'neutral') }}">{{ ucfirst($slot['quality'] ?? 'neutral') }}</span>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             @endforeach
                         </div>
@@ -829,18 +839,20 @@
                                     <div class="px-4 py-2 bg-surya-red text-white font-semibold text-xs flex items-center gap-2">
                                         <i class="fa-solid {{ $cIcon }} text-surya-gold"></i> {{ $cTitle }}
                                     </div>
-                                    <table class="w-full text-xs">
-                                        <tbody>
-                                            @foreach($cRows as $slot)
-                                                @php $isActiveSlot = $isSlotActive($slot['start'] ?? null, $slot['end'] ?? null); @endphp
-                                                <tr class="border-t border-stone-100 dark:border-white/5 {{ $isActiveSlot ? 'bg-amber-50 dark:bg-surya-gold/20' : '' }}">
-                                                    <td class="px-3 py-2 font-semibold text-slate-900 dark:text-white">{{ $slot['name'] }}@if($isActiveSlot) <span class="px-1 rounded bg-surya-red text-white text-[9px]">Now</span>@endif</td>
-                                                    <td class="px-2 py-2 text-slate-600 dark:text-amber-100/80 whitespace-nowrap type-numeric">{{ $fmtTime($slot['start'] ?? null) }} – {{ $fmtTime($slot['end'] ?? null) }}</td>
-                                                    <td class="px-2.5 py-2 text-right"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $qualityBadge($slot['quality'] ?? 'neutral') }}">{{ $slot['nature'] ?? ucfirst($slot['quality'] ?? '') }}</span></td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full min-w-[300px] text-xs">
+                                            <tbody>
+                                                @foreach($cRows as $slot)
+                                                    @php $isActiveSlot = $isSlotActive($slot['start'] ?? null, $slot['end'] ?? null); @endphp
+                                                    <tr class="border-t border-stone-100 dark:border-white/5 {{ $isActiveSlot ? 'bg-amber-50 dark:bg-surya-gold/20' : '' }}">
+                                                        <td class="px-3 py-2 font-semibold text-slate-900 dark:text-white whitespace-nowrap">{{ $slot['name'] }}@if($isActiveSlot) <span class="px-1 rounded bg-surya-red text-white text-[9px]">Now</span>@endif</td>
+                                                        <td class="px-2 py-2 text-slate-600 dark:text-amber-100/80 whitespace-nowrap type-numeric">{{ $fmtTime($slot['start'] ?? null) }} – {{ $fmtTime($slot['end'] ?? null) }}</td>
+                                                        <td class="px-2.5 py-2 text-right whitespace-nowrap"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $qualityBadge($slot['quality'] ?? 'neutral') }}">{{ $slot['nature'] ?? ucfirst($slot['quality'] ?? '') }}</span></td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             @endforeach
                         </div>
@@ -926,7 +938,7 @@
                 <div class="divide-y divide-stone-100 dark:divide-white/10">
                     @foreach($resolvedFaqs as $idx => $faq)
                         <div x-data="{ open: {{ $idx === 0 ? 'true' : 'false' }} }" class="py-3 first:pt-0 last:pb-0">
-                            <button type="button" @click="open = !open" class="w-full flex items-center justify-between gap-4 text-left py-1 cursor-pointer">
+                            <button type="button" @click="open = !open" :aria-expanded="open" class="w-full flex items-center justify-between gap-4 text-left py-1 cursor-pointer">
                                 <span class="text-sm font-semibold text-slate-900 dark:text-white">{{ $faq['q'] }}</span>
                                 <span class="w-6 h-6 rounded-full bg-amber-50 dark:bg-surya-gold/15 border border-amber-200/80 dark:border-surya-gold/40 text-surya-red dark:text-surya-gold flex items-center justify-center shrink-0 text-xs transition" :class="open ? 'rotate-45' : ''">
                                     <i class="fa-solid fa-plus"></i>

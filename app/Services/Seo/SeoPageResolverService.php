@@ -15,22 +15,24 @@ class SeoPageResolverService
      * - ['type' => 'page', 'page' => SeoPage, 'translation' => SeoPageTranslation, 'locale' => Language, 'is_fallback' => bool, 'canonical_path' => string]
      * - null (not handled by SEO CMS)
      */
-    public function resolve(string $path): ?array
+    public function resolve(string $path, bool $skipRedirects = false): ?array
     {
         $normalized = trim(strtolower($path), '/');
 
-        // 1. Check redirects first (301/302/410)
-        $redirect = SeoRedirect::where('from_path', $normalized)
-            ->where('is_active', true)
-            ->first();
+        // 1. Check redirects first (301/302/410) unless caller is serving a canonical alias directly
+        if (!$skipRedirects) {
+            $redirect = SeoRedirect::where('from_path', $normalized)
+                ->where('is_active', true)
+                ->first();
 
-        if ($redirect) {
-            $redirect->increment('hits');
-            return [
-                'type' => 'redirect',
-                'to' => $redirect->to_path,
-                'status' => $redirect->status_code,
-            ];
+            if ($redirect) {
+                $redirect->increment('hits');
+                return [
+                    'type' => 'redirect',
+                    'to' => $redirect->to_path,
+                    'status' => $redirect->status_code,
+                ];
+            }
         }
 
         // 2. Direct match on full_path (published translation on active page)

@@ -328,9 +328,18 @@ class SeoPublicController extends Controller
 
     public function showPanchangCanonical(Request $request, string $sourcePath = 'panchang/today', string $canonicalPath = 'panchang/today-panchang')
     {
-        $request->attributes->set('panchang_canonical_path', ltrim($canonicalPath, '/'));
+        $cleanCanonical = ltrim($canonicalPath, '/');
+        $cleanSource = ltrim($sourcePath, '/');
 
-        return $this->show($request, $sourcePath);
+        $request->attributes->set('panchang_canonical_path', $cleanCanonical);
+        $request->attributes->set('skip_seo_redirect', true);
+
+        // If the primary sourcePath is missing in DB, fall back to canonicalPath directly
+        $targetPath = $this->resolver->resolve($cleanSource, true)
+            ? $cleanSource
+            : $cleanCanonical;
+
+        return $this->show($request, $targetPath);
     }
 
     public function redirectPanchangCanonical(Request $request, string $targetPath = '/panchang/today-panchang')
@@ -343,7 +352,8 @@ class SeoPublicController extends Controller
 
     public function show(Request $request, string $path)
     {
-        $resolved = $this->resolver->resolve($path);
+        $skipRedirects = (bool) $request->attributes->get('skip_seo_redirect', false);
+        $resolved = $this->resolver->resolve($path, $skipRedirects);
         abort_if(!$resolved, 404);
 
         if ($resolved['type'] === 'redirect') {

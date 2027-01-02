@@ -33,13 +33,15 @@ class PanchangCacheService
         $safeLocale = $this->normalizeLocale($locale);
         $cacheKey = "seo:panchang:{$city->id}:{$safeDate}:{$safeLocale}";
         $store = Cache::store(config('seo.cache_store', 'seo_failover'));
+        $lat = (float) $city->latitude;
+        $lng = (float) $city->longitude;
 
         if (! $forceRefresh) {
             // L1 Cache (Redis / seo_failover)
             try {
                 $cached = $store->get($cacheKey);
                 if (is_array($cached) && ! empty($cached['success'])) {
-                    return $this->enrichPanchangPayload($cached, $safeDate, $city->timezone ?: 'Asia/Kolkata');
+                    return $this->enrichPanchangPayload($cached, $safeDate, $city->timezone ?: 'Asia/Kolkata', $lat, $lng);
                 }
             } catch (\Throwable) {
             }
@@ -52,7 +54,7 @@ class PanchangCacheService
                 ->first();
 
             if ($dbRow && is_array($dbRow->payload_json) && ! empty($dbRow->payload_json['success'])) {
-                $enriched = $this->enrichPanchangPayload($dbRow->payload_json, $safeDate, $city->timezone ?: 'Asia/Kolkata');
+                $enriched = $this->enrichPanchangPayload($dbRow->payload_json, $safeDate, $city->timezone ?: 'Asia/Kolkata', $lat, $lng);
                 $l1Ttl = $this->computeL1Ttl($enriched, $safeDate, $city->timezone ?: 'Asia/Kolkata');
                 try {
                     $store->put($cacheKey, $enriched, $l1Ttl);
@@ -66,15 +68,15 @@ class PanchangCacheService
         // L3 Hybrid Fetch (Live API primary -> LocalPanchangCalculator fallback)
         $tz = $city->timezone ?: 'Asia/Kolkata';
         $data = $this->fetchHybrid(
-            (float) $city->latitude,
-            (float) $city->longitude,
+            $lat,
+            $lng,
             $tz,
             $safeDate,
             $safeLocale
         );
 
         if (! empty($data['success'])) {
-            $data = $this->enrichPanchangPayload($data, $safeDate, $tz);
+            $data = $this->enrichPanchangPayload($data, $safeDate, $tz, $lat, $lng);
             $ttlSeconds = $this->computeL2Ttl($data, $safeDate, $tz);
             $l1Ttl = $this->computeL1Ttl($data, $safeDate, $tz);
 
@@ -124,7 +126,7 @@ class PanchangCacheService
         try {
             $cached = $store->get($cacheKey);
             if (is_array($cached) && ! empty($cached['success'])) {
-                return $cached;
+                return $this->enrichPanchangPayload($cached, $safeDate, $safeTz, $rLat, $rLng);
             }
         } catch (\Throwable) {
         }
@@ -132,7 +134,7 @@ class PanchangCacheService
         $data = $this->fetchHybrid($rLat, $rLng, $safeTz, $safeDate, $safeLocale);
 
         if (! empty($data['success'])) {
-            $data = $this->enrichPanchangPayload($data, $safeDate, $safeTz);
+            $data = $this->enrichPanchangPayload($data, $safeDate, $safeTz, $rLat, $rLng);
             $ttl = $this->computeL1Ttl($data, $safeDate, $safeTz);
             try {
                 $store->put($cacheKey, $data, $ttl);
@@ -259,8 +261,13 @@ class PanchangCacheService
      * @param  array<string, mixed>  $payload
      * @return array<string, mixed>
      */
-    protected function enrichPanchangPayload(array $payload, string $date, string $timezone): array
-    {
+    protected function enrichPanchangPayload(
+        array $payload,
+        string $date,
+        string $timezone,
+        float $lat = 28.6139,
+        float $lng = 77.2090
+    ): array {
         if (empty($payload['success'])) {
             return $payload;
         }
@@ -275,6 +282,93 @@ class PanchangCacheService
         foreach (['tithi', 'nakshatra', 'yoga', 'karana', 'vaar', 'sunrise', 'sunset', 'rahu_kaal', 'abhijit_muhurat'] as $flatKey) {
             if (! isset($data[$flatKey]) && isset($payload[$flatKey])) {
                 $data[$flatKey] = $payload[$flatKey];
+            }
+        }
+
+        // Fill missing ends_at (tithi/nakshatra/yoga/karana) and karana.next from LocalPanchangCalculator
+        $limbs = ['tithi', 'nakshatra', 'yoga', 'karana'];
+        $needsLimbEnrich = false;
+        foreach ($limbs as $limb) {
+            $val = $data[$limb] ?? null;
+            if (! is_array($val)) {
+                $needsLimbEnrich = true;
+                break;
+            }
+            $endsAt = trim((string) ($val['ends_at'] ?? ''));
+            if ($endsAt === '' || $endsAt === '—') {
+                $needsLimbEnrich = true;
+                break;
+            }
+            if ($limb === 'karana') {
+                $nextKarana = trim((string) ($val['next'] ?? ''));
+                if ($nextKarana === '' || $nextKarana === '—') {
+                    $needsLimbEnrich = true;
+                    break;
+                }
+            }
+        }
+
+        if ($needsLimbEnrich) {
+            try {
+                $coordLat = (float) ($payload['coordinates']['latitude'] ?? $lat);
+                $coordLng = (float) ($payload['coordinates']['longitude'] ?? $lng);
+                $localCalc = $this->localCalculator->calculate($coordLat, $coordLng, $safeTz, $localDate->toDateString(), 'en');
+                $localData = is_array($localCalc['data'] ?? null) ? $localCalc['data'] : [];
+
+                foreach ($limbs as $limb) {
+                    $existing = $data[$limb] ?? null;
+                    $fallbackLimb = is_array($localData[$limb] ?? null) ? $localData[$limb] : [];
+
+                    if (is_string($existing) && trim($existing) !== '') {
+                        $existing = ['name' => trim($existing)];
+                    } elseif (! is_array($existing)) {
+                        $existing = [];
+                    }
+
+                    if (empty($existing['name']) && ! empty($fallbackLimb['name'])) {
+                        $existing['name'] = $fallbackLimb['name'];
+                    }
+
+                    $endsAt = trim((string) ($existing['ends_at'] ?? ''));
+                    if (($endsAt === '' || $endsAt === '—') && ! empty($fallbackLimb['ends_at'])) {
+                        $existing['ends_at'] = $fallbackLimb['ends_at'];
+                    }
+
+                    if ($limb === 'karana') {
+                        $nextVal = trim((string) ($existing['next'] ?? ''));
+                        if ($nextVal === '' || $nextVal === '—') {
+                            $existingName = trim((string) ($existing['name'] ?? ''));
+                            $fallbackName = trim((string) ($fallbackLimb['name'] ?? ''));
+                            if ($existingName !== '' && $fallbackName !== '' && strcasecmp($existingName, $fallbackName) === 0 && ! empty($fallbackLimb['next'])) {
+                                $existing['next'] = $fallbackLimb['next'];
+                            } else {
+                                $derivedNext = $this->deriveNextKarana($existingName);
+                                if ($derivedNext !== null) {
+                                    $existing['next'] = $derivedNext;
+                                } elseif (! empty($fallbackLimb['next']) && strcasecmp($existingName, (string) $fallbackLimb['next']) !== 0) {
+                                    $existing['next'] = $fallbackLimb['next'];
+                                }
+                            }
+                        }
+                    } elseif ($limb === 'tithi') {
+                        if (empty($existing['paksha']) && ! empty($fallbackLimb['paksha'])) {
+                            $existing['paksha'] = $fallbackLimb['paksha'];
+                        }
+                    } elseif ($limb === 'nakshatra') {
+                        if (empty($existing['lord']) && ! empty($fallbackLimb['lord'])) {
+                            $existing['lord'] = $fallbackLimb['lord'];
+                        }
+                        if (empty($existing['pada']) && ! empty($fallbackLimb['pada'])) {
+                            $existing['pada'] = $fallbackLimb['pada'];
+                        }
+                    }
+
+                    if (! empty($existing)) {
+                        $data[$limb] = $existing;
+                    }
+                }
+            } catch (\Throwable) {
+                // Keep existing payload values intact on unexpected calculator error
             }
         }
 
@@ -428,5 +522,33 @@ class PanchangCacheService
         [$fh, $fm] = explode(':', $fallback);
 
         return CarbonImmutable::create($date->year, $date->month, $date->day, (int) $fh, (int) $fm, 0, $tz);
+    }
+
+    /**
+     * Derive the canonical next Vedic Karana from a given Karana name.
+     */
+    protected function deriveNextKarana(string $karanaName): ?string
+    {
+        $normalized = strtolower(trim($karanaName));
+        if ($normalized === '') {
+            return null;
+        }
+
+        $nextMap = [
+            'kimstughna' => 'Bava',
+            'bava' => 'Balava',
+            'balava' => 'Kaulava',
+            'kaulava' => 'Taitila',
+            'taitila' => 'Gara',
+            'gara' => 'Vanija',
+            'vanija' => 'Vishti',
+            'vishti' => 'Bava',
+            'bhadra' => 'Bava',
+            'shakuni' => 'Chatushpada',
+            'chatushpada' => 'Naga',
+            'naga' => 'Kimstughna',
+        ];
+
+        return $nextMap[$normalized] ?? null;
     }
 }
