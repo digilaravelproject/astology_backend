@@ -28,8 +28,19 @@ Route::redirect('/page/customer-support', '/support', 301);
 // Exact Competitor URL Parity Aliases (301 to single canonical URL — zero duplicate SEO)
 Route::redirect('/freekundli', '/kundli', 301);
 Route::redirect('/matchmaking', '/kundli-matching', 301);
-Route::redirect('/panchang/today-panchang', '/panchang/today', 301);
-Route::redirect('/panchang/tomorrow-panchang', '/panchang/tomorrow', 301);
+// Exact Astrotalk Panchang Canonical Slugs (zero redirect loops; legacy /today & /tomorrow 301 here)
+Route::get('/panchang/today-panchang', [SeoPublicController::class, 'showPanchangCanonical'])
+    ->defaults('sourcePath', 'panchang/today')
+    ->defaults('canonicalPath', 'panchang/today-panchang')
+    ->name('seo.panchang.today-panchang');
+Route::get('/panchang/tomorrow-panchang', [SeoPublicController::class, 'showPanchangCanonical'])
+    ->defaults('sourcePath', 'panchang/tomorrow')
+    ->defaults('canonicalPath', 'panchang/tomorrow-panchang')
+    ->name('seo.panchang.tomorrow-panchang');
+Route::get('/panchang/today', [SeoPublicController::class, 'redirectPanchangCanonical'])
+    ->defaults('targetPath', '/panchang/today-panchang');
+Route::get('/panchang/tomorrow', [SeoPublicController::class, 'redirectPanchangCanonical'])
+    ->defaults('targetPath', '/panchang/tomorrow-panchang');
 Route::redirect('/numerology/name-numerology-calculator', '/name-numerology-calculator', 301);
 Route::redirect('/astrology-blog', '/blog', 301);
 Route::redirect('/blogs', '/blog', 301);

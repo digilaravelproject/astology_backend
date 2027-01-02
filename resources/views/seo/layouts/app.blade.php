@@ -95,8 +95,8 @@
     </section>
     @endif
 
-    <!-- Dynamic FAQs -->
-    @if(!empty($translation->faqs_json) && is_array($translation->faqs_json))
+    <!-- Dynamic FAQs (only when template didn't render them inline inside its own 2-col grid) -->
+    @if(!empty($translation->faqs_json) && is_array($translation->faqs_json) && !View::hasSection('inline_seo_faqs'))
     <section class="mt-12" x-data="{ openFaq: 1 }">
         <h2 class="type-h2-26 text-slate-900 dark:text-white mb-5">
             Frequently Asked Questions

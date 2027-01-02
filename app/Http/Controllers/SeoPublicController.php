@@ -326,6 +326,21 @@ class SeoPublicController extends Controller
         return $this->show($request, $slug);
     }
 
+    public function showPanchangCanonical(Request $request, string $sourcePath = 'panchang/today', string $canonicalPath = 'panchang/today-panchang')
+    {
+        $request->attributes->set('panchang_canonical_path', ltrim($canonicalPath, '/'));
+
+        return $this->show($request, $sourcePath);
+    }
+
+    public function redirectPanchangCanonical(Request $request, string $targetPath = '/panchang/today-panchang')
+    {
+        $query = $request->getQueryString();
+        $url = '/' . ltrim($targetPath, '/') . ($query ? '?' . $query : '');
+
+        return redirect($url, 301);
+    }
+
     public function show(Request $request, string $path)
     {
         $resolved = $this->resolver->resolve($path);
@@ -345,8 +360,9 @@ class SeoPublicController extends Controller
         app()->setLocale($localeCode);
         $isFallback = $resolved['is_fallback'];
 
+        $canonicalPath = (string) ($request->attributes->get('panchang_canonical_path') ?: $resolved['canonical_path']);
         $breadcrumbs = $this->resolver->buildBreadcrumbs($page, $locale?->id ?? $page->default_language_id);
-        $meta = $this->metaBuilder->build($page, $translation, $resolved['canonical_path'], $isFallback);
+        $meta = $this->metaBuilder->build($page, $translation, $canonicalPath, $isFallback);
         $schemas = $this->schemaBuilder->build($page, $translation, $meta, $breadcrumbs);
         $menus = $this->navService->getMenusForLocale($localeCode);
 
@@ -356,19 +372,33 @@ class SeoPublicController extends Controller
         $config = $page->config_json ?? [];
         switch ($page->page_type) {
             case 'panchang':
-                $citySlug = $request->query('city', $config['city'] ?? 'mumbai');
-                $city = SeoPanchangCity::where('slug', $citySlug)->first()
-                    ?? SeoPanchangCity::where('is_active', true)->orderBy('sort_order')->first();
+                $cities = SeoPanchangCity::where('is_active', true)
+                    ->whereRaw('LOWER(name) != ?', ['odisha'])
+                    ->whereRaw('LOWER(slug) != ?', ['odisha'])
+                    ->orderBy('sort_order')
+                    ->get();
+                $citySlug = strtolower(trim((string) $request->query('city', $config['city'] ?? 'mumbai')));
+                $city = ($citySlug !== '' && $citySlug !== 'odisha')
+                    ? $cities->firstWhere('slug', $citySlug)
+                    : null;
+                $city = $city ?? $cities->first();
                 $panchangMode = (string) ($config['mode'] ?? 'today');
                 $panchangElement = isset($config['element']) ? (string) $config['element'] : null;
-                $date = $request->query('date', $panchangMode === 'tomorrow'
+                $defaultDate = $panchangMode === 'tomorrow'
                     ? now('Asia/Kolkata')->addDay()->toDateString()
-                    : now('Asia/Kolkata')->toDateString());
+                    : now('Asia/Kolkata')->toDateString();
+                $rawDate = trim((string) $request->query('date', $defaultDate));
+                try {
+                    $date = $rawDate !== '' ? \Carbon\Carbon::parse($rawDate, 'Asia/Kolkata')->toDateString() : $defaultDate;
+                } catch (\Throwable) {
+                    $date = $defaultDate;
+                }
                 $viewData['city'] = $city;
                 $viewData['date'] = $date;
                 $viewData['panchangMode'] = $panchangMode;
                 $viewData['panchangElement'] = $panchangElement;
-                $viewData['cities'] = SeoPanchangCity::where('is_active', true)->orderBy('sort_order')->get();
+                $viewData['cities'] = $cities;
+                $viewData['canonicalPanchangBase'] = '/' . ltrim($canonicalPath, '/');
                 $viewData['panchang'] = $city ? $this->panchangService->getForCityAndDate($city, $date, $localeCode) : null;
                 break;
 
@@ -537,7 +567,7 @@ class SeoPublicController extends Controller
         }
 
         $viewName = view()->exists($page->template_view) ? $page->template_view : 'seo.templates.page';
-        if (in_array($viewName, ['seo.templates.kundli', 'seo.templates.matchmaking', 'seo.templates.compatibility', 'seo.templates.tarot', 'seo.templates.calculator', 'seo.templates.blog'], true) && empty($viewData['sidebarAstrologers'])) {
+        if (in_array($viewName, ['seo.templates.kundli', 'seo.templates.matchmaking', 'seo.templates.compatibility', 'seo.templates.tarot', 'seo.templates.calculator', 'seo.templates.blog', 'seo.templates.panchang'], true) && empty($viewData['sidebarAstrologers'])) {
             try {
                 $candidates = Astrologer::with('user')
                     ->where('status', 'approved')

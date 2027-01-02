@@ -181,7 +181,7 @@
             <h3 class="type-small-11 uppercase text-slate-400 dark:text-amber-200/60 mb-4">Quick Links</h3>
             <ul class="space-y-1 type-link-14">
                 @foreach([
-                    ['/panchang/today', 'Today Panchang'],
+                    ['/panchang/today-panchang', 'Today Panchang'],
                     ['/kundli', 'Free Kundli'],
                     ['/kundli-matching', 'Kundli Matching'],
                     ['/horoscope/daily-horoscope', 'Daily Horoscope'],

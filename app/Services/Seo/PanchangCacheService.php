@@ -39,7 +39,7 @@ class PanchangCacheService
             try {
                 $cached = $store->get($cacheKey);
                 if (is_array($cached) && ! empty($cached['success'])) {
-                    return $cached;
+                    return $this->enrichPanchangPayload($cached, $safeDate, $city->timezone ?: 'Asia/Kolkata');
                 }
             } catch (\Throwable) {
             }
@@ -52,13 +52,14 @@ class PanchangCacheService
                 ->first();
 
             if ($dbRow && is_array($dbRow->payload_json) && ! empty($dbRow->payload_json['success'])) {
-                $l1Ttl = $this->computeL1Ttl($dbRow->payload_json, $safeDate, $city->timezone ?: 'Asia/Kolkata');
+                $enriched = $this->enrichPanchangPayload($dbRow->payload_json, $safeDate, $city->timezone ?: 'Asia/Kolkata');
+                $l1Ttl = $this->computeL1Ttl($enriched, $safeDate, $city->timezone ?: 'Asia/Kolkata');
                 try {
-                    $store->put($cacheKey, $dbRow->payload_json, $l1Ttl);
+                    $store->put($cacheKey, $enriched, $l1Ttl);
                 } catch (\Throwable) {
                 }
 
-                return $dbRow->payload_json;
+                return $enriched;
             }
         }
 
@@ -73,6 +74,7 @@ class PanchangCacheService
         );
 
         if (! empty($data['success'])) {
+            $data = $this->enrichPanchangPayload($data, $safeDate, $tz);
             $ttlSeconds = $this->computeL2Ttl($data, $safeDate, $tz);
             $l1Ttl = $this->computeL1Ttl($data, $safeDate, $tz);
 
@@ -130,6 +132,7 @@ class PanchangCacheService
         $data = $this->fetchHybrid($rLat, $rLng, $safeTz, $safeDate, $safeLocale);
 
         if (! empty($data['success'])) {
+            $data = $this->enrichPanchangPayload($data, $safeDate, $safeTz);
             $ttl = $this->computeL1Ttl($data, $safeDate, $safeTz);
             try {
                 $store->put($cacheKey, $data, $ttl);
@@ -247,5 +250,183 @@ class PanchangCacheService
         $loc = strtolower(trim($locale));
 
         return in_array($loc, ['en', 'hi', 'mr', 'kn'], true) ? $loc : 'en';
+    }
+
+    /**
+     * Guarantee Choghadiya (8+8), Hora (12+12), Gowri (8+8), and weekday-accurate
+     * Rahu/Gulika/Yamaganda Kaal even when a live API or older cache omits them.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    protected function enrichPanchangPayload(array $payload, string $date, string $timezone): array
+    {
+        if (empty($payload['success'])) {
+            return $payload;
+        }
+
+        $safeTz = $this->safeTimezone($timezone);
+        $localDate = CarbonImmutable::parse($this->normalizeDate($date, $safeTz), $safeTz)->startOfDay();
+        $weekdayIdx = $localDate->dayOfWeek; // 0=Sun..6=Sat
+        $weekdayName = $localDate->format('l');
+
+        $data = is_array($payload['data'] ?? null) ? $payload['data'] : [];
+        // Support flat driver payloads (e.g. PanchangClickEngine)
+        foreach (['tithi', 'nakshatra', 'yoga', 'karana', 'vaar', 'sunrise', 'sunset', 'rahu_kaal', 'abhijit_muhurat'] as $flatKey) {
+            if (! isset($data[$flatKey]) && isset($payload[$flatKey])) {
+                $data[$flatKey] = $payload[$flatKey];
+            }
+        }
+
+        $sunriseStr = $this->extractTimeString($data['sunrise'] ?? null, '06:00');
+        $sunsetStr = $this->extractTimeString($data['sunset'] ?? null, '18:00');
+
+        if (empty($data['choghadiya']['day']) || empty($data['choghadiya']['night'])) {
+            $data['choghadiya'] = $this->localCalculator->buildChoghadiyaFromTimes(
+                $localDate->toDateString(),
+                $safeTz,
+                $sunriseStr,
+                $sunsetStr
+            );
+        }
+
+        if (empty($data['hora']['day']) || empty($data['hora']['night'])) {
+            $data['hora'] = $this->localCalculator->buildHoraFromTimes(
+                $localDate->toDateString(),
+                $safeTz,
+                $sunriseStr,
+                $sunsetStr
+            );
+        }
+
+        if (empty($data['gowri_panchangam']['day']) || empty($data['gowri_panchangam']['night'])) {
+            $data['gowri_panchangam'] = $this->localCalculator->buildGowriFromTimes(
+                $localDate->toDateString(),
+                $safeTz,
+                $sunriseStr,
+                $sunsetStr
+            );
+        }
+
+        // Enforce weekday-accurate Rahu/Gulika/Yamaganda Kaal slots from sunrise/sunset
+        $weekdayLords = [0 => 'Sun', 1 => 'Moon', 2 => 'Mars', 3 => 'Mercury', 4 => 'Jupiter', 5 => 'Venus', 6 => 'Saturn'];
+        $weekdayDeities = [
+            0 => 'Surya Dev',
+            1 => 'Lord Shiva / Chandra',
+            2 => 'Lord Hanuman / Kartikeya',
+            3 => 'Lord Ganesha / Vishnu',
+            4 => 'Lord Brihaspati / Vishnu',
+            5 => 'Goddess Lakshmi / Durga',
+            6 => 'Lord Shani / Hanuman',
+        ];
+        $data['weekday'] = $weekdayName;
+        $data['vaar'] = $weekdayName;
+        $data['vaar_lord'] = ! empty($data['vaar_lord']) ? $data['vaar_lord'] : ($weekdayLords[$weekdayIdx] ?? 'Sun');
+        $data['vaar_deity'] = ! empty($data['vaar_deity']) ? $data['vaar_deity'] : ($weekdayDeities[$weekdayIdx] ?? 'Surya Dev');
+
+        $sunrise = $this->parseLocalTime($localDate, $sunriseStr, $safeTz, '06:00');
+        $sunset = $this->parseLocalTime($localDate, $sunsetStr, $safeTz, '18:00');
+        if ($sunset->lte($sunrise)) {
+            $sunrise = CarbonImmutable::create($localDate->year, $localDate->month, $localDate->day, 6, 0, 0, $safeTz);
+            $sunset = CarbonImmutable::create($localDate->year, $localDate->month, $localDate->day, 18, 0, 0, $safeTz);
+        }
+        $partSec = max(1800.0, ($sunset->getTimestamp() - $sunrise->getTimestamp()) / 8.0);
+        $rahuSlots = [7, 1, 6, 4, 5, 3, 2];
+        $gulikaSlots = [6, 5, 4, 3, 2, 1, 0];
+        $yamaSlots = [4, 3, 2, 1, 0, 6, 5];
+
+        $data['rahu_kaal'] = $this->ensureWeekdaySlot($data['rahu_kaal'] ?? null, $sunrise, $partSec, $rahuSlots[$weekdayIdx], $localDate, $safeTz);
+        $data['gulika_kaal'] = $this->ensureWeekdaySlot($data['gulika_kaal'] ?? null, $sunrise, $partSec, $gulikaSlots[$weekdayIdx], $localDate, $safeTz);
+        $data['yamaganda_kaal'] = $this->ensureWeekdaySlot($data['yamaganda_kaal'] ?? null, $sunrise, $partSec, $yamaSlots[$weekdayIdx], $localDate, $safeTz);
+
+        $payload['date'] = $localDate->toDateString();
+        $payload['data'] = $data;
+
+        return $payload;
+    }
+
+    /**
+     * Keep existing valid slot if it aligns within 45 min of the weekday's astronomical slot;
+     * otherwise compute exact slot from sunrise/sunset and the date's actual weekday.
+     *
+     * @return array{start: string, end: string}
+     */
+    protected function ensureWeekdaySlot(
+        mixed $existing,
+        CarbonImmutable $sunrise,
+        float $partSec,
+        int $slotIdx,
+        CarbonImmutable $localDate,
+        string $safeTz
+    ): array {
+        $expectedStart = $sunrise->addSeconds((int) round($slotIdx * $partSec));
+        $expectedEnd = $sunrise->addSeconds((int) round(($slotIdx + 1) * $partSec));
+        $expected = [
+            'start' => $expectedStart->format('H:i'),
+            'end' => $expectedEnd->format('H:i'),
+        ];
+
+        $startRaw = null;
+        $endRaw = null;
+        if (is_array($existing) && isset($existing['start'], $existing['end'])) {
+            $startRaw = (string) $existing['start'];
+            $endRaw = (string) $existing['end'];
+        } elseif (is_string($existing) && str_contains($existing, '-')) {
+            $parts = preg_split('/\s*[-–→]\s*/u', trim($existing));
+            if (is_array($parts) && count($parts) >= 2) {
+                $startRaw = $parts[0];
+                $endRaw = $parts[1];
+            }
+        }
+
+        if ($startRaw === null || $endRaw === null || trim($startRaw) === '' || trim($startRaw) === '—') {
+            return $expected;
+        }
+
+        $actualStart = $this->parseLocalTime($localDate, $startRaw, $safeTz, $expected['start']);
+        $actualEnd = $this->parseLocalTime($localDate, $endRaw, $safeTz, $expected['end']);
+        if (abs($actualStart->getTimestamp() - $expectedStart->getTimestamp()) > 2700) {
+            return $expected;
+        }
+
+        return [
+            'start' => $actualStart->format('H:i'),
+            'end' => $actualEnd->format('H:i'),
+        ];
+    }
+
+    protected function extractTimeString(mixed $value, string $fallback): string
+    {
+        if (is_string($value) && preg_match('/\d{1,2}:\d{2}/', $value)) {
+            return $value;
+        }
+
+        return $fallback;
+    }
+
+    protected function parseLocalTime(
+        CarbonImmutable $date,
+        string $timeStr,
+        string $tz,
+        string $fallback
+    ): CarbonImmutable {
+        if (preg_match('/(\d{1,2}):(\d{2})(?:\s*(AM|PM))?/i', trim($timeStr), $m)) {
+            $h = (int) $m[1];
+            $min = (int) $m[2];
+            if (! empty($m[3])) {
+                $ap = strtoupper($m[3]);
+                if ($ap === 'PM' && $h < 12) {
+                    $h += 12;
+                } elseif ($ap === 'AM' && $h === 12) {
+                    $h = 0;
+                }
+            }
+
+            return CarbonImmutable::create($date->year, $date->month, $date->day, max(0, min(23, $h)), max(0, min(59, $min)), 0, $tz);
+        }
+
+        [$fh, $fm] = explode(':', $fallback);
+
+        return CarbonImmutable::create($date->year, $date->month, $date->day, (int) $fh, (int) $fm, 0, $tz);
     }
 }

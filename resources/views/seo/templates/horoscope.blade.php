@@ -550,7 +550,7 @@
                 @foreach([
                     ['/horoscope/daily-horoscope', 'How to Read Your Daily Horoscope'],
                     ['/rashi-calculator', 'Sun Sign vs Moon Sign Horoscope'],
-                    ['/panchang/today', 'Using Panchang with Daily Horoscope'],
+                    ['/panchang/today-panchang', 'Using Panchang with Daily Horoscope'],
                     ['/horoscope/tomorrow-horoscope', 'Plan Tomorrow with Horoscope'],
                     ['/horoscope/weekly-horoscope', 'Weekly Planetary Outlook'],
                     ['/horoscope/yearly-horoscope-2027', 'Benefits of Reading Yearly 2027'],
@@ -636,7 +636,7 @@
             <h3 class="type-small-11 uppercase text-slate-400 dark:text-amber-200/60 mb-4">More Today</h3>
             <ul class="space-y-1 type-link-14">
                 @foreach([
-                    ['/panchang/today', 'Today Panchang'],
+                    ['/panchang/today-panchang', 'Today Panchang'],
                     ['/panchang/tithi', 'Today Tithi'],
                     ['/panchang/vaar', 'Today Vaar'],
                     ['/panchang/choghadiya', 'Today Choghadiya'],
