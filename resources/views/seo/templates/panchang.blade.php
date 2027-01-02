@@ -98,10 +98,15 @@
 
     $tithiName = $valText($pd['tithi'] ?? null);
     $tithiNum = (int) ($pd['tithi']['number'] ?? 1);
+    $tithiPakshaNum = $tithiNum >= 1 ? (($tithiNum - 1) % 15) + 1 : 1;
+    $tithiProgressPct = min(100, max(5, (int) round(($tithiPakshaNum / 15) * 100)));
     $tithiEnd = is_array($pd['tithi'] ?? null) ? ($pd['tithi']['ends_at'] ?? null) : null;
     $pakshaRaw = (string) ($pd['paksha'] ?? ($pd['tithi']['paksha'] ?? 'Shukla Paksha'));
     $pakshaShort = str_contains(strtolower($pakshaRaw), 'krishna') ? 'Krishna' : 'Shukla';
     $pakshaFull = $pakshaShort === 'Krishna' ? 'Krishna · waning Moon' : 'Shukla · waxing Moon';
+    $tithiDisplay = preg_match('/^(krishna|shukla)\b/i', trim($tithiName))
+        ? trim($tithiName)
+        : ($tithiName !== '—' ? "{$pakshaShort} {$tithiName}" : $tithiName);
 
     $nakName = $valText($pd['nakshatra'] ?? null);
     $nakEnd = is_array($pd['nakshatra'] ?? null) ? ($pd['nakshatra']['ends_at'] ?? null) : null;
@@ -293,7 +298,7 @@
 
 <div id="pc-root" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
     {{-- LEFT MAIN COLUMN (8 cols) --}}
-    <div class="lg:col-span-8 space-y-6">
+    <div class="lg:col-span-8 min-w-0 space-y-6">
 
         {{-- SCREENSHOT 2: Single-Row Pill Control Bar (NO hardcoded dropdown list, NO query params in URL) --}}
         <section class="pc-card pc-control-bar p-2.5 rounded-2xl sm:rounded-full shadow-sm" aria-label="Panchang location and date controls">
@@ -413,7 +418,7 @@
                             <div class="px-5 py-3.5 pc-table-row flex items-center justify-between gap-4">
                                 <span class="text-sm text-slate-500 dark:text-amber-100/70">Tithi</span>
                                 <span id="pd-tithi" class="text-sm font-semibold text-slate-900 dark:text-white text-right">
-                                    {{ $pakshaShort }} {{ $tithiName }}@if($tithiEnd)<span class="block text-[11px] font-normal text-slate-400">till {{ $fmtTime($tithiEnd) }}</span>@endif
+                                    {{ $tithiDisplay }}@if($tithiEnd)<span class="block text-[11px] font-normal text-slate-400">till {{ $fmtTime($tithiEnd) }}</span>@endif
                                 </span>
                             </div>
                             <div class="px-5 py-3.5 pc-table-row flex items-center justify-between gap-4">
@@ -566,11 +571,11 @@
                         <div class="pc-card p-4 space-y-2.5">
                             <div class="flex items-center justify-between">
                                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tithi</span>
-                                <span id="rn-tithi-meta" class="text-[11px] font-medium text-slate-500">{{ $tithiNum }} of 15 in this paksha</span>
+                                <span id="rn-tithi-meta" class="text-[11px] font-medium text-slate-500">{{ $tithiPakshaNum }} of 15 in this paksha</span>
                             </div>
-                            <div id="rn-tithi-name" class="text-base font-bold text-slate-900 dark:text-white">{{ $pakshaShort }} {{ $tithiName }}</div>
+                            <div id="rn-tithi-name" class="text-base font-bold text-slate-900 dark:text-white">{{ $tithiDisplay }}</div>
                             <div class="h-1.5 rounded-full bg-stone-100 dark:bg-white/10 overflow-hidden">
-                                <div id="rn-tithi-bar" class="h-full rounded-full bg-surya-red dark:bg-surya-gold transition-all" style="width: {{ min(100, max(5, round(($tithiNum / 15) * 100))) }}%;"></div>
+                                <div id="rn-tithi-bar" class="h-full rounded-full bg-surya-red dark:bg-surya-gold transition-all" style="width: {{ $tithiProgressPct }}%;"></div>
                             </div>
                         </div>
                         <div class="pc-card p-4 space-y-2.5">
@@ -597,10 +602,10 @@
                 </section>
 
                 {{-- SCREENSHOT 4: PLANETARY POSITIONS + NORTH INDIAN LAGNA CHART SVG --}}
-                <section class="pc-card p-5 sm:p-6 space-y-4">
+                <section class="pc-card min-w-0 p-5 sm:p-6 space-y-4">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">Planetary Positions</h2>
-                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-                        <div class="xl:col-span-7 overflow-x-auto rounded-2xl border border-stone-200 dark:border-white/10">
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start min-w-0">
+                        <div class="xl:col-span-7 min-w-0 overflow-x-auto -mx-1 px-1 rounded-2xl border border-stone-200 dark:border-white/10">
                             <table class="w-full min-w-[400px] text-xs sm:text-sm text-left">
                                 <thead class="bg-stone-50 dark:bg-white/5 text-[11px] uppercase tracking-wider text-slate-500 dark:text-amber-200/70">
                                     <tr>
@@ -1231,6 +1236,9 @@
 
         const pakshaShort = /krishna/i.test(d.paksha || (d.tithi && d.tithi.paksha) || '') ? 'Krishna' : 'Shukla';
         const tName = (d.tithi && d.tithi.name) || '—';
+        const tDisplay = /^(krishna|shukla)\b/i.test(String(tName).trim())
+            ? String(tName).trim()
+            : (tName !== '—' ? `${pakshaShort} ${tName}` : tName);
         const nName = (d.nakshatra && d.nakshatra.name) || '—';
         const yName = (d.yoga && d.yoga.name) || '—';
         const kName = (d.karana && d.karana.name) || '—';
@@ -1242,7 +1250,7 @@
         set('rs-moonrise', fmt12(d.moonrise));
         set('rs-moonset', fmt12(d.moonset));
 
-        set('pd-tithi', `${esc(pakshaShort)} ${esc(tName)}${d.tithi && d.tithi.ends_at ? `<span class="block text-[11px] font-normal text-slate-400">till ${esc(fmt12(d.tithi.ends_at))}</span>` : ''}`, false);
+        set('pd-tithi', `${esc(tDisplay)}${d.tithi && d.tithi.ends_at ? `<span class="block text-[11px] font-normal text-slate-400">till ${esc(fmt12(d.tithi.ends_at))}</span>` : ''}`, false);
         set('pd-nakshatra', `${esc(nName)}${d.nakshatra && d.nakshatra.ends_at ? `<span class="block text-[11px] font-normal text-slate-400">till ${esc(fmt12(d.nakshatra.ends_at))}</span>` : ''}`, false);
         set('pd-yoga', `${esc(yName)}${d.yoga && d.yoga.ends_at ? `<span class="block text-[11px] font-normal text-slate-400">till ${esc(fmt12(d.yoga.ends_at))}</span>` : ''}`, false);
         set('pd-karana', `${esc(kName)}${d.karana && d.karana.ends_at ? `<span class="block text-[11px] font-normal text-slate-400">till ${esc(fmt12(d.karana.ends_at))}</span>` : ''}`, false);
@@ -1265,10 +1273,11 @@
         set('tm-kantaka', fmtRange(d.kantaka_mrityu));
 
         // Running right now
-        const tNum = Number((d.tithi && d.tithi.number) || 1);
-        set('rn-tithi-name', `${pakshaShort} ${tName}`);
-        set('rn-tithi-meta', `${tNum} of 15 in this paksha`);
-        if ($('rn-tithi-bar')) $('rn-tithi-bar').style.width = Math.min(100, Math.max(5, Math.round((tNum / 15) * 100))) + '%';
+        const rawTNum = Number((d.tithi && d.tithi.number) || 1);
+        const tPakshaNum = rawTNum >= 1 ? (((Math.floor(rawTNum) - 1) % 15) + 1) : 1;
+        set('rn-tithi-name', tDisplay);
+        set('rn-tithi-meta', `${tPakshaNum} of 15 in this paksha`);
+        if ($('rn-tithi-bar')) $('rn-tithi-bar').style.width = Math.min(100, Math.max(5, Math.round((tPakshaNum / 15) * 100))) + '%';
 
         const nowMin = Math.floor(getCurrentTzSeconds(STATE.location.timezone) / 60);
         const findNow = (arr) => (arr || []).find(s => {
