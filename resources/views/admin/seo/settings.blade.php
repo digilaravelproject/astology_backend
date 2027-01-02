@@ -9,9 +9,18 @@
         'astrologyapi_base_url' => 'AstrologyAPI Base URL',
         'astrologyapi_access_token' => 'Access Token (Optional)',
         'global_noindex' => 'Search Engine Indexing (Global Noindex)',
+        'canonical_base_url' => 'Canonical Website URL',
         'canonical_url' => 'Canonical Website URL',
         'site_name' => 'Site Name',
         'default_locale' => 'Default Language',
+        'android_app_url' => 'Google Play Store URL',
+        'ios_app_url' => 'Apple App Store URL',
+        'ai_crawler_policy' => 'AI Crawler Policy',
+        'verified_astrologers_count' => 'Verified Astrologers Count',
+        'verified_consultations_count' => 'Verified Consultations Count',
+    ];
+    $prettyDescriptions = [
+        'astrology_engine_driver' => 'Choose which astrology engine powers Panchang. Select AstrologyAPI for Hybrid mode (Live API + automatic Local Ephemeris fallback).',
     ];
     $humanizeKey = function (string $key) use ($prettyLabels): string {
         return $prettyLabels[$key] ?? ucwords(str_replace(['_', '-'], ' ', $key));
@@ -24,8 +33,8 @@
     .seo-settings-wrap {
         max-width: 1120px;
         margin: 0 auto;
-        font-family: 'Poppins', Arial, sans-serif;
-        color: #2b0a0a;
+        font-family: var(--font-sans, 'Poppins', Arial, sans-serif);
+        color: var(--color-text-primary, #2b0a0a);
     }
     .seo-page-header {
         display: flex;
@@ -69,12 +78,18 @@
         transition: all 0.15s ease;
     }
     .seo-btn-primary {
-        background: #8B0D31;
-        color: #ffffff;
-        border-color: #8B0D31;
+        background: var(--color-primary, #8B0D31);
+        color: var(--color-white, #ffffff);
+        border-color: var(--color-primary, #8B0D31);
     }
     .seo-btn-primary:hover {
-        background: #650923;
+        background: var(--color-primary-dark, #650923);
+    }
+    .seo-btn:focus-visible,
+    .seo-tab-btn:focus-visible,
+    .seo-eye-btn:focus-visible {
+        outline: 2px solid var(--color-primary, #8B0D31);
+        outline-offset: 2px;
     }
     .seo-btn-amber {
         background: #fffbeb;
@@ -419,23 +434,23 @@
     @endif
 
     {{-- Clean Tab Navigation --}}
-    <div class="seo-tabs" role="tablist">
-        <button type="button" class="seo-tab-btn" :class="{ 'is-active': tab === 'engine' }" @click="tab = 'engine'">
-            <i class="fas fa-key"></i> Astrology API &amp; Engine
+    <div class="seo-tabs" role="tablist" aria-label="SEO Settings Sections">
+        <button type="button" role="tab" id="tab-engine" aria-controls="panel-engine" :aria-selected="tab === 'engine'" class="seo-tab-btn" :class="{ 'is-active': tab === 'engine' }" @click="tab = 'engine'">
+            <i class="fas fa-key" aria-hidden="true"></i> Astrology API &amp; Engine
         </button>
-        <button type="button" class="seo-tab-btn" :class="{ 'is-active': tab === 'general' }" @click="tab = 'general'">
-            <i class="fas fa-sliders-h"></i> General &amp; SEO
+        <button type="button" role="tab" id="tab-general" aria-controls="panel-general" :aria-selected="tab === 'general'" class="seo-tab-btn" :class="{ 'is-active': tab === 'general' }" @click="tab = 'general'">
+            <i class="fas fa-sliders-h" aria-hidden="true"></i> General &amp; SEO
         </button>
-        <button type="button" class="seo-tab-btn" :class="{ 'is-active': tab === 'locations' }" @click="tab = 'locations'">
-            <i class="fas fa-map-marker-alt"></i> Cities &amp; Authors
+        <button type="button" role="tab" id="tab-locations" aria-controls="panel-locations" :aria-selected="tab === 'locations'" class="seo-tab-btn" :class="{ 'is-active': tab === 'locations' }" @click="tab = 'locations'">
+            <i class="fas fa-map-marker-alt" aria-hidden="true"></i> Cities &amp; Authors
         </button>
-        <button type="button" class="seo-tab-btn" :class="{ 'is-active': tab === 'horoscope' }" @click="tab = 'horoscope'">
-            <i class="fas fa-moon"></i> Horoscope Publisher
+        <button type="button" role="tab" id="tab-horoscope" aria-controls="panel-horoscope" :aria-selected="tab === 'horoscope'" class="seo-tab-btn" :class="{ 'is-active': tab === 'horoscope' }" @click="tab = 'horoscope'">
+            <i class="fas fa-moon" aria-hidden="true"></i> Horoscope Publisher
         </button>
     </div>
 
     {{-- TAB 1: Astrology API & Engine --}}
-    <div x-show="tab === 'engine'" x-cloak>
+    <div id="panel-engine" role="tabpanel" aria-labelledby="tab-engine" x-show="tab === 'engine'">
         <form method="POST" action="{{ route('admin.seo.settings.update') }}" class="seo-card">
             @csrf
             <div class="seo-card-header">
@@ -463,8 +478,12 @@
 
             <div class="seo-grid-2">
                 @foreach($engineSettings ?? [] as $es)
+                    @php
+                        $fieldId = 'seo_engine_' . $es['key'];
+                        $fieldDesc = $prettyDescriptions[$es['key']] ?? ($es['description'] ?? '');
+                    @endphp
                     <div class="seo-field {{ $es['key'] === 'astrology_engine_driver' ? 'seo-col-full' : '' }}" @if($es['is_secret']) x-data="{ show: false }" @endif>
-                        <label>
+                        <label for="{{ $fieldId }}">
                             <span>{{ $humanizeKey($es['key']) }}</span>
                             <span class="seo-field-key">{{ $es['key'] }}</span>
                             @if($es['is_secret'] && $es['has_saved'])
@@ -473,7 +492,7 @@
                         </label>
 
                         @if($es['key'] === 'astrology_engine_driver')
-                            <select name="settings[{{ $es['key'] }}]" class="seo-select">
+                            <select id="{{ $fieldId }}" name="settings[{{ $es['key'] }}]" class="seo-select">
                                 @foreach([
                                     'astrologyapi' => 'AstrologyAPI (Hybrid: Live API + Local Ephemeris Fallback)',
                                     'null' => 'Local Ephemeris Only (Zero API Cost)',
@@ -487,18 +506,20 @@
                         @elseif($es['is_secret'])
                             <div class="seo-input-wrap">
                                 <input
+                                    id="{{ $fieldId }}"
                                     :type="show ? 'text' : 'password'"
                                     name="settings[{{ $es['key'] }}]"
                                     autocomplete="new-password"
                                     placeholder="{{ $es['has_saved'] ? 'Saved — leave blank to keep unchanged' : 'Enter value' }}"
                                     class="seo-input"
                                 >
-                                <button type="button" class="seo-eye-btn" @click="show = !show" :title="show ? 'Hide' : 'Show'">
-                                    <i class="fas" :class="show ? 'fa-eye-slash' : 'fa-eye'"></i>
+                                <button type="button" class="seo-eye-btn" @click="show = !show" :aria-label="show ? 'Hide secret' : 'Show secret'" :title="show ? 'Hide' : 'Show'">
+                                    <i class="fas" :class="show ? 'fa-eye-slash' : 'fa-eye'" aria-hidden="true"></i>
                                 </button>
                             </div>
                         @else
                             <input
+                                id="{{ $fieldId }}"
                                 type="text"
                                 name="settings[{{ $es['key'] }}]"
                                 value="{{ $es['value'] }}"
@@ -507,8 +528,8 @@
                             >
                         @endif
 
-                        @if(!empty($es['description']))
-                            <p class="seo-help">{{ $es['description'] }}</p>
+                        @if($fieldDesc !== '')
+                            <p class="seo-help">{{ $fieldDesc }}</p>
                         @endif
                     </div>
                 @endforeach
@@ -526,7 +547,7 @@
     </div>
 
     {{-- TAB 2: General & SEO Settings --}}
-    <div x-show="tab === 'general'" x-cloak>
+    <div id="panel-general" role="tabpanel" aria-labelledby="tab-general" x-show="tab === 'general'" x-cloak>
         <form method="POST" action="{{ route('admin.seo.settings.update') }}" class="seo-card">
             @csrf
             <div class="seo-card-header">
@@ -579,7 +600,7 @@
     </div>
 
     {{-- TAB 3: Cities & Authors --}}
-    <div x-show="tab === 'locations'" x-cloak>
+    <div id="panel-locations" role="tabpanel" aria-labelledby="tab-locations" x-show="tab === 'locations'" x-cloak>
         <div class="seo-grid-2">
             {{-- Cities Card --}}
             <div class="seo-card">
@@ -697,7 +718,7 @@
     </div>
 
     {{-- TAB 4: Horoscope Publisher --}}
-    <div x-show="tab === 'horoscope'" x-cloak>
+    <div id="panel-horoscope" role="tabpanel" aria-labelledby="tab-horoscope" x-show="tab === 'horoscope'" x-cloak>
         <div class="seo-card">
             <div class="seo-card-header">
                 <div>
