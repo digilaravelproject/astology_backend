@@ -14,7 +14,7 @@ class SeoNavigationService
         $store = Cache::store(config('seo.cache_store', 'seo_failover'));
 
         try {
-            return $store->remember("seo:nav:{$localeCode}", 1800, fn () => $this->buildMenus($localeCode));
+            return $store->remember("seo:nav:v2:{$localeCode}", 1800, fn () => $this->buildMenus($localeCode));
         } catch (\Throwable $e) {
             return $this->buildMenus($localeCode);
         }
@@ -63,6 +63,26 @@ class SeoNavigationService
             }
 
             if ($menu->location === 'header') {
+                // Enforce the exact 10 canonical Panchang dropdown links & order
+                $canonicalPanchangChildren = [
+                    ['label' => 'Today Panchang', 'url' => '/panchang/today-panchang', 'badge' => null, 'icon' => null, 'new_tab' => false],
+                    ['label' => 'Rahu Kaal', 'url' => '/panchang/rahu-kaal', 'badge' => null, 'icon' => null, 'new_tab' => false],
+                    ['label' => 'Choghadiya', 'url' => '/panchang/choghadiya', 'badge' => null, 'icon' => null, 'new_tab' => false],
+                    ['label' => 'Tithi', 'url' => '/panchang/tithi', 'badge' => null, 'icon' => null, 'new_tab' => false],
+                    ['label' => 'Vaar', 'url' => '/panchang/vaar', 'badge' => null, 'icon' => null, 'new_tab' => false],
+                    ['label' => 'Hora', 'url' => '/panchang/hora', 'badge' => null, 'icon' => null, 'new_tab' => false],
+                    ['label' => 'Karana', 'url' => '/panchang/karana', 'badge' => null, 'icon' => null, 'new_tab' => false],
+                    ['label' => 'Tomorrow Panchang', 'url' => '/panchang/tomorrow-panchang', 'badge' => null, 'icon' => null, 'new_tab' => false],
+                    ['label' => 'Shubh Muhurat', 'url' => '/shubh-muhurat', 'badge' => null, 'icon' => null, 'new_tab' => false],
+                    ['label' => 'Numerology Introduction', 'url' => '/numerology-introduction', 'badge' => null, 'icon' => null, 'new_tab' => false],
+                ];
+                foreach ($items as &$navItem) {
+                    if (strcasecmp(trim((string) ($navItem['label'] ?? '')), 'Panchang') === 0) {
+                        $navItem['url'] = '/panchang/today-panchang';
+                        $navItem['children'] = $canonicalPanchangChildren;
+                    }
+                }
+                unset($navItem);
                 $result['header'] = $items;
             } elseif ($menu->location === 'footer') {
                 $result['footer'][] = [

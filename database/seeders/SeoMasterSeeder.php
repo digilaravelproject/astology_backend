@@ -688,9 +688,21 @@ HTML,
         }
 
         $gPan = $addItem($header, 'Panchang', null, null, 6);
-        foreach (['panchang.today' => 'Today Panchang', 'panchang.tomorrow' => 'Tomorrow Panchang', 'panchang.rahu-kaal' => 'Rahu Kaal', 'panchang.choghadiya' => 'Choghadiya', 'panchang.tithi' => 'Tithi', 'panchang.vaar' => 'Vaar', 'panchang.hora' => 'Hora', 'panchang.karana' => 'Karana', 'panchang.yoga' => 'Yoga', 'muhurat.hub' => 'Shubh Muhurat'] as $k => $lbl) {
-            $pos = array_search($k, ['panchang.today', 'panchang.tomorrow', 'panchang.rahu-kaal', 'panchang.choghadiya', 'panchang.tithi', 'panchang.vaar', 'panchang.hora', 'panchang.karana', 'panchang.yoga', 'muhurat.hub'], true) + 1;
-            $addItem($header, $lbl, $pages[$k] ?? null, $gPan->id, $pos);
+        $panchangNavOrder = [
+            'panchang.today' => 'Today Panchang',
+            'panchang.rahu-kaal' => 'Rahu Kaal',
+            'panchang.choghadiya' => 'Choghadiya',
+            'panchang.tithi' => 'Tithi',
+            'panchang.vaar' => 'Vaar',
+            'panchang.hora' => 'Hora',
+            'panchang.karana' => 'Karana',
+            'panchang.tomorrow' => 'Tomorrow Panchang',
+            'muhurat.hub' => 'Shubh Muhurat',
+            'numerology.introduction' => 'Numerology Introduction',
+        ];
+        $pOrder = 1;
+        foreach ($panchangNavOrder as $k => $lbl) {
+            $addItem($header, $lbl, $pages[$k] ?? null, $gPan->id, $pOrder++);
         }
 
         $addItem($header, 'Blog', $pages['blog.hub'] ?? null, null, 7);
